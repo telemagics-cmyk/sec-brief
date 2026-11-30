@@ -1,0 +1,1858 @@
+{
+  "version": 2,
+  "date": "2026-12-01",
+  "generated_at": "2026-12-01T07:00:52+09:00",
+  "window": {
+    "hours": 30,
+    "from": "2026-11-29T16:00:52.267Z",
+    "to": "2026-11-30T22:00:52.267Z",
+    "since_brief": "2026-11-30",
+    "since_at": "2026-11-29T22:00:52.496Z"
+  },
+  "engine": "claude-haiku-5-5",
+  "overview": "CISA KEV에 등재된 Rejetto HFS(CVE-2026-61500) 악용이 확인되어 기한 12월 3일 전에 외부 노출 자산을 먼저 점검해야 합니다. 국내에서는 인터넷우체국 73만여 명 유출을 비롯해 KT스카이라이프, 거래소·금투협 해킹이 이어져 공공·금융·통신 개인정보 점검이 필요합니다. 해외에서는 WP Rocket과 Cacti 취약점의 실제 악용이 보고되었습니다.",
+  "actions": [
+    {
+      "title": "HFS·TYPO3 외부 노출 점검",
+      "detail": "HFS는 12월 3일, TYPO3는 12월 14일 KEV 기한 전 자산 목록과 패치 적용 여부 확인"
+    },
+    {
+      "title": "Serv-U 업데이트 적용 확인",
+      "detail": "KISA 권고 취약점 11건 대상 버전 식별 후 최신 버전 업데이트 이력 확인"
+    },
+    {
+      "title": "개인정보 유출 징후 점검",
+      "detail": "DB 대량 조회 로그와 외부 전송 이력을 공공·금융·통신 연계 시스템 중심으로 검토"
+    }
+  ],
+  "cvss_min": 9,
+  "critical_total": 44,
+  "failed": {
+    "kev": false,
+    "nvd": false,
+    "kisa": false,
+    "news": false
+  },
+  "exploited": [
+    {
+      "id": "CVE-2026-125160",
+      "section": "exploited",
+      "vendor": "TYPO3",
+      "product": "TYPO3 CMS",
+      "name": "TYPO3 CMS Information Disclosure Vulnerability",
+      "dateAdded": "2026-11-30",
+      "due": "2026-12-14",
+      "ransomware": false,
+      "description": "TYPO3 CMS contains a generation of error message containing sensitive information vulnerability that could allow an unauthenticated remote attacker to disclose upload storage paths and determine the public URL of attacker-uploaded files, potentially enabling cross-site scripting under affected configurations.",
+      "cwes": [
+        "CWE-209"
+      ],
+      "cvss": null,
+      "ssvc": null,
+      "epss": 0.00524,
+      "epssPct": 0.37827,
+      "published": "",
+      "links": [
+        "https://news.typo3.com/security/advisory/typo3-core-sa-2026-029"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-125160",
+      "affected": [
+        {
+          "vendor": "TYPO3",
+          "product": "TYPO3 CMS",
+          "ranges": [
+            {
+              "si": "14.0.0",
+              "ee": "14.3.12"
+            },
+            {
+              "si": "13.0.0",
+              "ee": "13.4.40"
+            },
+            {
+              "si": "12.0.0",
+              "ee": "12.4.52"
+            },
+            {
+              "si": "11.0.0",
+              "ee": "11.5.57"
+            },
+            {
+              "si": "10.0.0",
+              "ee": "10.4.63"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "TYPO3 CMS 오류 메시지 정보 노출",
+        "target": "TYPO3 CMS (영향 버전은 벤더 공지 확인 필요)",
+        "impact": "미인증 원격 공격자가 업로드 저장 경로와 파일 공개 URL을 알아내 설정에 따라 XSS로 이어질 수 있음, KEV 등재",
+        "action": "TYPO3 버전 확인 후 업데이트, 12월 14일 기한 전 적용"
+      }
+    },
+    {
+      "id": "CVE-2026-61500",
+      "section": "exploited",
+      "vendor": "Rejetto",
+      "product": "HTTP File Server (HFS)",
+      "name": "Rejetto HTTP File Server (HFS) Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG) Vulnerability",
+      "dateAdded": "2026-11-30",
+      "due": "2026-12-03",
+      "ransomware": false,
+      "description": "Rejetto HTTP File Server (HFS) contains a use of cryptographically weak pseudo-random number generator vulnerability that allows an unauthenticated remote attacker to recover the session-cookie signing key from predictable values in login responses, forge an administrator session cookie, and execute arbitrary code via the server_code configuration feature.",
+      "cwes": [
+        "CWE-338"
+      ],
+      "cvss": null,
+      "ssvc": null,
+      "epss": 0.02274,
+      "epssPct": 0.8382,
+      "published": "",
+      "links": [
+        "https://github.com/rejetto/hfs/releases/tag/v3.2.1"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-61500",
+      "affected": [
+        {
+          "vendor": "rejetto",
+          "product": "hfs",
+          "ranges": [
+            {
+              "si": "3.0.0",
+              "ee": "3.2.1"
+            }
+          ],
+          "all": true
+        }
+      ],
+      "ko": {
+        "title": "Rejetto HFS 약한 난수 생성으로 관리자 세션 위조",
+        "target": "Rejetto HTTP File Server (HFS)",
+        "impact": "미인증 원격 공격자가 세션 서명키를 복구해 관리자 세션을 위조하고 임의 코드 실행 가능, KEV 등재 악용 중",
+        "action": "HFS 사용 여부 확인 후 격리, 벤더 패치 공지 확인, 12월 3일 전 조치"
+      }
+    }
+  ],
+  "exploited_more": [],
+  "critical": [
+    {
+      "id": "CVE-2026-138417",
+      "ids": [
+        "CVE-2026-138417",
+        "CVE-2026-138424",
+        "CVE-2026-138416"
+      ],
+      "section": "critical",
+      "label": "Tenda AX9",
+      "vendor": "",
+      "cna": "cna@vuldb.com",
+      "status": "Deferred",
+      "published": "2026-11-30T11:17:44.947",
+      "description": "A vulnerability was determined in Tenda AX9 22.03.01.46. This issue affects the function system of the file /goform/setMacFilterCfg of the component Web Management Backend. Executing a manipulation of the argument macFilterType can lead to os command injection. It is possible to launch the attack remotely. The exploit has been publicly disclosed and may be utilized.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-138417",
+          "text": "A vulnerability was determined in Tenda AX9 22.03.01.46. This issue affects the function system of the file /goform/setMacFilterCfg of the component Web Management Backend. Executing a manipulation of the argument macFilterType can lead to os command injection. It is possible to launch the attack r…"
+        },
+        {
+          "id": "CVE-2026-138424",
+          "text": "A vulnerability has been found in TOTOLINK N350RT 9.3.5u.6466/9.3.5u.6468. Affected by this vulnerability is an unknown functionality of the file cstecgi.cgi of the component Web Management Interface. The manipulation of the argument action leads to missing authentication. The attack is possible to…"
+        },
+        {
+          "id": "CVE-2026-138416",
+          "text": "A vulnerability was found in D-Link R15 1.22.01. This vulnerability affects the function save_CSID_SetDeviceSettings of the file /bin/httpd of the component DHMAPI. Performing a manipulation of the argument TZLocation results in command injection. It is possible to initiate the attack remotely. The…"
+        }
+      ],
+      "cwes": [
+        "CWE-77",
+        "CWE-78",
+        "CWE-287",
+        "CWE-306",
+        "CWE-74"
+      ],
+      "cvss": {
+        "score": 10,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "poc",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": null,
+      "links": [
+        "https://github.com/nenghun/Hacker/tree/main/AX9_setMacFilterCfg_Unauthenticated_RCE_Report",
+        "https://vuldb.com/cve/CVE-2026-138417",
+        "https://vuldb.com/submit/1080486"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-138417",
+      "affected": [
+        {
+          "vendor": "Tenda",
+          "product": "AX9",
+          "ranges": [
+            {
+              "exact": "22.03.01.46"
+            }
+          ]
+        },
+        {
+          "vendor": "TOTOLINK",
+          "product": "N350RT",
+          "ranges": [
+            {
+              "exact": "9.3.5u.6466"
+            },
+            {
+              "exact": "9.3.5u.6468"
+            }
+          ]
+        },
+        {
+          "vendor": "D-Link",
+          "product": "R15",
+          "ranges": [
+            {
+              "exact": "1.22.01"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 12.4,
+      "ko": {
+        "title": "Tenda AX9·TOTOLINK N350RT·D-Link R15 명령 주입 등",
+        "target": "Tenda AX9 22.03.01.46, TOTOLINK N350RT 9.3.5u.6466/6468, D-Link R15 1.22.01",
+        "impact": "원격에서 인증 없이 OS 명령 주입이 가능, CVSS 10.0, 공개 PoC 존재, 자동 공격 가능",
+        "action": "해당 공유기·라우터 사용 여부 확인, 벤더 펌웨어 업데이트, 관리 포트 외부 차단"
+      }
+    },
+    {
+      "id": "CVE-2026-138365",
+      "ids": [
+        "CVE-2026-138365",
+        "CVE-2026-138366"
+      ],
+      "section": "critical",
+      "label": "D-Link R18 A1",
+      "vendor": "",
+      "cna": "cna@vuldb.com",
+      "status": "Deferred",
+      "published": "2026-11-30T04:17:15.837",
+      "description": "A vulnerability was found in D-Link R18 A1 1.20.B01. This affects the function is_session_valid of the file /bin/httpd. Performing a manipulation results in stack-based buffer overflow. The attack is possible to be carried out remotely. The exploit has been made public and could be used.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-138365",
+          "text": "A vulnerability was found in D-Link R18 A1 1.20.B01. This affects the function is_session_valid of the file /bin/httpd. Performing a manipulation results in stack-based buffer overflow. The attack is possible to be carried out remotely. The exploit has been made public and could be used."
+        },
+        {
+          "id": "CVE-2026-138366",
+          "text": "A vulnerability was determined in D-Link R18 A1 1.20.B01. This impacts the function GetDeviceSettings_put of the component httpd. Executing a manipulation of the argument Target can lead to stack-based buffer overflow. The attack may be performed from remote. The exploit has been publicly disclosed…"
+        }
+      ],
+      "cwes": [
+        "CWE-119",
+        "CWE-121"
+      ],
+      "cvss": {
+        "score": 10,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "poc",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.01002,
+      "links": [
+        "https://github.com/FoundTL/D-LINK-R18A1-FW120B01-",
+        "https://vuldb.com/cve/CVE-2026-138365",
+        "https://vuldb.com/submit/1075954"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-138365",
+      "affected": [
+        {
+          "vendor": "D-Link",
+          "product": "R18 A1",
+          "ranges": [
+            {
+              "exact": "1.20.B01"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 12.25,
+      "ko": {
+        "title": "D-Link R18 A1 httpd 스택 버퍼 오버플로",
+        "target": "D-Link R18 A1 1.20.B01",
+        "impact": "원격 공격으로 스택 버퍼 오버플로가 발생해 임의 코드 실행 가능, CVSS 10.0, 공개 익스플로잇 존재",
+        "action": "장비 사용 여부 확인, 벤더 펌웨어 업데이트, 외부 접근 차단"
+      }
+    },
+    {
+      "id": "CVE-2026-81068",
+      "ids": [
+        "CVE-2026-81068"
+      ],
+      "section": "critical",
+      "label": "Dell",
+      "vendor": "Dell",
+      "cna": "security_alert@emc.com",
+      "status": "Received",
+      "published": "2026-11-30T11:17:46.143",
+      "description": "Dell Secure Connect Gateway - Virtual Edition, versions prior to 5.36.00.16, contains an Improper Certificate Validation vulnerability. An unauthenticated local attacker could potentially exploit this vulnerability, leading to Denial of service and Information exposure.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-81068",
+          "text": "Dell Secure Connect Gateway - Virtual Edition, versions prior to 5.36.00.16, contains an Improper Certificate Validation vulnerability. An unauthenticated local attacker could potentially exploit this vulnerability, leading to Denial of service and Information exposure."
+        }
+      ],
+      "cwes": [
+        "CWE-295"
+      ],
+      "cvss": {
+        "score": 9.1,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
+      },
+      "ssvc": {
+        "exploitation": "none",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": null,
+      "links": [
+        "https://www.dell.com/support/kbdoc/en-cv/000534756/dsa-2026-507-security-update-for-dell-secure-connect-gateway-virtual-edition-multiple-vulnerabilities-version-2"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-81068",
+      "affected": [
+        {
+          "vendor": "Dell",
+          "product": "Secure Connect Gateway - Virtual Edition",
+          "ranges": [],
+          "truncated": true
+        }
+      ],
+      "flags": {
+        "watch": "Dell",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 12.1,
+      "ko": {
+        "title": "Dell Secure Connect Gateway 인증서 검증 미흡",
+        "target": "Dell Secure Connect Gateway Virtual Edition 5.36.00.16 이전 버전",
+        "impact": "미인증 로컬 공격자가 서비스 거부 또는 정보 노출 가능, CVSS 9.1, 현재 악용은 확인되지 않음",
+        "action": "버전 확인 후 5.36.00.16 이상으로 업데이트"
+      }
+    }
+  ],
+  "critical_more": [
+    {
+      "id": "CVE-2026-138361",
+      "ids": [
+        "CVE-2026-138361",
+        "CVE-2026-138362"
+      ],
+      "label": "CVE-2026-138361",
+      "vendor": "",
+      "cvss": 10,
+      "title": "CVE-2026-138361 메모리 경계 오류 등 2건",
+      "affected": [
+        {
+          "vendor": "D-Link",
+          "product": "R18",
+          "ranges": [
+            {
+              "exact": "1.20.B01"
+            }
+          ]
+        },
+        {
+          "vendor": "D-Link",
+          "product": "R18 A1",
+          "ranges": [
+            {
+              "exact": "1.20.B01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-138357",
+      "ids": [
+        "CVE-2026-138357",
+        "CVE-2026-138358",
+        "CVE-2026-138356"
+      ],
+      "label": "CVE-2026-138357",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "CVE-2026-138357 명령 삽입 등 3건",
+      "affected": [
+        {
+          "vendor": "D-Link",
+          "product": "DMS-3130",
+          "ranges": [
+            {
+              "exact": "1.20.P006"
+            }
+          ]
+        },
+        {
+          "vendor": "D-Link",
+          "product": "DXS-3130",
+          "ranges": [
+            {
+              "exact": "1.20.P006"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-126628",
+      "ids": [
+        "CVE-2026-126628"
+      ],
+      "label": "Apache",
+      "vendor": "Apache",
+      "cvss": 9.3,
+      "title": "Apache 중요 기능 인증 누락",
+      "affected": [
+        {
+          "vendor": "Apache Software Foundation",
+          "product": "Apache Unomi",
+          "ranges": [
+            {
+              "si": "2.0.0",
+              "ee": "3.1.0"
+            },
+            {
+              "si": "4.0.0-rc1",
+              "ee": "4.0.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-138392",
+      "ids": [
+        "CVE-2026-138392"
+      ],
+      "label": "Tenda CP3 Pro",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "Tenda CP3 Pro 삽입",
+      "affected": [
+        {
+          "vendor": "Tenda",
+          "product": "CP3 Pro",
+          "ranges": [
+            {
+              "exact": "27.5.52.101"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-138354",
+      "ids": [
+        "CVE-2026-138354"
+      ],
+      "label": "Tenda AC6",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "Tenda AC6 메모리 경계 오류",
+      "affected": [
+        {
+          "vendor": "Tenda",
+          "product": "AC6",
+          "ranges": [
+            {
+              "exact": "15.03.05.19"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-137018",
+      "ids": [
+        "CVE-2026-137018",
+        "CVE-2026-137019"
+      ],
+      "label": "Enclave OS Mini",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "Enclave OS Mini 인증 부적절 등 2건",
+      "affected": [
+        {
+          "vendor": "Privasys",
+          "product": "enclave-os-mini",
+          "ranges": [
+            {
+              "ee": "0.25.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Privasys",
+          "product": "enclave-vaults",
+          "ranges": [
+            {
+              "ee": "0.33.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Privasys",
+          "product": "enclave-os-mini-wasm",
+          "ranges": [
+            {
+              "ee": "0.53.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Privasys",
+          "product": "enclave-cluster",
+          "ranges": [
+            {
+              "ee": "0.8.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-127148",
+      "ids": [
+        "CVE-2026-127148"
+      ],
+      "label": "CVE-2026-127148",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-127148 범위 밖 쓰기",
+      "affected": [
+        {
+          "vendor": "CODESYS",
+          "product": "Control RTE (SL)",
+          "ranges": [
+            {
+              "si": "3.0.0.0",
+              "ee": "3.5.22.50"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Control RTE (for Beckhoff CX) SL",
+          "ranges": [
+            {
+              "si": "3.0.0.0",
+              "ee": "3.5.22.50"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Control Win (SL)",
+          "ranges": [
+            {
+              "si": "3.0.0.0",
+              "ee": "3.5.22.50"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Runtime Toolkit",
+          "ranges": [
+            {
+              "si": "3.0.0.0",
+              "ee": "3.5.22.50"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Embedded Target Visu Toolkit",
+          "ranges": [
+            {
+              "si": "3.0.0.0",
+              "ee": "3.5.22.50"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Remote Target Visu",
+          "ranges": [
+            {
+              "si": "3.0.0.0",
+              "ee": "3.5.22.50"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Safety SIL2",
+          "ranges": [
+            {
+              "si": "3.0.0.0",
+              "ee": "3.5.22.50"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Gateway",
+          "ranges": [
+            {
+              "si": "3.0.0.0",
+              "ee": "3.5.22.50"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Edge Gateway for Windows",
+          "ranges": [
+            {
+              "si": "3.0.0.0",
+              "ee": "3.5.22.50"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "HMI (SL)",
+          "ranges": [
+            {
+              "si": "3.0.0.0",
+              "ee": "3.5.22.50"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "OPC DA Server SL",
+          "ranges": [
+            {
+              "si": "3.0.0.0",
+              "ee": "3.5.22.50"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "PLCHandler",
+          "ranges": [
+            {
+              "si": "3.0.0.0",
+              "ee": "3.5.22.50"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Development System 3",
+          "ranges": [
+            {
+              "si": "3.0.0.0",
+              "ee": "3.5.22.50"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Control for BeagleBone SL",
+          "ranges": [
+            {
+              "si": "3.5.0.0",
+              "ee": "4.24.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Control for emPC-A/iMX6 SL",
+          "ranges": [
+            {
+              "si": "3.5.0.0",
+              "ee": "4.24.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Control for IOT2000 SL",
+          "ranges": [
+            {
+              "si": "3.5.0.0",
+              "ee": "4.24.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Control for Linux ARM SL",
+          "ranges": [
+            {
+              "si": "3.5.0.0",
+              "ee": "4.24.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Control for Linux SL",
+          "ranges": [
+            {
+              "si": "3.5.0.0",
+              "ee": "4.24.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Control for PFC100 SL",
+          "ranges": [
+            {
+              "si": "3.5.0.0",
+              "ee": "4.24.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Control for PFC200 SL",
+          "ranges": [
+            {
+              "si": "3.5.0.0",
+              "ee": "4.24.0.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-137903",
+      "ids": [
+        "CVE-2026-137903"
+      ],
+      "label": "CVE-2026-137903",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-137903 SQL 삽입",
+      "affected": [
+        {
+          "vendor": "Yirmibeş Yazılım ve Danışmanlık",
+          "product": "MY ERP",
+          "ranges": [
+            {
+              "ee": "1.204"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-138355",
+      "ids": [
+        "CVE-2026-138355"
+      ],
+      "label": "D-Link R95",
+      "vendor": "",
+      "cvss": 10,
+      "title": "D-Link R95 명령 삽입",
+      "affected": [
+        {
+          "vendor": "D-Link",
+          "product": "R95",
+          "ranges": [
+            {
+              "exact": "1.04B04Beta"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-138436",
+      "ids": [
+        "CVE-2026-138436"
+      ],
+      "label": "TRENDnet TEW-824DRU",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "TRENDnet TEW-824DRU 명령 삽입",
+      "affected": [
+        {
+          "vendor": "TRENDnet",
+          "product": "TEW-824DRU",
+          "ranges": [
+            {
+              "exact": "1.00b18"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-138407",
+      "ids": [
+        "CVE-2026-138407"
+      ],
+      "label": "Beetel",
+      "vendor": "",
+      "cvss": 10,
+      "title": "Beetel 인증 부적절",
+      "affected": [
+        {
+          "vendor": "Beetel",
+          "product": "777VR1 Broadband Router",
+          "ranges": [
+            {
+              "exact": "01.00.09"
+            },
+            {
+              "exact": "01.00.09_55"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-138391",
+      "ids": [
+        "CVE-2026-138391"
+      ],
+      "label": "D-Link DI-8100",
+      "vendor": "",
+      "cvss": 10,
+      "title": "D-Link DI-8100 메모리 경계 오류",
+      "affected": [
+        {
+          "vendor": "D-Link",
+          "product": "DI-8100",
+          "ranges": [
+            {
+              "exact": "16.07.26A1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-138445",
+      "ids": [
+        "CVE-2026-138445"
+      ],
+      "label": "Umami",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "Umami SQL 삽입",
+      "affected": [
+        {
+          "vendor": "umami-software",
+          "product": "umami",
+          "ranges": [
+            {
+              "ei": "3.5.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-137180",
+      "ids": [
+        "CVE-2026-137180"
+      ],
+      "label": "Breeze",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "Breeze OS 명령 삽입",
+      "affected": [
+        {
+          "vendor": "LanternOps",
+          "product": "breeze",
+          "ranges": [
+            {
+              "ee": "0.115.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-80304",
+      "ids": [
+        "CVE-2026-80304"
+      ],
+      "label": "CVE-2026-80304",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-80304 취약점",
+      "affected": [
+        {
+          "vendor": "Sungrow",
+          "product": "EYE-SV600 (EyeM4 logger)",
+          "ranges": [
+            {
+              "ei": "002.00.P029B001"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-80278",
+      "ids": [
+        "CVE-2026-80278"
+      ],
+      "label": "CVE-2026-80278",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-80278 권한 우회(IDOR)",
+      "affected": [
+        {
+          "vendor": "Elecq",
+          "product": "Elecq Cloud Platform (API)",
+          "ranges": [],
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-80279",
+      "ids": [
+        "CVE-2026-80279"
+      ],
+      "label": "CVE-2026-80279",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-80279 권한 우회(IDOR)",
+      "affected": [
+        {
+          "vendor": "Elecq",
+          "product": "Elecq Cloud Platform (API)",
+          "ranges": [],
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-138670",
+      "ids": [
+        "CVE-2026-138670"
+      ],
+      "label": "TOTOLINK X6000R",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "TOTOLINK X6000R 인증 부적절",
+      "affected": [
+        {
+          "vendor": "TOTOLINK",
+          "product": "X6000R",
+          "ranges": [
+            {
+              "exact": "9.4.0cu.1458_B20250708"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-137189",
+      "ids": [
+        "CVE-2026-137189"
+      ],
+      "label": "Jupyter MCP Server",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "Jupyter MCP Server 출처 검증 오류",
+      "affected": [
+        {
+          "vendor": "datalayer",
+          "product": "jupyter-mcp-server",
+          "ranges": [
+            {
+              "ee": "2.1.3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-127071",
+      "ids": [
+        "CVE-2026-127071"
+      ],
+      "label": "CVE-2026-127071",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "CVE-2026-127071 해제 후 사용(UAF)",
+      "affected": [
+        {
+          "vendor": "CODESYS",
+          "product": "Control RTE (SL)",
+          "ranges": [
+            {
+              "si": "3.5.22.0",
+              "ee": "3.5.22.50"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Control RTE (for Beckhoff CX) SL",
+          "ranges": [
+            {
+              "si": "3.5.22.0",
+              "ee": "3.5.22.50"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Control Win (SL)",
+          "ranges": [
+            {
+              "si": "3.5.22.0",
+              "ee": "3.5.22.50"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "HMI (SL)",
+          "ranges": [
+            {
+              "si": "3.5.22.0",
+              "ee": "3.5.22.50"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Runtime Toolkit",
+          "ranges": [
+            {
+              "si": "3.5.22.0",
+              "ee": "3.5.22.50"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Control for BeagleBone SL",
+          "ranges": [
+            {
+              "si": "4.21.0.0",
+              "ee": "4.24.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Control for emPC-A/iMX6 SL",
+          "ranges": [
+            {
+              "si": "4.21.0.0",
+              "ee": "4.24.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Control for IOT2000 SL",
+          "ranges": [
+            {
+              "si": "4.21.0.0",
+              "ee": "4.24.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Control for Linux ARM SL",
+          "ranges": [
+            {
+              "si": "4.21.0.0",
+              "ee": "4.24.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Control for Linux SL",
+          "ranges": [
+            {
+              "si": "4.21.0.0",
+              "ee": "4.24.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Control for PFC100 SL",
+          "ranges": [
+            {
+              "si": "4.21.0.0",
+              "ee": "4.24.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Control for PFC200 SL",
+          "ranges": [
+            {
+              "si": "4.21.0.0",
+              "ee": "4.24.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Control for PLCnext SL",
+          "ranges": [
+            {
+              "si": "4.21.0.0",
+              "ee": "4.24.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Control for Raspberry Pi SL",
+          "ranges": [
+            {
+              "si": "4.21.0.0",
+              "ee": "4.24.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Control for WAGO Touch Panels 600 SL",
+          "ranges": [
+            {
+              "si": "4.21.0.0",
+              "ee": "4.24.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "CODESYS",
+          "product": "Virtual Control SL",
+          "ranges": [
+            {
+              "si": "4.21.0.0",
+              "ee": "4.24.0.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-119224",
+      "ids": [
+        "CVE-2026-119224"
+      ],
+      "label": "CVE-2026-119224",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "CVE-2026-119224 버퍼 오버플로",
+      "affected": [
+        {
+          "vendor": "Reprise Software, Inc.",
+          "product": "Reprise License Manager",
+          "ranges": [
+            {
+              "ee": "16.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-139872",
+      "ids": [
+        "CVE-2026-139872"
+      ],
+      "label": "Armatiek XSLWeb",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "Armatiek XSLWeb 경로 조작",
+      "affected": [
+        {
+          "vendor": "Armatiek",
+          "product": "XSLWeb",
+          "ranges": [
+            {
+              "ei": "4.2.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-137199",
+      "ids": [
+        "CVE-2026-137199"
+      ],
+      "label": "cross-spawn",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "cross-spawn OS 명령 삽입",
+      "affected": [
+        {
+          "vendor": "moxystudio",
+          "product": "node-cross-spawn",
+          "ranges": [
+            {
+              "ee": "6.0.7"
+            },
+            {
+              "si": "7.0.0",
+              "ee": "7.1.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-139877",
+      "ids": [
+        "CVE-2026-139877"
+      ],
+      "label": "mysql2",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "mysql2 SQL 삽입",
+      "affected": [
+        {
+          "vendor": "sidorares",
+          "product": "mysql2",
+          "ranges": [
+            {
+              "ee": "3.25.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-137179",
+      "ids": [
+        "CVE-2026-137179"
+      ],
+      "label": "arduino-esp32",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "arduino-esp32 인증 부적절",
+      "affected": [
+        {
+          "vendor": "espressif",
+          "product": "arduino-esp32",
+          "ranges": [
+            {
+              "ee": "3.3.12"
+            },
+            {
+              "si": "4.0.0-alpha1",
+              "ee": "4.0.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-116770",
+      "ids": [
+        "CVE-2026-116770"
+      ],
+      "label": "CVE-2026-116770",
+      "vendor": "",
+      "cvss": 9,
+      "title": "CVE-2026-116770 정보 노출",
+      "affected": [
+        {
+          "vendor": "Absolute Software",
+          "product": "Host Group Updater Tool",
+          "ranges": [
+            {
+              "exact": "1.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-137182",
+      "ids": [
+        "CVE-2026-137182"
+      ],
+      "label": "Tinyauth",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "Tinyauth 취약점",
+      "affected": [
+        {
+          "vendor": "tinyauthapp",
+          "product": "tinyauth",
+          "ranges": [
+            {
+              "si": "5.0.5",
+              "ee": "5.2.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2023-54425",
+      "ids": [
+        "CVE-2023-54425"
+      ],
+      "label": "CVE-2023-54425",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2023-54425 경로 조작",
+      "affected": [
+        {
+          "vendor": "Kedacom",
+          "product": "Phoenix Surveillance Platform",
+          "ranges": [
+            {
+              "ei": "1R2SP8Fix5L"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "advisories": [
+    {
+      "id": "a-362de71e",
+      "source": "KISA 보안공지",
+      "title": "SolarWinds 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=72333",
+      "date": "2026-11-30"
+    }
+  ],
+  "news": {
+    "domestic": [
+      {
+        "id": "n-87956615",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "인터넷우체국 해킹, 개인정보 유출 73만여 명으로 확대…8일간 공격 왜 몰랐나",
+        "url": "https://www.dailysecu.com/news/articleView.html?idxno=209858",
+        "source": "데일리시큐",
+        "published": "2026-11-30T14:39:54.000Z",
+        "snippet": "인터넷우체국 해킹 사고로 개인정보가 유출된 고객이 73만여 명에 달하는 것으로 확인됐다. 지난 28일 공개된 피해 규모보다 약 6.4배 늘어난 수치다. 국민 생활과 밀접한 국가 우편서비스에서 대규모 개인정보 유출 사고가 발생하면서 공공기관의 사이버보안 관리체계에 대한 점검이 필요해졌다. 과학기술정보통신부 우정사업본부는 30일 인터넷우체국 해킹 사고와 관련해 지난 11월 17일부터 24일까지…",
+        "outlets": [
+          "데일리시큐",
+          "MBC 뉴스",
+          "동아일보",
+          "디지털투데이",
+          "조선일보",
+          "YTN",
+          "국민일보",
+          "티제이비",
+          "연합뉴스TV",
+          "KBS 뉴스",
+          "신아일보",
+          "KBC광주방송",
+          "세이프타임즈",
+          "머니투데이",
+          "브릿지경제",
+          "한겨레",
+          "전자신문",
+          "노컷뉴스",
+          "국제신문",
+          "연합뉴스",
+          "뉴스웍스",
+          "경향신문",
+          "경기일보",
+          "경북도민일보"
+        ],
+        "related": [
+          {
+            "title": "인터넷 우체국 해킹 73만 명‥이틀 만에 6배로",
+            "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE1FU1lneHR0V0xlS0Q0aGFQSkpQUjg4QnlKU0tQbkxlY2JpQTFnSVFTREpGT0Y1LTlZSENVek1MbXZ0WGJqUEQwQmVkR1BOSHFNNVJVbW1yb184aDdyWUtYcDQycXhHblpRQVBqQzBRem1pRlFnRk5ZYzBB0gF6QVVfeXFMTlZtakVhaWpjU0ZtTjA0YTVXSUJaRmZHeUZIdWFrWjZBU3VDaXJwMzVVQnY0dXdPajhJTnpYWkR6bWI1aENpcGVJcl9qMk1CRVpvd2hydlJQamZnRmRKZjdEY2ZENDRmLWdNTmplbjQ2REFLa1VxUGJvV3c?oc=5",
+            "source": "MBC 뉴스"
+          },
+          {
+            "title": "우체국 해킹에 고객 73만명 개인정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBQN3hHbzR3NzVESDZWTkhsd1ZzTE9tYXVOU0M1Z21RWm1JaWFab1dXLVo4VGU1Tno4Y0M1MTYzcVFleHdKUzVoc0pTa1VheFVWZ2ZmSmtKdVctMzZ1N0ZaWUhjb2FSeFNQSW5OUkZJN05oSHZFSXfSAWZBVV95cUxQMk95TDlRZWFUNWNUYXNSMlpnc0U0NmpfUk1OaUVDVENmeWJqbGNFOGszMDA3LWZBZWNibEpXUHNiX2dGNTlJN2w2MWFyX29QMkZyaVRnZWlQOTVmTEdEYzR2czBYSmc?oc=5",
+            "source": "동아일보"
+          },
+          {
+            "title": "인터넷우체국 개인정보 유출 73만명…당초 집계 6배 넘어",
+            "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTFAzTldxVXpubUpoU3lmNFhwUXRtU3RmT1REZ0Z0NEMtUVp6NlJEQ2VUUlBHekxfT3E3UmdSMXY1T05tZXkxMlVPNW5BbUlCTEhpTDdyYTR2S3JZS1ctb1JETFd6cUtNajJNUmlVc2FXUTA0Zm8?oc=5",
+            "source": "디지털투데이"
+          },
+          {
+            "title": "인터넷우체국 해킹… 73만명 개인정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxNaUx1ZldLYjJURW5Wd281OUh0Snl2alphd1ByMjBqSGVtdG53ZEFfSmsxcnF6V3pyS1dMZHQyd3AxellsaEZuNjZpV3Nhd3BkdmUyUmN3ZnBqYk93TlFzMEJZQTh5amYzU2hzVE01aXdBeWpvbDVNdFhSWlJiSTg5aXZvNA?oc=5",
+            "source": "조선일보"
+          },
+          {
+            "title": "인터넷 우체국 해킹...73만 명 개인정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1CNTJiclg4TlhvMWNQRHBJU2xRa3ZPSEc4TXdkOVBfUFh3dGtJa1VjX0hfUjh5WkF6ay1kX0xsQmhHRTZ0WnlpYTFmQm5xY2c2dnRFX3Fwc21OMjdKM2syTHl2THpRS1hFMUtxYnRWYw?oc=5",
+            "source": "YTN"
+          }
+        ],
+        "cves": [],
+        "score": 22,
+        "title_ko": "인터넷우체국 해킹, 유출 73만여 명으로 확대",
+        "summary_ko": "인터넷우체국 해킹으로 개인정보가 유출된 고객이 73만여 명으로 확인됐다. 28일 공개된 피해 규모보다 약 6.4배 늘어난 수치로, 국가 우편서비스의 대규모 유출이라 공공기관 보안관리 점검이 필요해졌다.",
+        "check_ko": "외부 노출 웹서비스 접근 로그와 개인정보 조회 이력 확인"
+      },
+      {
+        "id": "n-2a261e5b",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "KT스카이라이프, 고객 개인정보 유출... 유출 규모 파악 중",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=147628",
+        "source": "보안뉴스",
+        "published": "2026-11-30T03:08:00.000Z",
+        "snippet": "KT스카이라이프에서 외부 해킹으로 인한 일부 고객 개인정보가 유출된 것으로 확인됐다. 회사 측은 현재 정확한 유출 규모 및 사고 경위에 대해서는 조사중이라는 입장이다. KT스카이라이프는 30일 공지사항을 통해 “11월 27일 업무시스템에 대한 외부 비인가 접근이 발생해 일부 고객의 개인정보가 유출된 사실을 확인했다”고 밝혔다. 공지사항에 따르면 유출된 개인정보 항목은 △고객관리번호 △성명(…",
+        "outlets": [
+          "보안뉴스",
+          "데일리시큐",
+          "매일일보"
+        ],
+        "related": [
+          {
+            "title": "KT스카이라이프 해킹…고객 휴대전화번호·관리번호 7만여 건 유출",
+            "url": "https://www.dailysecu.com/news/articleView.html?idxno=209852",
+            "source": "데일리시큐"
+          },
+          {
+            "title": "KT스카이라이프 업무시스템 해킹…고객정보 7만여건 유출",
+            "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFB6WEJ4N1N2TEprZlNDR0Y1Vm1tZE5kcjBOQUJUSVFIMjdvSllQQW45V01yOVNnQUM1R0lsTVNFa0d4SUE1Tk1yRHRrOU5CS1ZNLWlGdU90NWtpZGphQWdPWGhrZnM?oc=5",
+            "source": "매일일보"
+          }
+        ],
+        "cves": [],
+        "score": 14.1,
+        "title_ko": "KT스카이라이프 고객 개인정보 유출",
+        "summary_ko": "11월 27일 업무시스템에 외부 비인가 접근이 발생해 일부 고객 개인정보가 유출됐다. 휴대전화번호와 관리번호 7만여 건이 유출된 것으로 보도됐으며 규모는 조사 중이다.",
+        "check_ko": "업무시스템 비인가 접근 로그와 고객정보 조회 이력 확인"
+      },
+      {
+        "id": "n-3ffedb8b",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "거래소 공시시스템 해킹… 138명 개인정보 유출돼",
+        "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5aSGt3cWNtQmc4WmJ6LUlKbTF3SzUzWlJBZ0FGUHMzU01lVUVNYko0SWdNU3VwY0FGcjFVcmFKdkE0c2NWTTQ3SDRaOEpjQkVqZjRfSGtiV1XSAVRBVV95cUxPM2t5NVVPMGFJVEJieWNHcldNVXI5em9OTHFMR29vWktiQVE4Z3BOcHo5OE1mWUc0ZU0tWVFtZE5pOTgtZFE2cG5DQnRVYVhzUk43MDQ?oc=5",
+        "source": "세계일보",
+        "published": "2026-11-30T10:05:31.000Z",
+        "snippet": "",
+        "outlets": [
+          "보안뉴스",
+          "데일리시큐",
+          "세계일보",
+          "연합뉴스TV",
+          "디일렉",
+          "매일경제 마켓",
+          "부산일보",
+          "AI타임스",
+          "연합인포맥스"
+        ],
+        "related": [
+          {
+            "title": "한국거래소, 상장공시시스템 뚫려 138명 개인정보 유출",
+            "url": "https://www.boannews.com/news/articleView.html?idxno=147629",
+            "source": "보안뉴스"
+          },
+          {
+            "title": "한국거래소 해킹…상장공시시스템에 악성코드 삽입, 138명 개인정보 유출",
+            "url": "https://www.dailysecu.com/news/articleView.html?idxno=209837",
+            "source": "데일리시큐"
+          },
+          {
+            "title": "한국거래소 상장공시시스템 해킹…138명 개인정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9ubUVOSENlQ2YwUnY0VUNGMnVqbFdycUtQZVM3a3QxZjFPaEo4eElBQWFsQ1BHSkVwWk10Rkl0R2dOLW96dEVOR3ZiNFJtbDR2c1JENzhzNjZhX3FrVGZZZGtuZXEwWUk?oc=5",
+            "source": "연합뉴스TV"
+          },
+          {
+            "title": "한국거래소도 뚫렸다...악성코드 감염돼 138명 정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFA4Uk5KRFU1TkRkZ19fMVh0aFI1dmVyMXB5QkNrR200YTVzbFA3X1FaZjJ3Z0VYVU9uUmM1di1KS3ZiNTd5WHdvbFQxdEF5QzNxdEhJRjVUUUdyUWxxV3drLUQwM0Nudw?oc=5",
+            "source": "디일렉"
+          },
+          {
+            "title": "거래소 상장공시시스템 해킹…138명 개인정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE52OFhxcXZ3M3g5YWwtbkZpV1pqME9ZQ3c3RTJZWEJHUnZIMHh2LVZlSGZ6cjJSWlBia3R4QnBMWkJLcGU3R2RNSC04YjFWWmNyYXc?oc=5",
+            "source": "매일경제 마켓"
+          }
+        ],
+        "cves": [],
+        "score": 14.1,
+        "title_ko": "한국거래소 상장공시시스템 해킹, 138명 정보 유출",
+        "summary_ko": "상장공시시스템에 악성코드가 삽입되어 138명의 개인정보가 유출됐다. 자본시장 핵심 시스템이 직접 공격받은 사례다.",
+        "check_ko": "공개 시스템 악성코드 탐지 결과와 파일 무결성 확인"
+      },
+      {
+        "id": "n-aa3143dc",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "한국거래소 이어 금융투자협회도 해킹 공격…금감원 신고, 피해 여부 조사",
+        "url": "https://www.dailysecu.com/news/articleView.html?idxno=209841",
+        "source": "데일리시큐",
+        "published": "2026-11-30T04:46:55.000Z",
+        "snippet": "한국거래소에 이어 금융투자협회도 외부 해킹 공격의 표적이 됐다. 국내 자본시장의 주요 기관을 대상으로 비슷한 시기에 사이버공격이 발생하면서 금융권 전반의 정보보호체계에 대한 점검 필요성이 커지고 있다. 금융투자협회는 지난 27일부터 주말 사이 외부 해킹 공격 시도를 확인하고 금융감독원에 신고했다. 협회는 시스템 전반에 대한 보안점검을 진행하고 있으며 실제 시스템 침해와 개인정보 유출 여부는…",
+        "outlets": [
+          "데일리시큐",
+          "대한경제",
+          "KBS 뉴스",
+          "대전일보",
+          "세이프타임즈"
+        ],
+        "related": [
+          {
+            "title": "금융투자협회도 해킹 공격 받아…16명 개인정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE4tTXBYWUh6R0FzZEc0NHdSbUdUVUFyOW1Wc1NsNW1ObG9ic3QyNmlQZUZVNS1IT1BQOHpWZWo2QUVWcHRjZUVHLUUtZG85Z0w5V2RIMHB3b1UtWlJGT3NWOUJ0amZWY2RmS3hQeWtCcU5WZ0k?oc=5",
+            "source": "대한경제"
+          },
+          {
+            "title": "한국거래소 이어 금융투자협회도 해킹…회원사 16명 개인정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE93ZnB4OFNYOFNseU5NRFR3SnQzbk1vaUt5bFRrdGtWMEVtWTFUNVBNY2syY1FYaWpiLVZGYTRVYkg3REtXNFNDMk9rMkVDdml2dFRSR0ZSUVNMZ3M?oc=5",
+            "source": "KBS 뉴스"
+          },
+          {
+            "title": "거래소 이어 금융투자협회도 해킹… 16명 개인정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE1kVkdXVExYamU5d3FmZ0s5dFNfWjZkNExrSzl6Wk5RODc0aS11OGwzci01c2VuazFFdHBNVjB0eHAxZ3dxYk9zUWVpMGlkS2IzRy1MblF4cG56UGpuQzd6RnRGOVRyVHAwSkdZR3lCOUdKM1XSAXNBVV95cUxNZFZHV1RMWGplOXdxZmdLOXRTX1o2ZDRMa0s5elpOUTg3NGktdThsM3ItNXNlbmsxRXRwTVYwdHhwMWd3cWJPc1FlaTBpZEtiM0ctTG5ReHBuelBqbkM3ekZ0RjlUclRwMEpHWUd5QjlHSjNV?oc=5",
+            "source": "대전일보"
+          },
+          {
+            "title": "금융투자협회 AI 해킹공격으로 16명 '정보유출'",
+            "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTFBEVmkwWUx2c3c3TkJlUng4cWRzMDdabFBOa3plWTlOdmw3b05Xb1VYbVRKdldWcWJQZFRIQmRBMEsxVU9IRGpjZzllR1JjS21JeXBSZEJ0WFVUajZlOFNTVi16TzFaNmpQcDJFaFg2d9IBc0FVX3lxTFBYTTdoRWk2VElpOU9fQ3k4X0pQcndEYnhwR0xZY0tLNHpkWWJnaG1ZQkRFZ1k1RS13ay03VG1qdDZVcTdJZ2EtVWRaMzVlZmloenhYaElPcmtoMXYzMWtxVThuakMxZGZET1U0Y2taWXJ0WEE?oc=5",
+            "source": "세이프타임즈"
+          }
+        ],
+        "cves": [],
+        "score": 16.4,
+        "title_ko": "금융투자협회 해킹 공격, 금감원 신고",
+        "summary_ko": "금융투자협회가 27일부터 주말 사이 외부 해킹 공격 시도를 확인하고 금감원에 신고했다. 회원사 담당자 16명의 개인정보가 유출된 것으로 전해졌다.",
+        "check_ko": "외부 연계 계정과 원격 접속 로그 확인"
+      },
+      {
+        "id": "n-c0d2bf82",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "미 공군 클라우드 시스템 해킹당했다…군사 기밀 유출됐나?",
+        "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE1tOG83RXJ6SVk1dDgyTW9CQloyMzZqMHFGb2hibHdpTjdWNkdQQ2Z6TUY3MnNIWkp0YzA5dlFyU1dfQmxNclNNTFlyZEdWTGdUTnM4b045Qk5WcVpzdFJJc1dWUUk?oc=5",
+        "source": "라디오코리아",
+        "published": "2026-11-30T16:01:35.000Z",
+        "snippet": "",
+        "outlets": [
+          "라디오코리아"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 10,
+        "title_ko": "미 공군 클라우드 원 해킹 보도, 기밀 유출 여부 불명",
+        "summary_ko": "미 공군 클라우드 플랫폼 Cloud One이 해킹당했다는 보도가 잇따랐다. 공군은 운영 상황을 밝히지 않고 있으며 미확인 취약점 악용 정황이 전해졌다.",
+        "check_ko": "클라우드 계정 권한과 관리 콘솔 접근 로그 확인"
+      }
+    ],
+    "international": [
+      {
+        "id": "n-e2902b8f",
+        "region": "international",
+        "lang": "en",
+        "title": "Hackers exploit critical WordPress WP Rocket flaw to breach sites",
+        "url": "https://www.bleepingcomputer.com/news/security/hackers-exploit-critical-wordpress-wp-rocket-flaw-to-breach-sites/",
+        "source": "BleepingComputer",
+        "published": "2026-11-30T16:20:14.000Z",
+        "snippet": "Hackers are actively exploiting a critical flaw, tracked as CVE-2026-125812, in the WP Rocket caching plugin that allows executing arbitrary PHP code on WordPress sites. [...]",
+        "outlets": [
+          "BleepingComputer"
+        ],
+        "related": [],
+        "cves": [
+          "CVE-2026-125812"
+        ],
+        "score": 11,
+        "title_ko": "WP Rocket 치명적 취약점 악용해 사이트 침해",
+        "summary_ko": "WP Rocket 캐싱 플러그인의 CVE-2026-125812 취약점이 실제 공격에 악용되고 있다. 공격자가 WordPress 사이트에서 임의 PHP 코드를 실행할 수 있다.",
+        "check_ko": "WP Rocket 사용·외부 노출 여부 확인, 벤더 패치 공지 확인"
+      },
+      {
+        "id": "n-5ba00c2a",
+        "region": "international",
+        "lang": "en",
+        "title": "‘4HTTP2SHELL’ Cacti Vulnerability Exploited in Attacks",
+        "url": "https://www.securityweek.com/4http2shell-cacti-vulnerability-exploited-in-attacks/",
+        "source": "SecurityWeek",
+        "published": "2026-11-30T18:38:45.000Z",
+        "snippet": "The SQL injection bug could allow unauthenticated users to execute commands on the Cacti server. The post ‘4HTTP2SHELL’ Cacti Vulnerability Exploited in Attacks appeared first on SecurityWeek .",
+        "outlets": [
+          "SecurityWeek"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 10,
+        "title_ko": "Cacti 취약점 '4HTTP2SHELL' 공격에 악용",
+        "summary_ko": "Cacti 서버의 SQL 인젝션 취약점으로 인증되지 않은 사용자가 명령을 실행할 수 있다. 실제 공격에 악용되고 있다.",
+        "check_ko": "Cacti 서버 버전과 외부 노출 여부 확인"
+      },
+      {
+        "id": "n-3586cd10",
+        "region": "international",
+        "lang": "en",
+        "title": "SAT Administrator College Board Breached in AI-Assisted Attack",
+        "url": "https://www.securityweek.com/sat-administrator-college-board-breached-in-ai-assisted-attack/",
+        "source": "SecurityWeek",
+        "published": "2026-11-30T18:27:07.000Z",
+        "snippet": "The attackers accessed systems used for account creation and financial aid application submissions and initiated password resets in some cases. The post SAT Administrator College Board Breached in AI-Assisted Attack app…",
+        "outlets": [
+          "SecurityWeek",
+          "The Record"
+        ],
+        "related": [
+          {
+            "title": "College Board says ‘sophisticated AI tools’ used to breach user accounts",
+            "url": "https://therecord.media/cyberattack-college-board-ai",
+            "source": "The Record"
+          }
+        ],
+        "cves": [],
+        "score": 10.7,
+        "title_ko": "SAT 주관사 칼리지보드, AI 활용 공격으로 침해",
+        "summary_ko": "AI 도구를 활용한 공격으로 계정 생성과 재정지원 신청 시스템이 침해됐고, 일부에서는 비밀번호 재설정도 이뤄졌다.",
+        "check_ko": "계정 비밀번호 재설정 이력과 비정상 로그인 확인"
+      },
+      {
+        "id": "n-d786a04e",
+        "region": "international",
+        "lang": "en",
+        "title": "easyDNS Breach Exposes Customer AWS Keys and Mail Password Hashes, with Key Misuse Reported",
+        "url": "https://thehackernews.com/2026/11/easydns-breach-exposes-customer-aws.html",
+        "source": "The Hacker News",
+        "published": "2026-11-30T16:02:56.000Z",
+        "snippet": "A breach at easyDNS has exposed the AWS keys customers stored with the Canadian domain registrar and DNS provider, along with customer contact data and password hashes from its easyMail service. The company said it foun…",
+        "outlets": [
+          "The Hacker News",
+          "BleepingComputer"
+        ],
+        "related": [
+          {
+            "title": "easyDNS data breach exposes customer personal info, AWS keys",
+            "url": "https://www.bleepingcomputer.com/news/security/easydns-data-breach-exposes-customer-personal-info-aws-keys/",
+            "source": "BleepingComputer"
+          }
+        ],
+        "cves": [],
+        "score": 8.7,
+        "title_ko": "easyDNS 침해로 고객 AWS 키·메일 해시 노출",
+        "summary_ko": "도메인 등록·DNS 업체 easyDNS 침해로 고객이 저장한 AWS 키와 메일 서비스 비밀번호 해시가 노출됐다. 노출된 키가 악용된 정황도 보고됐다.",
+        "check_ko": "easyDNS 이용 여부와 저장된 AWS 키 교체 여부 확인"
+      }
+    ],
+    "merged": false,
+    "order": [
+      "n-87956615",
+      "n-e2902b8f",
+      "n-5ba00c2a",
+      "n-2a261e5b",
+      "n-3ffedb8b",
+      "n-aa3143dc",
+      "n-3586cd10",
+      "n-d786a04e",
+      "n-c0d2bf82"
+    ]
+  },
+  "sources": [
+    {
+      "id": "kev",
+      "name": "CISA KEV",
+      "ok": true,
+      "count": 2,
+      "ms": 268
+    },
+    {
+      "id": "bleepingcomputer",
+      "name": "BleepingComputer",
+      "ok": true,
+      "count": 15,
+      "ms": 464
+    },
+    {
+      "id": "zdnetkr",
+      "name": "지디넷코리아",
+      "ok": true,
+      "count": 30,
+      "ms": 521
+    },
+    {
+      "id": "securityweek",
+      "name": "SecurityWeek",
+      "ok": true,
+      "count": 10,
+      "ms": 542
+    },
+    {
+      "id": "thehackernews",
+      "name": "The Hacker News",
+      "ok": true,
+      "count": 50,
+      "ms": 626
+    },
+    {
+      "id": "therecord",
+      "name": "The Record",
+      "ok": true,
+      "count": 5,
+      "ms": 659
+    },
+    {
+      "id": "krebs",
+      "name": "Krebs on Security",
+      "ok": true,
+      "count": 10,
+      "ms": 729
+    },
+    {
+      "id": "gnews-kr",
+      "name": "Google 뉴스",
+      "ok": true,
+      "count": 98,
+      "ms": 840
+    },
+    {
+      "id": "darkreading",
+      "name": "Dark Reading",
+      "ok": true,
+      "count": 50,
+      "ms": 1152
+    },
+    {
+      "id": "dailysecu",
+      "name": "데일리시큐",
+      "ok": true,
+      "count": 50,
+      "ms": 1295
+    },
+    {
+      "id": "boannews",
+      "name": "보안뉴스",
+      "ok": true,
+      "count": 50,
+      "ms": 1310
+    },
+    {
+      "id": "datanet",
+      "name": "데이터넷",
+      "ok": true,
+      "count": 50,
+      "ms": 1345
+    },
+    {
+      "id": "kisa-notice",
+      "name": "KISA 보안공지",
+      "ok": true,
+      "count": 10,
+      "ms": 1633
+    },
+    {
+      "id": "kisa-alert",
+      "name": "KISA 경보단계",
+      "ok": true,
+      "count": 10,
+      "ms": 1752
+    },
+    {
+      "id": "kisa-vuln",
+      "name": "KISA 취약점 정보",
+      "ok": true,
+      "count": 10,
+      "ms": 1772
+    },
+    {
+      "id": "nvd-kev",
+      "name": "NVD (KEV 상세)",
+      "ok": true,
+      "count": 0,
+      "ms": 3380
+    },
+    {
+      "id": "nvd",
+      "name": "NVD (신규 CVE)",
+      "ok": true,
+      "count": 1650,
+      "ms": 3231
+    },
+    {
+      "id": "epss",
+      "name": "FIRST EPSS",
+      "ok": true,
+      "count": 26,
+      "ms": 169
+    }
+  ],
+  "summarizer": {
+    "engine": "claude-haiku-5-5",
+    "ok": true,
+    "ms": 26085,
+    "applied": {
+      "news": 9,
+      "vulns": 5,
+      "overview": true,
+      "actions": 3
+    },
+    "rejected": [
+      "news:n-8a1c0e21",
+      "news:n-0c000001",
+      "news:n-8d2e7f40"
+    ],
+    "input_tokens": 12617,
+    "output_tokens": 5888
+  },
+  "stats": {
+    "news": {
+      "items": 418,
+      "fresh": 175,
+      "clusters": 96,
+      "eligible": 60
+    },
+    "nvd_published": 1650,
+    "kev_catalog": "2026.11.30",
+    "kev_recent": 2
+  }
+}

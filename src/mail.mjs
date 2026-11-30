@@ -695,7 +695,10 @@ async function sendViaSmtp(s, msg, { transportOverride }) {
   const envelope = s.to.length > 1 ? { to: s.from, bcc: s.to } : { to: s.to[0] };
   let info;
   try {
-    info = await transport.sendMail({ from: s.from, ...envelope, ...msg });
+    // 본문은 base64 로: nodemailer 는 태그·스타일(영문)이 많은 HTML 을 quoted-printable 로 보내는데, 그 76자 줄바꿈(=)이
+    // 링크 주소 한가운데(도메인)에 걸린 링크만 Outlook 웹에서 링크가 풀리고 주소가 글자로 보였다(2026-11-30, 5개 중 도메인에서
+    // 끊긴 3개만 — 받는 쪽 링크 검사가 끊긴 주소를 못 이은 것으로 봄). base64 는 받는 쪽이 통째로 풀어 읽어 주소가 끊기지 않는다.
+    info = await transport.sendMail({ from: s.from, ...envelope, ...msg, textEncoding: 'base64' });
   } catch (err) {
     throw new Error(explainMailError(err, s));
   }

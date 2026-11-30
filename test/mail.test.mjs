@@ -80,6 +80,15 @@ test('발송: 로그인·받는 사람·제목, 같은 날은 한 번만, 기록
   assert.match(mails[0].data, /^Subject: =\?UTF-8\?/m, '한글 제목은 인코딩');
   assert.match(mails[0].data, /text\/html/);
   assert.match(mails[0].data, /text\/plain/);
+  // 본문은 base64: quoted-printable 의 76자 줄바꿈이 링크 주소(도메인) 한가운데 걸리면 Outlook 웹에서 링크가 풀렸다(2026-11-30)
+  const part = /Content-Type: text\/html[^\n]*\nContent-Transfer-Encoding: (\S+)\n\n([\s\S]*?)\n--/.exec(mails[0].data);
+  assert.equal(part?.[1], 'base64', 'HTML 은 base64');
+  assert.match(mails[0].data, /Content-Type: text\/plain[^\n]*\nContent-Transfer-Encoding: base64\n/, '글자 본문도 base64');
+  const html = Buffer.from(part[2].replace(/\s+/g, ''), 'base64').toString('utf8');
+  for (const id of ['news-domestic', 'news-international', 'kisa', 'exploited', 'critical']) {
+    assert.ok(html.includes(`href="https://u.github.io/sec-brief/b/2026-10-23.html#${id}"`), `${id} 링크가 그대로`);
+  }
+  assert.ok(!/quoted-printable/i.test(mails[0].data));
   const state = readFileSync(join(dir, 'mail-state.json'), 'utf8');
   assert.match(state, /"last_sent": "2026-10-23"/);
   assert.ok(!state.includes('@'), '공개 저장소에 남는 기록에 주소를 쓰지 않는다');

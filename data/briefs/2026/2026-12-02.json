@@ -1,0 +1,1674 @@
+{
+  "version": 2,
+  "date": "2026-12-02",
+  "generated_at": "2026-12-02T07:00:57+09:00",
+  "window": {
+    "hours": 30,
+    "from": "2026-11-30T16:00:57.826Z",
+    "to": "2026-12-01T22:00:57.826Z",
+    "since_brief": "2026-12-01",
+    "since_at": "2026-11-30T22:00:52.267Z"
+  },
+  "engine": "claude-haiku-5-5",
+  "overview": "CISA KEV에 등재된 Rejetto HFS 악용과 WP Rocket 원격 코드 실행 취약점 악용이 확인되어 노출 서버와 플러그인을 가장 먼저 점검해야 합니다. 국내 금융권과 공공기관의 개인정보 유출이 잇따라 2차 피싱 대응도 필요합니다. HPE COP 하드코딩 자격증명 취약점도 함께 확인해야 합니다.",
+  "actions": [
+    {
+      "title": "KEV 등재 취약점 점검",
+      "detail": "HFS·WP Rocket 외부 노출 서버와 플러그인 버전 확인"
+    },
+    {
+      "title": "HPE COP SSH 접근 점검",
+      "detail": "관리 장비 외부 노출 여부와 SSH 로그 검토"
+    },
+    {
+      "title": "개인정보 유출 2차 피해 대응",
+      "detail": "사칭 문자 안내와 고객 문의 대응 절차 점검"
+    }
+  ],
+  "cvss_min": 9,
+  "critical_total": 69,
+  "failed": {
+    "kev": false,
+    "nvd": false,
+    "kisa": false,
+    "news": false
+  },
+  "exploited": [],
+  "exploited_more": [],
+  "critical": [
+    {
+      "id": "CVE-2026-140097",
+      "ids": [
+        "CVE-2026-140097"
+      ],
+      "section": "critical",
+      "label": "Vite",
+      "vendor": "",
+      "cna": "security-advisories@github.com",
+      "status": "Received",
+      "published": "2026-11-30T23:17:24.230",
+      "description": "Vite is a frontend tooling framework for JavaScript. From 4.0.0 until 6.4.6, 7.3.8, 8.1.7, 8.2.5, and 8.3.7 in Vite, and prior to 1.5.1 in vite-plus, a network-exposed development server embeds request-derived module identifiers from the __vite-browser-external:<suffix> and __vite-optional-peer-dep:<suffix> virtual modules into trusted generated JavaScript without escaping. A remote unauthenticated attacker can inject an import that adds an outside file to the server.fs module allow list and can reach server-side evaluation through new Worker or import.meta.glob processing, allowing disclosure of local files and arbitrary code execution in the development-server process. This issue is fixed in Vite 6.4.6, 7.3.8, 8.1.7, 8.2.5, and 8.3.7, and in vite-plus 1.5.1.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-140097",
+          "text": "Vite is a frontend tooling framework for JavaScript. From 4.0.0 until 6.4.6, 7.3.8, 8.1.7, 8.2.5, and 8.3.7 in Vite, and prior to 1.5.1 in vite-plus, a network-exposed development server embeds request-derived module identifiers from the __vite-browser-external:<suffix> and __vite-optional-peer-dep…"
+        }
+      ],
+      "cwes": [
+        "CWE-116"
+      ],
+      "cvss": {
+        "score": 9.1,
+        "version": "4.0",
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+      },
+      "ssvc": {
+        "exploitation": "poc",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.01834,
+      "links": [
+        "https://github.com/vitejs/vite/blob/v6.4.6/packages/vite/CHANGELOG.md",
+        "https://github.com/vitejs/vite/blob/v7.3.8/packages/vite/CHANGELOG.md",
+        "https://github.com/vitejs/vite/blob/v8.1.7/packages/vite/CHANGELOG.md"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-140097",
+      "affected": [
+        {
+          "vendor": "vitejs",
+          "product": "vite",
+          "ranges": [
+            {
+              "si": "4.0.0",
+              "ee": "6.4.6"
+            },
+            {
+              "si": "7.0.0",
+              "ee": "7.3.8"
+            },
+            {
+              "si": "8.0.0",
+              "ee": "8.1.7"
+            },
+            {
+              "si": "8.2.0",
+              "ee": "8.2.5"
+            },
+            {
+              "si": "8.3.0",
+              "ee": "8.3.7"
+            }
+          ]
+        },
+        {
+          "vendor": "vitejs",
+          "product": "vite-plus",
+          "ranges": [
+            {
+              "ee": "1.5.1"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "",
+        "kisa": "Vite 제품 보안 업데이트 권고",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 13.69,
+      "ko": {
+        "title": "Vite 개발서버 요청 기반 모듈 식별자 처리 취약점",
+        "target": "Vite 4.0.0 이상 일부 버전, vite-plus 1.5.1 미만(벤더 공지 확인 필요)",
+        "impact": "네트워크에 노출된 개발서버 대상 공격 가능, PoC 존재, 기밀성·무결성 영향",
+        "action": "개발서버 외부 노출 차단, 벤더 보안 업데이트 버전 적용"
+      }
+    },
+    {
+      "id": "CVE-2026-58831",
+      "ids": [
+        "CVE-2026-58831",
+        "CVE-2026-58888",
+        "CVE-2026-58896",
+        "CVE-2026-58897",
+        "CVE-2026-58982",
+        "CVE-2026-58983"
+      ],
+      "section": "critical",
+      "label": "Android",
+      "vendor": "Android",
+      "cna": "security@android.com",
+      "status": "Awaiting Analysis",
+      "published": "2026-12-01T20:19:06.917",
+      "description": "In multiple locations, there is a possible use-after-free due to a logic error in the code. This could lead to remote escalation of privilege with no additional execution privileges needed. User interaction is not needed for exploitation.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-58831",
+          "text": "In multiple locations, there is a possible use-after-free due to a logic error in the code. This could lead to remote escalation of privilege with no additional execution privileges needed. User interaction is not needed for exploitation."
+        },
+        {
+          "id": "CVE-2026-58888",
+          "text": "In wpa_bss_update of bss.c, there is a possible use-after-free due to a logic error in the code. This could lead to remote escalation of privilege with no additional execution privileges needed. User interaction is not needed for exploitation."
+        },
+        {
+          "id": "CVE-2026-58896",
+          "text": "In multiprecision_fast_mod_P256 of p_256_multprecision.cc, there is a possible permission bypass due to a logic error in the code. This could lead to remote escalation of privilege with no additional execution privileges needed. User interaction is not needed for exploitation."
+        },
+        {
+          "id": "CVE-2026-58897",
+          "text": "In multiple locations, there is a possible permission bypass due to a logic error in the code. This could lead to remote escalation of privilege with no additional execution privileges needed. User interaction is not needed for exploitation."
+        },
+        {
+          "id": "CVE-2026-58982",
+          "text": "In isEapOnlySafeMethod of EapSessionConfig.java, there is a possible permission bypass due to a logic error in the code. This could lead to remote escalation of privilege with no additional execution privileges needed. User interaction is not needed for exploitation."
+        }
+      ],
+      "cwes": [
+        "CWE-693",
+        "CWE-416"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "none",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": null,
+      "links": [
+        "https://source.android.com/docs/security/bulletin/android-17-qpr2"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-58831",
+      "affected": [
+        {
+          "vendor": "Google",
+          "product": "Android",
+          "ranges": [
+            {
+              "exact": "17-qpr2"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "Android",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 13.4,
+      "ko": {
+        "title": "Android 다수 모듈 use-after-free 원격 권한 상승 취약점",
+        "target": "Android(세부 버전은 벤더 공지 확인 필요), CVE 6건 포함",
+        "impact": "사용자 상호작용 없이 원격 권한 상승 가능, 악용 정보 없음, CVSS 9.8",
+        "action": "월간 보안 패치 적용과 모바일 기기 업데이트 상태 확인"
+      }
+    },
+    {
+      "id": "CVE-2026-137285",
+      "ids": [
+        "CVE-2026-137285",
+        "CVE-2026-137286",
+        "CVE-2026-137287",
+        "CVE-2026-137288",
+        "CVE-2026-137289",
+        "CVE-2026-137290",
+        "CVE-2026-137291",
+        "CVE-2026-137292",
+        "CVE-2026-137293",
+        "CVE-2026-137294",
+        "CVE-2026-137295",
+        "CVE-2026-137296"
+      ],
+      "section": "critical",
+      "label": "HPE Networking Central On-Premises (COP)",
+      "vendor": "HPE",
+      "cna": "security-alert@hpe.com",
+      "status": "Received",
+      "published": "2026-12-01T20:18:50.147",
+      "description": "Hard-coded credentials in HPE Networking Central On-Premises (COP) could allow an unauthenticated attacker with network access to log in to the appliance over SSH. Successful exploitation could allow an attacker to gain full administrative control of the affected appliance.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-137285",
+          "text": "Hard-coded credentials in HPE Networking Central On-Premises (COP) could allow an unauthenticated attacker with network access to log in to the appliance over SSH. Successful exploitation could allow an attacker to gain full administrative control of the affected appliance."
+        },
+        {
+          "id": "CVE-2026-137286",
+          "text": "A vulnerability exists due to the use of hard-coded credentials in HPE Networking Central On-Premises (COP). Successful exploitation could allow an unauthenticated remote attacker to obtain and/or modify sensitive information from the affected system."
+        },
+        {
+          "id": "CVE-2026-137287",
+          "text": "A privilege escalation vulnerability exists in the API layer of HPE Networking Central On-Premises (COP). Successful exploitation could allow a low-privileged authenticated remote attacker to gain administrative access to the affected system."
+        },
+        {
+          "id": "CVE-2026-137288",
+          "text": "Command injection vulnerabilities exist in the affected components of HPE Networking Central On-Premises (COP). Successful exploitation could allow a low-privilege authenticated attacker with network access to gain unauthorized access to an internal service, allowing them to view and modify the inf…"
+        },
+        {
+          "id": "CVE-2026-137289",
+          "text": "Insecure deserialization vulnerabilities in an API endpoint of HPE Networking Central On-Premises (COP) allow an unauthenticated attacker to circumvent existing authentication controls. Successful exploitation of these vulnerabilities could allow an attacker to gain unauthorized access to sensitive…"
+        }
+      ],
+      "cwes": [],
+      "cvss": {
+        "score": 10,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+      },
+      "ssvc": null,
+      "epss": null,
+      "links": [
+        "https://support.hpe.com/hpesc/public/docDisplay?docId=hpesbnw05189en_us&docLocale=en_US"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-137285",
+      "affected": [
+        {
+          "vendor": "Hewlett Packard Enterprise (HPE)",
+          "product": "Central On-Premises (COP)",
+          "ranges": [
+            {
+              "si": "2.5.8.0",
+              "ei": "2.5.8.12"
+            }
+          ],
+          "all": true
+        }
+      ],
+      "flags": {
+        "watch": "HPE",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 13.1,
+      "ko": {
+        "title": "HPE COP 하드코딩 자격증명 및 권한 상승 취약점",
+        "target": "HPE Networking Central On-Premises(COP), 세부 버전 확인 필요, CVE 12건",
+        "impact": "미인증 공격자가 SSH로 관리자 접속 가능, CVSS 10, 전체 장비 장악 우려",
+        "action": "관리 인터페이스 외부 차단과 벤더 패치 적용 확인"
+      }
+    }
+  ],
+  "critical_more": [
+    {
+      "id": "CVE-2026-140263",
+      "ids": [
+        "CVE-2026-140263"
+      ],
+      "label": "CVE-2026-140263",
+      "vendor": "",
+      "cvss": 10,
+      "title": "CVE-2026-140263 인증 부적절",
+      "affected": [
+        {
+          "vendor": "TOTOLINK",
+          "product": "X6000R",
+          "ranges": [
+            {
+              "exact": "9.4.0cu.1640_B20260528"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-140365",
+      "ids": [
+        "CVE-2026-140365",
+        "CVE-2026-140422"
+      ],
+      "label": "ARTEX",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "ARTEX 인증 시도 제한 없음 등 2건",
+      "affected": [
+        {
+          "vendor": "BaaRai",
+          "product": "ARTEX",
+          "ranges": [
+            {
+              "si": "0.4.0",
+              "ee": "0.5.1"
+            },
+            {
+              "si": "0.4.0",
+              "ee": "0.5.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-140016",
+      "ids": [
+        "CVE-2026-140016"
+      ],
+      "label": "websocket-driver",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "websocket-driver 취약점",
+      "affected": [
+        {
+          "vendor": "faye",
+          "product": "websocket-driver-ruby",
+          "ranges": [
+            {
+              "ee": "0.9.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-140348",
+      "ids": [
+        "CVE-2026-140348"
+      ],
+      "label": "PraisonAI",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "PraisonAI 중요 기능 인증 누락",
+      "affected": [
+        {
+          "vendor": "MervinPraison",
+          "product": "PraisonAI",
+          "ranges": [
+            {
+              "ee": "0.3.155"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-140040",
+      "ids": [
+        "CVE-2026-140040",
+        "CVE-2026-140042"
+      ],
+      "label": "WAVLINK WL-WN530BE1-A M30BE1_V251117",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "WAVLINK WL-WN530BE1-A M30BE1_V251117 명령 삽입 등 2건",
+      "affected": [
+        {
+          "vendor": "WAVLINK",
+          "product": "WL-WN530BE1-A",
+          "ranges": [
+            {
+              "exact": "M30BE1_V251117"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-108044",
+      "ids": [
+        "CVE-2026-108044",
+        "CVE-2026-108043"
+      ],
+      "label": "CVE-2026-108044",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-108044 중요 기능 인증 누락 등 2건",
+      "affected": [
+        {
+          "vendor": "Weidmueller",
+          "product": "u-link VPN-Client",
+          "ranges": [
+            {
+              "si": "3.0.0",
+              "ee": "3.0.31"
+            },
+            {
+              "si": "2.0.0",
+              "ee": "3.0.31"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-115422",
+      "ids": [
+        "CVE-2026-115422"
+      ],
+      "label": "Red Hat 389 Directory Server",
+      "vendor": "Red Hat",
+      "cvss": 9.8,
+      "title": "Red Hat 389 Directory Server 권한 검사 오류",
+      "affected": [
+        {
+          "vendor": "Red Hat",
+          "product": "Red Hat Enterprise Linux 7 Extended Lifecycle Support",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "Red Hat",
+          "product": "Red Hat Directory Server 11",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "Red Hat",
+          "product": "Red Hat Directory Server 12",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "Red Hat",
+          "product": "Red Hat Enterprise Linux 10",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "Red Hat",
+          "product": "Red Hat Enterprise Linux 6",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "Red Hat",
+          "product": "Red Hat Enterprise Linux 8",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "Red Hat",
+          "product": "Red Hat Enterprise Linux 9",
+          "ranges": [],
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-108122",
+      "ids": [
+        "CVE-2026-108122"
+      ],
+      "label": "Red Hat FreeIPA",
+      "vendor": "Red Hat",
+      "cvss": 9.8,
+      "title": "Red Hat FreeIPA 하드코딩 인증정보",
+      "affected": [
+        {
+          "vendor": "Red Hat",
+          "product": "Red Hat Enterprise Linux 10",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "Red Hat",
+          "product": "Red Hat Enterprise Linux 8",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "Red Hat",
+          "product": "Red Hat Enterprise Linux 9",
+          "ranges": [],
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-129107",
+      "ids": [
+        "CVE-2026-129107"
+      ],
+      "label": "CVE-2026-129107",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-129107 하드코딩 인증정보",
+      "affected": [
+        {
+          "vendor": "Mettler-Toledo",
+          "product": "SevenExcellence pH meter line",
+          "ranges": [
+            {
+              "exact": "4.3.7"
+            },
+            {
+              "si": "2.2.1",
+              "ei": "4.3.6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-128050",
+      "ids": [
+        "CVE-2026-128050"
+      ],
+      "label": "CVE-2026-128050",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-128050 취약점",
+      "affected": [
+        {
+          "vendor": "Nextgen Healthcare",
+          "product": "Mirth Connect",
+          "ranges": [
+            {
+              "ee": "4.7.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Innovar Healthcare",
+          "product": "BridgeLink",
+          "ranges": [
+            {
+              "ee": "26.3.1"
+            }
+          ],
+          "all": true
+        },
+        {
+          "vendor": "Open Integration Engine",
+          "product": "Open Integration Engine",
+          "ranges": [
+            {
+              "ei": "4.6.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-140385",
+      "ids": [
+        "CVE-2026-140385"
+      ],
+      "label": "phpMyFAQ",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "phpMyFAQ 재전송 인증 우회",
+      "affected": [
+        {
+          "vendor": "thorsten",
+          "product": "phpMyFAQ",
+          "ranges": [
+            {
+              "si": "4.1.7",
+              "ee": "4.1.12"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-85259",
+      "ids": [
+        "CVE-2026-85259"
+      ],
+      "label": "CVE-2026-85259",
+      "vendor": "",
+      "cvss": 10,
+      "title": "CVE-2026-85259 OS 명령 삽입",
+      "affected": [
+        {
+          "vendor": "Google",
+          "product": "Gemini CLI",
+          "ranges": [
+            {
+              "ee": "2026-05-12"
+            }
+          ]
+        },
+        {
+          "vendor": "Google",
+          "product": "run-gemini-cli GitHub Action",
+          "ranges": [
+            {
+              "ee": "2026-05-12"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-18377",
+      "ids": [
+        "CVE-2026-18377",
+        "CVE-2026-16010"
+      ],
+      "label": "CVE-2026-18377",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-18377 대체 경로 인증 우회 등 2건",
+      "affected": [
+        {
+          "vendor": "ABB",
+          "product": "Ability™ Edgenius Gateway",
+          "ranges": [
+            {
+              "ei": "3.2.4.1"
+            }
+          ]
+        },
+        {
+          "vendor": "ABB",
+          "product": "Ability™ Edgenius Server",
+          "ranges": [
+            {
+              "ei": "3.2.4.1"
+            }
+          ]
+        },
+        {
+          "vendor": "ABB",
+          "product": "Ability™ APM Predict",
+          "ranges": [
+            {
+              "ei": "25.2.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-125615",
+      "ids": [
+        "CVE-2026-125615"
+      ],
+      "label": "Movable Type",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "Movable Type OS 명령 삽입",
+      "affected": [
+        {
+          "vendor": "Six Apart Ltd.",
+          "product": "Movable Type",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "Six Apart Ltd.",
+          "product": "Movable Type Advanced",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "Six Apart Ltd.",
+          "product": "Movable Type Premium",
+          "ranges": [
+            {
+              "exact": "2.20"
+            }
+          ],
+          "all": true
+        },
+        {
+          "vendor": "Six Apart Ltd.",
+          "product": "Movable Type Premium Advanced Edition",
+          "ranges": [
+            {
+              "exact": "2.20"
+            }
+          ],
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-140004",
+      "ids": [
+        "CVE-2026-140004"
+      ],
+      "label": "websocket-driver",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "websocket-driver 취약점",
+      "affected": [
+        {
+          "vendor": "faye",
+          "product": "websocket-driver-node",
+          "ranges": [
+            {
+              "ee": "0.8.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-90958",
+      "ids": [
+        "CVE-2026-90958"
+      ],
+      "label": "Red Hat FreeIPA",
+      "vendor": "Red Hat",
+      "cvss": 9.1,
+      "title": "Red Hat FreeIPA 인증 시도 제한 없음",
+      "affected": [
+        {
+          "vendor": "Red Hat",
+          "product": "Red Hat Enterprise Linux 10",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "Red Hat",
+          "product": "Red Hat Enterprise Linux 8",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "Red Hat",
+          "product": "Red Hat Enterprise Linux 9",
+          "ranges": [],
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-125130",
+      "ids": [
+        "CVE-2026-125130"
+      ],
+      "label": "CVE-2026-125130",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "CVE-2026-125130 권한 검사 누락",
+      "affected": [
+        {
+          "vendor": "OFFIS DCMTK",
+          "product": "OFFIS DCMTK Toolkit",
+          "ranges": [
+            {
+              "si": "3.5.4",
+              "ei": "3.7.0"
+            }
+          ],
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-129715",
+      "ids": [
+        "CVE-2026-129715"
+      ],
+      "label": "CVE-2026-129715",
+      "vendor": "",
+      "cvss": 9.5,
+      "title": "CVE-2026-129715 인증 우회",
+      "affected": [
+        {
+          "vendor": "Osalabs",
+          "product": "phpMiniAdmin",
+          "ranges": [
+            {
+              "si": "1.9.150108",
+              "ei": "1.9.240801"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-113880",
+      "ids": [
+        "CVE-2026-113880"
+      ],
+      "label": "CVE-2026-113880",
+      "vendor": "",
+      "cvss": 9.5,
+      "title": "CVE-2026-113880 범위 밖 쓰기",
+      "affected": [
+        {
+          "vendor": "illumos",
+          "product": "illumos-gate",
+          "ranges": [],
+          "truncated": true
+        },
+        {
+          "vendor": "OmniOS",
+          "product": "OmniOS",
+          "ranges": [
+            {
+              "ee": "r151054"
+            },
+            {
+              "si": "r151054",
+              "ee": "r151054ce"
+            },
+            {
+              "si": "r151056",
+              "ee": "r151058"
+            },
+            {
+              "si": "r151058",
+              "ee": "r151058ae"
+            },
+            {
+              "si": "r151060",
+              "ee": "r151060e"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-140094",
+      "ids": [
+        "CVE-2026-140094"
+      ],
+      "label": "Red Hat",
+      "vendor": "Red Hat",
+      "cvss": 9.9,
+      "title": "Red Hat 권한 상승",
+      "affected": [
+        {
+          "vendor": "Red Hat",
+          "product": "Red Hat OpenShift Container Platform 4",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "Red Hat",
+          "product": "Red Hat OpenShift Container Platform 5",
+          "ranges": [],
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-129771",
+      "ids": [
+        "CVE-2026-129771"
+      ],
+      "label": "CVE-2026-129771",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "CVE-2026-129771 취약점",
+      "affected": [
+        {
+          "vendor": "TYPO3",
+          "product": "Extension \"GSB Core\"",
+          "ranges": [
+            {
+              "si": "5.5.0",
+              "ee": "5.8.3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-138244",
+      "ids": [
+        "CVE-2026-138244"
+      ],
+      "label": "CVE-2026-138244",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "CVE-2026-138244 위험한 형식 파일 업로드",
+      "affected": [
+        {
+          "vendor": "TYPO3",
+          "product": "Extension \"Import & Export\"",
+          "ranges": [
+            {
+              "si": "3.0.0",
+              "ee": "3.3.2"
+            },
+            {
+              "si": "2.0.0",
+              "ee": "2.0.6"
+            },
+            {
+              "ee": "1.1.5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-140406",
+      "ids": [
+        "CVE-2026-140406"
+      ],
+      "label": "Ghost",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "Ghost 인증 시도 제한 없음",
+      "affected": [
+        {
+          "vendor": "TryGhost",
+          "product": "Ghost",
+          "ranges": [
+            {
+              "si": "1.0.0-alpha.8",
+              "ee": "6.76.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-136936",
+      "ids": [
+        "CVE-2026-136936"
+      ],
+      "label": "CVE-2026-136936",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "CVE-2026-136936 취약점",
+      "affected": [
+        {
+          "vendor": "WebPros",
+          "product": "SolusVM 2 WHMCS module",
+          "ranges": [
+            {
+              "ee": "1.0.75"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-140083",
+      "ids": [
+        "CVE-2026-140083"
+      ],
+      "label": "Canonical",
+      "vendor": "Canonical",
+      "cvss": 9.1,
+      "title": "Canonical 인증서 검증 부적절",
+      "affected": [
+        {
+          "vendor": "Canonical",
+          "product": "pylxd",
+          "ranges": [
+            {
+              "si": "2.3.2",
+              "ee": "2.4.3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-141471",
+      "ids": [
+        "CVE-2026-141471"
+      ],
+      "label": "Mongoose",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "Mongoose 인증서 검증 부적절",
+      "affected": [
+        {
+          "vendor": "cesanta",
+          "product": "mongoose",
+          "ranges": [
+            {
+              "si": "7.17",
+              "ee": "7.24"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-133347",
+      "ids": [
+        "CVE-2026-133347"
+      ],
+      "label": "Joomla",
+      "vendor": "Joomla",
+      "cvss": 9.4,
+      "title": "Joomla 신뢰할 수 없는 데이터 역직렬화",
+      "affected": [
+        {
+          "vendor": "Joomla! Project",
+          "product": "Joomla! CMS",
+          "ranges": [
+            {
+              "exact": "1.5.0-5.4.11"
+            },
+            {
+              "exact": "6.0.0-6.2.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-140409",
+      "ids": [
+        "CVE-2026-140409",
+        "CVE-2026-140412"
+      ],
+      "label": "Login V2",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "Login V2 위험한 메서드 노출 등 2건",
+      "affected": [
+        {
+          "vendor": "zitadel",
+          "product": "zitadel",
+          "ranges": [
+            {
+              "si": "4.0.0",
+              "ee": "4.20.3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-140281",
+      "ids": [
+        "CVE-2026-140281"
+      ],
+      "label": "GPT-SoVITS",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "GPT-SoVITS 신뢰할 수 없는 데이터 역직렬화",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-107934",
+      "ids": [
+        "CVE-2026-107934"
+      ],
+      "label": "Red Hat",
+      "vendor": "Red Hat",
+      "cvss": 9.1,
+      "title": "Red Hat 권한 상승",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-124997",
+      "ids": [
+        "CVE-2026-124997"
+      ],
+      "label": "CVE-2026-124997",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-124997 권한 관리 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-141091",
+      "ids": [
+        "CVE-2026-141091"
+      ],
+      "label": "GiveWP Seamless Donations",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "GiveWP Seamless Donations SQL 삽입",
+      "affected": []
+    }
+  ],
+  "advisories": [
+    {
+      "id": "a-2efc16e4",
+      "source": "KISA 보안공지",
+      "title": "Jenkins 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=72337",
+      "date": "2026-12-01"
+    },
+    {
+      "id": "a-3678777f",
+      "source": "KISA 보안공지",
+      "title": "Apache 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=72336",
+      "date": "2026-12-01"
+    },
+    {
+      "id": "a-1b889181",
+      "source": "KISA 보안공지",
+      "title": "WordPress 플러그인 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=72335",
+      "date": "2026-12-01"
+    },
+    {
+      "id": "a-767c3197",
+      "source": "KISA 보안공지",
+      "title": "Vite 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=72334",
+      "date": "2026-12-01"
+    }
+  ],
+  "news": {
+    "domestic": [
+      {
+        "id": "n-66b42e4f",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "한화생명 개인정보 288명 유출... 고객·보험설계사 정보 빠져나가",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=147675",
+        "source": "보안뉴스",
+        "published": "2026-12-01T08:35:00.000Z",
+        "snippet": "한화생명에서 해킹 공격으로 288명의 고객 및 보험설계사 개인정보가 유출됐다.1일 금융권에 따르면, 한화생명은 전날 오전 다이렉트 홈페이지에서 외부 비인가자의 접근 시도를 포착했다. 이후 개인정보 유출 사실을 확인하고 관련 IP를 차단하는 한편, 홈페이지도 접속을 막았다. 이에 현재 한화생명의 홈페이지는 30일 오후 7시부터 약 1일간 접속이 차단된 상태다. 유출이 확인된 개인정보는 고객…",
+        "outlets": [
+          "보안뉴스",
+          "연합뉴스TV",
+          "뉴스핌",
+          "코리아리포트",
+          "세이프타임즈",
+          "아시아투데이",
+          "브릿지경제",
+          "데일리굿뉴스",
+          "한국보험신문",
+          "매일일보",
+          "아이뉴스24",
+          "MBC 뉴스",
+          "뉴스웍스",
+          "KBS 뉴스",
+          "서울파이낸스",
+          "Chosunbiz",
+          "산경투데이",
+          "연합뉴스",
+          "매일경제 마켓",
+          "스마트투데이",
+          "연합인포맥스",
+          "전자신문",
+          "머니투데이"
+        ],
+        "related": [
+          {
+            "title": "한화생명서도 해킹 사고…고객·설계사 288명 정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBHbG5GbWxtSkFQYmQ4cjRLdXItOWJUcF9GRGRfX2ZiX010SGxxMXBtWm81MndsSGFfNklialJyUU1FbExyNmtiTzI3MDVwSHByVzl3VndfY1FzNEVQQzZta0hmOERXV2c?oc=5",
+            "source": "연합뉴스TV"
+          },
+          {
+            "title": "한화생명도 해킹 피해…고객·설계사 288명 개인정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE1jcmd6LWVhRG9pUWd0azZrSU9RaTZRdlp5eFEwSGJ5ZXhRcXptUExwTERZelVWMmcwbVZHam95dkpkLVRIcXFpM3c2NmFzbm5ybmgyUk5QM1hBYWhI?oc=5",
+            "source": "뉴스핌"
+          },
+          {
+            "title": "한화생명 다이렉트 해킹…288명 개인정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFA2TUd2dzh4UWZwVTYzMGF6SDVXLWxHSnMzVmZ6bXgzNm0zcnMyNWJWcnhSbHZUZHFqbWd5bG0tZkYtSzFubUZacUJ6RmxUQkdXWU1wYkVzUEllVVl4d3dKVFpsd25TTGJTRTl1QVJpWjQ?oc=5",
+            "source": "코리아리포트"
+          },
+          {
+            "title": "한화생명 해킹으로 '288명' 개인정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE5HMFNMeGpSUEZCWXBoNW5CNVRrQVZjZGVodElCSU5EYVJTMUg2R1NQeGUtREk4S3ctR2hTNjBhV3lnZmZqNEFESHhWUEVSeF9mWFBYY1NaRll0MWQ1ajdhcGJGQVFsYkpxNHF0Qm9MY9IBc0FVX3lxTE1NQTZyekVPbG5leV93ZThJR3RtMkd2YUpjazd5end6M2JDVng5U29taExxb0c2UHNrTmo2YW84MUR2eTBpbnFKbEptWlFYQWJPZElrMmwydlIzYVc0Z2xfQXRQdnpUbFJfY0xnNTBNMVpYS0E?oc=5",
+            "source": "세이프타임즈"
+          },
+          {
+            "title": "한화생명서도 해킹, 고객·설계사 등 288명 개인정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9reGxLRVJEV3JVTmt3OW43THBIdWNsMTNCMWdYTF9xS2dRaEVMSDdYTkZBbktFMDJ1ZXNjMlBBVl9iMFQtYUh3YkJCN1VRYUxRYmR3SUk1Vl9kVjVWWGJtUFhYOENUMFVqWE5FSTZB?oc=5",
+            "source": "아시아투데이"
+          }
+        ],
+        "cves": [],
+        "score": 22,
+        "title_ko": "한화생명 해킹, 고객·보험설계사 288명 개인정보 유출",
+        "summary_ko": "다이렉트 홈페이지에서 외부 비인가 접근이 포착된 뒤 고객과 보험설계사 288명의 개인정보 유출이 확인됨. 관련 IP와 홈페이지 접속이 차단됨.",
+        "check_ko": "다이렉트 홈페이지 접근 로그와 IP 차단 점검"
+      },
+      {
+        "id": "n-e51b8563",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "NH투자증권도 개인정보 5102명 유출... “확인된 금전·2차 피해 없어”",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=147676",
+        "source": "보안뉴스",
+        "published": "2026-12-01T08:30:10.000Z",
+        "snippet": "은행, 보험 등 금융권 전반에 걸친 해킹 공격이 이어지는 가운데 NH투자증권에서도 5000명 이상의 개인정보 유출 사고가 발생했다. 1일 NH투자증권에 따르면 외부에서의 비정상적인 접근으로 임직원 및 협력사 직원 5042명의 성명, 사번, 부서명 등 내부 업무 관련 데이터가 유출된 것으로 확인됐다. 이와 별도로 고객 60명의 정보도 함께 유출됐다. 고객 관련 유출 항목은 성명, 내부관리용…",
+        "outlets": [
+          "보안뉴스",
+          "데일리시큐",
+          "팍스경제TV",
+          "이코노미스트",
+          "비즈니스포스트",
+          "YTN 사이언스",
+          "티제이비",
+          "더나은미래",
+          "MBC 뉴스",
+          "연합뉴스TV",
+          "뉴스토마토",
+          "대전일보",
+          "조선일보",
+          "연합인포맥스",
+          "머니투데이",
+          "전자신문",
+          "세이프타임즈",
+          "연합뉴스"
+        ],
+        "related": [
+          {
+            "title": "NH투자증권 5,102명·한화생명 288명 개인정보 유출",
+            "url": "https://www.dailysecu.com/news/articleView.html?idxno=209878",
+            "source": "데일리시큐"
+          },
+          {
+            "title": "NH투자증권, 해킹으로 5102명 정보 유출…고객 60여명 포함",
+            "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE82ZldGRlAwTk1INml2Y2Z2VHlTVnlxUGdTakVEZHI4d3ZCOVI3aGdtX0xrWWpMeW9sckpsY3otZzRKVVlyZHhGTlUxaVFnN0F4QXpVU3NSZE5BSW9sbHluZ0MwT3Bhektu?oc=5",
+            "source": "팍스경제TV"
+          },
+          {
+            "title": "NH투자증권, 해킹 피해로 고객 60명·임직원 5042명 정보유출",
+            "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE1FcXVBYjJlX1NCNk12aHlIQnJRdGtWN2hDSzVxeUtvNWVrTndRMndHUjV4QjF0MTdxU3pYVFVMNFVLaUdBNzA5enRYd2F1bThVdGc5NXpwRXBHcUd1bkRTelhn?oc=5",
+            "source": "이코노미스트"
+          },
+          {
+            "title": "NH투자증권 외부 해킹에 고객·임직원 5102명 정보 유출, \"재발방지 만전\"",
+            "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE1tNVk4dGNXX1NEaTNXMXpVbEQzQXhxak1Yb1lydmVrWnpYNHNoS2lnUGl0UDc3MzRwNFdmblJoOTUyLUpwQ25BRHJzNUR6UzBKampMdXlmelJiT2JUeTFOZHhPWF9Ndl9fYlBIM25jWmNMckU?oc=5",
+            "source": "비즈니스포스트"
+          },
+          {
+            "title": "NH투자증권 해킹에 고객·임직원 5천여 명 정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9nSHNMbXJXQTh4Q0lUT2RiZFZZTXdjb21UU0xVMVdCdGxvVWFWVi1SSENGOEJQWnRnNFdZTVZhbHg3c2RQM2ZDNy1yOGNWUnpDMGcxRVc5WUtNMzZYQWJUVXk5WFZ6UHNmQnhvVUIyYnJQVkxVSFVFQ1lsTFY1dU0?oc=5",
+            "source": "YTN 사이언스"
+          }
+        ],
+        "cves": [],
+        "score": 22,
+        "title_ko": "NH투자증권 해킹, 임직원·협력사 5,042명 정보 유출",
+        "summary_ko": "외부 비정상 접근으로 임직원·협력사 직원 5,042명의 성명·사번·부서명이 유출됨. 고객 60명 정보도 포함되었고 금전 피해는 확인되지 않음.",
+        "check_ko": "비정상 접근 계정과 내부 데이터 접근 로그 확인"
+      },
+      {
+        "id": "n-07a0b9a1",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "인터넷우체국 해킹 개인정보 유출 73만여명... 첫 조사보다 60만여명 늘어",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=147652",
+        "source": "보안뉴스",
+        "published": "2026-12-01T00:35:00.000Z",
+        "snippet": "인터넷우체국 해킹으로 인한 개인정보 유출 규모가 8일간의 조사 결과 70만명을 넘어선 것으로 나타났다. 우정사업본부는 11월 17일부터 24일까지 8일간 인터넷우체국의 ‘수취인 배달장소 변경 서비스’를 통해 유출된 개인정보 규모가 73만여명에 달한다고 30일 밝혔다. 이는 우정사업본부가 하루치 유출 규모로 조사했던 11만3000여명보다 크게 늘어난 숫자다. 수취인 배달장소 변경서비스는 우편…",
+        "outlets": [
+          "보안뉴스",
+          "경북일보",
+          "서울경제TV",
+          "조선일보",
+          "KBS 뉴스",
+          "DWBNEWS"
+        ],
+        "related": [
+          {
+            "title": "인터넷우체국서 73만여 명 개인정보 유출…사칭 문자 주의",
+            "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTFB5TzUzNWtzbkJNTWxidEF0T2d6dkk5dTBCSlFfSjBQRkJubWxzMmtsdzhGZnU4YU9vWDBfU283Nnlvc19TWGxLNUk4TEUxOGx0R0s0R3E0amJIamFGV0hYNTA2UzQ4b2h4djlnM2pLbw?oc=5",
+            "source": "경북일보"
+          },
+          {
+            "title": "[이슈플러스] 인터넷우체국 개인정보 유출 73만여명…2차 피해 우려",
+            "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5fdGUyRTB2dUhRT1VRS2hUUnpPSkE5NzV2R3dOa3U2d1JVZV91RnZjTE52OWxGNmgtVkdFOWMySGE4c2RsS0txRkdLaWF0dVhQRVh6b2pPS0EwSnA0dEUxR0ZPUzk?oc=5",
+            "source": "서울경제TV"
+          },
+          {
+            "title": "[단독] 정부, 개인정보 유출 인터넷우체국 ‘민간 클라우드’로 전환 추진",
+            "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxOTTVnMnV1Yk5jU1ZGN0xoSThVSktWcnNvVnNzZm5HaWhScTdkME1KVGdfcGxMUmpQWXZ6TnlxYWYtbm5sWWxFSVo2bEdadVRLRHFpVGdRQmVFZlJxQnV0VVdiVGhaSG5oUkpJQ0lneGpEc0xrMTk5SktlUTFMN2o5MzI4dw?oc=5",
+            "source": "조선일보"
+          },
+          {
+            "title": "‘73만 명’ 개인정보 유출…인터넷우체국 보안 취약점 조치 완료",
+            "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1SbVkyd19UTU8xSkRTWUFlSVBvSkxBRzFtbmdMamVLdmI0Qldqak53aFhFdVJOWGp6MGo5V21HWUQ0MlREZHVHVnNLa0w4QjB5Q3ZKVTlFV0NpVEU?oc=5",
+            "source": "KBS 뉴스"
+          },
+          {
+            "title": "인터넷우체국, 외부 해킹 공격에 개인정보 유출 사실 확인",
+            "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE90QW9rRnNWYmNra2xKak5qbDVMQUN2WE4zVnlGRlBUSDUwemtBMi1Yel9BZklRVy1GeGI0ZUdqRUkzejRMY2dmTUtvWTVmbWI5NG9OQzdxZDY2WlBNTTFXMXJ2ck1OdHNH?oc=5",
+            "source": "DWBNEWS"
+          }
+        ],
+        "cves": [],
+        "score": 19.3,
+        "title_ko": "인터넷우체국 해킹, 유출 규모 73만여 명으로 확대",
+        "summary_ko": "11월 17~24일 배달장소 변경 서비스를 통해 73만여 명의 개인정보가 유출된 것으로 확인됨. 첫 조사 11만여 명보다 크게 늘었고 사칭 문자 2차 피해가 우려됨.",
+        "check_ko": "우체국 사칭 문자·피싱 대응 안내 점검"
+      },
+      {
+        "id": "n-572c557b",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "AI 코딩 도구에 정찰·도구 제작 맡겼다... 라이시다 연계 공격자, 교육·의료기관에 랜섬웨어",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=147662",
+        "source": "보안뉴스",
+        "published": "2026-12-01T08:00:00.000Z",
+        "snippet": "랜섬웨어 조직 라이시다(Rhysida)와 손잡고 활동하는 공격자가 오픈소스 AI 코딩 도우미 오픈코드(OpenCode)를 정찰과 도구 제작에 써 온 것으로 확인됐다. 보안 기업 클라우드섹(CloudSEK)은 보고서에서 인터넷에 노출돼 있던 이 공격자의 작업용 서버를 분석한 결과를 공개했다. 서버에는 명령제어(C2) 도구와 해킹 도구, 파일 암호화 프로그램, 러시아어로 된 메모가 있었다. 미…",
+        "outlets": [
+          "보안뉴스"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 9,
+        "title_ko": "라이시다 연계 공격자, AI 코딩도구로 교육·의료기관 랜섬웨어",
+        "summary_ko": "랜섬웨어 조직 Rhysida와 연계된 공격자가 오픈소스 AI 코딩 도우미 OpenCode로 정찰과 도구 제작을 함. 교육·의료기관 대상 랜섬웨어에 쓰임.",
+        "check_ko": "OpenCode 설치 여부와 백업 상태 확인"
+      },
+      {
+        "id": "n-31ee5393",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "더존비즈온 백업서버 해킹 여파로 한화커넥트도 정보 유출 우려",
+        "url": "https://www.dailysecu.com/news/articleView.html?idxno=209881",
+        "source": "데일리시큐",
+        "published": "2026-12-01T11:10:50.000Z",
+        "snippet": "더존비즈온의 APO 백업서버 침해사고로 고객사인 한화커넥트의 백업 자료가 외부로 반출된 정황이 확인됐다. 해당 자료에는 한화커넥트 임직원의 법인카드번호와 계좌번호, 거래처 관계자의 주민등록번호 등이 포함돼 있었다. 한화커넥트는 11월 25일 홈페이지 공지를 통해 더존비즈온으로부터 자사 자료의 반출 정황을 통보받았으며, 개인정보가 실제로 유출됐는지는 조사 중이라고 밝혔다. 한화커넥트 공지에…",
+        "outlets": [
+          "데일리시큐"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 10,
+        "title_ko": "더존비즈온 백업서버 침해, 한화커넥트 자료 반출 정황",
+        "summary_ko": "더존비즈온 APO 백업서버 침해로 고객사 한화커넥트의 백업 자료가 외부로 반출된 정황이 확인됨. 법인카드·계좌번호와 주민등록번호가 포함됨.",
+        "check_ko": "위탁·백업 서버 연계 고객사 자료 반출 여부 확인"
+      }
+    ],
+    "international": [
+      {
+        "id": "n-f8ae97dd",
+        "region": "international",
+        "lang": "en",
+        "title": "Hackers Exploit Rejetto HFS to Target Check Point Servers as CISA Flags Two Flaws",
+        "url": "https://thehackernews.com/2026/12/hackers-exploit-rejetto-hfs-to-target.html",
+        "source": "The Hacker News",
+        "published": "2026-12-01T05:10:24.000Z",
+        "snippet": "The U. S. Cybersecurity and Infrastructure Security Agency (CISA) on Monday added two security flaws impacting Rejetto HTTP File Server (HFS) and TYPO3 to its Known Exploited Vulnerabilities (KEV) catalog, citing eviden…",
+        "outlets": [
+          "The Hacker News",
+          "BleepingComputer"
+        ],
+        "related": [
+          {
+            "title": "CISA orders federal agencies to patch HFS servers by Thursday",
+            "url": "https://www.bleepingcomputer.com/news/security/cisa-orders-feds-to-patch-critical-hfs-flaw-exploited-in-attacks-by-thursday/",
+            "source": "BleepingComputer"
+          }
+        ],
+        "cves": [],
+        "score": 13.2,
+        "title_ko": "Rejetto HFS 악용 Check Point 서버 공격, CISA KEV 등재",
+        "summary_ko": "CISA가 Rejetto HFS와 TYPO3 취약점을 KEV 목록에 추가함. 해커가 HFS를 악용해 Check Point 서버를 노리며, 연방기관은 목요일까지 패치하도록 지시받음.",
+        "check_ko": "HFS 사용 여부와 외부 노출 서버 패치 확인"
+      },
+      {
+        "id": "n-403dd4f2",
+        "region": "international",
+        "lang": "en",
+        "title": "Hackers Target Critical WP Rocket Flaw Allowing Unauthenticated Remote Code Execution",
+        "url": "https://thehackernews.com/2026/12/hackers-target-critical-wp-rocket-flaw.html",
+        "source": "The Hacker News",
+        "published": "2026-12-01T06:20:22.000Z",
+        "snippet": "Threat actors are actively exploiting a newly patched critical security flaw in the WP Rocket caching plugin for WordPress. The vulnerability, tracked as CVE-2026-125812, is rated 9.8 on the CVSS scoring system. It affe…",
+        "outlets": [
+          "The Hacker News",
+          "SecurityWeek"
+        ],
+        "related": [
+          {
+            "title": "Critical WordPress WP Rocket Vulnerability Exploited Days After Patching",
+            "url": "https://www.securityweek.com/critical-wordpress-wp-rocket-vulnerability-exploited-days-after-patching/",
+            "source": "SecurityWeek"
+          }
+        ],
+        "cves": [
+          "CVE-2026-125812"
+        ],
+        "score": 14.2,
+        "title_ko": "WP Rocket 치명적 취약점 악용, 인증 없이 원격 코드 실행",
+        "summary_ko": "WordPress 캐싱 플러그인 WP Rocket의 CVSS 9.8 취약점(CVE-2026-125812)이 패치 직후 실제로 악용됨. 인증 없이 원격 코드 실행이 가능함.",
+        "check_ko": "WP Rocket 설치 여부와 플러그인 버전 확인"
+      },
+      {
+        "id": "n-30aae79d",
+        "region": "international",
+        "lang": "en",
+        "title": "React2Keys Campaign Steals 50,000 Credentials via React2Shell Exploitation",
+        "url": "https://www.securityweek.com/react2keys-campaign-steals-50000-credentials-via-react2shell-exploitation/",
+        "source": "SecurityWeek",
+        "published": "2026-12-01T11:22:16.000Z",
+        "snippet": "The threat actor hit over 400 organizations, stealing, validating, and stockpiling high-value credentials. The post React2Keys Campaign Steals 50,000 Credentials via React2Shell Exploitation appeared first on SecurityWe…",
+        "outlets": [
+          "SecurityWeek",
+          "Dark Reading"
+        ],
+        "related": [
+          {
+            "title": "'React2Keys' Campaign Plunders Org Credentials via React2Shell",
+            "url": "https://www.darkreading.com/application-security/react2keys-campaign-credentials-react2shell",
+            "source": "Dark Reading"
+          }
+        ],
+        "cves": [],
+        "score": 11.2,
+        "title_ko": "React2Keys 캠페인, React2Shell 악용해 자격증명 5만 건 탈취",
+        "summary_ko": "400여 개 조직이 피해를 입었으며 공격자가 고가치 자격증명 5만 건을 탈취해 검증·보관함. React2Shell 취약점이 악용 경로로 언급됨.",
+        "check_ko": "React2Shell 취약 버전 사용과 자격증명 교체 확인"
+      },
+      {
+        "id": "n-2675f1d8",
+        "region": "international",
+        "lang": "en",
+        "title": "CISA responding to ‘numerous’ AI attacks on federal, state agencies",
+        "url": "https://therecord.media/cisa-says-numerous-attacks-on-govs-artex-cairn-aofs",
+        "source": "The Record",
+        "published": "2026-12-01T16:59:00.000Z",
+        "snippet": "The federal cyber agency published a brief advisory on agentic offensive frameworks (AOFs), saying it has observed platforms like Artex and Cairn used in a range of attacks on government agencies.",
+        "outlets": [
+          "The Record",
+          "BleepingComputer"
+        ],
+        "related": [
+          {
+            "title": "CISA warns of hackers using AI tools to target federal agencies",
+            "url": "https://www.bleepingcomputer.com/news/security/cisa-warns-of-hackers-using-ai-tools-to-target-federal-agencies/",
+            "source": "BleepingComputer"
+          }
+        ],
+        "cves": [],
+        "score": 10.2,
+        "title_ko": "CISA, 연방·주정부 기관 대상 AI 공격 다수 대응 중",
+        "summary_ko": "CISA가 agentic offensive framework(AOF) 관련 권고를 발표함. Artex와 Cairn 플랫폼이 정부기관 대상 여러 공격에 쓰인 것으로 관측됨.",
+        "check_ko": "Artex·Cairn 관련 침해 지표 탐지 여부 점검"
+      },
+      {
+        "id": "n-32213a03",
+        "region": "international",
+        "lang": "en",
+        "title": "Hackers Breach Canada's Military Export Permit System in Suspected AI-Assisted Attack",
+        "url": "https://thehackernews.com/2026/12/hackers-breach-canadas-military-export.html",
+        "source": "The Hacker News",
+        "published": "2026-12-01T06:26:48.000Z",
+        "snippet": "A breach of Canada's online system for military and strategic export permits was uncovered last Wednesday, during weeks of unauthorized activity on federal networks that the government suspects involved AI-enabled tools…",
+        "outlets": [
+          "The Hacker News",
+          "BleepingComputer"
+        ],
+        "related": [
+          {
+            "title": "Canada says AI-driven attack breached its export permit system",
+            "url": "https://www.bleepingcomputer.com/news/security/canada-says-ai-driven-attack-breached-its-export-permit-system/",
+            "source": "BleepingComputer"
+          }
+        ],
+        "cves": [],
+        "score": 13.2,
+        "title_ko": "캐나다 수출허가 시스템 침해, AI 지원 공격 의심",
+        "summary_ko": "캐나다 군사·전략물자 수출허가 온라인 시스템이 침해됨. 연방망에서 수주간 비인가 활동이 있었고 AI 활용 공격이 의심됨.",
+        "check_ko": "해외 수출 관련 연계 계정과 접속 로그 확인"
+      }
+    ],
+    "merged": false,
+    "order": [
+      "n-f8ae97dd",
+      "n-403dd4f2",
+      "n-66b42e4f",
+      "n-e51b8563",
+      "n-30aae79d",
+      "n-2675f1d8",
+      "n-32213a03",
+      "n-07a0b9a1",
+      "n-572c557b",
+      "n-31ee5393"
+    ]
+  },
+  "sources": [
+    {
+      "id": "kev",
+      "name": "CISA KEV",
+      "ok": true,
+      "count": 2,
+      "ms": 287
+    },
+    {
+      "id": "therecord",
+      "name": "The Record",
+      "ok": true,
+      "count": 5,
+      "ms": 449
+    },
+    {
+      "id": "zdnetkr",
+      "name": "지디넷코리아",
+      "ok": true,
+      "count": 30,
+      "ms": 472
+    },
+    {
+      "id": "bleepingcomputer",
+      "name": "BleepingComputer",
+      "ok": true,
+      "count": 15,
+      "ms": 503
+    },
+    {
+      "id": "krebs",
+      "name": "Krebs on Security",
+      "ok": true,
+      "count": 10,
+      "ms": 528
+    },
+    {
+      "id": "securityweek",
+      "name": "SecurityWeek",
+      "ok": true,
+      "count": 10,
+      "ms": 550
+    },
+    {
+      "id": "thehackernews",
+      "name": "The Hacker News",
+      "ok": true,
+      "count": 50,
+      "ms": 613
+    },
+    {
+      "id": "darkreading",
+      "name": "Dark Reading",
+      "ok": true,
+      "count": 50,
+      "ms": 693
+    },
+    {
+      "id": "gnews-kr",
+      "name": "Google 뉴스",
+      "ok": true,
+      "count": 99,
+      "ms": 852
+    },
+    {
+      "id": "dailysecu",
+      "name": "데일리시큐",
+      "ok": true,
+      "count": 50,
+      "ms": 1237
+    },
+    {
+      "id": "datanet",
+      "name": "데이터넷",
+      "ok": true,
+      "count": 50,
+      "ms": 1501
+    },
+    {
+      "id": "nvd-kev",
+      "name": "NVD (KEV 상세)",
+      "ok": true,
+      "count": 2,
+      "ms": 1500
+    },
+    {
+      "id": "boannews",
+      "name": "보안뉴스",
+      "ok": true,
+      "count": 50,
+      "ms": 1601
+    },
+    {
+      "id": "kisa-vuln",
+      "name": "KISA 취약점 정보",
+      "ok": true,
+      "count": 10,
+      "ms": 1841
+    },
+    {
+      "id": "kisa-alert",
+      "name": "KISA 경보단계",
+      "ok": true,
+      "count": 10,
+      "ms": 1934
+    },
+    {
+      "id": "kisa-notice",
+      "name": "KISA 보안공지",
+      "ok": true,
+      "count": 10,
+      "ms": 1973
+    },
+    {
+      "id": "nvd",
+      "name": "NVD (신규 CVE)",
+      "ok": true,
+      "count": 771,
+      "ms": 682
+    },
+    {
+      "id": "epss",
+      "name": "FIRST EPSS",
+      "ok": true,
+      "count": 33,
+      "ms": 290
+    }
+  ],
+  "summarizer": {
+    "engine": "claude-haiku-5-5",
+    "ok": true,
+    "ms": 33634,
+    "applied": {
+      "news": 10,
+      "vulns": 3,
+      "overview": true,
+      "actions": 3
+    },
+    "rejected": [],
+    "input_tokens": 12394,
+    "output_tokens": 8089
+  },
+  "stats": {
+    "news": {
+      "items": 419,
+      "fresh": 190,
+      "clusters": 115,
+      "eligible": 75
+    },
+    "nvd_published": 771,
+    "kev_catalog": "2026.11.30",
+    "kev_recent": 2
+  }
+}

@@ -1,0 +1,1134 @@
+{
+  "version": 2,
+  "date": "2026-12-03",
+  "generated_at": "2026-12-03T02:04:45+09:00",
+  "window": {
+    "hours": 30,
+    "from": "2026-12-01T11:04:45.532Z",
+    "to": "2026-12-02T17:04:45.532Z",
+    "since_brief": "2026-12-02",
+    "since_at": "2026-12-01T22:00:57.826Z"
+  },
+  "engine": "claude-haiku-5-5",
+  "overview": "메타엠·더존비즈온 등 위탁·공급망 경로의 개인정보 유출이 금융·의료·교육 전반으로 번지고 있어 위탁사 연동 점검이 가장 시급합니다. CVSS 9.4 이상 원격 취약점 3건(Android·Django·spring-ldap-test)과 CVSS 10.0 HPE 취약점 2건의 패치 적용 여부를 확인해야 합니다. 국내 대학 계정 유출과 AI 기반 공격 증가도 함께 주시해야 합니다.",
+  "actions": [
+    {
+      "title": "위탁업체 유출 통보 확인",
+      "detail": "메타엠·더존비즈온 위탁 연동 계정과 고객정보 점검"
+    },
+    {
+      "title": "Critical 취약점 패치 확인",
+      "detail": "Android·Django·spring-ldap-test 적용 여부와 노출 범위 검토"
+    },
+    {
+      "title": "HPE 네트워킹 COP 패치 확인",
+      "detail": "10.0 취약점 2건 업데이트 적용과 KISA 권고 대상 점검"
+    }
+  ],
+  "cvss_min": 9,
+  "critical_total": 67,
+  "failed": {
+    "kev": false,
+    "nvd": false,
+    "kisa": false,
+    "news": false
+  },
+  "exploited": [],
+  "exploited_more": [],
+  "critical": [
+    {
+      "id": "CVE-2026-49929",
+      "ids": [
+        "CVE-2026-49929",
+        "CVE-2026-59024"
+      ],
+      "section": "critical",
+      "label": "Android",
+      "vendor": "Android",
+      "cna": "security@android.com",
+      "status": "Awaiting Analysis",
+      "published": "2026-12-01T20:19:04.370",
+      "description": "In hostapd_process_ml_assoc_req of ieee802_11_eht.c, there is a possible out-of-bounds write due to an incorrect bounds check. This could lead to remote escalation of privilege with no additional execution privileges needed. User interaction is not needed for exploitation.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-49929",
+          "text": "In hostapd_process_ml_assoc_req of ieee802_11_eht.c, there is a possible out-of-bounds write due to an incorrect bounds check. This could lead to remote escalation of privilege with no additional execution privileges needed. User interaction is not needed for exploitation."
+        },
+        {
+          "id": "CVE-2026-59024",
+          "text": "In impeg2d_dec_i_mb_params of impeg2d_i_pic.c, there is a possible out-of-bounds write due to a logic error in the code. This could lead to remote code execution with no additional execution privileges needed. User interaction is not needed for exploitation."
+        }
+      ],
+      "cwes": [
+        "CWE-119",
+        "CWE-787",
+        "CWE-693"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "none",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.00636,
+      "links": [
+        "https://source.android.com/docs/security/bulletin/android-17-qpr2"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-49929",
+      "affected": [
+        {
+          "vendor": "Google",
+          "product": "Android",
+          "ranges": [
+            {
+              "exact": "17-qpr2"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "Android",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 13.03,
+      "ko": {
+        "title": "Android hostapd 범위 외 쓰기 (원격 권한 상승)",
+        "target": "Android hostapd ieee802_11_eht 모듈, 버전 정보 없음 (벤더 공지 확인 필요)",
+        "impact": "사용자 상호작용 없이 원격 권한 상승 가능, 관련 CVE-2026-59024는 원격 코드 실행 위험, CVSS 9.8",
+        "action": "Android 보안 패치 적용 여부 확인, 벤더 공지 확인 필요"
+      }
+    },
+    {
+      "id": "CVE-2026-59367",
+      "ids": [
+        "CVE-2026-59367"
+      ],
+      "section": "critical",
+      "label": "VMware",
+      "vendor": "VMware",
+      "cna": "security@vmware.com",
+      "status": "Received",
+      "published": "2026-12-02T08:17:41.130",
+      "description": "The embedded LDAP server provided by the spring-ldap-test artifact listens on every network interface of the host and accepts a fixed, publicly known administrative credential. EmbeddedLdapServer is intended as a test fixture for the machine that runs it. However, its listener is not restricted to the loopback interface, and its administrative bind credential is built into the library rather than supplied by the application. Anyone who can reach the listening port can therefore authenticate as the directory administrator. Preconditions : The application or test suite starts an EmbeddedLdapServer (directly or through Spring LDAP's test support) The host running it is reachable over the network by an untrusted party, for example a shared CI agent, a shared development network, or a container with a published port An attacker who can reach the port can read, add, modify, and delete entries in the embedded directory, and can disrupt tests that depend on its contents.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-59367",
+          "text": "The embedded LDAP server provided by the spring-ldap-test artifact listens on every network interface of the host and accepts a fixed, publicly known administrative credential. EmbeddedLdapServer is intended as a test fixture for the machine that runs it. However, its listener is not restricted to…"
+        }
+      ],
+      "cwes": [],
+      "cvss": {
+        "score": 9.4,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:L"
+      },
+      "ssvc": null,
+      "epss": 0.0053,
+      "links": [
+        "https://spring.io/security/cve-2026-59367"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-59367",
+      "affected": [
+        {
+          "vendor": "Spring",
+          "product": "Spring LDAP",
+          "ranges": [
+            {
+              "si": "4.1.0",
+              "ee": "4.1.2.1"
+            },
+            {
+              "si": "4.0.0",
+              "ee": "4.0.6.1"
+            },
+            {
+              "si": "3.3.0",
+              "ee": "3.3.10"
+            },
+            {
+              "si": "3.2.0",
+              "ee": "3.2.20"
+            },
+            {
+              "ee": "2.4.7"
+            },
+            {
+              "si": "4.1.0",
+              "ee": "4.1.3"
+            },
+            {
+              "si": "4.0.0",
+              "ee": "4.0.7"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "VMware",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 11.93,
+      "ko": {
+        "title": "spring-ldap-test 내장 LDAP 서버 고정 관리자 계정 노출",
+        "target": "spring-ldap-test 아티팩트 EmbeddedLdapServer, 버전 정보 없음 (제품 추정 VMware)",
+        "impact": "모든 네트워크 인터페이스에서 수신하며 공개된 고정 관리자 자격증명으로 접속 가능, CVSS 9.4",
+        "action": "테스트용 LDAP 서버 사용 여부 확인, 외부 노출 차단, 벤더 공지 확인 필요"
+      }
+    },
+    {
+      "id": "CVE-2026-132092",
+      "ids": [
+        "CVE-2026-132092"
+      ],
+      "section": "critical",
+      "label": "Django",
+      "vendor": "",
+      "cna": "6a34fbeb-21d4-45e7-8e0a-62b95bc12c92",
+      "status": "Deferred",
+      "published": "2026-12-02T14:17:12.123",
+      "description": "An issue was discovered in Django 6.1 before 6.1.4, 6.0 before 6.0.11, and 5.2 before 5.2.20. The `range` and `in` lookups are subject to SQL injection in a query involving aliases or key transforms containing percent signs. Earlier, unsupported Django series (such as 5.1.x, 5.0.x, and 4.2.x) were not evaluated and may also be affected. Django would like to thank Cristian Panaro for reporting this issue.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-132092",
+          "text": "An issue was discovered in Django 6.1 before 6.1.4, 6.0 before 6.0.11, and 5.2 before 5.2.20. The `range` and `in` lookups are subject to SQL injection in a query involving aliases or key transforms containing percent signs. Earlier, unsupported Django series (such as 5.1.x, 5.0.x, and 4.2.x) were…"
+        }
+      ],
+      "cwes": [
+        "CWE-89"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": null,
+      "epss": null,
+      "links": [
+        "https://docs.djangoproject.com/en/dev/releases/security/",
+        "https://github.com/django/django/commit/1eb6104c5805d55fca4cd6cf9c715521934d45fc",
+        "https://github.com/django/django/commit/5a8963c9fcb45dba9825e19c19c4190ca4772768"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-132092",
+      "affected": [
+        {
+          "vendor": "djangoproject",
+          "product": "Django",
+          "ranges": [
+            {
+              "si": "6.1",
+              "ee": "6.1.4"
+            },
+            {
+              "si": "6.0",
+              "ee": "6.0.11"
+            },
+            {
+              "si": "5.2",
+              "ee": "5.2.20"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "",
+        "kisa": "",
+        "news": true,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 11.8,
+      "ko": {
+        "title": "Django range·in 조회 SQL 인젝션",
+        "target": "Django 6.1 미만 6.1.4, 6.0 미만 6.0.11, 5.2 미만 5.2.20 (지원 종료 계열 영향 가능성)",
+        "impact": "별칭이나 키 변환에 퍼센트 기호가 포함된 쿼리에서 SQL 인젝션 발생 가능, CVSS 9.8",
+        "action": "6.1.4, 6.0.11, 5.2.20 이상으로 업그레이드, 구버전 사용 여부 확인"
+      }
+    }
+  ],
+  "critical_more": [
+    {
+      "id": "CVE-2026-59417",
+      "ids": [
+        "CVE-2026-59417"
+      ],
+      "label": "VMware",
+      "vendor": "VMware",
+      "cvss": 9.1,
+      "title": "VMware 정보 노출",
+      "affected": [
+        {
+          "vendor": "Spring",
+          "product": "Spring AI",
+          "ranges": [
+            {
+              "si": "2.0.0",
+              "ee": "2.0.2.1"
+            },
+            {
+              "si": "1.1.0",
+              "ee": "1.1.10"
+            },
+            {
+              "si": "1.0.0",
+              "ee": "1.0.11"
+            },
+            {
+              "si": "2.0.0",
+              "ee": "2.0.3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-59411",
+      "ids": [
+        "CVE-2026-59411"
+      ],
+      "label": "VMware",
+      "vendor": "VMware",
+      "cvss": 9.1,
+      "title": "VMware 취약점",
+      "affected": [
+        {
+          "vendor": "Spring",
+          "product": "Spring Boot",
+          "ranges": [
+            {
+              "si": "4.1.0",
+              "ee": "4.1.2.1"
+            },
+            {
+              "si": "4.0.0",
+              "ee": "4.0.9.1"
+            },
+            {
+              "si": "3.5.0",
+              "ee": "3.5.18"
+            },
+            {
+              "si": "4.1.0",
+              "ee": "4.1.3"
+            },
+            {
+              "si": "4.0.0",
+              "ee": "4.0.10"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-59414",
+      "ids": [
+        "CVE-2026-59414"
+      ],
+      "label": "VMware",
+      "vendor": "VMware",
+      "cvss": 9.1,
+      "title": "VMware 취약점",
+      "affected": [
+        {
+          "vendor": "Spring",
+          "product": "Spring Boot",
+          "ranges": [
+            {
+              "si": "4.1.0",
+              "ee": "4.1.2.1"
+            },
+            {
+              "si": "4.0.0",
+              "ee": "4.0.9.1"
+            },
+            {
+              "si": "3.5.0",
+              "ee": "3.5.18"
+            },
+            {
+              "si": "3.0.0",
+              "ee": "3.4.19"
+            },
+            {
+              "ee": "2.7.36"
+            },
+            {
+              "si": "4.1.0",
+              "ee": "4.1.3"
+            },
+            {
+              "si": "4.0.0",
+              "ee": "4.0.10"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-142155",
+      "ids": [
+        "CVE-2026-142155",
+        "CVE-2026-142150"
+      ],
+      "label": "CodeIgniter4",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CodeIgniter4 위험한 형식 파일 업로드 등 2건",
+      "affected": [
+        {
+          "vendor": "codeigniter4",
+          "product": "CodeIgniter4",
+          "ranges": [
+            {
+              "ee": "4.7.5"
+            },
+            {
+              "ee": "4.7.6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-69178",
+      "ids": [
+        "CVE-2026-69178",
+        "CVE-2026-69179",
+        "CVE-2026-77612"
+      ],
+      "label": "TastyIgniter",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "TastyIgniter 입력값 검증 부적절 등 3건",
+      "affected": [
+        {
+          "vendor": "tastyigniter",
+          "product": "TastyIgniter",
+          "ranges": [
+            {
+              "ee": "4.3.1"
+            },
+            {
+              "si": "4.0.0",
+              "ee": "4.3.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-139938",
+      "ids": [
+        "CVE-2026-139938"
+      ],
+      "label": "In HHVM",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "In HHVM 신뢰할 수 없는 데이터 역직렬화",
+      "affected": [
+        {
+          "vendor": "Facebook",
+          "product": "HHVM",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-142005",
+      "ids": [
+        "CVE-2026-142005"
+      ],
+      "label": "CVE-2026-142005",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-142005 신뢰할 수 없는 데이터 역직렬화",
+      "affected": [
+        {
+          "vendor": "Wren Security",
+          "product": "Wren:AM",
+          "ranges": [
+            {
+              "ee": "15.3.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-136666",
+      "ids": [
+        "CVE-2026-136666"
+      ],
+      "label": "CVE-2026-136666",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-136666 하드코딩 인증정보",
+      "affected": [
+        {
+          "vendor": "Wireless Tsukamoto CO., LTD.",
+          "product": "WTW-NEKO",
+          "ranges": [
+            {
+              "ei": "4.9.63.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-136043",
+      "ids": [
+        "CVE-2026-136043"
+      ],
+      "label": "ShopApper Mobile App for WooCommerce",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "ShopApper Mobile App for WooCommerce 권한 상승",
+      "affected": [
+        {
+          "vendor": "ShopApper",
+          "product": "Mobile App for WooCommerce",
+          "ranges": [
+            {
+              "ei": "0.5.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-104695",
+      "ids": [
+        "CVE-2026-104695"
+      ],
+      "label": "CVE-2026-104695",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-104695 SQL 삽입",
+      "affected": [
+        {
+          "vendor": "3K Yazılım ve Bilişim Sistemleri",
+          "product": "Smart Mite Web Konsol",
+          "ranges": [
+            {
+              "ee": "v1.1.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-141591",
+      "ids": [
+        "CVE-2026-141591"
+      ],
+      "label": "mcp-fetch-server",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "mcp-fetch-server 서버 측 요청 위조(SSRF)",
+      "affected": [
+        {
+          "vendor": "zcaceres",
+          "product": "mcp-fetch-server",
+          "ranges": [
+            {
+              "si": "1.1.0",
+              "ee": "1.2.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-76092",
+      "ids": [
+        "CVE-2026-76092",
+        "CVE-2026-76099"
+      ],
+      "label": "MCP Gateway",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "MCP Gateway 중요 기능 인증 누락 등 2건",
+      "affected": [
+        {
+          "vendor": "docker",
+          "product": "mcp-gateway",
+          "ranges": [
+            {
+              "si": "0.25.0",
+              "ee": "0.43.1"
+            },
+            {
+              "si": "0.9.3",
+              "ee": "0.43.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-142096",
+      "ids": [
+        "CVE-2026-142096",
+        "CVE-2026-142097"
+      ],
+      "label": "Swoole",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "Swoole 범위 밖 읽기 등 2건",
+      "affected": [
+        {
+          "vendor": "swoole",
+          "product": "swoole",
+          "ranges": [
+            {
+              "ee": "6.1.14"
+            },
+            {
+              "si": "6.2.0",
+              "ee": "6.2.7"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-118856",
+      "ids": [
+        "CVE-2026-118856"
+      ],
+      "label": "CVE-2026-118856",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "CVE-2026-118856 취약점",
+      "affected": [
+        {
+          "vendor": "Semtech",
+          "product": "AirLink OS",
+          "ranges": [
+            {
+              "ee": "6.1.0.39"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-126756",
+      "ids": [
+        "CVE-2026-126756"
+      ],
+      "label": "CVE-2026-126756",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-126756 신뢰할 수 없는 데이터 역직렬화",
+      "affected": [
+        {
+          "vendor": "webilia",
+          "product": "Listdom: AI-powered Business Directory with Classifieds Ads Listings",
+          "ranges": [
+            {
+              "ei": "6.4.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-119231",
+      "ids": [
+        "CVE-2026-119231"
+      ],
+      "label": "CVE-2026-119231",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "CVE-2026-119231 경로 조작",
+      "affected": [
+        {
+          "vendor": "pikocode",
+          "product": "3D Print Pricing Calculator FREE",
+          "ranges": [
+            {
+              "ei": "1.4.8.9"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "advisories": [
+    {
+      "id": "a-6049c80d",
+      "source": "KISA 보안공지",
+      "title": "OpenSSL 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=72340",
+      "date": "2026-12-02"
+    },
+    {
+      "id": "a-a759812c",
+      "source": "KISA 보안공지",
+      "title": "HPE 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=72339",
+      "date": "2026-12-02"
+    },
+    {
+      "id": "a-8e44a2a3",
+      "source": "KISA 보안공지",
+      "title": "Linux 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=72338",
+      "date": "2026-12-02"
+    }
+  ],
+  "news": {
+    "domestic": [
+      {
+        "id": "n-b1d2f842",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "메타엠 해킹에 금융·항공·교육·유통업계 피해 확산…콜센터 위탁 보안관리 도마 위",
+        "url": "https://www.dailysecu.com/news/articleView.html?idxno=209912",
+        "source": "데일리시큐",
+        "published": "2026-12-02T08:14:58.000Z",
+        "snippet": "고객상담 서비스 전문기업 메타엠(METAM)의 해킹 사고 여파가 금융과 항공, 교육, 유통업계로 확산하고 있다. 고객센터 운영을 외부 전문업체에 맡긴 기업들이 잇따라 개인정보 유출 사실이나 유출 가능성을 공개하면서 개인정보 처리 위탁업체에 대한 보안관리 문제가 불거지고 있다. 특히 메타엠으로부터 당초 개인정보가 유출되지 않았다는 통보를 받은 기업에서도 뒤늦게 피해 사실이 확인됐다. 일부 상…",
+        "outlets": [
+          "데일리시큐",
+          "KBS 뉴스",
+          "아시아투데이"
+        ],
+        "related": [
+          {
+            "title": "메타엠 해킹으로 삼성화재도 피해…금융권 확산 우려",
+            "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9MU2JTZW1KRTdueGgyNFV6MFVGU05JcFVXdFNzc3k2YkRGVU42dHplSVFJZ1JSWjl3Q1lIamF5SXFmM2Uyb0xZNm5yaTBHdkVCMk12aWFkOFFVVi11ZkZqMXVIZDVMUQ?oc=5",
+            "source": "KBS 뉴스"
+          },
+          {
+            "title": "메타엠 해킹 여파…삼성화재 고객 전화번호 18건 유출",
+            "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE9YMkMtaW4wd3J4TkROX19MNDdaRG43QTRuVXdaTTFfNHpMNDhOd1RHYnN5QkZJaFB1c0gwakRsbjZTQ3RyQXRNUklTVFN0MVQ4bXVPQTJmUHpvejVHN0RaZjhZUmxnbmprZTVHQmZ3?oc=5",
+            "source": "아시아투데이"
+          }
+        ],
+        "cves": [],
+        "score": 15.1,
+        "title_ko": "메타엠 해킹, 금융·항공·교육·유통으로 피해 확산",
+        "summary_ko": "콜센터 위탁업체 메타엠 해킹 여파로 금융·항공·교육·유통 기업들이 개인정보 유출을 공개함. 삼성화재 고객 전화번호 18건도 포함되어 위탁 보안관리 문제가 부각됨.",
+        "check_ko": "메타엠 위탁 이력과 고객정보 유출 통보 여부 확인"
+      },
+      {
+        "id": "n-419b6fa1",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "[더존비즈온 사태] 12월2일 현황... 한화커넥트·굿닥 등 유출 의심 2곳 추가",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=147699",
+        "source": "보안뉴스",
+        "published": "2026-12-02T01:58:00.000Z",
+        "snippet": "더존비즈온 침해사고로 한화커넥트, 굿닥 등에서도 개인정보가 유출됐을 가능성이 제기됐다. 양사 모두 더존비즈온이 운영 중인 데이터 백업 서비스(APO)를 이용했고, APO 서비스의 침해사고로 개인정보가 유출됐을 가능성이 나왔다. 유출 의심 항목을 보면 한화커넥트의 경우 임직원의 성명, 법인카드번호, 은행명, 계좌번호와 거래처의 성명, 유선전화번호, 휴대전화번호, 주민등록번호, 이메일 주소,…",
+        "outlets": [
+          "보안뉴스"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 7,
+        "title_ko": "더존비즈온 침해, 한화커넥트·굿닥도 유출 의심",
+        "summary_ko": "더존비즈온 데이터 백업 서비스(APO) 침해로 한화커넥트·굿닥 등에서 개인정보 유출 가능성이 제기됨. 임직원 계좌·법인카드 정보 등이 유출 의심 항목에 포함됨.",
+        "check_ko": "APO 등 백업 서비스 연동 여부와 백업 데이터 점검"
+      },
+      {
+        "id": "n-4c67789d",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "테이블오더 1위 티오더 해킹... 점주 계정·고객 번호 유출",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=147722",
+        "source": "보안뉴스",
+        "published": "2026-12-02T09:52:00.000Z",
+        "snippet": "국내 테이블오더 1위 기업 티오더에서 외부 해킹으로 가맹점주와 매장 이용 고객의 개인정보가 유출됐다. 티오더는 전국 식당 등 오프라인 매장에 누적 35만대 이상 태블릿을 보급한 플랫폼 기업이다. 2일 회사 공지에 따르면 지난달 29일 신원 미상의 외부 공격자가 일부 시스템에 불법 접근해 정보를 조회·반출했다. 티오더는 당일 침입 사실을 인지한 뒤 사흘 만인 2일 홈페이지 사과문과 개별 안내…",
+        "outlets": [
+          "보안뉴스",
+          "뉴스핌",
+          "매일경제"
+        ],
+        "related": [
+          {
+            "title": "'테이블 주문 1위' 티오더 해킹…손님 번호에 식당·방문 시간까지 샜다",
+            "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE9RZ3dLN25YUEVhZUc1ejB6Vk1GSmIyc1hmZnBieFl3ZXdwNV9mUE92QkNhS0JNajBKUVNfZVlFQm1hSmNuOXZfcWxLZkdBWXQ4clNNRlZlOWNfQ0Q2?oc=5",
+            "source": "뉴스핌"
+          },
+          {
+            "title": "[단독] 테이블 주문 1위 티오더 해킹…점주 비번·손님 번호 샜다",
+            "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE12LS1yOTNhdXcwMnMyRGd3S2FvcDRwSTZ1bXF2X3B5bVVVcE85ZWdBVWF3eTVJMloyQ0JEeFlVLUFJMjlIdExvQW1PQTJBS0pObzBYanVB?oc=5",
+            "source": "매일경제"
+          }
+        ],
+        "cves": [],
+        "score": 15.1,
+        "title_ko": "티오더 해킹…점주 계정·고객 번호 유출",
+        "summary_ko": "전국 식당에 35만대 이상 태블릿을 보급한 티오더에서 지난달 29일 외부 공격자가 일부 시스템에 불법 접근해 점주 계정과 고객 정보를 조회·반출함.",
+        "check_ko": "가맹점주 계정 접속 로그 검토"
+      },
+      {
+        "id": "n-1e830eaa",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "병원 예약관리 플랫폼 ‘굿닥’ 9만3332명 개인정보 유출",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=147703",
+        "source": "보안뉴스",
+        "published": "2026-12-02T02:06:11.000Z",
+        "snippet": "병원 예약관리 서비스 플랫폼 ‘굿닥’에서 개인정보 유출 사고가 발생했다. API 인증 취약점을 악용한 해킹 공격에 9만명 이상의 개인정보가 외부로 유출된 상황이다. 굿닥은 지난달 30일 공지사항을 통해 “지난달 27일 API 인증 취약점을 통해 굿닥의 예약관리 서비스 시스템에 허가받지 않은 접근이 발생했다”며 “이 과정에서 굿닥 서비스를 통해 병원에 예약한 일부 고객 개인정보가 유출된 사실…",
+        "outlets": [
+          "보안뉴스",
+          "데일리시큐"
+        ],
+        "related": [
+          {
+            "title": "굿닥 해킹…5만3,552명 개인정보 유출, 병원 접수 내역까지",
+            "url": "https://www.dailysecu.com/news/articleView.html?idxno=209886",
+            "source": "데일리시큐"
+          }
+        ],
+        "cves": [],
+        "score": 12.2,
+        "title_ko": "굿닥, API 인증 취약점으로 9만3332명 정보 유출",
+        "summary_ko": "병원 예약관리 플랫폼 굿닥에서 지난달 27일 API 인증 취약점을 통해 허가받지 않은 접근이 발생, 9만명 이상의 개인정보와 병원 예약 내역이 유출됨.",
+        "check_ko": "API 인증 로직과 외부 노출 API 접근 로그 점검"
+      },
+      {
+        "id": "n-9d20e8a5",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "충남대 7331개 계정 털렸다… 대학가 해킹 피해 전국 3위 규모",
+        "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTFBsc08yazlVUVBqZXUtVGx6dzNWcnExZmVidFN2ZWxKQXk1VzRKWEQtZUtGWmNXSWVVanEySGoyb184c0RCdkV5ZWtoQXFxWmxvQnR3TnQxZTA4Y0w0OGRNaWRBdG5wdXVhY19EMmY1bmsyVzjSAXNBVV95cUxQbHNPMms5VVFQamV1LVRsenczVnJxMWZlYnRTdmVsSkF5NVc0SlhELWVLRlpjV0llVWpxMkhqMm9fOHNEQnZFeWVraEFxcVpsb0J0d050MWUwOGNMNDhkTWlkQXRucHV1YWNfRDJmNW5rMlc4?oc=5",
+        "source": "대전일보",
+        "published": "2026-12-02T06:50:20.000Z",
+        "snippet": "",
+        "outlets": [
+          "대전일보",
+          "뉴데일리",
+          "국제신문"
+        ],
+        "related": [
+          {
+            "title": "전국 대학 18곳서 6만8644개 계정 개인정보 유출 … 주민등록번호까지 털렸다",
+            "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE1USTdEcWZLRkcxOGREaThBbVVQOTZSXzU0bjN5Qm8wcXljMF9VZXhxb0VhemxDbzFteTJMYmVocXVaOVVjQmdEdmFhVTUzeWVwc2x6STBXOXpGZC1NT29xNEJpTkJHZW1td0dOeWZYWnQ1NDFabFJHdlBYb9IBgAFBVV95cUxNby13bnpmUnZkVnZUNWVuWVBZX3ROeFBJZWh4NUNnWW1VZE5lSmxycFlsdG4wUG10S2VQZkZpRlhLeVBuaWxiZndZWEhKbjVYdDhPV2Q3Wi1DUWwyUlYtRk1GZlZKR0Y4Wm9JTThEdUpINHVzcFZ1RjVKTFhLYzlDYQ?oc=5",
+            "source": "뉴데일리"
+          },
+          {
+            "title": "“부산대도 뚫렸다”…해킹 유출 계정 1만 2170개, 전국 2위",
+            "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOM3pvMHJRZWtjWVFZZ1NfTzVlWUFIamZzRVB1ZDFuX1p4UzRmeHZkb2I5NXBsSUU0VnRoTUhSdnVZbTJzY3pRX1NIb2lPYTl1cUNqaWlFMmk2ZjEtVVhRRGxZelJrNS1naG14T3dQUVdrVEhyNzM1SFVkelhwSVgycHpOVnpCVm5GTEJmMDV3?oc=5",
+            "source": "국제신문"
+          }
+        ],
+        "cves": [],
+        "score": 15.1,
+        "title_ko": "대학 18곳 6만8644개 계정 유출, 충남대 7331개",
+        "summary_ko": "전국 대학 18곳에서 6만8644개 계정 개인정보가 유출됐다는 보도. 주민등록번호까지 포함됐다고 전해졌으며 부산대 1만2170개 등 지역 대학 피해가 확산됨.",
+        "check_ko": "학생·교직원 계정 접속 기록과 연동 시스템 점검"
+      },
+      {
+        "id": "n-d9e5ea78",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "누적 회원 700만 소개팅 앱 ‘아만다’ 해킹…익명 게시글·위치정보까지 유출",
+        "url": "https://www.dailysecu.com/news/articleView.html?idxno=209899",
+        "source": "데일리시큐",
+        "published": "2026-12-02T04:17:53.000Z",
+        "snippet": "누적 회원 700만명 이상을 보유한 국내 유명 소개팅 애플리케이션 ‘아만다’가 외부 해커의 공격을 받아 회원들의 개인정보가 유출됐다. 휴대전화번호와 이메일 등 기본적인 계정 정보뿐만 아니라 익명 게시판 작성자 식별 정보, 비밀 타임라인 게시글과 댓글, 위치 기반 활동 기록 등 개인의 내밀한 사생활과 관련된 정보까지 유출된 것으로 확인됐다. 특히 아만다는 과거에도 회원정보 관리에 문제가 불거…",
+        "outlets": [
+          "데일리시큐",
+          "IT조선"
+        ],
+        "related": [
+          {
+            "title": "700만 회원 소개팅 앱 아만다 해킹…익명글·위치정보까지 유출",
+            "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFA2SzljVXlGRVljM3BneFl4Nk04RWdMVVlxU1VDcm1pckkzNGpKVTkwekFBbExYdkVmdkFEZFpHMzRyUG9GYnpaQmJpZ0xXaXJFTnFvYmRJS3FDWVpHdmxPS0dYOGM1S1JqaW9KQl85V0I4VkUt0gF0QVVfeXFMUDZLOWNVeUZFWWMzcGd4WXg2TThFZ0xVWXFTVUNybWlySTM0akpVOTB6QUFsTFh2RWZ2QURkWkczNHJQb0ZielpCYmlnTFdpckVOcW9iZElLcUNZWkd2bE9LR1g4YzVLUmppb0pCXzlXQjhWRS0?oc=5",
+            "source": "IT조선"
+          }
+        ],
+        "cves": [],
+        "score": 13.2,
+        "title_ko": "소개팅 앱 아만다 해킹…익명글·위치정보 유출",
+        "summary_ko": "회원 700만명 이상의 소개팅 앱 아만다가 해킹되어 전화번호·이메일, 익명 게시판 작성자 식별정보, 비밀 타임라인 글, 위치 기반 활동 기록이 유출됨.",
+        "check_ko": "위치정보·게시글 저장 범위와 보관 기간 점검"
+      },
+      {
+        "id": "n-1299fa72",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "미 연방기관·기반시설 노린 AI 공격... CISA “AI 에이전트 동원된 침해 여러 건 대응”",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=147681",
+        "source": "보안뉴스",
+        "published": "2026-12-02T00:20:00.000Z",
+        "snippet": "미국 사이버보안·인프라보안청(CISA)이 인공지능(AI) 기반 해킹 도구가 동원된 공격에 여러 차례 대응했다고 공식 확인했다. 연방 민간기관과 주·지방정부, 기반시설 운영 기관이 표적이 됐다. CISA는 짧은 권고문에서 이런 도구를 ‘에이전트형 공격 프레임워크’(AOF)라고 불렀다. AI 에이전트가 해킹 작업 일부를 자동으로 처리하는 도구로, 원래는 모의해킹(침투 테스트)용으로 나온 플랫폼…",
+        "outlets": [
+          "보안뉴스"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 9,
+        "title_ko": "AI 해킹 도구 동원 공격…CISA 여러 건 대응",
+        "summary_ko": "미국 CISA가 AI 해킹 도구를 동원한 공격 여러 건에 대응했다고 확인함. 연방기관·주정부·기반시설이 표적이 됐으며 도구는 에이전트형 공격 프레임워크(AOF)로 불림.",
+        "check_ko": "AI 에이전트형 공격 관련 탐지 규칙 점검"
+      }
+    ],
+    "international": [
+      {
+        "id": "n-eb3392b2",
+        "region": "international",
+        "lang": "en",
+        "title": "Canada Confirms Government Data Stolen in Cyberattack as Carney Warns of AI Threat",
+        "url": "https://www.securityweek.com/canada-confirms-government-data-stolen-in-cyberattack-as-carney-warns-of-ai-threat/",
+        "source": "SecurityWeek",
+        "published": "2026-12-02T11:33:56.000Z",
+        "snippet": "Foreign Affairs Minister Anita Anand said about 125,000 documents were affected in a breach. The post Canada Confirms Government Data Stolen in Cyberattack as Carney Warns of AI Threat appeared first on SecurityWeek .",
+        "outlets": [
+          "SecurityWeek",
+          "Dark Reading"
+        ],
+        "related": [
+          {
+            "title": "Canada Spots AI Threats to Government Networks",
+            "url": "https://www.darkreading.com/cyber-risk/canada-ai-threats-government-networks",
+            "source": "Dark Reading"
+          }
+        ],
+        "cves": [],
+        "score": 13.2,
+        "title_ko": "캐나다, 사이버공격으로 정부 데이터 유출 확인",
+        "summary_ko": "캐나다 정부가 사이버 공격으로 정부 데이터가 도난당했다고 확인함. 외교장관은 약 12만5000건의 문서가 영향을 받았다고 밝혔고 카니 총리는 AI 위협을 경고함.",
+        "check_ko": "정부 문서 접근 권한과 외부 반출 로그 검토"
+      },
+      {
+        "id": "n-c703e7c4",
+        "region": "international",
+        "lang": "en",
+        "title": "WhatsApp to Force iPhone Users to Update iOS as Website-Based Malware Attacks Spread",
+        "url": "https://thehackernews.com/2026/12/whatsapp-to-force-iphone-users-to.html",
+        "source": "The Hacker News",
+        "published": "2026-12-01T16:50:26.000Z",
+        "snippet": "Meta-owned WhatsApp on Monday urged Apple iOS users to update their devices to the latest version following the discovery of malware being used to infect vulnerable iPhones running older versions of the mobile operating…",
+        "outlets": [
+          "The Hacker News",
+          "SecurityWeek"
+        ],
+        "related": [
+          {
+            "title": "Telegram, WhatsApp Urge Users to Immediately Update Older iPhones",
+            "url": "https://www.securityweek.com/telegram-whatsapp-urge-users-to-immediately-update-older-iphones/",
+            "source": "SecurityWeek"
+          }
+        ],
+        "cves": [],
+        "score": 9.2,
+        "title_ko": "WhatsApp, 구형 iPhone 악성코드 확산에 iOS 업데이트 촉구",
+        "summary_ko": "웹사이트 기반 악성코드가 구버전 iOS 아이폰을 감염시키고 있어 WhatsApp이 최신 iOS 업데이트를 요청함. 텔레그램도 같은 취지로 업데이트를 권고함.",
+        "check_ko": "업무용 iPhone의 iOS 버전 현황 확인"
+      },
+      {
+        "id": "n-e889b72a",
+        "region": "international",
+        "lang": "en",
+        "title": "HPE Patches Two 10.0-Rated Flaws That Could Allow Full Appliance Takeover and Data Access",
+        "url": "https://thehackernews.com/2026/12/hpe-patches-two-100-rated-flaws-that.html",
+        "source": "The Hacker News",
+        "published": "2026-12-02T14:57:04.000Z",
+        "snippet": "Hewlett Packard Enterprise (HPE) has shipped security updates for two maximum-severity security flaws in Networking Central On-Premises (COP) that, if successfully exploited, could allow an attacker to seize control of…",
+        "outlets": [
+          "The Hacker News",
+          "BleepingComputer"
+        ],
+        "related": [
+          {
+            "title": "HPE warns of hardcoded credentials in Networking COP platform",
+            "url": "https://www.bleepingcomputer.com/news/security/hpe-warns-admins-of-networking-cop-hardcoded-credentials/",
+            "source": "BleepingComputer"
+          }
+        ],
+        "cves": [],
+        "score": 12.2,
+        "title_ko": "HPE, 네트워킹 COP 최고 심각도 취약점 2건 패치",
+        "summary_ko": "HPE가 Networking Central On-Premises(COP)의 최고 심각도(10.0) 취약점 2건에 대한 보안 업데이트를 배포함. 악용 시 어플라이언스 장악과 데이터 접근이 가능함.",
+        "check_ko": "COP 사용 여부와 외부 노출 여부 확인"
+      }
+    ],
+    "merged": true,
+    "order": [
+      "n-b1d2f842",
+      "n-419b6fa1",
+      "n-4c67789d",
+      "n-1e830eaa",
+      "n-9d20e8a5",
+      "n-d9e5ea78",
+      "n-1299fa72",
+      "n-eb3392b2",
+      "n-c703e7c4",
+      "n-e889b72a"
+    ]
+  },
+  "sources": [
+    {
+      "id": "kev",
+      "name": "CISA KEV",
+      "ok": true,
+      "count": 2,
+      "ms": 187
+    },
+    {
+      "id": "zdnetkr",
+      "name": "지디넷코리아",
+      "ok": true,
+      "count": 30,
+      "ms": 447
+    },
+    {
+      "id": "thehackernews",
+      "name": "The Hacker News",
+      "ok": true,
+      "count": 50,
+      "ms": 450
+    },
+    {
+      "id": "securityweek",
+      "name": "SecurityWeek",
+      "ok": true,
+      "count": 10,
+      "ms": 470
+    },
+    {
+      "id": "bleepingcomputer",
+      "name": "BleepingComputer",
+      "ok": true,
+      "count": 15,
+      "ms": 495
+    },
+    {
+      "id": "therecord",
+      "name": "The Record",
+      "ok": true,
+      "count": 5,
+      "ms": 563
+    },
+    {
+      "id": "krebs",
+      "name": "Krebs on Security",
+      "ok": true,
+      "count": 10,
+      "ms": 567
+    },
+    {
+      "id": "gnews-kr",
+      "name": "Google 뉴스",
+      "ok": true,
+      "count": 100,
+      "ms": 801
+    },
+    {
+      "id": "dailysecu",
+      "name": "데일리시큐",
+      "ok": true,
+      "count": 50,
+      "ms": 940
+    },
+    {
+      "id": "boannews",
+      "name": "보안뉴스",
+      "ok": true,
+      "count": 50,
+      "ms": 1041
+    },
+    {
+      "id": "kisa-vuln",
+      "name": "KISA 취약점 정보",
+      "ok": true,
+      "count": 10,
+      "ms": 1640
+    },
+    {
+      "id": "kisa-notice",
+      "name": "KISA 보안공지",
+      "ok": true,
+      "count": 10,
+      "ms": 1806
+    },
+    {
+      "id": "darkreading",
+      "name": "Dark Reading",
+      "ok": true,
+      "count": 50,
+      "ms": 1918
+    },
+    {
+      "id": "kisa-alert",
+      "name": "KISA 경보단계",
+      "ok": true,
+      "count": 10,
+      "ms": 1957
+    },
+    {
+      "id": "datanet",
+      "name": "데이터넷",
+      "ok": true,
+      "count": 50,
+      "ms": 1996
+    },
+    {
+      "id": "nvd-kev",
+      "name": "NVD (KEV 상세)",
+      "ok": true,
+      "count": 2,
+      "ms": 16120
+    },
+    {
+      "id": "nvd",
+      "name": "NVD (신규 CVE)",
+      "ok": true,
+      "count": 902,
+      "ms": 2730
+    },
+    {
+      "id": "epss",
+      "name": "FIRST EPSS",
+      "ok": true,
+      "count": 55,
+      "ms": 258
+    }
+  ],
+  "summarizer": {
+    "engine": "claude-haiku-5-5",
+    "ok": true,
+    "ms": 37581,
+    "applied": {
+      "news": 10,
+      "vulns": 3,
+      "overview": true,
+      "actions": 3
+    },
+    "rejected": [],
+    "input_tokens": 11656,
+    "output_tokens": 9356
+  },
+  "stats": {
+    "news": {
+      "items": 420,
+      "fresh": 190,
+      "clusters": 119,
+      "eligible": 76
+    },
+    "nvd_published": 902,
+    "kev_catalog": "2026.11.30",
+    "kev_recent": 2
+  }
+}

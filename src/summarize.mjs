@@ -68,7 +68,8 @@ export function systemPrompt({ domesticLimit, internationalLimit, mergedDomestic
 
 할 일
 1. news 에서 담당자가 오늘 알아야 할 기사를 고르세요. 후보의 lang 이 ko 이면 국내 언론, 그 밖은 해외 언론 기사입니다.
-   국내 언론 기사는 최대 ${domesticPick}건, 해외 언론 기사는 최대 ${internationalPick}건 고르고, 언론 구분 없이 전체에서 중요한 순서로 한 목록에 놓으세요.
+   국내 언론 기사 ${domesticPick}건과 해외 언론 기사 ${internationalPick}건을 고르고(조건에 맞는 후보가 그보다 적을 때만 적게),
+   언론 구분 없이 전체에서 중요한 순서로 한 목록에 놓으세요.
    - 우선순위: 실제 침해사고·정보 유출·랜섬웨어, 악용 중인 취약점, 국가 배후 공격, 공공·금융·통신 분야 피해 > 정부 정책·제도 > 업계 동향.
    - 홍보·행사·수상·투자·인사 기사는 고르지 마세요. 같은 사건을 두 번 고르지 마세요.
    - outlets 가 많을수록 여러 매체가 다룬 이슈입니다.
@@ -78,7 +79,7 @@ export function systemPrompt({ domesticLimit, internationalLimit, mergedDomestic
      번역하지 말고 원래 영문 표기를 그대로 두세요(예: Railway 를 '철도'로, LiteLLM 을 다른 말로 바꾸지 않음).
    - check 는 기사 내용에서 바로 나오는 점검만 쓰세요(예: 'SSO·계정 접속 로그 검토', '해당 제품 사용·외부 노출 여부 확인',
      '메일 첨부파일·발신자 확인'). '보안 강화 필요' 같은 일반론은 쓰지 마세요.
-3. vulns 의 모든 항목에 대해 title_ko(제품과 취약점 유형, 40자 이내), target(영향받는 제품·버전, 60자 이내), impact(공격 조건과 결과, 70자 이내), action(해야 할 조치, 70자 이내)을 쓰세요.
+3. vulns 의 모든 항목에 대해(입력 vulns 의 항목 수만큼 빠짐없이) title_ko(제품과 취약점 유형, 40자 이내), target(영향받는 제품·버전, 60자 이내), impact(공격 조건과 결과, 70자 이내), action(해야 할 조치, 70자 이내)을 쓰세요.
 4. overview: 오늘 브리핑 전체를 3문장 이내, 200자 이내로 요약하세요. 가장 시급한 조치를 먼저 쓰세요.
 5. actions: 담당자가 오늘 먼저 확인할 일을 시급한 순서로 정확히 3개 쓰세요. title 은 무엇을 확인할지(20자 이내,
    예: 'SSO 접속 로그 확인'), detail 은 어디서 무엇을 볼지(40자 이내, 예: '비정상 로그인·세션 사용 이력 우선 검토')입니다.
@@ -142,6 +143,20 @@ function onlyKnownCves(text, allowed) {
 }
 
 /**
+ * 응답이 얼마나 채워졌는지: 후보와 맞는 기사 수·설명한 취약점 수. 모델이 가끔 지시보다 훨씬 적게 답한다
+ * (2026-12-04 기사 1건·취약점 0건, 출력이 평소의 1/3) → 기사가 기대의 70% 미만이거나 취약점 설명이 하나라도 빠지면
+ * short — 수집(collect)이 한 번 더 부른다.
+ */
+export function coverageOf(draft, out, { domesticLimit, internationalLimit }) {
+  const ids = new Set(draft.newsCandidates.map((c) => c.id));
+  const news = new Set((Array.isArray(out?.news) ? out.news : []).map((n) => n?.id).filter((id) => ids.has(id))).size;
+  const vulnIds = new Set([...draft.exploited, ...draft.critical].map((v) => v.id));
+  const vulns = new Set((Array.isArray(out?.vulns) ? out.vulns : []).map((v) => v?.id).filter((id) => vulnIds.has(id))).size;
+  const expectedNews = Math.min(domesticLimit + internationalLimit, ids.size);
+  return { news, vulns, expectedNews, expectedVulns: vulnIds.size, short: news < Math.ceil(expectedNews * 0.7) || vulns < vulnIds.size };
+}
+
+/**
  * 모델 응답을 초안에 반영한다. 반영하지 못한 부분은 규칙 기반 문안이 그대로 남는다.
  * @returns {{applied:{news:number, vulns:number, overview:boolean}, rejected:string[]}}
  */
@@ -170,10 +185,27 @@ export function applySummary(draft, out, { domesticLimit, internationalLimit, me
     count[region]++;
     ranked.push(item);
   }
+  // 모델이 기사를 모자라게 고른 날(2026-12-04: 1건)은 남은 자리를 규칙 기반 순위(점수 순 후보)로 채운다 — 채운 기사는
+  // 번역·확인 포인트 없이 원래 제목·요약 그대로. 모델이 하나도 못 고르면 규칙 기반 선택이 그대로 남는다(아래 if)
+  const pickedByModel = ranked.length;
+  const want = domesticLimit + internationalLimit;
+  if (ranked.length && ranked.length < want) {
+    for (const c of draft.newsCandidates) {
+      if (ranked.length >= want) break;
+      if (used.has(c.id)) continue;
+      const region = (c.lang ? c.lang === 'ko' : c.region === 'domestic') ? 'domestic' : 'international';
+      if (count[region] >= cap[region]) continue;
+      used.add(c.id);
+      count[region]++;
+      ranked.push({ ...c, region });
+    }
+  }
   let newsApplied = 0;
+  let newsShown = 0;
   if (ranked.length) {
     draft.news = arrangeNews(ranked, { domesticLimit, internationalLimit, mergedDomestic, mergedInternational });
-    newsApplied = draft.news.domestic.length + draft.news.international.length;
+    newsShown = draft.news.domestic.length + draft.news.international.length;
+    newsApplied = Math.min(pickedByModel, newsShown);
   }
 
   const vulnById = new Map([...draft.exploited, ...draft.critical].map((v) => [v.id, v]));
@@ -225,7 +257,8 @@ export function applySummary(draft, out, { domesticLimit, internationalLimit, me
     if (!actions.some((y) => y.title === title)) actions.push({ title, detail });
   }
   if (actions.length) draft.actions = actions;
-  return { applied: { news: newsApplied, vulns: vulnsApplied, overview: overviewApplied, actions: actions.length }, rejected };
+  const filled = Math.max(0, newsShown - newsApplied);
+  return { applied: { news: newsApplied, ...(filled ? { filled } : {}), vulns: vulnsApplied, overview: overviewApplied, actions: actions.length }, rejected };
 }
 
 function supportsServerFallback(model) {

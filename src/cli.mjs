@@ -29,7 +29,7 @@ import { assetUrlOf, mailConfigured, mailOrg, mailSubject, mailTitle, renderEmai
 import { outlookLogin } from './outlook.mjs';
 import { buildSite } from './site.mjs';
 import { listBriefDates, loadBrief, writeAtomic } from './store.mjs';
-import { isYmd, kstDate, msUntilKst, publicError, shortDay, weekdayKo } from './util.mjs';
+import { isYmd, kstDate, kstStamp, msUntilKst, publicError, shortDay, weekdayKo } from './util.mjs';
 
 const HELP = readFileSync(new URL(import.meta.url), 'utf8')
   .split(/\r?\n/)
@@ -99,6 +99,17 @@ function cmdWorkday(cfg, args) {
   if (cfg.schedule?.workdays_only && !holidaysKnown(date.slice(0, 4))) {
     warn(`${date.slice(0, 4)}년 공휴일 자료가 없어 올해는 주말만 쉽니다. src/holidays.mjs 에 그해 월력요항의 공휴일을 더하세요(README '쉬는 날').`);
   }
+  // GitHub 예약(예비, 06:55·07:25 KST)은 하루 가까이 밀려 다음 날 새벽에 도는 일이 있다(2026-12-03 02:04, 12-04 06:13 —
+  // 19~23시간 지연). 그 실행이 정시 호출(07:00)보다 먼저 수집하면 기사가 오래되고 정시 실행은 취소된다 →
+  // 가장 이른 예약 시각 전에 도는 예약 실행은 지난 예약으로 보고 쉰다(정시 호출·직접 실행은 그대로).
+  if (args.scheduled && process.env.GITHUB_EVENT_NAME === 'schedule' && typeof args.date !== 'string') {
+    const hhmm = kstStamp().slice(11, 16);
+    if (hhmm < SCHEDULE_EARLIEST) {
+      notice(`지난 예약 실행이 늦게(${hhmm} KST) 돌았습니다 — 오늘 브리핑은 정시 호출(07:00)이 만듭니다. 이번 실행은 쉽니다.`);
+      if (inActions && process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'proceed=false\n');
+      return;
+    }
+  }
   const reason = offReason(cfg, date);
   const run = !reason || !args.scheduled;
   if (!reason) console.log(`${shortDay(date)}은 평일입니다. 브리핑을 만들고 보냅니다.`);
@@ -160,6 +171,8 @@ async function cmdCollect(cfg, args) {
 
 /** 예약 실행이 발송 시각까지 기다리는 최대 시간 — 워크플로 deliver 작업의 시간 제한(120분) 안에서 */
 const MAX_WAIT_MS = 110 * 60 * 1000;
+/** GitHub 예약의 가장 이른 시각(cron '55 21 * * *' = 06:55 KST)보다 조금 앞. 이보다 이르게 도는 예약 실행은 전날 것이 밀린 것 */
+const SCHEDULE_EARLIEST = '06:50';
 
 /**
  * 카카오톡·메일 발송. 설정된 수단마다 따로 보내고(하나가 실패해도 다른 하나는 보냄), 실패가 있으면 종료 코드 1.

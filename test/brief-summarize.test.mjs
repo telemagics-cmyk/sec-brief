@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildKakaoTemplate, kakaoText, renderMarkdown, ruleOverview } from '../src/brief.mjs';
-import { applySummary, buildInput } from '../src/summarize.mjs';
+import { applySummary, buildInput, coverageOf, systemPrompt } from '../src/summarize.mjs';
 import { charLength } from '../src/util.mjs';
 import { sampleBrief } from './fixtures.mjs';
 
@@ -147,4 +147,52 @@ test('Claude 응답의 뉴스 배치: 국내·해외는 언론사(언어)로 —
   assert.equal(d2.news.merged, false);
   assert.deepEqual(d2.news.domestic.map((n) => n.id), ['k0', 'k1', 'k2', 'k3', 'k4']);
   assert.deepEqual(d2.news.international.map((n) => n.id), ['e0', 'e1', 'e2', 'e3', 'e4']);
+});
+
+// 2026-12-04: 모델이 기사 1건·취약점 설명 0건만 답함(출력이 평소의 1/3) → 메일에 기사 1건
+test('Claude 응답이 모자라면: 모자람 판정(다시 요청할지), 남은 기사 자리는 규칙 기반 순위로 채움', () => {
+  const b = sampleBrief();
+  const ko = (i) => ({ ...b.news.domestic[0], id: `k${i}`, url: `https://k.example/${i}`, title: `국내 기사 ${i}`, lang: 'ko' });
+  const en = (i) => ({ ...b.news.international[0], id: `e${i}`, url: `https://e.example/${i}`, title: `Foreign ${i}`, lang: 'en' });
+  // 규칙 기반 순위(점수 순): k0 e0 k1 e1 …
+  const candidates = Array.from({ length: 6 }, (_, i) => [ko(i), en(i)]).flat();
+  const limits = { domesticLimit: 5, internationalLimit: 5 };
+  const vulnAll = (d) => [...d.exploited, ...d.critical].map((v) => ({ id: v.id, title_ko: '제목', target: '대상', impact: '영향', action: '조치' }));
+  const news = (ids) => ids.map((id) => ({ id, title_ko: `제목 ${id}`, summary_ko: '요약', check: '확인' }));
+
+  const d = draftFrom(b);
+  d.newsCandidates = candidates;
+  // 모자람 판정: 기사가 기대(10건)의 70% 미만이거나 취약점 설명이 하나라도 빠지면 short
+  assert.equal(coverageOf(d, { news: news(['k3']), vulns: [] }, limits).short, true, '오늘처럼 1건·0건');
+  assert.deepEqual(coverageOf(d, { news: news(['k0', 'e0', 'k1', 'e1', 'k2', 'e2', 'k3']), vulns: vulnAll(d) }, limits), { news: 7, vulns: 2, expectedNews: 10, expectedVulns: 2, short: false });
+  assert.equal(coverageOf(d, { news: news(['k0', 'e0', 'k1', 'e1', 'k2', 'e2', 'k3', 'e3', 'k4']), vulns: vulnAll(d).slice(1) }, limits).short, true, '취약점 하나 빠짐');
+  assert.equal(coverageOf(d, { news: news(['x1', 'x2', 'k0']), vulns: vulnAll(d) }, limits).news, 1, '후보에 없는 ID 는 세지 않음');
+  assert.equal(coverageOf({ ...d, newsCandidates: candidates.slice(0, 4) }, { news: news(['k0', 'e0', 'k1']), vulns: vulnAll(d) }, limits).short, false, '후보가 4건뿐이면 3건으로 충분');
+
+  // 채움: 모델이 고른 k3 이 맨 앞(번역 제목), 나머지는 규칙 기반 순위대로 원래 제목 — 10건(국내 5 | 해외 5)
+  const r = applySummary(d, { overview: '', actions: [], vulns: [], news: news(['k3']) }, limits);
+  assert.deepEqual(r.applied.news, 1);
+  assert.equal(r.applied.filled, 9);
+  assert.deepEqual(d.news.domestic.map((n) => n.id), ['k3', 'k0', 'k1', 'k2', 'k4']);
+  assert.deepEqual(d.news.international.map((n) => n.id), ['e0', 'e1', 'e2', 'e3', 'e4']);
+  assert.equal(d.news.domestic[0].title_ko, '제목 k3');
+  assert.equal(d.news.domestic[1].title_ko, undefined, '채운 기사는 번역 없이 원래 제목');
+  // 다 고른 날은 채우지 않음
+  const d2 = draftFrom(b);
+  d2.newsCandidates = candidates;
+  const r2 = applySummary(d2, { overview: '', actions: [], vulns: [], news: news(['k0', 'e0', 'k1', 'e1', 'k2', 'e2', 'k3', 'e3', 'k4', 'e4']) }, limits);
+  assert.equal(r2.applied.filled, undefined);
+  // 하나도 못 고르면 규칙 기반 선택 그대로(채움 없음)
+  const d3 = draftFrom(b);
+  d3.newsCandidates = candidates;
+  const before = d3.news;
+  assert.equal(applySummary(d3, { overview: '', actions: [], vulns: [], news: [] }, limits).applied.news, 0);
+  assert.equal(d3.news, before);
+});
+
+test('Claude 지시문: 고를 기사 수를 정확히(후보가 모자랄 때만 적게), 취약점은 빠짐없이', () => {
+  const p = systemPrompt({ domesticLimit: 5, internationalLimit: 5 });
+  assert.match(p, /국내 언론 기사 7건과 해외 언론 기사 5건을 고르고\(조건에 맞는 후보가 그보다 적을 때만 적게\)/);
+  assert.ok(!/최대 \d+건/.test(p), '상한만 말하지 않음');
+  assert.match(p, /vulns 의 모든 항목에 대해\(입력 vulns 의 항목 수만큼 빠짐없이\)/);
 });

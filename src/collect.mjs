@@ -11,7 +11,7 @@ import { fetchNvdKevAdded, fetchNvdPublished } from './sources/nvd.mjs';
 import { fetchCnaAffected } from './sources/cveorg.mjs';
 import { fetchFeed, splitAggregatorTitle } from './sources/rss.mjs';
 import { listBriefDates, loadBrief, recentHistory, saveBrief } from './store.mjs';
-import { applySummary, callClaude } from './summarize.mjs';
+import { applySummary, callClaude, coverageOf } from './summarize.mjs';
 import { addDays, canonicalUrl, kstDate, kstIso, publicError, shortHash } from './util.mjs';
 import { mergeAffected, newsTextOf, selectCritical, selectExploited } from './vulns.mjs';
 
@@ -253,21 +253,41 @@ export async function collectBrief(cfg, { now = new Date(), date = kstDate(now),
       const t0 = Date.now();
       try {
         log(`  Claude(${cfg.summarizer.model}) 로 선별·요약 중…`);
-        const { out, usage, model } = await callClaude(draft, {
+        const callOpts = {
           model: cfg.summarizer.model,
           effort: cfg.summarizer.effort,
           ...newsLimits,
           newsCandidates: cfg.summarizer.news_candidates,
-        });
-        const result = applySummary(draft, out, newsLimits);
+        };
+        let call = await callClaude(draft, callOpts);
+        let usage = { input_tokens: call.usage.input_tokens ?? 0, output_tokens: call.usage.output_tokens ?? 0 };
+        // 응답이 모자라면(기사·취약점 설명을 지시보다 훨씬 적게 — 2026-12-04 기사 1건) 한 번 더 부르고 더 채운 쪽을 쓴다
+        let retried = null;
+        const cov = coverageOf(draft, call.out, newsLimits);
+        if (cov.short) {
+          log(`  ! Claude 응답이 모자람(기사 ${cov.news}/${cov.expectedNews}, 취약점 ${cov.vulns}/${cov.expectedVulns}) — 한 번 더 요청`);
+          retried = { first: { news: cov.news, vulns: cov.vulns } };
+          try {
+            const again = await callClaude(draft, callOpts);
+            usage = { input_tokens: usage.input_tokens + (again.usage.input_tokens ?? 0), output_tokens: usage.output_tokens + (again.usage.output_tokens ?? 0) };
+            const cov2 = coverageOf(draft, again.out, newsLimits);
+            retried.second = { news: cov2.news, vulns: cov2.vulns };
+            if (cov2.news + cov2.vulns > cov.news + cov.vulns) call = again;
+          } catch (err) {
+            retried.error = publicError(err);
+            log(`  ! 다시 요청 실패, 첫 응답으로 계속: ${retried.error}`);
+          }
+        }
+        const result = applySummary(draft, call.out, newsLimits);
         summarizer = {
-          engine: model,
+          engine: call.model,
           ok: true,
           ms: Date.now() - t0,
           applied: result.applied,
           rejected: result.rejected,
-          input_tokens: usage.input_tokens ?? null,
-          output_tokens: usage.output_tokens ?? null,
+          ...(retried ? { retried } : {}),
+          input_tokens: usage.input_tokens,
+          output_tokens: usage.output_tokens,
         };
       } catch (err) {
         summarizer = { engine: 'rules', ok: false, ms: Date.now() - t0, error: publicError(err) };

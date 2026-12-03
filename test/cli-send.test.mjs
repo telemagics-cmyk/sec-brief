@@ -169,6 +169,21 @@ test('workday: 워크플로가 읽는 proceed 값 — 정시·예약 실행은 �
   const manual = await day('2026-12-25', false);
   assert.equal(manual.run, 'proceed=true', '직접 실행은 공휴일에도');
   assert.match(manual.out, /쉬는 날\(성탄절\)이지만 직접 실행이라 만듭니다/);
+  // 2026-12-03 02:04·12-04 06:13: 전날 GitHub 예약이 19~23시간 밀려 새벽에 돌아 정시(07:00)보다 먼저 수집했다 →
+  // 가장 이른 예약(06:55) 전에 도는 예약 실행은 쉰다. 정시 호출(workflow_dispatch)·늦게 온 오늘 예약은 그대로
+  const at = async (kstTime, event) => {
+    writeFileSync(file, '');
+    const r = await cli(dir, { kstTime, event, args: ['workday', '--scheduled'], extraEnv: { GITHUB_OUTPUT: file } });
+    assert.equal(r.code, 0, r.out);
+    return { out: r.out, run: readFileSync(file, 'utf8').trim() };
+  };
+  const stale = await at('06:13:00', 'schedule');
+  assert.equal(stale.run, 'proceed=false');
+  assert.match(stale.out, /::notice::지난 예약 실행이 늦게\(06:13 KST\) 돌았습니다/);
+  assert.equal((await at('02:04:00', 'schedule')).run, 'proceed=false');
+  assert.equal((await at('06:58:00', 'schedule')).run, 'proceed=true', '오늘 06:55 예약');
+  assert.equal((await at('09:40:00', 'schedule')).run, 'proceed=true', '늦게 온 오늘 예약(예비)');
+  assert.equal((await at('06:13:00', 'workflow_dispatch')).run, 'proceed=true', '정시 호출·직접 실행은 시각과 상관없이');
   const unknown = await day('2030-01-02', true);
   assert.equal(unknown.run, 'proceed=true');
   assert.match(unknown.out, /::warning::2030년 공휴일 자료가 없어/);

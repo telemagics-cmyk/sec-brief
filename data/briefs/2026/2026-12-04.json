@@ -1,0 +1,1420 @@
+{
+  "version": 2,
+  "date": "2026-12-04",
+  "generated_at": "2026-12-04T06:14:09+09:00",
+  "window": {
+    "hours": 30,
+    "from": "2026-12-02T15:14:09.994Z",
+    "to": "2026-12-03T21:14:09.994Z",
+    "since_brief": "2026-12-03",
+    "since_at": "2026-12-02T17:04:45.532Z"
+  },
+  "engine": "claude-haiku-5-5",
+  "overview": "Acronis Backup 인증 오류 취약점(CVE-2026-87887)이 CISA KEV에 신규 등재되어 2026-12-17까지 조치가 필요합니다. 솔트웨어 해킹으로 고객사 AWS 키 유출 가능성이 제기되어 키 교체 점검이 시급합니다. 위탁사와 외부 접속키 노출 사고가 잇따르고 있어 관련 계정 점검을 병행해야 합니다.",
+  "actions": [
+    {
+      "title": "Acronis 백업 플러그인 점검",
+      "detail": "cPanel·Plesk 플러그인 사용 여부와 패치 적용 확인"
+    },
+    {
+      "title": "AWS 액세스 키 사용 이력 확인",
+      "detail": "솔트웨어 연동 키의 CloudTrail 로그와 교체 여부 검토"
+    },
+    {
+      "title": "위탁·외부 접속키 노출 점검",
+      "detail": "위탁사 연동 키와 관리자 계정의 외부 노출 여부 확인"
+    }
+  ],
+  "cvss_min": 9,
+  "critical_total": 79,
+  "failed": {
+    "kev": false,
+    "nvd": false,
+    "kisa": false,
+    "news": false
+  },
+  "exploited": [
+    {
+      "id": "CVE-2026-87887",
+      "section": "exploited",
+      "vendor": "Acronis",
+      "product": "Acronis Backup",
+      "name": "Acronis Acronis Backup Incorrect Authorization Vulnerability",
+      "dateAdded": "2026-12-03",
+      "due": "2026-12-17",
+      "ransomware": false,
+      "description": "Acronis Backup plugin for cPanel & WHM and Acronis Backup extension for Plesk contain an incorrect authorization vulnerability that allows for sensitive information disclosure.",
+      "cwes": [
+        "CWE-863"
+      ],
+      "cvss": {
+        "score": 7.5,
+        "version": "3.0",
+        "vector": "CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "yes",
+        "technicalImpact": "partial"
+      },
+      "epss": null,
+      "epssPct": null,
+      "published": "2026-12-03T15:17:16.633",
+      "links": [
+        "https://security-advisory.acronis.com/advisories/SEC-12645",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-87887"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-87887",
+      "affected": [
+        {
+          "vendor": "acronis",
+          "product": "acronis backup",
+          "ranges": [
+            {
+              "ee": "1.8.12"
+            },
+            {
+              "ee": "1.9.3"
+            },
+            {
+              "exact": "1.9.3"
+            },
+            {
+              "exact": "1.9.3hotfix1"
+            },
+            {
+              "exact": "1.9.3hotfix2"
+            },
+            {
+              "exact": "1.9.3hotfix3"
+            },
+            {
+              "exact": "1.9.4"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "Acronis Backup 잘못된 권한 검사 취약점",
+        "target": "Acronis Acronis Backup",
+        "impact": "실제 공격에 악용됨 · 원격에서 인증 없이 사용자 개입 없이 공격 가능 — 중요 정보 노출 우려 (자동화 공격 가능)",
+        "action": "벤더 권고에 따라 즉시 패치·완화 조치 (CISA 조치 기한 2026-12-17)"
+      }
+    }
+  ],
+  "exploited_more": [],
+  "critical": [
+    {
+      "id": "CVE-2026-141353",
+      "ids": [
+        "CVE-2026-141353"
+      ],
+      "section": "critical",
+      "label": "NASA Trick Simulation Environment",
+      "vendor": "",
+      "cna": "9119a7d8-5eab-497f-8521-727c672e3725",
+      "status": "Awaiting Analysis",
+      "published": "2026-12-02T21:18:08.280",
+      "description": "NASA Trick Simulation Environment prior to version 25.1.0 enables the \"variable server\" function by default with no authentication or IP allowlisting. A remote, unauthenticated attacker who can secure a connection to a simulation with variable server enabled can execute arbitrary python commands on the simulation host as the user that started the simulation.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-141353",
+          "text": "NASA Trick Simulation Environment prior to version 25.1.0 enables the \"variable server\" function by default with no authentication or IP allowlisting. A remote, unauthenticated attacker who can secure a connection to a simulation with variable server enabled can execute arbitrary python commands on…"
+        }
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "cvss": {
+        "score": 10,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "none",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.01376,
+      "links": [
+        "https://bugcrowd.com/disclosures/c520cca3-b04a-4f1b-a257-05e955d6be7f/unauthenticated-remote-code-execution-rce-via-trick-variable-server",
+        "https://github.com/nasa/trick/blob/master/docs/documentation/simulation_capabilities/Variable-Server.md",
+        "https://github.com/nasa/trick/releases/tag/25.1.0"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-141353",
+      "affected": [
+        {
+          "vendor": "National Aeronautics and Space Administration (NASA)",
+          "product": "Trick Simulation Environment",
+          "ranges": [
+            {
+              "ee": "25.1.0"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "",
+        "kisa": "",
+        "news": true,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 13.07,
+      "ko": {
+        "title": "NASA Trick Simulation Environment 중요 기능 인증 누락",
+        "target": "NASA Trick Simulation Environment",
+        "impact": "원격에서 인증 없이 사용자 개입 없이 공격 가능 — 시스템 장악 우려 (자동화 공격 가능)",
+        "action": "벤더 보안 공지를 확인해 패치 적용"
+      }
+    },
+    {
+      "id": "CVE-2026-18168",
+      "ids": [
+        "CVE-2026-18168",
+        "CVE-2026-18155",
+        "CVE-2026-18158",
+        "CVE-2026-18160"
+      ],
+      "section": "critical",
+      "label": "IBM Financial Transaction Manager",
+      "vendor": "IBM",
+      "cna": "psirt@us.ibm.com",
+      "status": "Awaiting Analysis",
+      "published": "2026-12-03T20:17:49.257",
+      "description": "IBM Financial Transaction Manager (FTM) 4.0.6.0 through 4.0.6.0 iFix6, 4.0.7.0, 4.0.8.0, 4.0.9.0, 4.0.10.0, and 4.0.11.0 through 4.0.11.1 could allow a remote attacker to execute arbitrary code due to improper neutralization of user-controlled input during JavaScript evaluation.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-18168",
+          "text": "IBM Financial Transaction Manager (FTM) 4.0.6.0 through 4.0.6.0 iFix6, 4.0.7.0, 4.0.8.0, 4.0.9.0, 4.0.10.0, and 4.0.11.0 through 4.0.11.1 could allow a remote attacker to execute arbitrary code due to improper neutralization of user-controlled input during JavaScript evaluation."
+        },
+        {
+          "id": "CVE-2026-18155",
+          "text": "IBM Financial Transaction Manager (FTM) 4.0.6.0 through 4.0.6.0 iFix6, 4.0.7.0, 4.0.8.0, 4.0.9.0, 4.0.10.0, and 4.0.11.0 through 4.0.11.1 and could allow a remote attacker to execute arbitrary code due to deserialization of untrusted data."
+        },
+        {
+          "id": "CVE-2026-18158",
+          "text": "IBM Financial Transaction Manager (FTM) 4.0.6.0 through 4.0.6.0 iFix6, 4.0.7.0, 4.0.8.0, 4.0.9.0, 4.0.10.0, and 4.0.11.0 through 4.0.11.1 could allow a remote attacker to execute arbitrary code due to deserialization of untrusted data."
+        },
+        {
+          "id": "CVE-2026-18160",
+          "text": "IBM Financial Transaction Manager (FTM) 4.0.6.0 through 4.0.6.0 iFix6, 4.0.7.0, 4.0.8.0, 4.0.9.0, 4.0.10.0, and 4.0.11.0 through 4.0.11.1 could allow a remote attacker to execute arbitrary code due to missing authentication for critical functions."
+        }
+      ],
+      "cwes": [
+        "CWE-94",
+        "CWE-502",
+        "CWE-306"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": null,
+      "epss": null,
+      "links": [
+        "https://www.ibm.com/support/pages/node/7299007"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-18168",
+      "affected": [
+        {
+          "vendor": "IBM",
+          "product": "Financial Transaction Manager (FTM)",
+          "ranges": [
+            {
+              "exact": "4.0.7.0"
+            },
+            {
+              "exact": "4.0.8.0"
+            },
+            {
+              "exact": "4.0.9.0"
+            },
+            {
+              "si": "4.0.11.0",
+              "ei": "4.0.11.1"
+            },
+            {
+              "exact": "4.0.10.0"
+            }
+          ],
+          "truncated": true
+        }
+      ],
+      "flags": {
+        "watch": "",
+        "kisa": "",
+        "news": true,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 12.9,
+      "ko": {
+        "title": "IBM Financial Transaction Manager 코드 삽입 등 4건",
+        "target": "IBM Financial Transaction Manager 4.0.6.0 이하",
+        "impact": "원격에서 인증 없이 사용자 개입 없이 공격 가능 — 시스템 장악 우려",
+        "action": "벤더 보안 공지를 확인해 패치 적용"
+      }
+    },
+    {
+      "id": "CVE-2026-13136",
+      "ids": [
+        "CVE-2026-13136",
+        "CVE-2025-15660"
+      ],
+      "section": "critical",
+      "label": "Synology",
+      "vendor": "Synology",
+      "cna": "security@synology.com",
+      "status": "Awaiting Analysis",
+      "published": "2026-12-03T02:18:53.950",
+      "description": "An incorrect authorization in the remote service of Synology MailPlus Server before 4.0.1-21663 and 4.0.1-31663 allows remote attackers to read or write arbitrary files and conduct denial-of-service attacks in DSM.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-13136",
+          "text": "An incorrect authorization in the remote service of Synology MailPlus Server before 4.0.1-21663 and 4.0.1-31663 allows remote attackers to read or write arbitrary files and conduct denial-of-service attacks in DSM."
+        },
+        {
+          "id": "CVE-2025-15660",
+          "text": "A use of cryptographically weak pseudo-random number generator (PRNG) in the redis of Synology MailPlus Server before 4.0.0-21657 and 4.0.0-31657 allows adjacent attackers to read or write arbitrary files and conduct denial-of-service attacks in DSM."
+        }
+      ],
+      "cwes": [
+        "CWE-863",
+        "CWE-338"
+      ],
+      "cvss": {
+        "score": 10,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+      },
+      "ssvc": null,
+      "epss": 0.01637,
+      "links": [
+        "https://www.synology.com/en-global/security/advisory/Synology_SA_26_11"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-13136",
+      "affected": [
+        {
+          "vendor": "Synology",
+          "product": "Synology MailPlus Server",
+          "ranges": [
+            {
+              "ee": "4.0.1-31663"
+            },
+            {
+              "ee": "4.0.1-21663"
+            },
+            {
+              "ee": "4.0.0-31657"
+            },
+            {
+              "ee": "4.0.0-21657"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "Synology",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 12.78,
+      "ko": {
+        "title": "Synology 권한 검사 오류 등 2건",
+        "target": "Synology 4.0.1-21663 미만",
+        "impact": "원격에서 인증 없이 사용자 개입 없이 공격 가능 — 시스템 장악 우려",
+        "action": "벤더 보안 공지를 확인해 패치 적용"
+      }
+    }
+  ],
+  "critical_more": [
+    {
+      "id": "CVE-2026-18919",
+      "ids": [
+        "CVE-2026-18919",
+        "CVE-2026-19214",
+        "CVE-2026-19215",
+        "CVE-2026-19216",
+        "CVE-2026-13660"
+      ],
+      "label": "Synology DSM",
+      "vendor": "Synology",
+      "cvss": 9.9,
+      "title": "Synology DSM SQL 삽입 등 5건",
+      "affected": [
+        {
+          "vendor": "Synology",
+          "product": "Central Management System",
+          "ranges": [
+            {
+              "ee": "3.2.1-1259"
+            },
+            {
+              "ee": "3.1.2-1025"
+            },
+            {
+              "ee": "2.1.5-0744"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-142489",
+      "ids": [
+        "CVE-2026-142489",
+        "CVE-2026-142488"
+      ],
+      "label": "Weborf",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "Weborf 경로 조작 등 2건",
+      "affected": [
+        {
+          "vendor": "ltworf",
+          "product": "weborf",
+          "ranges": [
+            {
+              "ee": "1.8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-115689",
+      "ids": [
+        "CVE-2026-115689"
+      ],
+      "label": "Apache",
+      "vendor": "Apache",
+      "cvss": 9.1,
+      "title": "Apache 인증 부적절",
+      "affected": [
+        {
+          "vendor": "Apache Software Foundation",
+          "product": "Apache Camel",
+          "ranges": [
+            {
+              "si": "4.0.0",
+              "ee": "4.18.6"
+            },
+            {
+              "si": "4.19.0",
+              "ee": "4.22.3"
+            },
+            {
+              "si": "4.23.0",
+              "ee": "4.24.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-93646",
+      "ids": [
+        "CVE-2026-93646",
+        "CVE-2026-137834",
+        "CVE-2026-137835",
+        "CVE-2026-137836",
+        "CVE-2026-137837",
+        "CVE-2026-93648"
+      ],
+      "label": "CVE-2026-93646",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-93646 권한 검사 오류 등 6건",
+      "affected": [
+        {
+          "vendor": "Zimbra",
+          "product": "Zimbra Collaboration Suite (ZCS)",
+          "ranges": [
+            {
+              "si": "10.1.16",
+              "ei": "10.1.20"
+            },
+            {
+              "si": "10.1.0",
+              "ei": "10.1.21"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-76812",
+      "ids": [
+        "CVE-2026-76812"
+      ],
+      "label": "CKAN MCP Server",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CKAN MCP Server 정보 노출",
+      "affected": [
+        {
+          "vendor": "ondata",
+          "product": "ckan-mcp-server",
+          "ranges": [
+            {
+              "ee": "0.4.110"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-142243",
+      "ids": [
+        "CVE-2026-142243"
+      ],
+      "label": "CVE-2026-142243",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "CVE-2026-142243 경로 조작",
+      "affected": [
+        {
+          "vendor": "ncarlier",
+          "product": "webhookd",
+          "ranges": [
+            {
+              "si": "1.21.0",
+              "ee": "1.22.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-144233",
+      "ids": [
+        "CVE-2026-144233"
+      ],
+      "label": "CVE-2026-144233",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "CVE-2026-144233 중요 기능 인증 누락",
+      "affected": [
+        {
+          "vendor": "rabbitmq",
+          "product": "rabbitmq-server",
+          "ranges": [
+            {
+              "si": "4.4.0",
+              "ee": "4.4.1"
+            },
+            {
+              "si": "4.3.3",
+              "ee": "4.3.8"
+            },
+            {
+              "si": "4.2.9",
+              "ee": "4.2.13"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-138716",
+      "ids": [
+        "CVE-2026-138716"
+      ],
+      "label": "CVE-2026-138716",
+      "vendor": "",
+      "cvss": 10,
+      "title": "CVE-2026-138716 스택 버퍼 오버플로",
+      "affected": [
+        {
+          "vendor": "WatchGuard",
+          "product": "Endpoint Security",
+          "ranges": [
+            {
+              "ee": "8.00.26.00013"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-142487",
+      "ids": [
+        "CVE-2026-142487"
+      ],
+      "label": "Joinly",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "Joinly 안전하지 않은 리플렉션",
+      "affected": [
+        {
+          "vendor": "joinly-ai",
+          "product": "joinly",
+          "ranges": [
+            {
+              "si": "0.3.2",
+              "ee": "0.5.4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-125618",
+      "ids": [
+        "CVE-2026-125618"
+      ],
+      "label": "IBM Aspera HTTP Gateway",
+      "vendor": "IBM",
+      "cvss": 9.8,
+      "title": "IBM Aspera HTTP Gateway OS 명령 삽입",
+      "affected": [
+        {
+          "vendor": "IBM",
+          "product": "Aspera HTTP Gateway",
+          "ranges": [
+            {
+              "si": "1.4.1",
+              "ei": "2.3.5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-75119",
+      "ids": [
+        "CVE-2026-75119"
+      ],
+      "label": "IBM",
+      "vendor": "IBM",
+      "cvss": 9.8,
+      "title": "IBM 인증 부적절",
+      "affected": [
+        {
+          "vendor": "IBM",
+          "product": "iDb2 Mirror for i",
+          "ranges": [
+            {
+              "exact": "7.6"
+            },
+            {
+              "exact": "7.5"
+            },
+            {
+              "exact": "7.4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-119106",
+      "ids": [
+        "CVE-2026-119106",
+        "CVE-2026-121835"
+      ],
+      "label": "IBM AIX",
+      "vendor": "IBM",
+      "cvss": 9.8,
+      "title": "IBM AIX 힙 버퍼 오버플로 등 2건",
+      "affected": [
+        {
+          "vendor": "IBM",
+          "product": "AIX",
+          "ranges": [
+            {
+              "exact": "7.2"
+            },
+            {
+              "exact": "7.3"
+            }
+          ]
+        },
+        {
+          "vendor": "IBM",
+          "product": "VIOS",
+          "ranges": [
+            {
+              "exact": "4.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-108144",
+      "ids": [
+        "CVE-2026-108144",
+        "CVE-2026-108145",
+        "CVE-2026-87904",
+        "CVE-2026-93025",
+        "CVE-2026-93027",
+        "CVE-2026-105479"
+      ],
+      "label": "CVE-2026-108144",
+      "vendor": "",
+      "cvss": 9.5,
+      "title": "CVE-2026-108144 중요 기능 인증 누락 등 6건",
+      "affected": [
+        {
+          "vendor": "Veeam",
+          "product": "Backup and Replication",
+          "ranges": [
+            {
+              "si": "13.0",
+              "ee": "13.1.2"
+            },
+            {
+              "si": "12",
+              "ee": "12.3.2.4934"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-138717",
+      "ids": [
+        "CVE-2026-138717"
+      ],
+      "label": "CVE-2026-138717",
+      "vendor": "",
+      "cvss": 9.5,
+      "title": "CVE-2026-138717 버퍼 오버플로",
+      "affected": [
+        {
+          "vendor": "WatchGuard",
+          "product": "Endpoint Security",
+          "ranges": [
+            {
+              "ee": "8.00.26.00013"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-138718",
+      "ids": [
+        "CVE-2026-138718"
+      ],
+      "label": "WatchGuard Endpoint Security",
+      "vendor": "",
+      "cvss": 10,
+      "title": "WatchGuard Endpoint Security 버퍼 오버플로",
+      "affected": [
+        {
+          "vendor": "WatchGuard",
+          "product": "Endpoint Security",
+          "ranges": [
+            {
+              "ee": "8.00.26.00013"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-138723",
+      "ids": [
+        "CVE-2026-138723"
+      ],
+      "label": "CVE-2026-138723",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-138723 취약점",
+      "affected": [
+        {
+          "vendor": "WatchGuard",
+          "product": "Endpoint Security",
+          "ranges": [
+            {
+              "ee": "8.00.26.00013"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-60051",
+      "ids": [
+        "CVE-2026-60051"
+      ],
+      "label": "CVE-2026-60051",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-60051 취약점",
+      "affected": [
+        {
+          "vendor": "MB connect line",
+          "product": "mbNET/mbNET.rokey",
+          "ranges": [
+            {
+              "si": "6.0.0",
+              "ee": "9.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "MB connect line",
+          "product": "mbNET.mini",
+          "ranges": [
+            {
+              "si": "3.0.0",
+              "ee": "3.0.4"
+            }
+          ]
+        },
+        {
+          "vendor": "Helmholz",
+          "product": "REX200/REX250",
+          "ranges": [
+            {
+              "si": "6.0.0",
+              "ee": "9.0.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-88253",
+      "ids": [
+        "CVE-2026-88253"
+      ],
+      "label": "CVE-2026-88253",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-88253 힙 버퍼 오버플로",
+      "affected": [
+        {
+          "vendor": "Unisoc (Shanghai) Technologies Co., Ltd.",
+          "product": "Android",
+          "ranges": [
+            {
+              "exact": "SC9863A"
+            },
+            {
+              "exact": "T310"
+            },
+            {
+              "exact": "T610"
+            },
+            {
+              "exact": "T618"
+            },
+            {
+              "exact": "T7200"
+            },
+            {
+              "exact": "T7225"
+            },
+            {
+              "exact": "T7250"
+            },
+            {
+              "exact": "T7255"
+            },
+            {
+              "exact": "T7280"
+            },
+            {
+              "exact": "T8100"
+            },
+            {
+              "exact": "T9100"
+            },
+            {
+              "exact": "T8200"
+            },
+            {
+              "exact": "T7300"
+            },
+            {
+              "exact": "T8300"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-143966",
+      "ids": [
+        "CVE-2026-143966"
+      ],
+      "label": "Nik Voice Ticketing AI",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "Nik Voice Ticketing AI 위험한 형식 파일 업로드",
+      "affected": [
+        {
+          "vendor": "Nik Neural AI Inc.",
+          "product": "Nik Voice Ticketing AI",
+          "ranges": [
+            {
+              "ee": "1.2.5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-138722",
+      "ids": [
+        "CVE-2026-138722"
+      ],
+      "label": "CVE-2026-138722",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "CVE-2026-138722 취약점",
+      "affected": [
+        {
+          "vendor": "WatchGuard",
+          "product": "Endpoint Security",
+          "ranges": [
+            {
+              "ee": "8.00.26.00013"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-136858",
+      "ids": [
+        "CVE-2026-136858"
+      ],
+      "label": "In JetBrains TeamCity",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "In JetBrains TeamCity 권한 우회(IDOR)",
+      "affected": [
+        {
+          "vendor": "JetBrains",
+          "product": "TeamCity",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-142041",
+      "ids": [
+        "CVE-2026-142041"
+      ],
+      "label": "CVE-2026-142041",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "CVE-2026-142041 배열 인덱스 검증 부적절",
+      "affected": [
+        {
+          "vendor": "WatchGuard",
+          "product": "Endpoint Security",
+          "ranges": [
+            {
+              "ee": "8.00.26.00013"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-115550",
+      "ids": [
+        "CVE-2026-115550",
+        "CVE-2026-115555"
+      ],
+      "label": "IBM Langflow OSS",
+      "vendor": "IBM",
+      "cvss": 9.9,
+      "title": "IBM Langflow OSS 코드 삽입 등 2건",
+      "affected": [
+        {
+          "vendor": "IBM",
+          "product": "Langflow OSS",
+          "ranges": [
+            {
+              "si": "1.0.0",
+              "ei": "1.13.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-138114",
+      "ids": [
+        "CVE-2026-138114"
+      ],
+      "label": "CVE-2026-138114",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "CVE-2026-138114 인증 부적절",
+      "affected": [
+        {
+          "vendor": "Devolutions",
+          "product": "Server",
+          "ranges": [
+            {
+              "ee": "2026.3.16"
+            },
+            {
+              "ee": "2026.2.26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-119356",
+      "ids": [
+        "CVE-2026-119356"
+      ],
+      "label": "Ibm Concert",
+      "vendor": "Ibm",
+      "cvss": 9.1,
+      "title": "Ibm Concert 데이터 진위 검증 부족",
+      "affected": [
+        {
+          "vendor": "ibm",
+          "product": "concert",
+          "ranges": [
+            {
+              "si": "1.0.0",
+              "ee": "3.1.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-138715",
+      "ids": [
+        "CVE-2026-138715"
+      ],
+      "label": "CVE-2026-138715",
+      "vendor": "",
+      "cvss": 9.5,
+      "title": "CVE-2026-138715 경쟁 조건",
+      "affected": [
+        {
+          "vendor": "WatchGuard",
+          "product": "Endpoint Security",
+          "ranges": [
+            {
+              "ee": "8.00.26.00013"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-138721",
+      "ids": [
+        "CVE-2026-138721"
+      ],
+      "label": "CVE-2026-138721",
+      "vendor": "",
+      "cvss": 9.5,
+      "title": "CVE-2026-138721 해제 후 사용(UAF)",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-138720",
+      "ids": [
+        "CVE-2026-138720"
+      ],
+      "label": "CVE-2026-138720",
+      "vendor": "",
+      "cvss": 9.5,
+      "title": "CVE-2026-138720 정수 오버플로",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-137330",
+      "ids": [
+        "CVE-2026-137330"
+      ],
+      "label": "vBulletin",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "vBulletin 신뢰할 수 없는 데이터 역직렬화",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-18543",
+      "ids": [
+        "CVE-2026-18543"
+      ],
+      "label": "GoAnywhere MFT",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "GoAnywhere MFT 크로스사이트 스크립팅(XSS)",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-133343",
+      "ids": [
+        "CVE-2026-133343"
+      ],
+      "label": "Joomla",
+      "vendor": "Joomla",
+      "cvss": 9.3,
+      "title": "Joomla SQL 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-77291",
+      "ids": [
+        "CVE-2026-77291"
+      ],
+      "label": "Janssen Project",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "Janssen Project 크로스사이트 스크립팅(XSS)",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-142691",
+      "ids": [
+        "CVE-2026-142691"
+      ],
+      "label": "Dolibarr ERP CRM",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "Dolibarr ERP CRM 경로 조작",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-142319",
+      "ids": [
+        "CVE-2026-142319"
+      ],
+      "label": "Palmr",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "Palmr 중요 기능 인증 누락",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-142239",
+      "ids": [
+        "CVE-2026-142239"
+      ],
+      "label": "CVE-2026-142239",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "CVE-2026-142239 하드코딩 암호 키",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-144304",
+      "ids": [
+        "CVE-2026-144304"
+      ],
+      "label": "Certifi",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "Certifi 인증서 검증 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-80325",
+      "ids": [
+        "CVE-2026-80325",
+        "CVE-2026-80326"
+      ],
+      "label": "PingIDM",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "PingIDM 중요 자원 권한 설정 오류 등 2건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-107668",
+      "ids": [
+        "CVE-2026-107668",
+        "CVE-2026-107670"
+      ],
+      "label": "CVE-2026-107668",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-107668 경로 조작 등 2건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-142475",
+      "ids": [
+        "CVE-2026-142475"
+      ],
+      "label": "Shenzhen Hugsun Technology HS86Pro14 E1010.667.FE",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "Shenzhen Hugsun Technology HS86Pro14 E1010.667.FE 권한 관리 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-142245",
+      "ids": [
+        "CVE-2026-142245"
+      ],
+      "label": "kin-openapi",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "kin-openapi 인증 우회",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-142327",
+      "ids": [
+        "CVE-2026-142327"
+      ],
+      "label": "Artalk",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "Artalk 인증 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-142254",
+      "ids": [
+        "CVE-2026-142254"
+      ],
+      "label": "LimeSurvey",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "LimeSurvey 비밀번호 복구 취약",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-142708",
+      "ids": [
+        "CVE-2026-142708",
+        "CVE-2026-142709"
+      ],
+      "label": "TRENDnet TEW-821DAP",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "TRENDnet TEW-821DAP 명령 삽입 등 2건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-143883",
+      "ids": [
+        "CVE-2026-143883"
+      ],
+      "label": "Edimax BR-6208AC",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "Edimax BR-6208AC 명령 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-141455",
+      "ids": [
+        "CVE-2026-141455"
+      ],
+      "label": "CVE-2026-141455",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-141455 코드 삽입",
+      "affected": []
+    }
+  ],
+  "advisories": [],
+  "news": {
+    "domestic": [
+      {
+        "id": "n-7897ac6a",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "[이슈 진단] 해킹은 더존비즈온이 당했는데…사고 대응과 언론 노출 부담 떠안은 고객사들",
+        "url": "https://www.dailysecu.com/news/articleView.html?idxno=209918",
+        "source": "데일리시큐",
+        "published": "2026-12-03T01:16:25.000Z",
+        "snippet": "해킹을 당한 곳은 더존비즈온인데 개인정보 유출 가능성을 알리고 고객과 임직원에게 사과하는 기업은 계속 늘어나고 있다. 자체 시스템에서 발생한 사고가 아님에도 고객사들은 언론에 기업명이 노출되면서 신뢰도 하락을 우려해야 하는 처지에 놓였다. 정작 더존비즈온의 첫 사고 공지 이후 46일이 지난 12월 3일 현재, 전체 피해 고객사 수와 개인정보 유출 규모는 공개 자료만으로 파악하기 어렵다. 더…",
+        "outlets": [
+          "데일리시큐",
+          "내외경제TV"
+        ],
+        "related": [
+          {
+            "title": "새빛회계법인, 더존비즈온 해킹에 위탁 고객사 3명 정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFBDdU5QdXd1MDlHUmhYTDFMb3otMDlwS2JDa0d5ZEN2VkxNNktfOV9oRy10WVFrZDNWSTYwUExMX0k0QkR1N3NSX0JqSVk1U0lBX2NJdjZpQlRseHFIal9JUFdUQnVvaVUzMS1R?oc=5",
+            "source": "내외경제TV"
+          }
+        ],
+        "cves": [],
+        "score": 13.2
+      }
+    ],
+    "international": [],
+    "merged": false,
+    "order": [
+      "n-7897ac6a"
+    ]
+  },
+  "sources": [
+    {
+      "id": "bleepingcomputer",
+      "name": "BleepingComputer",
+      "ok": true,
+      "count": 15,
+      "ms": 173
+    },
+    {
+      "id": "kev",
+      "name": "CISA KEV",
+      "ok": true,
+      "count": 1,
+      "ms": 208
+    },
+    {
+      "id": "securityweek",
+      "name": "SecurityWeek",
+      "ok": true,
+      "count": 10,
+      "ms": 186
+    },
+    {
+      "id": "therecord",
+      "name": "The Record",
+      "ok": true,
+      "count": 5,
+      "ms": 194
+    },
+    {
+      "id": "zdnetkr",
+      "name": "지디넷코리아",
+      "ok": true,
+      "count": 30,
+      "ms": 232
+    },
+    {
+      "id": "krebs",
+      "name": "Krebs on Security",
+      "ok": true,
+      "count": 10,
+      "ms": 295
+    },
+    {
+      "id": "thehackernews",
+      "name": "The Hacker News",
+      "ok": true,
+      "count": 50,
+      "ms": 388
+    },
+    {
+      "id": "gnews-kr",
+      "name": "Google 뉴스",
+      "ok": true,
+      "count": 100,
+      "ms": 610
+    },
+    {
+      "id": "nvd-kev",
+      "name": "NVD (KEV 상세)",
+      "ok": true,
+      "count": 1,
+      "ms": 789
+    },
+    {
+      "id": "dailysecu",
+      "name": "데일리시큐",
+      "ok": true,
+      "count": 50,
+      "ms": 1141
+    },
+    {
+      "id": "darkreading",
+      "name": "Dark Reading",
+      "ok": true,
+      "count": 50,
+      "ms": 1152
+    },
+    {
+      "id": "kisa-alert",
+      "name": "KISA 경보단계",
+      "ok": true,
+      "count": 10,
+      "ms": 1184
+    },
+    {
+      "id": "kisa-notice",
+      "name": "KISA 보안공지",
+      "ok": true,
+      "count": 10,
+      "ms": 1188
+    },
+    {
+      "id": "kisa-vuln",
+      "name": "KISA 취약점 정보",
+      "ok": true,
+      "count": 10,
+      "ms": 1273
+    },
+    {
+      "id": "datanet",
+      "name": "데이터넷",
+      "ok": true,
+      "count": 50,
+      "ms": 1291
+    },
+    {
+      "id": "boannews",
+      "name": "보안뉴스",
+      "ok": true,
+      "count": 50,
+      "ms": 1428
+    },
+    {
+      "id": "nvd",
+      "name": "NVD (신규 CVE)",
+      "ok": true,
+      "count": 1645,
+      "ms": 716
+    },
+    {
+      "id": "epss",
+      "name": "FIRST EPSS",
+      "ok": true,
+      "count": 54,
+      "ms": 66
+    }
+  ],
+  "summarizer": {
+    "engine": "claude-haiku-5-5",
+    "ok": true,
+    "ms": 17058,
+    "applied": {
+      "news": 1,
+      "vulns": 0,
+      "overview": true,
+      "actions": 3
+    },
+    "rejected": [],
+    "input_tokens": 13355,
+    "output_tokens": 3271
+  },
+  "stats": {
+    "news": {
+      "items": 420,
+      "fresh": 207,
+      "clusters": 134,
+      "eligible": 94
+    },
+    "nvd_published": 1645,
+    "kev_catalog": "2026.12.03",
+    "kev_recent": 1
+  }
+}

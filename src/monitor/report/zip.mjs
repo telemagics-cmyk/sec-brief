@@ -105,8 +105,13 @@ export function zipToBuffer(entries, { level = 6 } = {}) {
   return Buffer.concat(chunks);
 }
 
-/** ZIP 안의 파일들: { 이름: Buffer } (시험·점검용 — 이 프로그램이 만든 파일만 읽는다) */
-export function unzip(buf) {
+/**
+ * ZIP 안의 파일들: { 이름: Buffer } (시험·점검용, 배포판을 만들 때 Node.js 공식 zip 에서 몇 파일을 꺼낼 때도 쓴다).
+ * ZIP64·암호화는 읽지 않는다. only 를 주면 그 이름만 푼다.
+ * @param {Buffer} buf
+ * @param {{only?: (name: string) => boolean}} [opts]
+ */
+export function unzip(buf, { only } = {}) {
   let end = -1;
   for (let i = buf.length - 22; i >= Math.max(0, buf.length - 22 - MAX_U16); i--) {
     if (buf.readUInt32LE(i) === SIG_END) {
@@ -129,6 +134,12 @@ export function unzip(buf) {
     const commentLen = buf.readUInt16LE(p + 32);
     const at = buf.readUInt32LE(p + 42);
     const name = buf.subarray(p + 46, p + 46 + nameLen).toString('utf8');
+    if (only && !only(name)) {
+      p += 46 + nameLen + extraLen + commentLen;
+      continue;
+    }
+    if (buf.readUInt16LE(p + 8) & 0x0001) throw new Error(`${name}: 암호화된 항목은 읽지 않습니다`);
+    if (packedSize === MAX_U32 || size === MAX_U32 || at === MAX_U32) throw new Error(`${name}: ZIP64 항목은 읽지 않습니다`);
     const from = at + 30 + buf.readUInt16LE(at + 26) + buf.readUInt16LE(at + 28);
     const packed = buf.subarray(from, from + packedSize);
     const data = method === 8 ? zlib.inflateRawSync(packed, { maxOutputLength: Math.max(size, 1) }) : Buffer.from(packed);

@@ -427,7 +427,7 @@ npm test                         # 자동 시험
    회의 중에는 **소리 켜짐** 단추로 1시간 끌 수 있고, **바탕화면 알림 켜기**를 누르면 브라우저 알림도 함께 뜹니다.
 
 회사·업계 이름 같은 알림 규칙과 기록, 보고서·API 키, 화면 접속 열쇠(`ui-token`)는 이 PC 의 `local/monitor/`(저장소에 올라가지 않음 — `.gitignore`)에만 저장됩니다.
-명령으로는 `node src/cli.mjs monitor`(`--port 번호`, `--no-open`: 브라우저를 열지 않음 — 창에 적힌 화면 주소로 엽니다).
+명령으로는 `node src/cli.mjs monitor` 또는 모니터만 읽는 `node src/monitor/main.mjs`(`--port 번호`, `--no-open`: 브라우저를 열지 않음 — 창에 적힌 화면 주소로 엽니다).
 
 ### 기사 보고서 만들기 (선택 — Claude API)
 
@@ -460,6 +460,25 @@ npm test                         # 자동 시험
   꺼 둔 규칙이면 기사 제목의 낱말로만 찾습니다.
 - AI 가 정리한 **초안**입니다. 보고서마다 그렇게 적혀 있으니 사실관계·수치는 원문으로, 조치는 우리 실제 환경으로 확인한 뒤 쓰세요.
 - 키가 없거나 크레딧이 모자라면 보고서 칸에 이유와 **키 설정 열기** 단추가 나옵니다. 만드는 중에는 **취소**할 수 있습니다(그때까지 쓴 비용은 청구됨).
+
+### 다른 PC 에서 쓰기 (배포판)
+
+모니터만 따로 묶어, Node.js 를 설치하지 않은 다른 Windows PC 에서도 쓸 수 있게 합니다.
+
+```
+node tools/package-monitor.mjs
+```
+
+- `dist/news-monitor-<버전>-windows-x64-키포함.zip`(약 36MB)이 생깁니다. `dist/` 는 저장소에 올라가지 않습니다.
+  Node.js 공식 배포본(nodejs.org 의 zip 을 SHA-256 으로 확인한 `node.exe`)과 모니터 프로그램·Claude SDK 만 들어 있고, 일일 브리핑(수집·발송) 코드는 넣지 않습니다.
+- 이 PC 의 **모니터 설정**(알림 규칙·소리·보고서 설정, '잠시 끄기'만 풂)과 **저장한 Claude API 키**를 함께 담습니다.
+  알림 기록·만든 보고서·화면 접속 열쇠는 넣지 않습니다(받은 PC 는 처음 켜면 최근 24시간 기사를 소리 없이 목록에만 넣습니다).
+- API 키는 이 PC 의 Windows 암호화(DPAPI)로 저장돼 있어 다른 PC 에서는 풀 수 없으므로, 풀어서 **평문 파일**(`local/monitor/api-key-import.txt`)로 담습니다.
+  받은 PC 에서 모니터를 처음 켜면 그 PC 의 Windows 암호화 저장소로 옮기고 평문 파일을 지웁니다.
+  그래서 **키가 든 zip 은 비밀번호처럼** 다루세요(메일·메신저·공유 폴더에 올리지 말고 옮긴 뒤 지우기). 샜다면 Claude Console 에서 그 키를 사용 중지합니다.
+- 옵션: `--no-key`(키 없이 — 다른 사람에게 줄 때) · `--no-settings`(기본 설정으로) · `--no-runtime`(Node.js 없이 — 받는 PC 에 Node.js 22 이상) · `--out 폴더` · `--node 버전`.
+- 받은 PC 에서는 zip 을 모두 풀고 `news-monitor.bat` 을 두 번 누릅니다(자세한 것은 zip 안의 `처음 읽어 주세요.txt`).
+  배포판의 실행 파일은 함께 든 `runtime\node.exe` 를 먼저 쓰고, 회사망을 위해 Windows 인증서 저장소(SSL 검사 장비)와 `HTTPS_PROXY` 를 따릅니다.
 
 ## 운영
 
@@ -535,8 +554,11 @@ sec-brief/
 │   ├── feed.mjs                기계가 읽는 취약점 목록(feed/*.json — 사내 자산 관리 프로그램이 가져가 비교)
 │   ├── store.mjs               이력 저장·중복 방지(최근 브리핑에서 읽음)
 │   ├── legacy.mjs              이전 브리핑 옮기기
-│   └── monitor/                보안뉴스 모니터(이 PC): 규칙·감시·소리·화면(public/) — news-monitor.bat 으로 켬
+│   └── monitor/                보안뉴스 모니터(이 PC): 규칙·감시·소리·화면(public/) — news-monitor.bat 으로 켬(main.mjs 는 모니터만 읽는 시작 파일)
 │       └── report/             (선택) 기사 보고서: Claude 조사·작성(research)·일감(jobs)·키 보관(keystore)·Word/PowerPoint 파일(docx·pptx)
+├── tools/
+│   ├── package-monitor.mjs     보안뉴스 모니터 배포판(zip) 만들기 — 결과는 dist/(저장소에 올리지 않음)
+│   └── monitor-dist/news-monitor.bat  배포판에 넣는 실행 파일
 ├── data/
 │   ├── briefs/YYYY/            날짜별 브리핑 (.json 원자료 + .md 전문)
 │   ├── kakao-state.json        카카오 토큰 상태 (암호화)

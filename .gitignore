@@ -3,3 +3,4 @@ _site/
 .env
 *.tmp
 local/
+dist/

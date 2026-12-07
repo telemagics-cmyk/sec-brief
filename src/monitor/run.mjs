@@ -4,7 +4,7 @@ import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { ROOT } from '../config.mjs';
 import { createReportJobs } from './report/jobs.mjs';
-import { keyStore } from './report/keystore.mjs';
+import { KEY_IMPORT_FILE, keyStore } from './report/keystore.mjs';
 import { loadSettings } from './rules.mjs';
 import { APP_ID, loadUiToken, startServer } from './server.mjs';
 import { playSound } from './sound.mjs';
@@ -12,6 +12,26 @@ import { createMonitor } from './watch.mjs';
 
 export const MONITOR_DIR = join(ROOT, 'local', 'monitor');
 export const MONITOR_PORT = 4840;
+/** 모니터 배포판 버전(tools/package-monitor.mjs 가 묶음 이름에 쓴다) */
+export const MONITOR_VERSION = '1.0.0';
+
+/**
+ * 명령줄 → runMonitor 옵션. 쓸 수 있는 것: --port 번호(--port=번호), --no-open
+ * @returns {{port: number, open: boolean}}
+ */
+export function monitorArgs(argv) {
+  let port = MONITOR_PORT;
+  let open = true;
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--no-open') open = false;
+    else if (a === '--port' || a.startsWith('--port=')) {
+      port = Number(a === '--port' ? argv[++i] : a.slice('--port='.length));
+      if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('--port 는 1024~65535 사이 번호입니다.');
+    } else throw new Error(`알 수 없는 옵션입니다: ${a} (쓸 수 있는 것: --port 번호, --no-open)`);
+  }
+  return { port, open };
+}
 
 /**
  * 기본 브라우저로 화면을 연다. 탐색기(explorer.exe)는 ?k= 가 붙은 주소를 브라우저에 넘기지 못하고 '문서' 폴더를 연다
@@ -64,6 +84,18 @@ export async function runMonitor(cfg, { port = MONITOR_PORT, open = true, dir = 
   const monitor = createMonitor({ cfg, dir, getSettings: () => settings, alarm, log, onChange: (info) => srv?.broadcast(info) });
   // 알림 기사로 보고서 만들기(Claude API) — 키는 이 PC 의 local/monitor/api-key.json(Windows 암호화)
   const keystore = keyStore(dir);
+  // 배포판에 담아 온 키가 있으면 화면을 열기 전에 이 PC 의 Windows 암호화로 옮긴다(평문 파일은 지운다)
+  try {
+    const moved = await keystore.importPending();
+    if (moved?.ok) {
+      log(`배포판에 담아 온 Claude API 키(끝 ${moved.hint})를 이 PC 의 Windows 암호화 저장소로 옮겼습니다.` +
+        (moved.removed ? '' : ` 평문 파일(${join(dir, KEY_IMPORT_FILE)})을 지우지 못했으니 직접 지우세요.`));
+    } else if (moved) {
+      log(`! ${join(dir, KEY_IMPORT_FILE)} 에서 API 키를 찾지 못해 옮기지 않았습니다. 화면의 설정에서 키를 등록한 뒤 이 파일을 지우세요.`);
+    }
+  } catch (err) {
+    log(`! 배포판에 담아 온 API 키를 이 PC 에 저장하지 못했습니다(${err.message}). ${KEY_IMPORT_FILE} 은 그대로 두었으니 다음에 켤 때 다시 시도합니다.`);
+  }
   const reports = createReportJobs({
     dir,
     getSettings: () => settings,
@@ -119,7 +151,7 @@ export async function runMonitor(cfg, { port = MONITOR_PORT, open = true, dir = 
     throw new Error(`포트 ${port} 를 다른 프로그램이 쓰고 있습니다. --port 로 다른 번호를 주세요(예: --port 4841).`);
   }
 
-  log(`보안뉴스 모니터를 켰습니다: ${srv.url}  (이 창을 닫으면 모니터도 꺼집니다)`);
+  log(`보안뉴스 모니터를 켰습니다: ${srv.url}  (버전 ${MONITOR_VERSION} · 이 창을 닫으면 모니터도 꺼집니다)`);
   log(`화면 주소(접속 열쇠 포함 — 브라우저가 열리지 않으면 이 주소를 여세요): ${srv.url}?k=${token}`);
   log(`설정·기록: ${dir}`);
   if (open) openBrowser(`${srv.url}?k=${token}`);

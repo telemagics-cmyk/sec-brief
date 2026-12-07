@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="monitor-token" content="__TOKEN__">
+<title>보안뉴스 모니터</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/monitor.css">
+<script src="/monitor.js" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <h1>보안뉴스 모니터</h1>
+      <p id="status" class="status" aria-live="polite">불러오는 중…</p>
+    </div>
+    <div class="actions">
+      <button type="button" id="checkNow" class="btn">지금 확인</button>
+      <button type="button" id="muteBtn" class="btn" aria-pressed="false">소리 켜짐</button>
+      <button type="button" id="notifyBtn" class="btn" hidden>바탕화면 알림 켜기</button>
+      <button type="button" id="settingsBtn" class="btn primary" aria-expanded="false" aria-controls="settings">알림 조건</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <p id="warn" class="warn" hidden></p>
+  <section id="settings" class="settings" hidden aria-label="알림 조건">
+    <div class="settings-head">
+      <h2>알림 조건</h2>
+      <p class="hint">기사 제목·요약에 아래 말이 들어 있으면 알립니다. 회사 이름 같은 말은 이 PC 에만 저장됩니다.</p>
+    </div>
+    <form id="settingsForm" novalidate>
+      <fieldset class="group">
+        <legend>확인 주기와 소리</legend>
+        <label class="row">확인 주기 <input type="number" id="interval" min="3" max="60" step="1"> 분마다</label>
+        <label class="row">같은 규칙의 소리는 <input type="number" id="cooldown" min="0" max="240" step="5"> 분에 한 번만(긴급은 늘 울림)</label>
+        <div id="soundRows"></div>
+      </fieldset>
+      <fieldset class="group">
+        <legend>해킹사고로 보는 말</legend>
+        <p class="hint">'해킹사고' 규칙과 '해킹사고 말도 함께' 를 켠 규칙이 씁니다. 한 줄에 하나(쉼표로도 나눌 수 있음).</p>
+        <textarea id="incidentTerms" rows="5"></textarea>
+      </fieldset>
+      <div id="rules"></div>
+      <div class="form-actions">
+        <button type="button" id="addRule" class="btn">규칙 추가</button>
+        <span class="spacer"></span>
+        <button type="button" id="cancelSettings" class="btn">닫기</button>
+        <button type="submit" class="btn primary">저장</button>
+      </div>
+      <p id="saveMsg" class="save-msg" aria-live="polite"></p>
+    </form>
+  </section>
+  <div class="bar">
+    <div class="tabs" role="tablist" aria-label="단계별 보기">
+      <button type="button" role="tab" data-level="all" aria-selected="true">전체 <span class="n"></span></button>
+      <button type="button" role="tab" data-level="urgent" aria-selected="false">긴급 <span class="n"></span></button>
+      <button type="button" role="tab" data-level="high" aria-selected="false">주의 <span class="n"></span></button>
+      <button type="button" role="tab" data-level="info" aria-selected="false">참고 <span class="n"></span></button>
+    </div>
+    <div class="bar-right">
+      <span id="unread" class="unread"></span>
+      <button type="button" id="readAll" class="link-btn">모두 읽음으로</button>
+    </div>
+  </div>
+  <main id="list" class="list" aria-live="polite"></main>
+
+
+  <footer class="foot">
+    <details>
+      <summary id="srcSummary">출처 상태</summary>
+      <ul id="sources" class="sources"></ul>
+    </details>
+    <p class="foot-links"><a id="briefLink" href="#" target="_blank" rel="noopener noreferrer" hidden>오늘 브리핑 보기</a></p>
+  </footer>
+</div>
+</body>
+</html>

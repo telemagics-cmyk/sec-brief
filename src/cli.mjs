@@ -12,6 +12,8 @@
 //   node src/cli.mjs serve          _site/ 를 http://localhost:8080 으로 열람
 //   node src/cli.mjs workday        오늘 할지: 정시·예약 실행(--scheduled)은 주말·공휴일에 쉼 (워크플로의 첫 단계)
 //   node src/cli.mjs holidays [연도] 그해 공휴일 목록 (src/holidays.mjs + config.json 의 임시공휴일)
+//   node src/cli.mjs monitor        보안뉴스 모니터(이 PC): 10분마다 뉴스를 보고 조건에 맞으면 소리로 알림 — 화면 http://127.0.0.1:4840
+//                                   (--port 번호, --no-open: 브라우저를 열지 않음). news-monitor.bat 으로도 켠다
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -384,6 +386,13 @@ async function main() {
     case 'serve':
       cmdServe(cfg, args);
       break;
+    case 'monitor': {
+      const { runMonitor, MONITOR_PORT } = await import('./monitor/run.mjs');
+      const port = Number(args.port) || MONITOR_PORT;
+      if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('--port 는 1024~65535 사이 번호입니다.');
+      await runMonitor(cfg, { port, open: !args['no-open'] });
+      break;
+    }
     case 'workday':
       cmdWorkday(cfg, args);
       break;

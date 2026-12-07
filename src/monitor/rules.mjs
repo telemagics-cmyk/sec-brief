@@ -44,10 +44,14 @@ export const DEFAULT_SETTINGS = {
     { id: 'incident', name: '국내 해킹사고', type: 'incident', level: 'high', terms: [], incident: true, scope: 'title', langs: 'ko', search: false, exclude: INCIDENT_EXCLUDE, enabled: true },
     { id: 'company-news', name: '우리 회사 일반 기사', type: 'terms', level: 'info', terms: [], incident: false, scope: 'all', langs: 'all', search: true, exclude: [], enabled: true },
   ],
+  // 알림 기사로 만드는 보고서(Claude API). org(우리 조직 설명)는 보고서 작성 단계에서만 Claude API 로 보낸다
+  report: { model: 'claude-opus-5-5', org: '', author: '' },
 };
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const str = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
+/** 여러 줄 글: 줄바꿈만 남기고 다른 제어 문자는 공백으로 */
+const multiline = (v, max) => String(v ?? '').replace(/\r\n?/g, '\n').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, max);
 
 function termList(v, { max = 200, len = 120 } = {}) {
   const raw = Array.isArray(v) ? v : String(v ?? '').split(/[\n,]/);
@@ -77,6 +81,13 @@ export function validateSettings(input, base = DEFAULT_SETTINGS) {
     s.sounds[lv] = { file: /^[\w .()-]+\.wav$/i.test(file) ? file : '', times: Math.min(5, Math.max(0, Math.round(Number(v.times) || 0))) };
   }
   if (x.incidentTerms !== undefined) s.incidentTerms = termList(x.incidentTerms);
+  s.report = { ...clone(DEFAULT_SETTINGS.report), ...(s.report && typeof s.report === 'object' ? s.report : {}) };
+  if (x.report && typeof x.report === 'object') {
+    const r = x.report;
+    if (typeof r.model === 'string' && /^claude-[a-z0-9.-]{3,40}$/.test(r.model)) s.report.model = r.model;
+    if (r.org !== undefined) s.report.org = multiline(r.org, 1500);
+    if (r.author !== undefined) s.report.author = str(r.author, 40);
+  }
   if (Array.isArray(x.rules)) {
     s.rules = x.rules.slice(0, 20).map((r, i) => ({
       id: /^[a-z0-9-]{1,30}$/.test(r?.id) ? r.id : `rule-${i + 1}`,

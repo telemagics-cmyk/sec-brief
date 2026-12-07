@@ -1,7 +1,21 @@
 'use strict';
 // 보안뉴스 모니터 화면: 알림 목록·상태·알림 조건 편집. 기사 글은 모두 textContent 로만 넣는다(외부 글을 HTML 로 해석하지 않음).
 (() => {
-  const token = document.querySelector('meta[name="monitor-token"]').content;
+  // 접속 열쇠: 모니터가 연 주소(?k=…)에서 받아 이 브라우저(이 주소·포트)에만 기억하고 주소창에서는 지운다.
+  // 같은 PC 의 다른 Windows 계정이나 다른 웹사이트는 이 열쇠를 모르므로 알림·설정을 읽거나 바꾸지 못한다.
+  const TOKEN_KEY = 'sec-brief-monitor-token';
+  const token = (() => {
+    const q = new URLSearchParams(location.search).get('k') || '';
+    if (location.search) history.replaceState(null, '', location.pathname);
+    let t = /^[0-9a-f]{48}$/.test(q) ? q : '';
+    try {
+      if (t) localStorage.setItem(TOKEN_KEY, t);
+      else t = localStorage.getItem(TOKEN_KEY) || '';
+    } catch {
+      // 저장소를 못 쓰면 이 창에서만 쓴다
+    }
+    return t;
+  })();
   const $ = (id) => document.getElementById(id);
   const LEVELS = ['urgent', 'high', 'info'];
   let data = null;
@@ -11,9 +25,18 @@
   const baseTitle = document.title;
 
   async function api(path, body) {
-    const opts = body === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json', 'x-monitor-token': token }, body: JSON.stringify(body) };
+    const headers = { 'x-monitor-token': token };
+    const opts = body === undefined ? { headers } : { method: 'POST', headers: { ...headers, 'content-type': 'application/json' }, body: JSON.stringify(body) };
     const res = await fetch(path, opts);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    if (!res.ok) {
+      let msg = '';
+      try {
+        msg = (await res.json()).message || '';
+      } catch {
+        // 문구 없음
+      }
+      throw Object.assign(new Error(msg || `HTTP ${res.status}`), { status: res.status });
+    }
     return res.json();
   }
 
@@ -66,10 +89,10 @@
 
     const warn = $('warn');
     const msgs = [];
-    if (s.settingsBroken) msgs.push('설정 파일을 읽지 못해 기본 설정으로 동작 중입니다. 알림 조건을 다시 저장하세요.');
+    if (s.settingsBroken) msgs.push('설정 파일을 읽지 못해 기본 설정으로 동작 중입니다. [설정]에서 다시 저장하세요.');
     if (s.sources.length && !ok) msgs.push('뉴스 출처를 하나도 읽지 못했습니다. 인터넷 연결을 확인하세요.');
     const named = data.settings.rules.some((r) => r.enabled && r.type === 'terms' && r.terms.length);
-    if (!named) msgs.push('알림 조건에 회사·업계 이름이 없습니다. [알림 조건]에서 넣어 주세요.');
+    if (!named) msgs.push('알림 조건에 회사·업계 이름이 없습니다. [설정]에서 넣어 주세요.');
     warn.hidden = !msgs.length;
     warn.textContent = msgs.join(' ');
 
@@ -109,6 +132,7 @@
       others.length
         ? el('p', { class: 'others' }, '함께 보도: ', ...others.slice(0, 6).flatMap((o, i) => [i ? ', ' : '', el('a', { href: o.url, target: '_blank', rel: 'noopener noreferrer', text: o.outlet || '기사' })]))
         : null,
+      cardActions(a),
     );
   }
 
@@ -158,14 +182,25 @@
   async function load() {
     try {
       data = await api('/api/state');
-    } catch {
-      $('status').textContent = '모니터에 연결하지 못했습니다. 모니터 창(news-monitor.bat)이 켜져 있는지 확인하세요.';
+    } catch (err) {
+      const msg =
+        err.status === 403
+          ? '이 화면을 열 접속 열쇠가 없습니다. news-monitor.bat 을 다시 실행하세요(모니터가 이미 켜져 있으면 열쇠가 담긴 주소로 화면만 다시 엽니다).'
+          : '모니터에 연결하지 못했습니다. 모니터 창(news-monitor.bat)이 켜져 있는지 확인하세요.';
+      $('status').textContent = msg;
+      // 알림을 한 번도 못 읽었으면 빈 목록이 '알림 없음'으로 보이지 않게 본문에도 적는다
+      if (err.status === 403 || !data) {
+        $('readAll').hidden = true;
+        $('list').replaceChildren(el('p', { class: 'empty', text: msg }));
+      }
       return;
     }
     if (!known) known = new Set(data.alerts.map((a) => a.id));
     renderStatus();
+    renderReports();
     renderList();
     notifyNew();
+    if (!$('settings').hidden) renderKey();
     const n = $('notifyBtn');
     n.hidden = !('Notification' in window) || Notification.permission !== 'default';
   }
@@ -178,6 +213,182 @@
     }
     load();
   }
+
+  // ---------------------------------------------------------------- 보고서(Claude API)
+
+  const STAGE_KO = { related: '관련 보도 찾는 중', research: '자료 조사 중', write: '보고서 쓰는 중', files: '파일 만드는 중' };
+  const JOB_KO = { queued: '기다림', running: '만드는 중', done: '완료', error: '실패', canceled: '취소함' };
+  const MODEL_NOTE = { 'claude-opus-5-5': '가장 꼼꼼함(기본)', 'claude-sonnet-5-5': '더 빠르고 저렴함' };
+  const COST_HINT = { 'claude-opus-5-5': '약 $0.5~1.5', 'claude-sonnet-5-5': '약 $0.3~0.8' };
+  const RISK_CLASS = { 긴급: 'urgent', 높음: 'high', 보통: 'mid', 낮음: 'low' };
+  const isActive = (j) => j.status === 'queued' || j.status === 'running';
+  const money = (v) => `약 $${Number(v || 0).toFixed(2)}`;
+
+  function elapsed(ms) {
+    const s = Math.max(0, Math.round(ms / 1000));
+    return s >= 60 ? `${Math.floor(s / 60)}분 ${s % 60}초` : `${s}초`;
+  }
+
+  async function openReport(id, kind) {
+    try {
+      await api('/api/report-open', { id, kind });
+    } catch (err) {
+      window.alert(`열지 못했습니다: ${err.message}`);
+    }
+  }
+
+  function reportButtons(r) {
+    return [
+      el('button', { type: 'button', class: 'btn small', text: 'Word 열기', onclick: () => openReport(r.id, 'docx') }),
+      el('button', { type: 'button', class: 'btn small', text: 'PowerPoint 열기', onclick: () => openReport(r.id, 'pptx') }),
+      el('button', { type: 'button', class: 'link-btn', text: '폴더', title: '보고서 폴더를 탐색기로 엽니다', onclick: () => openReport(r.id, 'folder') }),
+    ];
+  }
+
+  async function makeReport(a) {
+    const rep = data.report;
+    if (!rep) return;
+    if (rep.credential.source === 'none') {
+      openSettings('report');
+      $('keyMsg').className = 'save-msg';
+      $('keyMsg').textContent = `키를 저장한 뒤 '${String(a.title || '').slice(0, 30)}${String(a.title || '').length > 30 ? '…' : ''}' 카드에서 [보고서 만들기]를 다시 누르세요.`;
+      $('apiKey').focus();
+      return;
+    }
+    const model = rep.models.find((m) => m.id === rep.model) || rep.models[0];
+    const ok = window.confirm(
+      [
+        '이 기사로 보고서를 만들까요?',
+        '',
+        `"${a.title}"`,
+        '',
+        `· ${model.name} 가 관련 자료를 웹에서 더 찾아 정리합니다. 3~6분쯤 걸립니다.`,
+        `· 비용은 보고서 1건에 ${COST_HINT[model.id] || '약 $1'} 정도입니다(Claude API 사용료, 추정).`,
+        "· 기사 제목·주소, 알림 규칙 이름·맞은 말, 설정의 '우리 조직 설명'이 Claude API 로 보내집니다.",
+        '· 다 되면 Word·PowerPoint 파일이 이 PC 에 저장됩니다.',
+      ].join('\n'),
+    );
+    if (!ok) return;
+    try {
+      await api('/api/report', { id: a.id });
+    } catch (err) {
+      window.alert(`보고서를 시작하지 못했습니다: ${err.message}`);
+    }
+    load();
+  }
+
+  function cardActions(a) {
+    const rep = data.report;
+    if (!rep) return null;
+    const job = rep.jobs.find((j) => j.alertId === a.id && isActive(j));
+    const done = rep.reports.find((r) => r.alertId === a.id);
+    return el(
+      'div',
+      { class: 'card-actions' },
+      job
+        ? el('span', { class: 'job-chip', text: job.status === 'queued' ? '보고서 기다리는 중' : `보고서 ${STAGE_KO[job.stage] || '만드는 중'}…` })
+        : el('button', { type: 'button', class: 'btn small', text: done ? '보고서 다시 만들기' : '보고서 만들기', onclick: () => makeReport(a) }),
+      done ? el('span', { class: 'done-note', text: `보고서 ${fmt(done.createdAt)}` }) : null,
+      done ? reportButtons(done) : null,
+    );
+  }
+
+  function jobRow(j, rep) {
+    const head = el('div', { class: 'job-head' }, el('span', { class: `badge job-${j.status}`, text: JOB_KO[j.status] || j.status }), el('strong', { class: 'job-title', text: j.title }));
+    const info = el('p', { class: 'job-info' });
+    const btns = el('div', { class: 'job-btns' });
+    if (j.status === 'running') {
+      const parts = [STAGE_KO[j.stage] || '준비 중', j.searches ? `웹 검색 ${j.searches}회` : '', j.fetches ? `페이지 읽기 ${j.fetches}개` : '', j.stage === 'write' && j.chars ? `${j.chars.toLocaleString('ko-KR')}자` : ''];
+      info.append(parts.filter(Boolean).join(' · '), ' · ', el('span', { class: 'elapsed', 'data-started': String(j.startedAt), text: elapsed(Date.now() - j.startedAt) }));
+      if (j.detail) info.append(el('span', { class: 'job-detail', text: j.detail }));
+      btns.append(el('button', { type: 'button', class: 'btn small', text: '취소', onclick: () => api('/api/report-cancel', { jobId: j.id }).catch(() => {}).then(load) }));
+    } else if (j.status === 'queued') {
+      info.append(`${j.position || 1}번째로 기다리는 중 · ${j.modelName}`);
+      btns.append(el('button', { type: 'button', class: 'btn small', text: '취소', onclick: () => api('/api/report-cancel', { jobId: j.id }).catch(() => {}).then(load) }));
+    } else if (j.status === 'done') {
+      const r = rep.reports.find((x) => x.id === j.reportId);
+      info.append(`${elapsed(j.endedAt - j.startedAt)} 걸림 · 비용 ${money(j.costUsd)}${r ? ` · 위험 ${r.risk} · 출처 ${r.sources}건` : ''}`);
+      if (r) btns.append(...reportButtons(r));
+    } else {
+      info.append(j.status === 'error' ? j.error || '알 수 없는 오류' : '취소했습니다.');
+      if (j.errorCode === 'no-key' || j.errorCode === 'auth' || j.errorCode === 'credit') btns.append(el('button', { type: 'button', class: 'btn small', text: '키 설정 열기', onclick: () => openSettings('report') }));
+      btns.append(el('button', { type: 'button', class: 'btn small', text: '다시 만들기', onclick: () => makeReport({ id: j.alertId, title: j.title }) }));
+    }
+    return el('div', { class: `job ${j.status}` }, head, info, btns);
+  }
+
+  function renderReports() {
+    const rep = data.report;
+    const box = $('reportsBox');
+    if (!rep || (!rep.jobs.length && !rep.reports.length)) {
+      box.hidden = true;
+      return;
+    }
+    box.hidden = false;
+    const rank = (j) => (j.status === 'running' ? 0 : j.status === 'queued' ? 1 : 2);
+    const jobs = [...rep.jobs].sort((a, b) => rank(a) - rank(b) || (a.status === 'queued' ? a.position - b.position : (b.endedAt || 0) - (a.endedAt || 0)));
+    $('jobs').replaceChildren(...jobs.map((j) => jobRow(j, rep)));
+    const running = rep.jobs.filter(isActive).length;
+    $('reportsInfo').textContent = running ? `진행 ${running}건` : '';
+    $('reportListSummary').textContent = `만든 보고서 ${rep.total}건${rep.total > rep.reports.length ? ` (최근 ${rep.reports.length}건)` : ''}`;
+    $('reportItems').replaceChildren(
+      ...rep.reports.map((r) =>
+        el(
+          'li',
+          { class: 'report-item' },
+          el('span', { class: 'when', text: fmt(r.createdAt) }),
+          el('span', { class: `risk ${RISK_CLASS[r.risk] || ''}`, text: `위험 ${r.risk}` }),
+          el('span', { class: 'rtitle', text: r.title, title: r.articleTitle }),
+          el('span', { class: 'rmeta', text: `${r.outlet ? `${r.outlet} · ` : ''}출처 ${r.sources}건 · ${money(r.costUsd)}` }),
+          el('span', { class: 'rbtns' }, ...reportButtons(r)),
+        ),
+      ),
+    );
+    $('reportDir').textContent = `저장 위치: ${rep.dir}`;
+  }
+
+  function renderKey() {
+    const rep = data.report;
+    $('reportGroup').hidden = !rep;
+    if (!rep) return;
+    const c = rep.credential;
+    const text = {
+      stored: `등록한 API 키를 씁니다(끝 4자리 ${c.hint || '????'}).`,
+      env: 'ANTHROPIC_API_KEY 환경 변수의 키를 씁니다.',
+      profile: "'ant auth login' 으로 로그인한 계정을 씁니다.",
+      none: '아직 키가 없습니다. 보고서를 만들려면 키를 등록하세요.',
+    }[c.source];
+    $('keyStatus').textContent = `${text}${c.broken ? ' (저장된 키 파일을 읽지 못했습니다 — 다시 등록하세요)' : ''}`;
+    $('keyStatus').className = `key-status ${c.source}`;
+    $('deleteKey').hidden = c.source !== 'stored';
+  }
+
+  async function saveKey() {
+    const input = $('apiKey');
+    const msg = $('keyMsg');
+    const key = input.value.trim();
+    if (!key) {
+      msg.className = 'save-msg err';
+      msg.textContent = 'API 키를 붙여 넣으세요.';
+      return;
+    }
+    try {
+      const r = await api('/api/api-key', { key });
+      input.value = '';
+      msg.className = 'save-msg';
+      msg.textContent = `저장했습니다(끝 4자리 ${r.hint}).`;
+    } catch (err) {
+      msg.className = 'save-msg err';
+      msg.textContent = `저장하지 못했습니다: ${err.message}`;
+    }
+    await load();
+    renderKey();
+  }
+
+  // 진행 중인 보고서의 걸린 시간(1초마다)
+  setInterval(() => {
+    for (const e of document.querySelectorAll('[data-started]')) e.textContent = elapsed(Date.now() - Number(e.dataset.started));
+  }, 1000);
 
   // ---------------------------------------------------------------- 알림 조건
 
@@ -273,19 +484,32 @@
       r.search = r.type === 'terms' && get('search').checked;
       r.exclude = lines(get('exclude').value);
     }
+    if (data.report) {
+      draft.report = { model: $('reportModel').value || draft.report?.model, org: $('reportOrg').value, author: $('reportAuthor').value.trim() };
+    }
   }
 
-  function openSettings() {
-    draft = JSON.parse(JSON.stringify(data.settings));
-    $('interval').value = String(draft.intervalMinutes);
-    $('cooldown').value = String(draft.cooldownMinutes ?? 30);
-    $('incidentTerms').value = draft.incidentTerms.join('\n');
-    soundRows();
-    renderRules();
-    $('saveMsg').textContent = '';
+  function openSettings(focus) {
+    if (!data) return; // 아직 모니터에서 읽은 설정이 없음(접속 열쇠 없음 등) — 상태 줄에 이유가 있다
+    // 이미 열려 있으면 고치던 내용을 그대로 두고 그 자리로만 옮긴다
+    if ($('settings').hidden || !draft) {
+      draft = JSON.parse(JSON.stringify(data.settings));
+      $('interval').value = String(draft.intervalMinutes);
+      $('cooldown').value = String(draft.cooldownMinutes ?? 30);
+      $('incidentTerms').value = draft.incidentTerms.join('\n');
+      soundRows();
+      renderRules();
+      const r = draft.report || {};
+      $('reportModel').replaceChildren(...(data.report?.models || []).map((m) => el('option', { value: m.id, text: MODEL_NOTE[m.id] ? `${m.name} — ${MODEL_NOTE[m.id]}` : m.name, selected: m.id === r.model })));
+      $('reportOrg').value = r.org || '';
+      $('reportAuthor').value = r.author || '';
+      $('saveMsg').textContent = '';
+    }
+    $('keyMsg').textContent = '';
+    renderKey();
     $('settings').hidden = false;
     $('settingsBtn').setAttribute('aria-expanded', 'true');
-    $('settings').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    (focus === 'report' ? $('reportGroup') : $('settings')).scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function closeSettings() {
@@ -310,6 +534,21 @@
     load();
   });
   $('settingsBtn').addEventListener('click', () => ($('settings').hidden ? openSettings() : closeSettings()));
+  $('saveKey').addEventListener('click', saveKey);
+  $('apiKey').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault(); // 설정 저장(form 제출)이 아니라 키 저장
+      saveKey();
+    }
+  });
+  $('deleteKey').addEventListener('click', async () => {
+    if (!window.confirm('저장한 API 키를 이 PC 에서 지울까요?')) return;
+    await api('/api/api-key-delete', {}).catch(() => {});
+    $('keyMsg').className = 'save-msg';
+    $('keyMsg').textContent = '지웠습니다.';
+    await load();
+    renderKey();
+  });
   $('cancelSettings').addEventListener('click', closeSettings);
   $('addRule').addEventListener('click', () => {
     collect();
@@ -340,7 +579,7 @@
   $('readAll').addEventListener('click', () => markRead('all'));
 
   // 모니터가 알림을 만들면 바로 다시 읽는다(연결이 끊기면 1분마다라도)
-  const es = new EventSource('/api/events');
+  const es = new EventSource(`/api/events?k=${encodeURIComponent(token)}`);
   es.addEventListener('update', () => load());
   setInterval(load, 60000);
   load();

@@ -1,11 +1,14 @@
-// 보안뉴스 모니터 화면(이 PC 의 브라우저에서 http://127.0.0.1:포트). 이 PC 안에서만 열리고(127.0.0.1),
-// 설정을 바꾸는 요청은 화면에 심은 1회용 토큰이 있어야 받는다(다른 웹사이트가 몰래 바꾸지 못하게).
+// 보안뉴스 모니터 화면(이 PC 의 브라우저에서 http://127.0.0.1:포트). 이 PC 안에서만 열린다(127.0.0.1).
+// 화면 파일(GET /)은 열쇠 없이 받지만, 알림·설정을 읽는 요청과 바꾸는 요청은 모두 접속 열쇠(토큰)가 있어야 받는다.
+// 열쇠는 이 PC 의 이 사용자만 읽을 수 있는 local/monitor/ui-token 에 있고, 모니터를 켤 때 화면 주소(?k=)로 넘긴다 —
+// 다른 웹사이트도, 같은 PC 의 다른 Windows 계정도 열쇠를 모르므로 알림·설정·API 키·보고서(비용)를 건드리지 못한다.
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { briefUrl } from '../brief.mjs';
+import { writeAtomic } from '../store.mjs';
 import { kstDate } from '../util.mjs';
 import { LEVEL_KO, saveSettings, validateSettings } from './rules.mjs';
 import { listSounds, playSound } from './sound.mjs';
@@ -31,6 +34,25 @@ function send(res, status, body, type = 'application/json; charset=utf-8', extra
   res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
 }
 
+const TOKEN_RE = /^[0-9a-f]{48}$/;
+
+/**
+ * 화면 접속 열쇠: dir/ui-token 에 두고 다시 켜도 같은 열쇠를 쓴다(열어 둔 화면·즐겨찾기가 계속 되게).
+ * 파일이 없거나 이상하면 새로 만든다.
+ */
+export function loadUiToken(dir) {
+  const path = join(dir, 'ui-token');
+  try {
+    const t = readFileSync(path, 'utf8').trim();
+    if (TOKEN_RE.test(t)) return t;
+  } catch {
+    // 없음
+  }
+  const t = randomBytes(24).toString('hex');
+  writeAtomic(path, `${t}\n`);
+  return t;
+}
+
 function readBody(req, max = 256 * 1024) {
   return new Promise((resolve, reject) => {
     let size = 0;
@@ -54,18 +76,21 @@ function readBody(req, max = 256 * 1024) {
  * @param {() => object} o.getSettings
  * @param {(s:object) => void} o.setSettings 저장된 설정을 바꾼 뒤(주기 바뀌면 다시 예약)
  * @param {() => object} o.schedule 다음 확인 시각 등({nextCheck})
+ * @param {object} [o.reports] createReportJobs() 결과(보고서 만들기)
+ * @param {object} [o.keystore] keyStore() 결과(Claude API 키 보관)
  */
-export function startServer({ monitor, dir, cfg, getSettings, setSettings, schedule, port = 4840, host = '127.0.0.1', now = () => Date.now(), play = playSound }) {
-  const token = randomBytes(24).toString('hex');
+export function startServer({ monitor, dir, cfg, getSettings, setSettings, schedule, reports = null, keystore = null, token: givenToken = '', port = 4840, host = '127.0.0.1', now = () => Date.now(), play = playSound }) {
+  const token = TOKEN_RE.test(givenToken) ? givenToken : randomBytes(24).toString('hex');
   const clients = new Set();
   let allowedHosts = new Set([`127.0.0.1:${port}`, `localhost:${port}`]);
-  const html = () => readFileSync(join(PUBLIC, 'index.html'), 'utf8').split('__TOKEN__').join(token);
+  const html = () => readFileSync(join(PUBLIC, 'index.html'));
 
-  const tokenOk = (req) => {
-    const got = Buffer.from(String(req.headers['x-monitor-token'] || ''));
+  const sameToken = (v) => {
+    const got = Buffer.from(String(v || ''));
     const want = Buffer.from(token);
     return got.length === want.length && timingSafeEqual(got, want);
   };
+  const tokenOk = (req) => sameToken(req.headers['x-monitor-token']);
 
   function stateBody() {
     const s = getSettings();
@@ -90,8 +115,12 @@ export function startServer({ monitor, dir, cfg, getSettings, setSettings, sched
       sounds: listSounds(),
       levels: LEVEL_KO,
       briefUrl: cfg.site?.url ? briefUrl(cfg.site.url, day) : '',
+      report: reports ? reports.view() : null,
     };
   }
+
+  /** 보고서·키 요청의 실패: 화면에 보일 문구와 함께 400 */
+  const fail = (res, err) => send(res, err.code === 'not-found' || err.code === 'missing' ? 404 : 400, { error: err.code || 'error', message: String(err.message || '').slice(0, 200) });
 
   function broadcast(data) {
     const msg = `event: update\ndata: ${JSON.stringify(data)}\n\n`;
@@ -108,8 +137,10 @@ export function startServer({ monitor, dir, cfg, getSettings, setSettings, sched
         if (path === '/' || path === '/index.html') return send(res, 200, html(), 'text/html; charset=utf-8');
         if (STATIC[path]) return send(res, 200, readFileSync(join(PUBLIC, STATIC[path][0])), STATIC[path][1]);
         if (path === '/api/ping') return send(res, 200, { app: APP_ID });
-        if (path === '/api/state') return send(res, 200, stateBody());
+        if (path === '/api/state') return tokenOk(req) ? send(res, 200, stateBody()) : send(res, 403, { error: 'token' });
         if (path === '/api/events') {
+          // EventSource 는 머리글을 못 붙인다 → 열쇠를 주소(?k=)로
+          if (!sameToken(url.searchParams.get('k'))) return send(res, 403, { error: 'token' });
           res.writeHead(200, { 'content-type': 'text/event-stream; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' });
           res.write(': ok\n\n');
           clients.add(res);
@@ -159,6 +190,37 @@ export function startServer({ monitor, dir, cfg, getSettings, setSettings, sched
         const lv = ['urgent', 'high', 'info'].includes(x.level) ? x.level : 'urgent';
         const file = typeof x.file === 'string' ? x.file : s.sounds[lv]?.file;
         return send(res, 200, { ok: play(file, 1) });
+      }
+      if (reports && path === '/api/report') {
+        try {
+          const r = reports.start(String(x.id || ''), { model: typeof x.model === 'string' ? x.model : undefined });
+          return send(res, 202, { ok: true, jobId: r.id, existing: r.existing });
+        } catch (err) {
+          return fail(res, err);
+        }
+      }
+      if (reports && path === '/api/report-cancel') return send(res, 200, { ok: reports.cancel(String(x.jobId || '')) });
+      if (reports && path === '/api/report-open') {
+        try {
+          return send(res, 200, { ok: reports.open(String(x.id || ''), String(x.kind || '')) });
+        } catch (err) {
+          return fail(res, err);
+        }
+      }
+      if (keystore && path === '/api/api-key') {
+        // 키는 응답·기록에 다시 싣지 않는다(끝 4자리만)
+        try {
+          const info = await keystore.save(typeof x.key === 'string' ? x.key.trim() : '');
+          broadcast({ report: true });
+          return send(res, 200, { ok: true, hint: info.hint });
+        } catch (err) {
+          return fail(res, { code: err.code || 'save', message: err.code ? err.message : '키를 저장하지 못했습니다(Windows 암호화 실패)' });
+        }
+      }
+      if (keystore && path === '/api/api-key-delete') {
+        keystore.remove();
+        broadcast({ report: true });
+        return send(res, 200, { ok: true });
       }
       return send(res, 404, { error: 'not found' });
     } catch (err) {

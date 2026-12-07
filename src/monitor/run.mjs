@@ -3,21 +3,35 @@
 import { spawn } from 'node:child_process';
 import { join } from 'node:path';
 import { ROOT } from '../config.mjs';
+import { createReportJobs } from './report/jobs.mjs';
+import { keyStore } from './report/keystore.mjs';
 import { loadSettings } from './rules.mjs';
-import { APP_ID, startServer } from './server.mjs';
+import { APP_ID, loadUiToken, startServer } from './server.mjs';
 import { playSound } from './sound.mjs';
 import { createMonitor } from './watch.mjs';
 
 export const MONITOR_DIR = join(ROOT, 'local', 'monitor');
 export const MONITOR_PORT = 4840;
 
+/**
+ * 기본 브라우저로 화면을 연다. 탐색기(explorer.exe)는 ?k= 가 붙은 주소를 브라우저에 넘기지 못하고 '문서' 폴더를 연다
+ * (2026-12-07 일반 권한으로 확인) → cmd 의 start 를 쓴다. cmd 가 따로 읽는 글자(& | ^ % < > " 공백)가 섞이지 않게
+ * 이 프로그램이 만드는 모양의 주소만 연다.
+ */
+export function browserCommand(url) {
+  if (!/^http:\/\/127\.0\.0\.1:\d{1,5}\/(?:\?k=[0-9a-f]{48})?$/.test(url)) return null;
+  return ['cmd.exe', ['/d', '/c', 'start', '""', url]];
+}
+
 function openBrowser(url) {
+  const cmd = browserCommand(url);
+  if (!cmd) return;
   try {
-    const child = spawn('explorer.exe', [url], { detached: true, stdio: 'ignore', windowsHide: true });
+    const child = spawn(cmd[0], cmd[1], { detached: true, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true });
     child.on('error', () => {});
     child.unref();
   } catch {
-    // 브라우저를 못 열면 주소를 보고 직접 연다
+    // 브라우저를 못 열면 창에 적힌 주소를 직접 연다
   }
 }
 
@@ -48,6 +62,16 @@ export async function runMonitor(cfg, { port = MONITOR_PORT, open = true, dir = 
     if (v?.file && v.times > 0) playSound(v.file, v.times);
   };
   const monitor = createMonitor({ cfg, dir, getSettings: () => settings, alarm, log, onChange: (info) => srv?.broadcast(info) });
+  // 알림 기사로 보고서 만들기(Claude API) — 키는 이 PC 의 local/monitor/api-key.json(Windows 암호화)
+  const keystore = keyStore(dir);
+  const reports = createReportJobs({
+    dir,
+    getSettings: () => settings,
+    findAlert: (id) => monitor.state.alerts.find((a) => a.id === id),
+    keystore,
+    log,
+    onChange: () => srv?.broadcast({ report: true }),
+  });
 
   const plan = () => {
     clearTimeout(timer);
@@ -66,12 +90,15 @@ export async function runMonitor(cfg, { port = MONITOR_PORT, open = true, dir = 
     srv?.broadcast({ planned: true });
   }
 
+  // 화면 접속 열쇠(이 PC 의 이 사용자만 읽는 파일). 브라우저는 처음 열 때 주소(?k=)로 받아 기억한다
+  const token = loadUiToken(dir);
   try {
     srv = await startServer({
       monitor,
       dir,
       cfg,
       port,
+      token,
       getSettings: () => settings,
       setSettings: (s) => {
         const replan = s.intervalMinutes !== settings.intervalMinutes;
@@ -79,20 +106,23 @@ export async function runMonitor(cfg, { port = MONITOR_PORT, open = true, dir = 
         if (replan) plan();
       },
       schedule: () => ({ nextCheck }),
+      reports,
+      keystore,
     });
   } catch (err) {
     if (err.code !== 'EADDRINUSE') throw err;
     if (await isMonitor(port)) {
-      log(`보안뉴스 모니터가 이미 켜져 있습니다 — 화면을 엽니다: http://127.0.0.1:${port}/`);
-      if (open) openBrowser(`http://127.0.0.1:${port}/`);
+      log(`보안뉴스 모니터가 이미 켜져 있습니다 — 화면을 엽니다: http://127.0.0.1:${port}/?k=${token}`);
+      if (open) openBrowser(`http://127.0.0.1:${port}/?k=${token}`);
       return null;
     }
     throw new Error(`포트 ${port} 를 다른 프로그램이 쓰고 있습니다. --port 로 다른 번호를 주세요(예: --port 4841).`);
   }
 
   log(`보안뉴스 모니터를 켰습니다: ${srv.url}  (이 창을 닫으면 모니터도 꺼집니다)`);
+  log(`화면 주소(접속 열쇠 포함 — 브라우저가 열리지 않으면 이 주소를 여세요): ${srv.url}?k=${token}`);
   log(`설정·기록: ${dir}`);
-  if (open) openBrowser(srv.url);
+  if (open) openBrowser(`${srv.url}?k=${token}`);
   await tick();
-  return { srv, monitor, stop: () => { clearTimeout(timer); srv.server.close(); } };
+  return { srv, monitor, reports, stop: () => { clearTimeout(timer); reports.stopAll(); srv.server.close(); } };
 }

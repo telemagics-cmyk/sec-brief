@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { DEFAULT_SETTINGS, matchItem, searchQueries, termRegex, validateSettings } from '../src/monitor/rules.mjs';
-import { startServer } from '../src/monitor/server.mjs';
+import { browserCommand } from '../src/monitor/run.mjs';
+import { loadUiToken, startServer } from '../src/monitor/server.mjs';
 import { playArgs, playSound, soundPath } from '../src/monitor/sound.mjs';
 import { createMonitor, targetKey } from '../src/monitor/watch.mjs';
 
@@ -200,7 +201,53 @@ function raw(port, { method = 'GET', path = '/', host, headers = {}, body } = {}
   });
 }
 
-test('모니터 화면 서버: 이 PC(127.0.0.1)만, 다른 주소 이름은 거절, 설정 변경은 화면의 토큰이 있어야', async () => {
+/** 알림 흐름(SSE)은 끝나지 않으므로 상태 코드만 보고 끊는다 */
+function sse(port, path) {
+  return new Promise((resolve, reject) => {
+    const req = request({ host: '127.0.0.1', port, path, headers: { host: `127.0.0.1:${port}` } }, (res) => {
+      resolve({ status: res.statusCode });
+      req.destroy();
+    });
+    req.on('error', (err) => (err.code === 'ECONNRESET' ? null : reject(err)));
+    req.end();
+  });
+}
+
+test('화면 접속 열쇠: 파일에 두고 다시 켜도 같은 열쇠, 이상하면 새로', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'sb-tok-'));
+  try {
+    const sub = join(dir, 'local', 'monitor');
+    const a = loadUiToken(sub);
+    assert.match(a, /^[0-9a-f]{48}$/);
+    assert.equal(readFileSync(join(sub, 'ui-token'), 'utf8').trim(), a);
+    assert.equal(loadUiToken(sub), a, '다시 켜도 같은 열쇠');
+    writeFileSync(join(sub, 'ui-token'), 'not a token');
+    const b = loadUiToken(sub);
+    assert.match(b, /^[0-9a-f]{48}$/);
+    assert.notEqual(b, a);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('화면 열기: cmd start 로 열쇠가 붙은 이 PC 주소만, cmd 가 따로 읽는 글자가 든 주소는 열지 않음', () => {
+  const k = 'a1'.repeat(24);
+  assert.deepEqual(browserCommand(`http://127.0.0.1:4840/?k=${k}`), ['cmd.exe', ['/d', '/c', 'start', '""', `http://127.0.0.1:4840/?k=${k}`]]);
+  assert.ok(browserCommand('http://127.0.0.1:4841/'), '열쇠 없는 주소');
+  for (const bad of [
+    `http://127.0.0.1:4840/?k=${k}&calc`,
+    `http://127.0.0.1:4840/?k=${k}|calc`,
+    `http://127.0.0.1:4840/?k=%TEMP%`,
+    `http://127.0.0.1:4840/?k=${k}" & calc`,
+    `http://127.0.0.1:4840/?k=${k} x`,
+    `http://127.0.0.1:4840/?k=${k.slice(2)}`,
+    `http://example.com:4840/?k=${k}`,
+    `https://127.0.0.1:4840/?k=${k}`,
+    `file:///C:/Windows/System32/calc.exe`,
+  ]) assert.equal(browserCommand(bad), null, bad);
+});
+
+test('모니터 화면 서버: 이 PC(127.0.0.1)만, 다른 주소 이름은 거절, 읽기·바꾸기 모두 접속 열쇠가 있어야', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'sb-srv-'));
   let s = settings();
   const { getFeed } = fakeFeeds();
@@ -211,10 +258,17 @@ test('모니터 화면 서버: 이 PC(127.0.0.1)만, 다른 주소 이름은 거
   try {
     const page = await raw(port);
     assert.equal(page.status, 200);
-    assert.ok(page.body.includes(`<meta name="monitor-token" content="${token}">`));
+    assert.ok(!page.body.includes(token) && !page.body.includes('monitor-token'), '화면 파일에는 열쇠가 없다(누구나 받을 수 있으므로)');
     assert.match(page.headers['content-security-policy'], /script-src 'self'/);
     assert.equal(page.headers['x-frame-options'], 'DENY');
-    const state = JSON.parse((await raw(port, { path: '/api/state' })).body);
+    // 알림·설정을 읽는 요청도 열쇠가 있어야(같은 PC 의 다른 계정·다른 웹사이트는 열쇠를 모름)
+    assert.equal((await raw(port, { path: '/api/state' })).status, 403, '열쇠 없이 상태 읽기');
+    assert.equal((await raw(port, { path: '/api/state', headers: { 'x-monitor-token': 'x'.repeat(48) } })).status, 403, '틀린 열쇠');
+    assert.equal((await sse(port, '/api/events')).status, 403, '열쇠 없이 알림 받기');
+    assert.equal((await sse(port, `/api/events?k=${'0'.repeat(48)}`)).status, 403);
+    assert.equal((await sse(port, `/api/events?k=${token}`)).status, 200);
+    assert.equal((await raw(port, { path: '/api/ping' })).status, 200, '켜져 있는지 확인은 열쇠 없이(모니터 두 번 켜기 막기)');
+    const state = JSON.parse((await raw(port, { path: '/api/state', headers: { 'x-monitor-token': token } })).body);
     assert.equal(state.app, 'sec-brief-monitor');
     assert.match(state.briefUrl, /^https:\/\/u\.github\.io\/sec-brief\/b\/\d{4}-\d{2}-\d{2}\.html$/);
     assert.equal((await raw(port, { path: '/api/state', host: 'evil.example' })).status, 421, 'DNS 재바인딩 막기');

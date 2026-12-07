@@ -1,0 +1,233 @@
+// 보고서 파일(Word·PowerPoint): 까다로운 글(XML 기호·제어 문자·한자·방향 바꿈 문자·위험한 주소·아주 긴 글)로 만들어도
+// 묶음 안 XML 이 올바르고, 연결·관계가 맞고, 보이지 않는 글자·한자·위험한 주소가 들어가지 않는지 본다.
+// (실제 Word·PowerPoint 로 여는 확인은 개발 PC 에서 따로 했다 — 이 시험은 파일 구조만)
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { buildDocx } from '../src/monitor/report/docx.mjs';
+import { buildModel, scopeText } from '../src/monitor/report/model.mjs';
+import { buildPptx, measure } from '../src/monitor/report/pptx.mjs';
+import { crc32, unzip, zipToBuffer } from '../src/monitor/report/zip.mjs';
+
+const NAUGHTY = `<b>&amp;"'</b> \u0001\u0008\u000b \u{6F22}\u{5B57}표기 \uD800 끝 \u{202E}거꾸로\u{202C} \u{200B}숨김 😀 \u{FEFF}`;
+const LONG = '아주 긴 문장입니다 '.repeat(80);
+
+function rawReport(n = 1) {
+  const rep = (s) => Array.from({ length: n }, () => s).join(' ');
+  return {
+    title: `가나다전지 ${NAUGHTY}`,
+    headline: rep(`동종업계 제조사가 랜섬웨어에 감염됐습니다. ${NAUGHTY}`),
+    risk: { level: '높음', reason: rep('같은 VPN 장비를 씁니다.') },
+    summary: [NAUGHTY, LONG, '세 번째 요점'],
+    overview: { who: NAUGHTY, when: '2026-12-06', where: '', what: LONG, how: '추정', why: '' },
+    timeline: Array.from({ length: 12 }, (_, i) => ({ date: `2026-12-0${(i % 9) + 1} 10:00`, event: i === 0 ? NAUGHTY : rep(`사건 ${i}`), sources: [1, 2, 99] })),
+    analysis: [
+      { heading: NAUGHTY, points: [{ text: NAUGHTY, sources: [2], confirmed: false }, { text: LONG, sources: [], confirmed: true }] },
+      { heading: '피해', points: [{ text: rep('생산 차질'), sources: [3], confirmed: true }] },
+    ],
+    relevance: { level: '중간', points: [NAUGHTY, LONG] },
+    actions: [
+      { term: '즉시', title: NAUGHTY, detail: LONG, owner: '네트워크 담당' },
+      { term: '중장기', title: '훈련', detail: rep('모의훈련'), owner: '' },
+      { term: '없는기간', title: '단기로 바뀜', detail: '-', owner: NAUGHTY },
+    ],
+    checklist: [NAUGHTY, LONG],
+    unknowns: [NAUGHTY],
+  };
+}
+
+function sources(count = 4) {
+  return [
+    { n: 1, title: `출발 기사 ${NAUGHTY}`, outlet: '보안뉴스', date: '2026-12-07', url: 'https://news.example.com/a?x=1&y=<2>' },
+    { n: 2, title: '위험한 주소', outlet: 'x', date: '', url: 'javascript:alert(1)' },
+    { n: 3, title: '아주 긴 주소', outlet: 'y', date: '', url: `https://long.example.com/${'a'.repeat(2100)}` },
+    ...Array.from({ length: count }, (_, i) => ({ n: 10 + i, title: `참고 ${i} ${LONG.slice(0, 120)}`, outlet: 'z', date: '2026-12-01', url: `https://ref.example.com/${i}` })),
+  ];
+}
+
+const META = {
+  createdAt: Date.UTC(2026, 11, 7, 5, 30),
+  article: { title: `출발 기사 ${NAUGHTY}`, outlet: '보안뉴스', url: 'https://news.example.com/a?x=1&y=<2>', published: Date.UTC(2026, 11, 7, 1, 0) },
+  rule: '동종업계 보안 이슈',
+  level: 'high',
+  matched: ['가나다전지', NAUGHTY],
+  model: 'claude-opus-5-5',
+  modelName: 'Claude Opus 5.5',
+  related: 3,
+  searches: 5,
+  fetches: 2,
+  costUsd: 0.84,
+  author: NAUGHTY,
+};
+
+/** XML 1.0 이 허용하는 글자만, 태그 짝, 엔티티 */
+function checkXml(name, xml) {
+  assert.ok(xml.startsWith('<?xml '), `${name}: XML 선언`);
+  for (const ch of xml) {
+    const c = ch.codePointAt(0);
+    const ok = c === 9 || c === 10 || c === 13 || (c >= 0x20 && c <= 0xd7ff) || (c >= 0xe000 && c <= 0xfffd) || c >= 0x10000;
+    assert.ok(ok, `${name}: XML 에 쓸 수 없는 글자 U+${c.toString(16)}`);
+  }
+  const text = (t, where) => {
+    assert.ok(!t.includes('<'), `${name}: ${where}에 '<'`);
+    assert.ok(!/&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/.test(t), `${name}: ${where}에 엔티티가 아닌 '&' — ${t.slice(0, 60)}`);
+  };
+  const re = /<(\/?)([A-Za-z_][\w.:-]*)((?:\s+[\w.:-]+\s*=\s*(?:"[^"<]*"|'[^'<]*'))*)\s*(\/?)>|<\?xml[^?]*\?>/g;
+  const stack = [];
+  let last = 0;
+  let m;
+  while ((m = re.exec(xml))) {
+    text(xml.slice(last, m.index), '글');
+    last = re.lastIndex;
+    if (m[0].startsWith('<?')) continue;
+    for (const a of m[3].matchAll(/=\s*(?:"([^"]*)"|'([^']*)')/g)) text(a[1] ?? a[2], `<${m[2]}> 속성`);
+    if (m[1]) assert.equal(stack.pop(), m[2], `${name}: 닫는 태그 </${m[2]}> 짝`);
+    else if (!m[4]) stack.push(m[2]);
+  }
+  text(xml.slice(last), '끝');
+  assert.deepEqual(stack, [], `${name}: 닫히지 않은 태그`);
+}
+
+const visible = (xml) => [...xml.matchAll(/<(?:w|a):t(?:\s[^>]*)?>([^<]*)<\/(?:w|a):t>/g)].map((x) => x[1]).join('\n');
+const HANJA = /[\u{3400}-\u{4DBF}\u{4E00}-\u{9FFF}\u{F900}-\u{FAFF}]/u;
+const INVISIBLE = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u{200B}-\u{200F}\u{202A}-\u{202E}\u{2060}-\u{2069}\u{FEFF}]/u;
+
+function checkPackage(kind, buf) {
+  const files = unzip(buf);
+  const names = Object.keys(files);
+  assert.ok(names.includes('[Content_Types].xml'), `${kind}: [Content_Types].xml`);
+  const types = files['[Content_Types].xml'].toString('utf8');
+  for (const n of names) {
+    if (!/\.(xml|rels)$/.test(n)) continue;
+    const xml = files[n].toString('utf8');
+    checkXml(`${kind}:${n}`, xml);
+    if (n.endsWith('.xml') && !n.startsWith('[')) {
+      const ext = n.split('.').pop();
+      assert.ok(types.includes(`PartName="/${n}"`) || types.includes(`Extension="${ext}"`), `${kind}: ${n} 의 형식 선언`);
+    }
+    if (n.endsWith('.rels')) {
+      const base = n.replace(/_rels\/[^/]*\.rels$/, '');
+      for (const r of xml.matchAll(/<Relationship ([^>]*)\/>/g)) {
+        const target = r[1].match(/Target="([^"]*)"/)[1].replace(/&amp;/g, '&');
+        if (/TargetMode="External"/.test(r[1])) {
+          assert.match(target, /^https?:\/\//, `${kind}: 바깥 연결은 http(s)만 — ${target.slice(0, 40)}`);
+          assert.ok(target.length <= 2000, `${kind}: 너무 긴 연결 주소`);
+          continue;
+        }
+        const parts = `${base}${target}`.split('/');
+        const out = [];
+        for (const p of parts) (p === '..' ? out.pop() : out.push(p));
+        const resolved = target.startsWith('/') ? target.slice(1) : out.join('/');
+        assert.ok(names.includes(resolved), `${kind}: ${n} 의 대상 ${resolved} 없음`);
+      }
+    }
+  }
+  return files;
+}
+
+test('보고서 묶음(zip): 만든 것을 다시 풀면 같고, 경로·이름 겹침을 막는다', () => {
+  const entries = [
+    { name: 'a.xml', data: '<?xml version="1.0"?><a/>' },
+    { name: 'b/c.bin', data: Buffer.from([0, 1, 2, 255]) },
+    { name: '빈.txt', data: '' },
+    { name: 'big.txt', data: 'x'.repeat(100000) },
+  ];
+  const out = unzip(zipToBuffer(entries));
+  for (const e of entries) assert.deepEqual(out[e.name], Buffer.isBuffer(e.data) ? e.data : Buffer.from(e.data));
+  assert.equal(crc32(Buffer.from('123456789')), 0xcbf43926, 'CRC-32 표준 값');
+  for (const bad of ['../x', '/x', 'a\\b', 'a//b', 'a/./b']) assert.throws(() => zipToBuffer([{ name: bad, data: 'x' }]));
+  assert.throws(() => zipToBuffer([{ name: 'A.xml', data: '1' }, { name: 'a.xml', data: '2' }]), /두 번/);
+});
+
+test('보고서 내용 정리: 한자·보이지 않는 글자 제거, 길이·개수 제한, 없는 출처 번호는 빼고 쓰인 차례로 다시 번호', () => {
+  const m = buildModel(rawReport(), { sources: sources(), meta: META });
+  const all = JSON.stringify(m);
+  assert.ok(!HANJA.test(all), '한자 없음');
+  assert.ok(!INVISIBLE.test(all), '보이지 않는 글자 없음');
+  assert.ok(!/\p{Cs}/u.test(all), '짝 없는 서로게이트 없음');
+  assert.equal(m.timeline.length, 12);
+  assert.deepEqual(m.timeline[0].refs, [1, 2], '99번(없는 출처)은 뺌');
+  assert.deepEqual(m.analysis[0].points[0].refs, [2]);
+  assert.equal(m.sources[1].title, '위험한 주소');
+  assert.equal(m.sources[1].url, '', 'javascript: 주소는 연결하지 않음');
+  assert.equal(m.sources[2].url, '', '2000자 넘는 주소는 연결하지 않음(Word·PowerPoint 가 못 엶)');
+  assert.equal(m.actions.map((a) => a.term).join(','), '즉시,단기,중장기', '기간 순서, 모르는 기간은 단기');
+  assert.ok([...m.overview[3][1]].length <= 220);
+  assert.equal(m.overview[2][1], '확인되지 않음');
+  assert.match(scopeText(m), /^관련 보도 3건 · 웹 검색 5회 · 읽은 웹 페이지 2개 · 참고 자료 \d+건$/);
+});
+
+test('보고서 내용 정리: 글 속 [n] 표시도 새 번호로 바꾸고, 확인한 출처에 없는 번호는 지운다', () => {
+  const src = [
+    { n: 1, title: '출발 기사', outlet: 'a', date: '', url: 'https://a.example/1' },
+    { n: 2, title: '제조사 공지', outlet: 'b', date: '', url: 'https://b.example/2' },
+    { n: 5, title: 'KISA 공지', outlet: 'c', date: '', url: 'https://c.example/5' },
+  ];
+  const raw = {
+    title: '제목',
+    headline: '패치가 나왔습니다 [2].',
+    risk: { level: '높음', reason: '같은 장비 [5][8].' },
+    summary: ['제조사가 긴급 패치를 냈습니다 [2].', '없는 출처 [8] 는 지움.', '여러 개 [2, 5] · 범위 [1-2]'],
+    overview: { who: '', when: '', where: '', what: '', how: '', why: '' },
+    timeline: [{ date: '2026-12-06', event: '공지 [5]', sources: [5] }],
+    analysis: [{ heading: '수법', points: [{ text: '패치 [2]', sources: [2], confirmed: true }] }],
+    relevance: { level: '중간', points: [] },
+    actions: [{ term: '즉시', title: '패치 적용', detail: '공지 [2] 대로', owner: '' }],
+    checklist: [],
+    unknowns: [],
+  };
+  const m = buildModel(raw, { sources: src, meta: META });
+  // 쓰인 차례: 1(출발 기사) → 5(경과) → 2(분석) → 새 번호 1·2·3
+  assert.deepEqual(m.sources.map((s) => [s.n, s.title]), [[1, '출발 기사'], [2, 'KISA 공지'], [3, '제조사 공지']]);
+  assert.equal(m.headline, '패치가 나왔습니다 [3].');
+  assert.equal(m.risk.reason, '같은 장비 [2].');
+  assert.deepEqual(m.summary, ['제조사가 긴급 패치를 냈습니다 [3].', '없는 출처 는 지움.', '여러 개 [2][3] · 범위 [1][3]']);
+  assert.deepEqual([m.timeline[0].event, m.timeline[0].refs], ['공지 [2]', [2]]);
+  assert.deepEqual([m.analysis[0].points[0].text, m.analysis[0].points[0].refs], ['패치 [3]', [3]]);
+  assert.equal(m.actions[0].detail, '공지 [3] 대로');
+});
+
+test('Word 보고서: XML·관계·형식 선언이 올바르고, 글에 한자·보이지 않는 글자·위험한 주소가 없다', () => {
+  for (const n of [1, 4]) {
+    const m = buildModel(rawReport(n), { sources: sources(n * 6), meta: META });
+    const files = checkPackage('docx', buildDocx(m, { now: META.createdAt }));
+    const doc = files['word/document.xml'].toString('utf8');
+    const shown = visible(doc);
+    assert.ok(shown.includes('가나다전지'), '제목');
+    assert.ok(shown.includes('&lt;b&gt;&amp;amp;&quot;&apos;&lt;/b&gt;'), '기호는 글자 그대로(이스케이프)');
+    assert.ok(!HANJA.test(shown), '한자 없음');
+    assert.ok(!INVISIBLE.test(doc), '보이지 않는 글자 없음');
+    const rels = files['word/_rels/document.xml.rels'].toString('utf8');
+    assert.ok(!rels.includes('javascript:'));
+    assert.ok(rels.includes('Target="https://news.example.com/a?x=1&amp;y=%3C2%3E"'), '출발 기사 연결(주소 기호 이스케이프)');
+    for (const id of doc.matchAll(/r:id="([^"]+)"/g)) assert.ok(rels.includes(`Id="${id[1]}"`), `관계 ${id[1]}`);
+    for (const a of doc.matchAll(/w:anchor="([^"]+)"/g)) assert.ok(doc.includes(`w:name="${a[1]}"`), `책갈피 ${a[1]}`);
+    assert.match(files['word/styles.xml'].toString('utf8'), /<w:lang w:val="en-US" w:eastAsia="ko-KR"/, '영문은 영문 글꼴, 한글은 한글 글꼴로 그리게');
+  }
+});
+
+test('PowerPoint 보고서: XML·관계·슬라이드 목록이 맞고, 쪽 수가 내용 양에 따라 늘며 글이 상자를 넘지 않게 나눈다', () => {
+  let prev = 0;
+  for (const n of [1, 4]) {
+    const m = buildModel(rawReport(n), { sources: sources(n * 6), meta: META });
+    const files = checkPackage('pptx', buildPptx(m, { now: META.createdAt }));
+    const slides = Object.keys(files).filter((x) => /^ppt\/slides\/slide\d+\.xml$/.test(x));
+    const pres = files['ppt/presentation.xml'].toString('utf8');
+    assert.equal([...pres.matchAll(/<p:sldId /g)].length, slides.length, 'presentation.xml 의 슬라이드 목록');
+    assert.match(pres, /<p:sldSz cx="9906000" cy="6858000"/, 'A4 가로');
+    assert.ok(slides.length > prev, `내용이 많으면 슬라이드가 늘어남(${prev} → ${slides.length})`);
+    prev = slides.length;
+    for (const s of slides) {
+      const xml = files[s].toString('utf8');
+      assert.ok(!HANJA.test(visible(xml)), `${s}: 한자 없음`);
+      assert.ok(!INVISIBLE.test(xml), `${s}: 보이지 않는 글자 없음`);
+      const rels = files[s.replace('slides/', 'slides/_rels/').replace('.xml', '.xml.rels')].toString('utf8');
+      for (const id of xml.matchAll(/r:id="([^"]+)"/g)) assert.ok(rels.includes(`Id="${id[1]}"`), `${s}: 관계 ${id[1]}`);
+      assert.ok(!rels.includes('javascript:'));
+    }
+  }
+  // 줄 수 계산: 좁은 상자는 줄이 늘고, 잘라 낸 글은 상자에 들어간다
+  const t = '한국어 문장이 상자 폭을 넘으면 다음 줄로 넘어갑니다 '.repeat(6);
+  assert.ok(measure.countLines([{ t }], 200, 12, false) > measure.countLines([{ t }], 600, 12, false));
+  const clipped = measure.clipText(t, 300, 12, false, 2);
+  assert.ok(measure.countLines([{ t: clipped }], 300, 12, false) <= 2 && clipped.endsWith('…'));
+});

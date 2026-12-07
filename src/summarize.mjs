@@ -261,7 +261,7 @@ export function applySummary(draft, out, { domesticLimit, internationalLimit, me
   return { applied: { news: newsApplied, ...(filled ? { filled } : {}), vulns: vulnsApplied, overview: overviewApplied, actions: actions.length }, rejected };
 }
 
-function supportsServerFallback(model) {
+export function supportsServerFallback(model) {
   return /^claude-(opus-5|fable-5|sonnet-5-5)/.test(model);
 }
 

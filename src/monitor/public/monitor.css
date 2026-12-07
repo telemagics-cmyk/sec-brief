@@ -77,6 +77,8 @@ a:hover { color: #6b4e16; }
 .others { margin: 6px 0 0; font-size: 13px; color: var(--muted); }
 .others a { color: var(--muted); }
 .settings { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin: 16px 0; }
+/* 고정 머리글이 옮겨 간 자리를 가리지 않게 */
+.settings, #reportGroup, .reports { scroll-margin-top: 110px; }
 .settings h2 { margin: 0; font-size: 19px; }
 .hint { margin: 4px 0 8px; font-size: 13px; color: var(--muted); }
 .group, .rule-card { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
@@ -98,8 +100,56 @@ textarea { width: 100%; resize: vertical; }
 .foot { margin-top: 24px; font-size: 13px; color: var(--muted); }
 .sources { list-style: none; padding: 0; margin: 8px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 4px 16px; }
 .sources .bad { color: var(--urgent); font-weight: bold; }
+/* 보고서(Claude API) */
+.btn.small { font-size: 13px; padding: 3px 10px; }
+.card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); font-size: 13px; color: var(--muted); }
+.job-chip { font-weight: bold; color: #6b4e16; background: #f3ead8; border-radius: 4px; padding: 2px 8px; }
+.done-note { margin-left: 4px; }
+.reports { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--gold); border-radius: 8px; padding: 12px 16px; margin: 0 0 12px; }
+.reports-head { display: flex; align-items: baseline; gap: 10px; }
+.reports h2 { margin: 0; font-size: 17px; }
+.jobs { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 4px; }
+.job { border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; background: #fcfbf8; }
+.job.running { border-color: #d9c49b; background: #fffaf0; }
+.job.error { border-color: #f4c7c2; background: var(--urgent-bg); }
+.job-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.job-title { font-size: 14px; }
+.badge.job-queued, .badge.job-canceled { background: var(--info-bg); color: var(--info); }
+.badge.job-running { background: var(--gold); color: #fff; }
+.badge.job-done { background: #e7f4ec; color: #1f6f43; }
+.badge.job-error { background: var(--urgent); color: #fff; }
+.job-info { margin: 4px 0 0; font-size: 13px; color: var(--ink2); }
+.job.error .job-info { color: var(--urgent); font-weight: bold; }
+.job-detail { display: block; color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.job-btns { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.job-btns:empty { display: none; }
+.report-list summary { cursor: pointer; font-size: 14px; font-weight: bold; color: var(--ink2); padding: 4px 0; }
+.report-list ul { list-style: none; padding: 0; margin: 6px 0; }
+.report-item { display: grid; grid-template-columns: auto auto 1fr auto; grid-template-areas: 'when risk title btns' '. . meta btns'; gap: 0 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; }
+.report-item .when { grid-area: when; color: var(--muted); white-space: nowrap; }
+.report-item .risk { grid-area: risk; white-space: nowrap; }
+.report-item .rtitle { grid-area: title; font-weight: bold; font-size: 14px; }
+.report-item .rmeta { grid-area: meta; color: var(--muted); }
+.report-item .rbtns { grid-area: btns; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.risk { font-size: 12px; font-weight: bold; padding: 0 6px; border-radius: 4px; background: var(--info-bg); color: var(--info); }
+.risk.urgent { background: var(--urgent); color: #fff; }
+.risk.high { background: var(--high-bg); color: var(--high); border: 1px solid #f5d08a; }
+.risk.mid { background: #fdf6dd; color: #7a5a00; }
+.risk.low { background: #e7f4ec; color: #1f6f43; }
+.rule-add { margin: 4px 0 8px; }
+.key-box { background: #faf8f2; border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin: 8px 0 12px; }
+.key-status { margin: 0 0 4px; font-size: 14px; font-weight: bold; color: #1f6f43; }
+.key-status.none { color: var(--urgent); }
+.key-input { flex: 1 1 280px; min-width: 200px; font-family: Consolas, 'Malgun Gothic', monospace; }
+.report-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 16px; margin: 6px 0; }
+label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink2); }
+label.f.block { margin-top: 8px; }
+code { font-family: Consolas, monospace; font-size: 12px; background: #f0ede4; padding: 0 4px; border-radius: 3px; }
 @media (max-width: 640px) {
   .top { position: static; }
+  .settings, #reportGroup, .reports { scroll-margin-top: 8px; }
   .top-in, .wrap { padding-left: 14px; padding-right: 14px; }
   .title { font-size: 16px; }
+  .report-item { grid-template-columns: 1fr; grid-template-areas: 'when' 'risk' 'title' 'meta' 'btns'; gap: 2px; }
+  .report-item .rbtns { justify-content: flex-start; }
 }

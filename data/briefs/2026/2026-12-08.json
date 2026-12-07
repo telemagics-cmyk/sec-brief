@@ -1,0 +1,1759 @@
+{
+  "version": 2,
+  "date": "2026-12-08",
+  "generated_at": "2026-12-08T07:01:03+09:00",
+  "window": {
+    "hours": 30,
+    "from": "2026-12-06T16:01:03.494Z",
+    "to": "2026-12-07T22:01:03.494Z",
+    "since_brief": "2026-12-07",
+    "since_at": "2026-12-06T22:00:52.215Z"
+  },
+  "engine": "claude-haiku-5-5",
+  "overview": "LG에너지솔루션 글로벌 생산 중단과 LG CNS VDI 침해 의심 등 국내 제조·IT 침해가 이어지고 있습니다. CISA는 Exchange 제로데이를 KEV에 올리고 12월 10일까지 조치를 요구했으므로 가장 먼저 점검이 필요합니다. 공개 익스플로잇이 있는 공유기·IP카메라 취약점도 외부 노출 여부를 함께 확인해야 합니다.",
+  "actions": [
+    {
+      "title": "Exchange OWA 노출 점검",
+      "detail": "OWA 외부 공개 여부와 수신 메일 이상 흔적 확인"
+    },
+    {
+      "title": "SSO·원격접속 로그 점검",
+      "detail": "VDI·원격 접속 계정의 비정상 로그인 이력 우선 검토"
+    },
+    {
+      "title": "Azure API 관리 설정 점검",
+      "detail": "관리자 권한 작업 로그와 접근 정책 변경 이력 확인"
+    }
+  ],
+  "cvss_min": 9,
+  "critical_total": 52,
+  "failed": {
+    "kev": false,
+    "nvd": false,
+    "kisa": false,
+    "news": false
+  },
+  "exploited": [
+    {
+      "id": "CVE-2026-145693",
+      "section": "exploited",
+      "vendor": "Microsoft",
+      "product": "Exchange Server",
+      "name": "Microsoft Exchange Server Improper Neutralization of Input During Web Page Generation (Cross-site Scripting) Vulnerability",
+      "dateAdded": "2026-12-07",
+      "due": "2026-12-10",
+      "ransomware": false,
+      "description": "Microsoft Exchange Server contains an improper neutralization of input during web page generation vulnerability in Outlook on the web. An unauthenticated attacker can send a specially crafted email that, when viewed by a user in OWA, can execute attacker-controlled script in the user's session, allowing the attacker to read or send mail as that user.",
+      "cwes": [
+        "CWE-79"
+      ],
+      "cvss": {
+        "score": 9.3,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:N"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "no",
+        "technicalImpact": "total"
+      },
+      "epss": null,
+      "epssPct": null,
+      "published": "2026-12-07T19:17:39.013",
+      "links": [
+        "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145693",
+        "https://techcommunity.microsoft.com/blog/exchange/addressing-the-exchange-server-december-2026-vulnerability-cve-2026-145693/4579588?utm_source=chatgpt.com",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-145693"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-145693",
+      "affected": [
+        {
+          "vendor": "microsoft",
+          "product": "exchange server",
+          "ranges": [
+            {
+              "exact": "2016cumulative_update_1"
+            },
+            {
+              "exact": "2016cumulative_update_10"
+            },
+            {
+              "exact": "2016cumulative_update_11"
+            },
+            {
+              "exact": "2016cumulative_update_12"
+            },
+            {
+              "exact": "2016cumulative_update_13"
+            },
+            {
+              "exact": "2016cumulative_update_14"
+            },
+            {
+              "exact": "2016cumulative_update_15"
+            },
+            {
+              "exact": "2016cumulative_update_16"
+            },
+            {
+              "exact": "2016cumulative_update_17"
+            },
+            {
+              "exact": "2016cumulative_update_18"
+            },
+            {
+              "exact": "2016cumulative_update_19"
+            },
+            {
+              "exact": "2016cumulative_update_2"
+            },
+            {
+              "exact": "2016cumulative_update_20"
+            },
+            {
+              "exact": "2016cumulative_update_21"
+            },
+            {
+              "exact": "2016cumulative_update_22"
+            },
+            {
+              "exact": "2016cumulative_update_23"
+            },
+            {
+              "exact": "2016cumulative_update_3"
+            },
+            {
+              "exact": "2016cumulative_update_4"
+            },
+            {
+              "exact": "2016cumulative_update_5"
+            },
+            {
+              "exact": "2016cumulative_update_6"
+            },
+            {
+              "exact": "2016cumulative_update_7"
+            },
+            {
+              "exact": "2016cumulative_update_8"
+            },
+            {
+              "exact": "2016cumulative_update_9"
+            },
+            {
+              "exact": "2019cumulative_update_1"
+            },
+            {
+              "exact": "2019cumulative_update_10"
+            },
+            {
+              "exact": "2019cumulative_update_11"
+            },
+            {
+              "exact": "2019cumulative_update_12"
+            },
+            {
+              "exact": "2019cumulative_update_13"
+            },
+            {
+              "exact": "2019cumulative_update_14"
+            },
+            {
+              "exact": "2019cumulative_update_15"
+            },
+            {
+              "exact": "2019cumulative_update_2"
+            },
+            {
+              "exact": "2019cumulative_update_3"
+            },
+            {
+              "exact": "2019cumulative_update_4"
+            },
+            {
+              "exact": "2019cumulative_update_5"
+            },
+            {
+              "exact": "2019cumulative_update_6"
+            },
+            {
+              "exact": "2019cumulative_update_7"
+            },
+            {
+              "exact": "2019cumulative_update_8"
+            },
+            {
+              "exact": "2019cumulative_update_9"
+            }
+          ]
+        },
+        {
+          "vendor": "microsoft",
+          "product": "exchange server subscription edition",
+          "ranges": [
+            {
+              "ei": "15.02.2562.057"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "Exchange OWA 크로스사이트 스크립팅(XSS)",
+        "target": "Microsoft Exchange Server 온프레미스 Outlook on the web, 버전 미상",
+        "impact": "미인증 악성 메일을 사용자가 열면 세션에서 스크립트 실행, 메일 열람·대리 발송 가능. 실제 악용 확인됨",
+        "action": "OWA 외부 노출 차단과 벤더 완화 조치 적용, CISA 조치 기한 12월 10일 준수"
+      }
+    }
+  ],
+  "exploited_more": [],
+  "critical": [
+    {
+      "id": "CVE-2026-58922",
+      "ids": [
+        "CVE-2026-58922"
+      ],
+      "section": "critical",
+      "label": "Android",
+      "vendor": "Android",
+      "cna": "security@android.com",
+      "status": "Awaiting Analysis",
+      "published": "2026-12-07T19:17:43.387",
+      "description": "In multiple locations, there is a possible way to bypass mTLS authentication due to a parser asymmetry. This could lead to remote escalation of privilege with no additional execution privileges needed. User interaction is not needed for exploitation.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-58922",
+          "text": "In multiple locations, there is a possible way to bypass mTLS authentication due to a parser asymmetry. This could lead to remote escalation of privilege with no additional execution privileges needed. User interaction is not needed for exploitation."
+        }
+      ],
+      "cwes": [
+        "CWE-436"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "none",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": null,
+      "links": [
+        "https://source.android.com/docs/security/bulletin/aaos/2026/2026-12-01"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-58922",
+      "affected": [
+        {
+          "vendor": "Google",
+          "product": "Android",
+          "ranges": [
+            {
+              "exact": "17"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "Android",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 12.8,
+      "ko": {
+        "title": "Android mTLS 인증 우회(파서 비대칭)",
+        "target": "Android, 정확한 버전 미상(벤더 공지 확인 필요)",
+        "impact": "파서 비대칭으로 mTLS 인증 우회, 사용자 상호작용 없이 원격 권한 상승 가능. CVSS 9.8, 악용 보고 없음",
+        "action": "Android 단말 보안 업데이트 적용 여부 확인"
+      }
+    },
+    {
+      "id": "CVE-2026-145767",
+      "ids": [
+        "CVE-2026-145767",
+        "CVE-2026-145768",
+        "CVE-2026-145769",
+        "CVE-2026-145770",
+        "CVE-2026-145771",
+        "CVE-2026-145858",
+        "CVE-2026-145861",
+        "CVE-2026-145860"
+      ],
+      "section": "critical",
+      "label": "Edimax BR-6288ACL",
+      "vendor": "",
+      "cna": "cna@vuldb.com",
+      "status": "Deferred",
+      "published": "2026-12-07T00:18:34.550",
+      "description": "A vulnerability has been found in Edimax BR-6288ACL 1.12. Impacted is the function formAccept of the file /goform/formAccept. Such manipulation of the argument submit-url leads to command injection. The attack may be performed from remote. The exploit has been disclosed to the public and may be used.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-145767",
+          "text": "A vulnerability has been found in Edimax BR-6288ACL 1.12. Impacted is the function formAccept of the file /goform/formAccept. Such manipulation of the argument submit-url leads to command injection. The attack may be performed from remote. The exploit has been disclosed to the public and may be use…"
+        },
+        {
+          "id": "CVE-2026-145768",
+          "text": "A vulnerability was found in Edimax BR-6288ACL 1.12. The affected element is an unknown function of the file /goform/formAutoFWupgrade. Performing a manipulation of the argument tftpsIP results in os command injection. It is possible to initiate the attack remotely. The exploit has been made public…"
+        },
+        {
+          "id": "CVE-2026-145769",
+          "text": "A vulnerability was determined in Edimax BR-6288ACL up to 1.12. The impacted element is an unknown function of the file /goform/formWlanMP. Executing a manipulation of the argument e2pTxFreqOffset can lead to os command injection. It is possible to launch the attack remotely. The exploit has been p…"
+        },
+        {
+          "id": "CVE-2026-145770",
+          "text": "A vulnerability was identified in Edimax BR-6288ACL 1.12. This affects the function formWlbasic of the file /goform/formWlbasic of the component POST Request Handler. The manipulation of the argument repeaterSSID leads to command injection. The attack can be initiated remotely. The exploit is publi…"
+        },
+        {
+          "id": "CVE-2026-145771",
+          "text": "A security flaw has been discovered in Edimax BR-6288ACL up to 1.12. This impacts the function wlgetHiddenSSIDinfo5g of the file /goform/formWlbasic5G. The manipulation of the argument repeaterSSID results in os command injection. The attack can be launched remotely. The exploit has been released t…"
+        }
+      ],
+      "cwes": [
+        "CWE-74",
+        "CWE-77",
+        "CWE-78",
+        "CWE-119",
+        "CWE-120"
+      ],
+      "cvss": {
+        "score": 10,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "poc",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.02616,
+      "links": [
+        "https://github.com/fizz-is-on-the-way/IoT_vuls2/tree/master/BR-6288ACL/RCE_formAccept",
+        "https://vuldb.com/cve/CVE-2026-145767",
+        "https://vuldb.com/submit/1090060"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-145767",
+      "affected": [
+        {
+          "vendor": "Edimax",
+          "product": "BR-6288ACL",
+          "ranges": [
+            {
+              "exact": "1.12"
+            },
+            {
+              "exact": "1.0"
+            },
+            {
+              "exact": "1.1"
+            },
+            {
+              "exact": "1.2"
+            },
+            {
+              "exact": "1.3"
+            },
+            {
+              "exact": "1.4"
+            },
+            {
+              "exact": "1.5"
+            },
+            {
+              "exact": "1.6"
+            },
+            {
+              "exact": "1.7"
+            },
+            {
+              "exact": "1.8"
+            },
+            {
+              "exact": "1.9"
+            },
+            {
+              "exact": "1.10"
+            },
+            {
+              "exact": "1.11"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 12.73,
+      "ko": {
+        "title": "Edimax BR-6288ACL 원격 명령 주입(다수 CVE)",
+        "target": "Edimax BR-6288ACL 1.12, /goform 처리 함수",
+        "impact": "원격에서 인자 조작으로 OS 명령 주입 가능, 공개 익스플로잇(PoC) 존재. CVSS 10.0",
+        "action": "장비 관리 인터페이스 외부 차단과 펌웨어 업데이트 벤더 확인"
+      }
+    },
+    {
+      "id": "CVE-2026-145892",
+      "ids": [
+        "CVE-2026-145892",
+        "CVE-2026-145893",
+        "CVE-2026-145894",
+        "CVE-2026-145890"
+      ],
+      "section": "critical",
+      "label": "D-Link DCS-6501LH",
+      "vendor": "",
+      "cna": "cna@vuldb.com",
+      "status": "Deferred",
+      "published": "2026-12-07T15:22:41.770",
+      "description": "A security vulnerability has been detected in D-Link DCS-6501LH 3.03.02. This affects the function ValidateAuthorizationHeader of the component RTSP Server. Such manipulation of the argument Username leads to stack-based buffer overflow. The attack may be launched remotely. The exploit has been disclosed publicly and may be used.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-145892",
+          "text": "A security vulnerability has been detected in D-Link DCS-6501LH 3.03.02. This affects the function ValidateAuthorizationHeader of the component RTSP Server. Such manipulation of the argument Username leads to stack-based buffer overflow. The attack may be launched remotely. The exploit has been dis…"
+        },
+        {
+          "id": "CVE-2026-145893",
+          "text": "A vulnerability was detected in D-Link DCS-6501LH 3.03.02. This vulnerability affects the function ExecuteOneAccept of the file aoni_ipc of the component mydlink StreamProxy. Performing a manipulation of the argument Content-Length results in stack-based buffer overflow. Remote exploitation of the…"
+        },
+        {
+          "id": "CVE-2026-145894",
+          "text": "A flaw has been found in D-Link DCS-6501LH 3.03.02. This issue affects the function GetContentlen of the file aoni_ipc of the component mydlink StreamProxy. Executing a manipulation can lead to stack-based buffer overflow. The attack can be executed remotely. The exploit has been published and may…"
+        },
+        {
+          "id": "CVE-2026-145890",
+          "text": "A security flaw has been discovered in D-Link DCS-6501LH 3.03.02. Affected by this vulnerability is the function RTSPServerParseMessage of the file /mnt/mtd/aoni_ipc of the component RTSP Server. The manipulation results in out-of-bounds write. The attack can be launched remotely. The exploit has b…"
+        }
+      ],
+      "cwes": [
+        "CWE-119",
+        "CWE-121",
+        "CWE-787"
+      ],
+      "cvss": {
+        "score": 10,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "poc",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": null,
+      "links": [
+        "https://github.com/Zimo-666/D-Link-DCS-6501LH-cves/tree/main/03-rtsp-digest-username-overflow",
+        "https://vuldb.com/cve/CVE-2026-145892",
+        "https://vuldb.com/submit/1096285"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-145892",
+      "affected": [
+        {
+          "vendor": "D-Link",
+          "product": "DCS-6501LH",
+          "ranges": [
+            {
+              "exact": "3.03.02"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 12.6,
+      "ko": {
+        "title": "D-Link DCS-6501LH RTSP 스택 버퍼 오버플로우",
+        "target": "D-Link DCS-6501LH 3.03.02, RTSP 서버 및 mydlink StreamProxy",
+        "impact": "원격에서 인증 헤더와 Content-Length 조작으로 스택 버퍼 오버플로우 유발, 공개 익스플로잇 존재. CVSS 10.0",
+        "action": "IP카메라 외부 노출 차단과 펌웨어 업데이트 벤더 확인"
+      }
+    }
+  ],
+  "critical_more": [
+    {
+      "id": "CVE-2026-133539",
+      "ids": [
+        "CVE-2026-133539"
+      ],
+      "label": "CVE-2026-133539",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-133539 중요 기능 인증 누락",
+      "affected": [
+        {
+          "vendor": "Mogh Tech",
+          "product": "Komodo Periphery",
+          "ranges": [
+            {
+              "ei": "1.19.5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-146750",
+      "ids": [
+        "CVE-2026-146750",
+        "CVE-2026-146751"
+      ],
+      "label": "GuppY",
+      "vendor": "",
+      "cvss": 9.4,
+      "title": "GuppY 인증 우회 등 2건",
+      "affected": [
+        {
+          "vendor": "GuppY Team",
+          "product": "GuppY",
+          "ranges": [
+            {
+              "ee": "6.00.23"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-133538",
+      "ids": [
+        "CVE-2026-133538"
+      ],
+      "label": "CVE-2026-133538",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-133538 취약점",
+      "affected": [
+        {
+          "vendor": "Mogh Tech",
+          "product": "Komodo",
+          "ranges": [
+            {
+              "si": "1.13.0",
+              "ei": "2.3.4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-146430",
+      "ids": [
+        "CVE-2026-146430"
+      ],
+      "label": "CVE-2026-146430",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "CVE-2026-146430 중요 기능 인증 누락",
+      "affected": [
+        {
+          "vendor": "Lookyloo",
+          "product": "lookyloo",
+          "ranges": [
+            {
+              "exact": "1.43.2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-119327",
+      "ids": [
+        "CVE-2026-119327"
+      ],
+      "label": "uv",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "uv 인증서 검증 부적절",
+      "affected": [
+        {
+          "vendor": "astral-sh",
+          "product": "uv",
+          "ranges": [
+            {
+              "ee": "0.13.4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-97388",
+      "ids": [
+        "CVE-2026-97388"
+      ],
+      "label": "CVE-2026-97388",
+      "vendor": "",
+      "cvss": 10,
+      "title": "CVE-2026-97388 서버 측 요청 위조(SSRF)",
+      "affected": [
+        {
+          "vendor": "Sylius",
+          "product": "PayPalPlugin",
+          "ranges": [
+            {
+              "ee": "1.7.9"
+            },
+            {
+              "si": "2.0.0",
+              "ee": "2.0.11"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-124048",
+      "ids": [
+        "CVE-2026-124048"
+      ],
+      "label": "In Progress WhatsUp Gold",
+      "vendor": "Progress",
+      "cvss": 9.8,
+      "title": "In Progress WhatsUp Gold 신뢰할 수 없는 데이터 역직렬화",
+      "affected": [
+        {
+          "vendor": "Progress Software Corporation",
+          "product": "WhatsUp Gold",
+          "ranges": [
+            {
+              "ee": "26.1.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-142118",
+      "ids": [
+        "CVE-2026-142118",
+        "CVE-2026-142119"
+      ],
+      "label": "ONLYOFFICE Workspace",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "ONLYOFFICE Workspace 하드코딩 암호 키 등 2건",
+      "affected": [
+        {
+          "vendor": "OnlyOffice",
+          "product": "OnlyOffice Workspace",
+          "ranges": [
+            {
+              "si": "1.0",
+              "ei": "12.8.0"
+            }
+          ],
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-125690",
+      "ids": [
+        "CVE-2026-125690"
+      ],
+      "label": "CVE-2026-125690",
+      "vendor": "",
+      "cvss": 10,
+      "title": "CVE-2026-125690 원격 코드 실행",
+      "affected": [
+        {
+          "vendor": "TeamViewer",
+          "product": "Full Client",
+          "ranges": [
+            {
+              "ee": "15.84.7"
+            }
+          ]
+        },
+        {
+          "vendor": "TeamViewer",
+          "product": "Host",
+          "ranges": [
+            {
+              "ee": "15.84.7"
+            },
+            {
+              "ee": "15.84.326"
+            }
+          ]
+        },
+        {
+          "vendor": "TeamViewer",
+          "product": "Quick Support",
+          "ranges": [
+            {
+              "ee": "15.84.7"
+            },
+            {
+              "ee": "15.84.325"
+            },
+            {
+              "ee": "15.84.419"
+            }
+          ]
+        },
+        {
+          "vendor": "TeamViewer",
+          "product": "Portable",
+          "ranges": [
+            {
+              "ee": "15.84.7"
+            }
+          ]
+        },
+        {
+          "vendor": "TeamViewer",
+          "product": "Assist AR (Pilot)",
+          "ranges": [
+            {
+              "ee": "15.84.322"
+            },
+            {
+              "ee": "15.84.425"
+            }
+          ]
+        },
+        {
+          "vendor": "TeamViewer",
+          "product": "Assist AR Smartglasses",
+          "ranges": [
+            {
+              "ee": "15.84.317"
+            }
+          ]
+        },
+        {
+          "vendor": "TeamViewer",
+          "product": "Android TeamViewerSDK",
+          "ranges": [
+            {
+              "ee": "15.84.316"
+            }
+          ]
+        },
+        {
+          "vendor": "TeamViewer",
+          "product": "Full Client v15.64 (Windows 7 & 8)",
+          "ranges": [
+            {
+              "si": "15.64.0",
+              "ee": "15.64.12"
+            }
+          ]
+        },
+        {
+          "vendor": "TeamViewer",
+          "product": "Host v15.64 (Windows 7 & 8)",
+          "ranges": [
+            {
+              "si": "15.64.0",
+              "ee": "15.64.12"
+            }
+          ]
+        },
+        {
+          "vendor": "TeamViewer",
+          "product": "Quick Support v15.64 (Windows 7 & 8)",
+          "ranges": [
+            {
+              "si": "15.64.0",
+              "ee": "15.64.12"
+            }
+          ]
+        },
+        {
+          "vendor": "TeamViewer",
+          "product": "Portable v15.64 (Windows 7 & 8)",
+          "ranges": [
+            {
+              "si": "15.64.0",
+              "ee": "15.64.12"
+            }
+          ]
+        },
+        {
+          "vendor": "TeamViewer",
+          "product": "Full Client v14.7",
+          "ranges": [
+            {
+              "si": "14.7.0",
+              "ee": "14.7.48883"
+            }
+          ]
+        },
+        {
+          "vendor": "TeamViewer",
+          "product": "Quick Support v14.7",
+          "ranges": [
+            {
+              "si": "14.7.0",
+              "ee": "14.7.48883"
+            }
+          ]
+        },
+        {
+          "vendor": "TeamViewer",
+          "product": "Host v14.7",
+          "ranges": [
+            {
+              "si": "14.7.0",
+              "ee": "14.7.48883"
+            }
+          ]
+        },
+        {
+          "vendor": "TeamViewer",
+          "product": "Full Client v13.2",
+          "ranges": [
+            {
+              "si": "13.2.0",
+              "ee": "13.2.36233"
+            },
+            {
+              "si": "13.2.0",
+              "ee": "13.2.154025"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-146463",
+      "ids": [
+        "CVE-2026-146463"
+      ],
+      "label": "CVE-2026-146463",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-146463 위험한 형식 파일 업로드",
+      "affected": [
+        {
+          "vendor": "Excellent Infotek",
+          "product": "Electronic Bulletin Board System",
+          "ranges": [
+            {
+              "ei": "2026.04.24_v2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-143522",
+      "ids": [
+        "CVE-2026-143522"
+      ],
+      "label": "CVE-2026-143522",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-143522 취약점",
+      "affected": [
+        {
+          "vendor": "Linux",
+          "product": "Linux",
+          "ranges": [
+            {
+              "exact": "3.11"
+            }
+          ],
+          "truncated": true,
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-143754",
+      "ids": [
+        "CVE-2026-143754"
+      ],
+      "label": "CVE-2026-143754",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-143754 취약점",
+      "affected": [
+        {
+          "vendor": "Linux",
+          "product": "Linux",
+          "ranges": [
+            {
+              "exact": "5.13"
+            }
+          ],
+          "truncated": true,
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-130001",
+      "ids": [
+        "CVE-2026-130001"
+      ],
+      "label": "Mustache for Ruby",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "Mustache for Ruby 동적 코드 제어 부적절",
+      "affected": [
+        {
+          "vendor": "mustache",
+          "product": "mustache",
+          "ranges": [
+            {
+              "ee": "1.1.3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-64854",
+      "ids": [
+        "CVE-2026-64854"
+      ],
+      "label": "Versity Gateway",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "Versity Gateway LDAP 삽입",
+      "affected": [
+        {
+          "vendor": "versity",
+          "product": "versitygw",
+          "ranges": [
+            {
+              "ee": "1.7.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-143551",
+      "ids": [
+        "CVE-2026-143551"
+      ],
+      "label": "CVE-2026-143551",
+      "vendor": "",
+      "cvss": 9.4,
+      "title": "CVE-2026-143551 취약점",
+      "affected": [
+        {
+          "vendor": "Linux",
+          "product": "Linux",
+          "ranges": [
+            {
+              "exact": "4.7"
+            }
+          ],
+          "truncated": true,
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-103639",
+      "ids": [
+        "CVE-2026-103639"
+      ],
+      "label": "Genians Genian ZTNA V6.0",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "Genians Genian ZTNA V6.0 입력값 검증 부적절",
+      "affected": [
+        {
+          "vendor": "Genians",
+          "product": "Genian ZTNA V6.0",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-104088",
+      "ids": [
+        "CVE-2026-104088"
+      ],
+      "label": "OpenBao",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "OpenBao 권한 검사 오류",
+      "affected": [
+        {
+          "vendor": "openbao",
+          "product": "openbao",
+          "ranges": [
+            {
+              "ee": "2.6.2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-146756",
+      "ids": [
+        "CVE-2026-146756"
+      ],
+      "label": "ser2net",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "ser2net 형식 문자열",
+      "affected": [
+        {
+          "vendor": "cminyard",
+          "product": "ser2net",
+          "ranges": [
+            {
+              "si": "4.2.1",
+              "ee": "4.6.10"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-145875",
+      "ids": [
+        "CVE-2026-145875"
+      ],
+      "label": "CVE-2026-145875",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "CVE-2026-145875 명령 삽입",
+      "affected": [
+        {
+          "vendor": "TOTOLINK",
+          "product": "LR350",
+          "ranges": [
+            {
+              "exact": "9.3.5u"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-136379",
+      "ids": [
+        "CVE-2026-136379",
+        "CVE-2026-136384"
+      ],
+      "label": "Joomla",
+      "vendor": "Joomla",
+      "cvss": 9.3,
+      "title": "Joomla SQL 삽입 등 2건",
+      "affected": [
+        {
+          "vendor": "joomboost.com",
+          "product": "JoomMap extension for Joomla",
+          "ranges": [
+            {
+              "exact": "1.0.0-6.0.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-144940",
+      "ids": [
+        "CVE-2026-144940"
+      ],
+      "label": "Tenda AC5",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "Tenda AC5 메모리 경계 오류",
+      "affected": [
+        {
+          "vendor": "Tenda",
+          "product": "AC5",
+          "ranges": [
+            {
+              "exact": "03.03.14.11_multi_TDE01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-145883",
+      "ids": [
+        "CVE-2026-145883"
+      ],
+      "label": "CVE-2026-145883",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "CVE-2026-145883 메모리 경계 오류",
+      "affected": [
+        {
+          "vendor": "Tenda",
+          "product": "AC8",
+          "ranges": [
+            {
+              "exact": "02.03.01.90_multi"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-141995",
+      "ids": [
+        "CVE-2026-141995"
+      ],
+      "label": "CVE-2026-141995",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-141995 SQL 삽입",
+      "affected": [
+        {
+          "vendor": "eSSL Security",
+          "product": "eSSL eTimeTrackLite",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-146610",
+      "ids": [
+        "CVE-2026-146610"
+      ],
+      "label": "DooTask",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "DooTask 하드코딩 암호 키",
+      "affected": [
+        {
+          "vendor": "kuaifan",
+          "product": "DooTask",
+          "ranges": [
+            {
+              "si": "0.25.39",
+              "ei": "1.11.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-137399",
+      "ids": [
+        "CVE-2026-137399"
+      ],
+      "label": "Joomla",
+      "vendor": "Joomla",
+      "cvss": 9.2,
+      "title": "Joomla SQL 삽입",
+      "affected": [
+        {
+          "vendor": "joomboost.com",
+          "product": "Easy Services Booking extension for Joomla",
+          "ranges": [
+            {
+              "exact": "1.0.0-6.2.3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-82401",
+      "ids": [
+        "CVE-2026-82401"
+      ],
+      "label": "Gogs",
+      "vendor": "",
+      "cvss": 9.6,
+      "title": "Gogs 인자 삽입",
+      "affected": [
+        {
+          "vendor": "gogs",
+          "product": "gogs",
+          "ranges": [
+            {
+              "ee": "0.14.4-rc.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-146607",
+      "ids": [
+        "CVE-2026-146607"
+      ],
+      "label": "iFlytek SkillHub",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "iFlytek SkillHub 인증 시도 제한 없음",
+      "affected": [
+        {
+          "vendor": "iflytek",
+          "product": "SkillHub",
+          "ranges": [
+            {
+              "si": "0.2.4",
+              "ei": "0.2.30"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-146758",
+      "ids": [
+        "CVE-2026-146758"
+      ],
+      "label": "OneDev",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "OneDev 대체 경로 인증 우회",
+      "affected": [
+        {
+          "vendor": "theonedev",
+          "product": "OneDev",
+          "ranges": [
+            {
+              "ee": "17.2.5"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "advisories": [
+    {
+      "id": "a-34c0d485",
+      "source": "KISA 보안공지",
+      "title": "NVIDIA 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73303",
+      "date": "2026-12-07"
+    }
+  ],
+  "news": {
+    "domestic": [
+      {
+        "id": "n-ea0bbbc9",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "LG엔솔, 해킹으로 전 생산 라인 ‘중지’... “개인정보 유출 가능성은 낮아”",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=147814",
+        "source": "보안뉴스",
+        "published": "2026-12-07T02:42:05.000Z",
+        "snippet": "LG에너지솔루션이 해킹 공격으로 인해 국내외 모든 생산 시설의 가동을 일시 중단했다. 추가 피해 확산을 막기 위한 조치다. LG에너지솔루션은 충북 오창 1·2공장을 비롯한 글로벌 전체 생산 사업장의 생산 활동을 중단했다고 7일 공시했다. 6일 새벽 외부 사이버 공격을 감지, 사고 발생 약 2시간30분 뒤 국내외 네트워크 시스템을 차단했다. 일각에선 이번 해킹 시도를 랜섬웨어 공격으로 보고…",
+        "outlets": [
+          "보안뉴스",
+          "뉴스웍스",
+          "뉴스1",
+          "동아일보",
+          "시사저널e",
+          "세계일보",
+          "한겨레",
+          "전자신문",
+          "AI타임스",
+          "연합뉴스",
+          "조선일보",
+          "지디넷코리아"
+        ],
+        "related": [
+          {
+            "title": "[출근길 브리핑-12월 8일] LG엔솔 사이버 공격에 생산 중단·한준호 '학력누락-싱가포르 비하' 사과·교육부 학교별 보안인력 1명 이상 배치·서울중앙지법 단독·부장판사회의 개최·李 \"지역 관광 활성화해야\"",
+            "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9SdERJY0ZGdDRiamFyMmJ3blBrQlNibHlUMDNmT190RmJsVThVb3hXdjQta1psRk9qWDJuUDhOV2c4ZWZaSWoxUzN0TjdSR3JrWlNieldVRE5BWlBxdmlfVkViZElCSUhiVjZHdzNWd9IBc0FVX3lxTE94VldnOVppMTZhMTktWWVwaEJXcE1fTTQyV0RWR1RFMGNKMjhXZTNScG05WHh2emtjLWp5VDlUOFFsN2xINHZlZXJDQ2pCQy1HVGdSYmRJcUhPMnJPM1V3TTE1WUNxTG1rUnFmSHVtSkhwMDA?oc=5",
+            "source": "뉴스웍스"
+          },
+          {
+            "title": "LG엔솔 멈춘 사이버공격…전력·교통 국가기반시설도 '경고등'",
+            "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1fM1EtOTZicjF4UDMzbjVjN093dGpnNzVBX241bVNuQkFoSTlhS0F4M2NzeG1ZRU11U0NhTTlxWTNGU0hscnpJQTVNeHFfMkZFcXNnODhaMGlRYXNNTzk4dlJwZnM5TXM?oc=5",
+            "source": "뉴스1"
+          },
+          {
+            "title": "[사설]LG엔솔 글로벌 15개 공장 동시 셧다운… 해킹 안전지대 없다",
+            "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9tWFNOTWlQNlRFcURLbXpMZWh3Y0paV3VoOEUwdkF4bUJMMDFrams5RlQxOHFnLUpfSW5JVWlwU3Q1MklKQTJnQ1cwZ0o4cFNDa3ppOGY5V2t5UzVFLU9xVnpKVkR5THY4bnBYTmFPRm9rNmJZSGfSAWZBVV95cUxPX01nUldwX2xmLUtuMzR5R0g4VlZDeWlNcFVwT0MzR3dnZXBhSlpqMktySG12dnU5c3l6a290WWFUZVJwVkpSZ055NHE0aHZULUFzVGxnakp4am1UYUNmT1pOWEZMVmc?oc=5",
+            "source": "동아일보"
+          },
+          {
+            "title": "[이슈픽5] LG엔솔 해킹에 전 공장 멈춤···환율 2년2개월 최저 |",
+            "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE95UDRKaEdQUjRfWGxTS214VjNzWTFMcmpONGRCb1ZxN0xWUno1dkNCaDFKb2xxTGx2WmVCY1FfSXMyZmpacWJYbGpMOTlaLUd6NWFsUkR4czI5Vlc3bzdYYVloalpJVk16Q09PcFJncEN4RFd2UHc?oc=5",
+            "source": "시사저널e"
+          },
+          {
+            "title": "LG엔솔, 사이버 공격에 전 세계 공장 ‘스톱’… 초유의 해킹사태 [뉴스 투데이]",
+            "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE5BT2JJcjRfT0pXS3pOU05qem9nZVhXWnp5MHllczU5S1RpcDJLcThseEk4VXZHR1ZGMWtaaFYtbFdQSG9URU1ENjh4d2oySXR4Ul9SVGxMVm_SAVRBVV95cUxPN0w0OTJ3QThEQ0dpaTk5dy1LOTJ3alZBYUY1WERzQnYwUmZaaTdCUk5PbXpVMWRYNGRvcHVmZi1VSVRsSkRpVmRqRFFDajJ2cHBBWUU?oc=5",
+            "source": "세계일보"
+          }
+        ],
+        "cves": [],
+        "score": 21.5,
+        "title_ko": "LG에너지솔루션, 해킹으로 글로벌 생산 중단",
+        "summary_ko": "6일 새벽 외부 공격을 감지해 국내외 네트워크를 차단하고 글로벌 생산 사업장 가동을 중단함. 회사는 개인정보 유출 가능성이 낮다고 밝혔으나 피해 범위는 조사 중임.",
+        "check_ko": "생산 시스템 복구 일정과 접속 차단 현황 확인"
+      },
+      {
+        "id": "n-a4c6c6f9",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "LG CNS, VDI 환경 해킹 정황... 어떤 업무에 VDI 썼는지 관건",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=147815",
+        "source": "보안뉴스",
+        "published": "2026-12-07T04:38:40.000Z",
+        "snippet": "LG CNS가 제공하는 가상 데스크톱 인프라(VDI)에 침해 의심 정황이 포착됐다. 추가 피해 확산 방지를 위해 시스템이 차단됐다. 7일 LG CNS는 자사가 운영하는 일부 LG 계열사 VDI 환경에서 사이버 침해 의심 정황이 확인됐다고 밝혔다. LG CNS는 추가 피해 가능성을 차단하기 위한 예방적 조치로 이들 시스템을 즉시 차단하고, 계열사 임직원들의 클라우드 PC 접속을 일시 중단했다…",
+        "outlets": [
+          "보안뉴스",
+          "데일리시큐",
+          "데이터넷",
+          "연합인포맥스",
+          "연합뉴스"
+        ],
+        "related": [
+          {
+            "title": "LG그룹 해킹 비상…LG엔솔 생산 중단, LG CNS 클라우드PC 침해 여파로 LG그룹 주요 계열사 긴급 보안 대응",
+            "url": "https://www.dailysecu.com/news/articleView.html?idxno=210019",
+            "source": "데일리시큐"
+          },
+          {
+            "title": "LG 계열사 클라우드PC 사이버 침해 의심 정황 ··· LG그룹 사이버 보안 비상",
+            "url": "https://www.datanet.co.kr/news/articleView.html?idxno=300961",
+            "source": "데이터넷"
+          },
+          {
+            "title": "LG 계열사 해킹 정황…LG CNS \"클라우드PC 접속 중단\"",
+            "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5PYkotNWFaR0stUENWVllrQWJZaFJRekcwY2FyZUlSdlNXc3IxN0t1a3JJSmNGVG0xeEMxRTh4ZjIyeXJNbzB0V0t5WUdoM1dSZkhiWEY4MDhPck1TWk1zT0VUMUN2THVGVEFvWW9hVW4?oc=5",
+            "source": "연합인포맥스"
+          },
+          {
+            "title": "LG엔솔 해킹뒤 LG CNS \"비상 대응\"…계열사 클라우드PC 접속차단",
+            "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1oZm9QTEVPQkt0d0hMOWZVVEVTTjNwcnRxOUlsRGw2MGhqVG9yNV9hNHlnY3Z4X3VscHp3bXVPSHptOEJib0VHYk15dlYwbmhSYjJJWGtJOVozenfSAWBBVV95cUxPc3RTR0Y4bUdtN01ENUtYcFBqSzJaZUhrR2JhTHNWTmxLZTJHR2M0bElRTGdyZmlfdm45T25CaVZxaGJnUWdaQXQ1XzV5enhkbEg5Tk93QVFjMjhqVUFmcW8?oc=5",
+            "source": "연합뉴스"
+          }
+        ],
+        "cves": [],
+        "score": 16.4,
+        "title_ko": "LG CNS, 계열사 VDI 침해 의심 정황",
+        "summary_ko": "LG CNS가 운영하는 일부 LG 계열사 VDI 환경에서 침해 의심 정황이 확인돼 해당 시스템을 즉시 차단함. 어떤 업무에 VDI가 쓰였는지가 피해 범위의 관건임.",
+        "check_ko": "VDI 접속 계정과 세션 로그 및 업무 영향 확인"
+      },
+      {
+        "id": "n-e493a3ce",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "NHN두레이 이어 NHN클라우드 해킹... 엔비디아 GPU 드라이버 취약점 때문",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=147808",
+        "source": "보안뉴스",
+        "published": "2026-12-07T02:01:35.000Z",
+        "snippet": "NHN두레이에 이어 NHN클라우드에서 해킹에 따른 침해 사고가 발생했다. NHN클라우드는 7일 “당사가 운영 중인 클라우드 서비스에서 외부인의 비인가 접근 및 악성코드 설치에 따른 보안 침해사고가 발생한 사실이 확인됐다”고 밝혔다. 지난달 29일 일부 엔비디아 그래픽 처리 장치(GPU) 드라이버 취약점을 통해 침입이 발생, 광주리전 컨테이너가 해킹 피해를 입었다. 현재까지 개인정보 유출은…",
+        "outlets": [
+          "보안뉴스",
+          "데일리시큐",
+          "서울신문"
+        ],
+        "related": [
+          {
+            "title": "NHN클라우드 해킹에 악용된 GPU 드라이버 취약점…KISA, 엔비디아 취약점 3건 보안 업데이트 권고",
+            "url": "https://www.dailysecu.com/news/articleView.html?idxno=210050",
+            "source": "데일리시큐"
+          },
+          {
+            "title": "NHN클라우드는 GPU 드라이버 뚫려 해킹… AI 소프트웨어 보안 ‘비상’",
+            "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTFBBck5nRlhiWXJDdlQ4eEZoTFNmTTNwUm9zNTY2OEptMWdNV1hDclAzN1RBQWxZQ3lPaFBEbmhsaENqeTBKRzVmOFo3elplTDZyZVNCR2h2OHVXejI3cGhIS29BWGx1SnlMVGtFZ1ozMjRSZTd5eEQwWDdPaw?oc=5",
+            "source": "서울신문"
+          }
+        ],
+        "cves": [],
+        "score": 16.1,
+        "title_ko": "NHN클라우드, GPU 드라이버 취약점으로 해킹",
+        "summary_ko": "지난달 29일 엔비디아 GPU 드라이버 취약점으로 침입해 광주리전 컨테이너에 악성코드가 설치됨. NHN두레이에 이어 클라우드 침해가 확인됨. KISA는 엔비디아 업데이트를 권고함.",
+        "check_ko": "GPU 드라이버 버전과 컨테이너 악성코드 점검"
+      },
+      {
+        "id": "n-c95ea035",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "산은 해킹에 216명 정보 유출…주민번호 등 포함",
+        "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9tU1J5RVFmUkxsYVZpRklnQlJfSzcyQlVLYVE1LW5jZ0JCajl6cmtjdzJ1dGF1UTBKY2FPa1JsQ0JRcDF2X3k1bHQzc080TXNKLUhTZWZnOW4wMmF2YXduNE5RZmZtS1k?oc=5",
+        "source": "연합뉴스TV",
+        "published": "2026-12-07T14:11:00.000Z",
+        "snippet": "",
+        "outlets": [
+          "연합뉴스TV",
+          "매일일보",
+          "MBC 뉴스",
+          "KBS 뉴스"
+        ],
+        "related": [
+          {
+            "title": "산업은행 해킹 사고로 고객 200여명 개인신용정보 유출…주민번호·계좌번호 포함",
+            "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFA3XzJXUHBoU1ZTRTBTb0swZVFaajJLbHZXN0J6TUFBNGNRcEo2N3V4UFlBbnVNVVM0c0diUHpqSHlKUWdmdWF0UENXTFZXRjdBMjZ2Y01BSGdCaE0wRDRDU05OR2w?oc=5",
+            "source": "매일일보"
+          },
+          {
+            "title": "산업은행 해킹에 216명 정보 유출‥주민번호·계좌번호 포함",
+            "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5iZmllZlJCd0dvVHZRVkppTU94V2lWVVA4a0w0b3pleXNUazl3Vjlsdzk0YjA4ZEotSVVVZnFsWEVlM3ZDeFR2ZkJlYmZmMHpBTGExMG1TQnMtek11Z0g4VmZIRFoxSnc4R19EdnNWOWlnSlZR0gF0QVVfeXFMUDBJYXdNUDJJQXFkeFpVRFpHdThVT2lsMlR6UjJkc25ZTXl6ZzRhYWdpbmhEbkpxNEV0RnJVaWlxbVlNMnJGWVlSOGNoYUtXYkxzeDg2NGpoaU5hODBmekYwV3dBdU9DQ2FFQ2IwTWRlNXJnV1g?oc=5",
+            "source": "MBC 뉴스"
+          },
+          {
+            "title": "산업은행 해킹으로 216명 개인정보 유출…“주민번호·계좌번호 포함”",
+            "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBvMDI1dy1LWVA1SGEzUzNfRWNlTHlsYnp3TFFUTFVSenplTlpnYktpbGp4LXRQcWJOZGoxRjdvdXpqRTFDU1VMVGJpWlBGZEh5V1dYa2Z6RXBnbFE?oc=5",
+            "source": "KBS 뉴스"
+          }
+        ],
+        "cves": [],
+        "score": 16.4,
+        "title_ko": "산업은행 해킹, 216명 개인정보 유출",
+        "summary_ko": "산업은행 해킹으로 고객 216명의 개인정보가 유출됨. 주민등록번호와 계좌번호가 포함된 것으로 알려져 2차 피해 우려가 큼.",
+        "check_ko": "유출 고객 대상 2차 피해 안내와 모니터링"
+      },
+      {
+        "id": "n-6261191b",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "국가수사본부, LG에너지솔루션 ’사이버 공격’ 내사 착수",
+        "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9CejBFY3BocXFncFh0akdfRzQzOGlpcWdwWk1hNTRnRmxWdVM0UVRPT0l2eUQ1d3ZhZVRGem9sRnZadUhUMFc3MjYwN0JwajZmdHFJUWg2dl9NOE9ma0xIeXdFSUQwX28?oc=5",
+        "source": "연합뉴스TV",
+        "published": "2026-12-07T11:59:00.000Z",
+        "snippet": "",
+        "outlets": [
+          "연합뉴스TV",
+          "문화일보",
+          "연합뉴스",
+          "조선일보",
+          "KBS 뉴스"
+        ],
+        "related": [
+          {
+            "title": "LG에너지솔루션 ‘사이버 공격’…국가수사본부, 내사 착수",
+            "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE9rUFlOZ0dWTFo5cHd2Zm9LTjVsczhoZ2JZekgxNFpGVlhSeFdsTjNkSHVhUDdJRUZfakJNVjllbENzWXMybTZPal9SZXRCQ0Iz?oc=5",
+            "source": "문화일보"
+          },
+          {
+            "title": "국가수사본부, LG에너지솔루션 '사이버 공격' 내사 착수",
+            "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5FaTFNS194VlRKdUJHQ3J3WENxWVdobjhxY21YU190bGgtdlNxZWpMOEFDQ0drcXlQUzBCMFF6NWoyS0JhR1piYmNwWDU3emFiM25rem9jQjZuUUHSAWBBVV95cUxPWUFJekV0dzhtRWtBNHpObF9FSGhQTGFoRmJtSjNXbGJyVkM5a3ZPZHBhRm9iR0d0TE8zSm1PRE04NURKMk00c0JjSG9KM2pVT0FiZFFaY0dtekNLOGhiVGE?oc=5",
+            "source": "연합뉴스"
+          },
+          {
+            "title": "국가수사본부, ‘LG엔솔 사이버 공격’ 내사 착수",
+            "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxOMmVua2Q1c2xHZUkya2J5eEgzS0pjdjRQc2lYRzhHWVdDODhIVmlCTTFRcHJvRDZhSmJvNkxFX1kyaXBVV09LbzV0Qi1TV1daUHJVdWlxb1lpUWNJQ0tZMkQ0Y2xwREJkSkdqTXZsVFdGdDJEbng2WV81cFpYQU1HUUtsRGRGUQ?oc=5",
+            "source": "조선일보"
+          },
+          {
+            "title": "경찰, LG에너지솔루션 사이버 공격 내사 착수…“사안 중대성 고려”",
+            "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5sc1ZwalluaEtHTDdDTUNaR0VrcWdwUjd4U2M4VjZmSnhOa1BqVVI1Y0VWWnVha0pSdVpjSlYtRXk0R2VDajcxNml3cnhuT0xvRXdMTENJZ3hxbXc?oc=5",
+            "source": "KBS 뉴스"
+          }
+        ],
+        "cves": [],
+        "score": 12.9,
+        "title_ko": "국가수사본부, LG엔솔 사이버 공격 내사 착수",
+        "summary_ko": "국가수사본부가 LG에너지솔루션 사이버 공격 건에 대해 내사에 착수함. 전 세계 생산 중단 등 파장이 커 수사 결과와 공격 경로 확인이 필요함.",
+        "check_ko": "수사기관 협조 절차와 침해 증거 보존 점검"
+      },
+      {
+        "id": "n-33b12ace",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "과기정통부, LG에너지솔루션·LG CNS·NHN클라우드 침해사고 조사…민관합동조사단 구성 가능성",
+        "url": "https://www.dailysecu.com/news/articleView.html?idxno=210051",
+        "source": "데일리시큐",
+        "published": "2026-12-07T15:06:29.000Z",
+        "snippet": "국내 대표 배터리 기업의 글로벌 생산시설이 멈추고 대기업 계열사 임직원들의 업무 시스템이 차단됐다. 클라우드 데이터센터에서는 외부 공격자의 침입과 악성코드 설치가 확인됐다. 제조업과 IT 서비스, 클라우드 인프라에서 사이버 침해사고가 잇따르면서 정부가 사고 경위와 피해 범위 파악에 나섰다. 과학기술정보통신부는 12월 7일 LG에너지솔루션과 LG CNS, NHN클라우드의 침해사고 신고를 접수…",
+        "outlets": [
+          "데일리시큐"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 8.5,
+        "title_ko": "과기정통부, 제조·IT·클라우드 침해 조사 착수",
+        "summary_ko": "과기정통부는 LG에너지솔루션, LG CNS, NHN클라우드 침해사고의 경위와 피해 범위를 파악하기로 함. 민관합동조사단 구성 가능성도 거론됨.",
+        "check_ko": "정부 조사 대응용 침해 흔적 자료 정리"
+      },
+      {
+        "id": "n-16e3379f",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "LF몰, 외부 비인가 접근으로 개인정보 유출",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=147825",
+        "source": "보안뉴스",
+        "published": "2026-12-07T08:03:12.000Z",
+        "snippet": "온라인 쇼핑몰 LF몰에서 해킹으로 인한 회원 개인정보 유출 사고가 발생했다. LF몰은 4일 외부 비인가자가 개인정보 처리 시스템에 접근한 것을 확인했다고 7일 공지했다. 이에 따라 아이디와 암호화된 비밀번호, 이름, 생년월일, 휴대폰 번호, 성별, 이메일 주소 등 고객 개인정보가 유출됐다. 고객 약 15만3000명의 정보가 유출된 것으로 알려졌다. 사고는 4일 오후 2시경 발생했다. LF몰…",
+        "outlets": [
+          "보안뉴스",
+          "데일리시큐"
+        ],
+        "related": [
+          {
+            "title": "LF몰 해킹으로 고객 개인정보 유출…아이디·비밀번호·휴대전화번호 등 7개 항목",
+            "url": "https://www.dailysecu.com/news/articleView.html?idxno=210040",
+            "source": "데일리시큐"
+          }
+        ],
+        "cves": [],
+        "score": 12.2,
+        "title_ko": "LF몰, 외부 접근으로 회원 15만명 정보 유출",
+        "summary_ko": "LF몰 개인정보 처리 시스템에 외부 비인가자가 접근해 회원 약 15만3000명의 아이디·암호화 비밀번호·연락처 등이 유출됨. 4일 확인, 7일 공지.",
+        "check_ko": "관리자 계정과 개인정보 시스템 접근 로그 확인"
+      }
+    ],
+    "international": [
+      {
+        "id": "n-71b6e478",
+        "region": "international",
+        "lang": "en",
+        "title": "Microsoft Warns of Exploited Exchange Zero-Day",
+        "url": "https://www.securityweek.com/microsoft-warns-of-exploited-exchange-zero-day/",
+        "source": "SecurityWeek",
+        "published": "2026-12-07T07:48:45.000Z",
+        "snippet": "The flaw allows an unauthenticated attacker to read a recipient’s emails or send mail on their behalf. The post Microsoft Warns of Exploited Exchange Zero-Day appeared first on SecurityWeek .",
+        "outlets": [
+          "SecurityWeek",
+          "Dark Reading",
+          "BleepingComputer"
+        ],
+        "related": [
+          {
+            "title": "Attackers Exploit Critical Microsoft Exchange Zero-Day Flaw",
+            "url": "https://www.darkreading.com/vulnerabilities-threats/attackers-critical-microsoft-exchange-zero-day",
+            "source": "Dark Reading"
+          },
+          {
+            "title": "Microsoft warns of Exchange Server zero-day exploited in attacks",
+            "url": "https://www.bleepingcomputer.com/news/security/microsoft-warns-of-exchange-server-zero-day-exploited-in-attacks/",
+            "source": "BleepingComputer"
+          }
+        ],
+        "cves": [],
+        "score": 15.1,
+        "title_ko": "마이크로소프트, Exchange 제로데이 공격 중 경고",
+        "summary_ko": "인증이 필요 없는 공격자가 조작된 메일로 수신자의 메일을 읽거나 대리 발송할 수 있는 결함이 실제 공격에 악용되고 있음. 관련 보도는 패치가 없다고 전함.",
+        "check_ko": "OWA 외부 노출과 수신 메일 이상 여부 확인"
+      },
+      {
+        "id": "n-5749dbf6",
+        "region": "international",
+        "lang": "en",
+        "title": "CISA Adds Exploited Azure API Management Vulnerability to KEV",
+        "url": "https://www.securityweek.com/cisa-adds-exploited-azure-api-management-vulnerability-to-kev/",
+        "source": "SecurityWeek",
+        "published": "2026-12-07T11:03:36.000Z",
+        "snippet": "Tracked as CVE-2026-139934, the flaw could allow a remote, unauthorized attacker to perform operations with admin privileges. The post CISA Adds Exploited Azure API Management Vulnerability to KEV appeared first on Secu…",
+        "outlets": [
+          "SecurityWeek",
+          "BleepingComputer"
+        ],
+        "related": [
+          {
+            "title": "CISA warns of Microsoft Azure vulnerability exploited in attacks",
+            "url": "https://www.bleepingcomputer.com/news/security/cisa-warns-of-microsoft-azure-vulnerability-exploited-in-attacks/",
+            "source": "BleepingComputer"
+          }
+        ],
+        "cves": [
+          "CVE-2026-139934"
+        ],
+        "score": 14.2,
+        "title_ko": "CISA, 악용 중인 Azure API 관리 결함 KEV 등재",
+        "summary_ko": "CVE-2026-139934는 권한 확인이 잘못된 결함으로, 원격의 권한 없는 공격자가 관리자 권한으로 작업할 수 있음. CISA가 악용 확인 목록(KEV)에 추가함.",
+        "check_ko": "Azure API 관리 인스턴스 버전과 패치 적용 확인"
+      },
+      {
+        "id": "n-3c9ea2d4",
+        "region": "international",
+        "lang": "en",
+        "title": "Critical PingIDM Vulnerabilities Exploited in Attacks",
+        "url": "https://www.securityweek.com/critical-pingidm-vulnerabilities-exploited-in-attacks/",
+        "source": "SecurityWeek",
+        "published": "2026-12-07T10:49:47.000Z",
+        "snippet": "The flaws allow attackers to elevate their privileges and execute arbitrary scripts on the IDM server. The post Critical PingIDM Vulnerabilities Exploited in Attacks appeared first on SecurityWeek .",
+        "outlets": [
+          "SecurityWeek"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 10,
+        "title_ko": "PingIDM 치명적 결함, 실제 공격에 악용",
+        "summary_ko": "PingIDM 서버에서 권한 상승과 임의 스크립트 실행을 허용하는 중대 결함이 공격에 활용되고 있음. ID 관리 서버 노출 여부와 패치 적용 확인이 필요함.",
+        "check_ko": "IDM 서버 외부 노출과 관리자 권한 변경 로그 확인"
+      }
+    ],
+    "merged": true,
+    "order": [
+      "n-ea0bbbc9",
+      "n-71b6e478",
+      "n-a4c6c6f9",
+      "n-5749dbf6",
+      "n-e493a3ce",
+      "n-c95ea035",
+      "n-3c9ea2d4",
+      "n-6261191b",
+      "n-33b12ace",
+      "n-16e3379f"
+    ]
+  },
+  "sources": [
+    {
+      "id": "kev",
+      "name": "CISA KEV",
+      "ok": true,
+      "count": 1,
+      "ms": 274
+    },
+    {
+      "id": "zdnetkr",
+      "name": "지디넷코리아",
+      "ok": true,
+      "count": 30,
+      "ms": 404
+    },
+    {
+      "id": "thehackernews",
+      "name": "The Hacker News",
+      "ok": true,
+      "count": 50,
+      "ms": 443
+    },
+    {
+      "id": "bleepingcomputer",
+      "name": "BleepingComputer",
+      "ok": true,
+      "count": 15,
+      "ms": 460
+    },
+    {
+      "id": "securityweek",
+      "name": "SecurityWeek",
+      "ok": true,
+      "count": 10,
+      "ms": 499
+    },
+    {
+      "id": "therecord",
+      "name": "The Record",
+      "ok": true,
+      "count": 5,
+      "ms": 688
+    },
+    {
+      "id": "krebs",
+      "name": "Krebs on Security",
+      "ok": true,
+      "count": 10,
+      "ms": 721
+    },
+    {
+      "id": "gnews-kr",
+      "name": "Google 뉴스",
+      "ok": true,
+      "count": 99,
+      "ms": 795
+    },
+    {
+      "id": "boannews",
+      "name": "보안뉴스",
+      "ok": true,
+      "count": 50,
+      "ms": 959
+    },
+    {
+      "id": "dailysecu",
+      "name": "데일리시큐",
+      "ok": true,
+      "count": 50,
+      "ms": 1152
+    },
+    {
+      "id": "darkreading",
+      "name": "Dark Reading",
+      "ok": true,
+      "count": 50,
+      "ms": 1167
+    },
+    {
+      "id": "datanet",
+      "name": "데이터넷",
+      "ok": true,
+      "count": 50,
+      "ms": 1299
+    },
+    {
+      "id": "kisa-vuln",
+      "name": "KISA 취약점 정보",
+      "ok": true,
+      "count": 10,
+      "ms": 1758
+    },
+    {
+      "id": "kisa-notice",
+      "name": "KISA 보안공지",
+      "ok": true,
+      "count": 10,
+      "ms": 1898
+    },
+    {
+      "id": "kisa-alert",
+      "name": "KISA 경보단계",
+      "ok": true,
+      "count": 10,
+      "ms": 2153
+    },
+    {
+      "id": "nvd-kev",
+      "name": "NVD (KEV 상세)",
+      "ok": true,
+      "count": 1,
+      "ms": 3099
+    },
+    {
+      "id": "nvd",
+      "name": "NVD (신규 CVE)",
+      "ok": true,
+      "count": 838,
+      "ms": 2287
+    },
+    {
+      "id": "epss",
+      "name": "FIRST EPSS",
+      "ok": true,
+      "count": 24,
+      "ms": 160
+    }
+  ],
+  "summarizer": {
+    "engine": "claude-haiku-5-5",
+    "ok": true,
+    "ms": 40879,
+    "applied": {
+      "news": 10,
+      "vulns": 4,
+      "overview": true,
+      "actions": 3
+    },
+    "rejected": [],
+    "input_tokens": 14138,
+    "output_tokens": 10248
+  },
+  "stats": {
+    "news": {
+      "items": 419,
+      "fresh": 155,
+      "clusters": 103,
+      "eligible": 71
+    },
+    "nvd_published": 838,
+    "kev_catalog": "2026.12.07",
+    "kev_recent": 1
+  }
+}

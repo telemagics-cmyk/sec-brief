@@ -7,7 +7,24 @@ import { findCveIds, truncate } from './util.mjs';
 // (action_detail: 지시 40자, 2026-11-19 첫 생성에서 50자 한도에 '외부 노출…'로 잘림 → 64)
 const LIMITS = { title_ko: 48, summary_ko: 140, check: 40, target: 80, impact: 90, action: 90, overview: 320, action_title: 26, action_detail: 64, digest_title: 36, digest_detail: 100 };
 const ACTIONS_MAX = 3;
-const DIGEST_MAX = 5;
+// 오늘의 뉴스 요약은 메일에 3개(2026-12-08 사용자 결정, 5 → 3). 모델에게는 예비까지 5개를 받아 쓸 수 있는 것을 앞에서부터 고른다
+const DIGEST_MAX = 3;
+
+// 두 글이 같은 것을 다루는지 볼 때 쓰는 이름: 영문 제품·회사·악성코드 이름 같은 낱말(3자 이상)과 CVE 번호(소문자로).
+// 흔한 기술·기관 약어(API·VDI·CISA 등)는 이름으로 치지 않는다. 한국어 이름은 가려낼 수 없어 지시문에 맡긴다
+const GENERIC_TERMS = new Set([
+  'api', 'sso', 'vdi', 'vpn', 'mfa', 'otp', 'edr', 'xdr', 'waf', 'ips', 'ids', 'dns', 'url', 'http', 'https', 'ssl', 'tls', 'ssh',
+  'rdp', 'smb', 'ftp', 'sql', 'xss', 'rce', 'poc', 'apt', 'ddos', 'iot', 'ics', 'scada', 'llm', 'gpu', 'cpu', 'usb', 'nas', 'pdf',
+  'sms', 'kev', 'cve', 'cvss', 'epss', 'cisa', 'kisa', 'nvd', 'nist', 'ciso', 'isms', 'saas', 'zero-day', 'admin', 'root',
+]);
+export function subjectKeys(text) {
+  const keys = new Set();
+  for (const m of String(text || '').matchAll(/[A-Za-z][A-Za-z0-9]*(?:[.+&-][A-Za-z0-9]+)*/g)) {
+    const w = m[0].toLowerCase();
+    if (w.length >= 3 && !GENERIC_TERMS.has(w)) keys.add(w);
+  }
+  return keys;
+}
 
 // 구조화 출력은 배열 개수·글자 수 제한(minItems·maxLength)을 지원하지 않는다 → 개수·길이는 지시문에 쓰고 applySummary 가 자른다.
 // 속성 순서대로 쓰므로 digest(오늘의 뉴스 요약)는 기사를 고른 news 뒤에 둔다.
@@ -100,12 +117,14 @@ export function systemPrompt({ domesticLimit, internationalLimit, mergedDomestic
    예: 'SSO 접속 로그 확인'), detail 은 어디서 무엇을 볼지(40자 이내, 예: '비정상 로그인·세션 사용 이력 우선 검토')입니다.
    - 실제 악용이 확인된 취약점(CISA KEV)·사이버위기 경보가 있으면 그것을 먼저 다루세요.
    - 오늘 자료(news·vulns·kisa_advisories)에 근거한 일만 쓰고, 같은 일을 두 번 쓰지 마세요.
-6. digest: 메일 첫머리의 '오늘의 뉴스 요약'입니다. 1번에서 고른 기사로 해킹·침해사고·정보 유출·랜섬웨어·실제 악용 같은
-   주요 보안 소식을 중요한 순서로 3~5개 항목에 요약하세요. title 은 무슨 일인지(24자 이내, 명사형, 예: 'OO사 랜섬웨어 감염'),
-   detail 은 피해·원인·대응 같은 핵심 사실(60자 이내, 예: '생산 설비 일부 중단, 고객 정보 유출 여부 조사 중'),
-   ids 는 그 항목의 근거가 된 기사의 id 입니다(1번에서 고른 기사의 id 만).
+6. digest: 메일 첫머리의 '오늘의 뉴스 요약'입니다(5번 actions 의 '오늘의 우선 점검' 바로 위에 놓입니다). 1번에서 고른 기사로
+   해킹·침해사고·정보 유출·랜섬웨어 같은 주요 보안 소식을 중요한 순서로 5개 항목에 요약하세요. 메일에는 앞의 3개만 싣고,
+   4·5번째는 앞의 항목을 쓸 수 없을 때 대신 씁니다(고른 기사가 모자랄 때만 적게).
+   title 은 무슨 일인지(24자 이내, 명사형, 예: 'OO사 랜섬웨어 감염'), detail 은 피해·원인·대응 같은 핵심 사실(60자 이내,
+   예: '생산 설비 일부 중단, 고객 정보 유출 여부 조사 중'), ids 는 그 항목의 근거가 된 기사의 id 입니다(1번에서 고른 기사의 id 만).
+   - actions 와 내용이 겹치지 않게 하세요. actions 에서 다룬 취약점·제품·사건은 digest 에 쓰지 말고 다른 소식으로 채우세요.
    - 같은 사건이나 같은 흐름(한 회사의 피해와 수사 착수, 비슷한 개인정보 유출 사고 등)을 다룬 기사는 한 항목으로 묶으세요.
-   - 침해·유출 소식이 적은 날은 그 밖의 중요한 보안 뉴스(악용 중인 취약점, 정책·제도, 위협 동향)로 채우세요.
+   - 침해·유출 소식이 적은 날은 그 밖의 중요한 보안 뉴스(정책·제도, 위협 동향 등)로 채우세요.
 
 규칙
 - 자료에 있는 사실만 쓰세요. 자료에 없는 패치 버전·피해 규모·공격자 이름을 지어내지 마세요. 모르면 "벤더 공지 확인 필요"처럼 쓰세요.
@@ -280,8 +299,10 @@ export function applySummary(draft, out, { domesticLimit, internationalLimit, me
   if (actions.length) draft.actions = actions;
 
   // 오늘의 뉴스 요약(메일 첫 화면, 우선 점검 위): 메일에 실린 기사(draft.news)에 근거한 항목만 — 근거 id 는 실린 기사만 남기고,
-  // 하나도 남지 않거나 지어낸 CVE 가 든 항목·같은 제목은 버리고 앞에서부터 5개
+  // 하나도 남지 않거나 지어낸 CVE 가 든 항목·같은 제목은 버리고 앞에서부터 3개.
+  // 우선 점검과 같은 영문 이름·CVE 번호가 든 항목도 버리고 다음(예비) 항목을 쓴다 — 지시문에도 겹치지 말라고 쓰지만 놓칠 때를 막는다
   const shown = new Set([...(draft.news?.domestic || []), ...(draft.news?.international || [])].map((n) => n.id));
+  const actionKeys = new Set(actions.flatMap((y) => [...subjectKeys(`${y.title} ${y.detail}`)]));
   const digest = [];
   for (const x of Array.isArray(out.digest) ? out.digest : []) {
     if (digest.length >= DIGEST_MAX) break;
@@ -290,6 +311,10 @@ export function applySummary(draft, out, { domesticLimit, internationalLimit, me
     const ids = [...new Set((Array.isArray(x?.ids) ? x.ids : []).filter((id) => shown.has(id)))];
     if (!title || !ids.length || !onlyKnownCves(`${title} ${detail}`, allCves)) {
       rejected.push('digest');
+      continue;
+    }
+    if ([...subjectKeys(`${title} ${detail}`)].some((k) => actionKeys.has(k))) {
+      rejected.push('digest-overlap');
       continue;
     }
     if (!digest.some((y) => y.title === title)) digest.push({ title, detail, ids });

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildKakaoTemplate, kakaoText, renderMarkdown, ruleOverview } from '../src/brief.mjs';
-import { applySummary, buildInput, coverageOf, SCHEMA, systemPrompt } from '../src/summarize.mjs';
+import { applySummary, buildInput, coverageOf, SCHEMA, subjectKeys, systemPrompt } from '../src/summarize.mjs';
 import { charLength } from '../src/util.mjs';
 import { sampleBrief } from './fixtures.mjs';
 
@@ -117,7 +117,7 @@ test('Claude 응답 반영: 모르는 ID·지어낸 CVE 는 버리고 나머지�
   assert.ok(r.rejected.includes('action'));
 });
 
-test('Claude 응답 반영 — 오늘의 뉴스 요약: 메일에 실린 기사에 근거한 항목만, 지어낸 CVE·같은 제목은 버리고 5개까지', () => {
+test('Claude 응답 반영 — 오늘의 뉴스 요약: 메일에 실린 기사에 근거한 항목만, 지어낸 CVE·같은 제목은 버리고 3개까지', () => {
   const d = draftFrom(sampleBrief());
   const news = [
     { id: 'n-aaaa1111', title_ko: '놀유니버스 임직원 정보 유출', summary_ko: '비정상 접근 차단', check: '접속 기록 검토' },
@@ -138,17 +138,56 @@ test('Claude 응답 반영 — 오늘의 뉴스 요약: 메일에 실린 기사�
   ], '실린 기사 id 만 남기고 겹친 id 는 한 번');
   assert.equal(r.applied.digest, 2);
   assert.equal(r.rejected.filter((x) => x === 'digest').length, 3);
-  // 앞에서부터 5개, 긴 글은 자름
+  // 앞에서부터 3개(예비로 받은 4·5번째는 쓰지 않음), 긴 글은 자름
   const d2 = draftFrom(sampleBrief());
-  const many = Array.from({ length: 7 }, (_, i) => ({ title: `소식 ${i}`, detail: '가'.repeat(150), ids: ['n-aaaa1111'] }));
-  applySummary(d2, { overview: '', actions: [], vulns: [], news, digest: many }, { domesticLimit: 5, internationalLimit: 5 });
-  assert.deepEqual(d2.digest.map((x) => x.title), ['소식 0', '소식 1', '소식 2', '소식 3', '소식 4']);
+  const many = Array.from({ length: 5 }, (_, i) => ({ title: `소식 ${i}`, detail: '가'.repeat(150), ids: ['n-aaaa1111'] }));
+  const r2 = applySummary(d2, { overview: '', actions: [], vulns: [], news, digest: many }, { domesticLimit: 5, internationalLimit: 5 });
+  assert.deepEqual(d2.digest.map((x) => x.title), ['소식 0', '소식 1', '소식 2']);
+  assert.ok(!r2.rejected.some((x) => x.startsWith('digest')), '쓰지 않은 예비는 버린 것으로 세지 않음');
   assert.ok(d2.digest.every((x) => x.detail.length <= 100 && x.detail.endsWith('…')));
   // 없거나 모두 버린 날은 digest 를 만들지 않음(메일에 칸 없음)
   const d3 = draftFrom(sampleBrief());
   const r3 = applySummary(d3, { overview: '', actions: [], vulns: [], news }, { domesticLimit: 5, internationalLimit: 5 });
   assert.equal(d3.digest, undefined);
   assert.equal(r3.applied.digest, 0);
+});
+
+test('오늘의 뉴스 요약은 우선 점검과 겹치지 않게: 같은 영문 이름·CVE 번호가 든 항목은 버리고 예비 항목으로 3개를 채움', () => {
+  const d = draftFrom(sampleBrief());
+  const news = [
+    { id: 'n-aaaa1111', title_ko: '놀유니버스 임직원 정보 유출', summary_ko: '비정상 접근 차단', check: '접속 기록 검토' },
+    { id: 'n-bbbb2222', title_ko: 'Arista VeloCloud 제로데이 악용', summary_ko: 'SQL 삽입 실제 공격', check: '장비 노출 확인' },
+  ];
+  const actions = [
+    { title: 'Exchange OWA 노출 점검', detail: 'OWA 외부 공개 여부와 수신 메일 이상 흔적 확인' },
+    { title: 'SSO·원격접속 로그 점검', detail: 'VDI·원격 접속 계정의 비정상 로그인 이력 우선 검토' },
+    { title: 'GitLab 패치 확인', detail: 'CVE-2026-110264 영향 버전 사용 여부 검토' },
+  ];
+  const digest = [
+    { title: 'Exchange 제로데이 실제 악용', detail: '조작된 메일로 메일 열람·대리 발송', ids: ['n-bbbb2222'] },
+    { title: '놀유니버스 임직원 정보 유출', detail: '계열사 VDI 침해 의심, CISA KEV 와 무관', ids: ['n-aaaa1111'] },
+    { title: 'GitLab 취약점 악용 정황', detail: 'CVE-2026-110264 공격 시도 보고', ids: ['n-bbbb2222'] },
+    { title: 'VeloCloud 제로데이 악용', detail: 'SQL 삽입 취약점이 실제 공격에 쓰임', ids: ['n-bbbb2222'] },
+    { title: '예비 항목', detail: '세 번째 자리를 채움', ids: ['n-aaaa1111'] },
+  ];
+  const r = applySummary(d, { overview: '', actions, vulns: [], news, digest }, { domesticLimit: 5, internationalLimit: 5 });
+  assert.deepEqual(d.actions.map((x) => x.title), actions.map((x) => x.title), '우선 점검은 그대로');
+  assert.deepEqual(d.digest.map((x) => x.title), ['놀유니버스 임직원 정보 유출', 'VeloCloud 제로데이 악용', '예비 항목'], '흔한 약어(VDI·CISA·KEV)만 같은 것은 겹침이 아님');
+  assert.deepEqual(r.rejected.filter((x) => x.startsWith('digest')), ['digest-overlap', 'digest-overlap']);
+  assert.equal(r.applied.digest, 3);
+  // 우선 점검을 반영하지 못한 날(모두 버림)은 비교할 것이 없음
+  const d2 = draftFrom(sampleBrief());
+  applySummary(d2, { overview: '', actions: [{ title: 'Exchange 점검', detail: 'CVE-2099-0001 확인' }], vulns: [], news, digest }, { domesticLimit: 5, internationalLimit: 5 });
+  assert.equal(d2.actions, undefined);
+  assert.equal(d2.digest[0].title, 'Exchange 제로데이 실제 악용');
+});
+
+test('겹침을 볼 이름: 영문 낱말 3자 이상·CVE 번호(소문자), 흔한 기술·기관 약어와 두 글자 이름은 빼고', () => {
+  assert.deepEqual([...subjectKeys('Exchange OWA 노출 점검')], ['exchange', 'owa']);
+  assert.deepEqual([...subjectKeys('계열사 VDI 침해 의심, GPU 드라이버 — CISA KEV 등재, API 관리')], []);
+  assert.deepEqual([...subjectKeys('LG CNS·NHN클라우드, Azure API 관리·PingIDM 결함')], ['cns', 'nhn', 'azure', 'pingidm']);
+  assert.deepEqual([...subjectKeys('CVE-2026-139934 악용, Node.js 22.1 이하')], ['cve-2026-139934', 'node.js']);
+  assert.deepEqual([...subjectKeys('')], []);
 });
 
 test('구조화 출력 스키마: 모든 객체는 additionalProperties false·속성 모두 required, 지원하지 않는 제한(개수·길이) 없음', () => {
@@ -246,8 +285,12 @@ test('Claude 지시문: 고를 기사 수를 정확히(후보가 모자랄 때�
   assert.match(p, /국내 언론 기사 7건과 해외 언론 기사 5건을 고르고\(조건에 맞는 후보가 그보다 적을 때만 적게\)/);
   assert.ok(!/최대 \d+건/.test(p), '상한만 말하지 않음');
   assert.match(p, /vulns 의 모든 항목에 대해\(입력 vulns 의 항목 수만큼 빠짐없이\)/);
-  // 오늘의 뉴스 요약: 고른 기사로, 해킹·침해·유출 중심 3~5개, 근거 기사 id
-  assert.match(p, /6\. digest: 메일 첫머리의 '오늘의 뉴스 요약'입니다\. 1번에서 고른 기사로 해킹·침해사고·정보 유출·랜섬웨어·실제 악용/);
-  assert.match(p, /3~5개 항목에 요약하세요/);
+  // 오늘의 뉴스 요약: 고른 기사로, 해킹·침해·유출 중심, 메일엔 3개(예비 포함 5개 받음), 우선 점검과 겹치지 않게, 근거 기사 id
+  assert.match(p, /6\. digest: 메일 첫머리의 '오늘의 뉴스 요약'입니다\(5번 actions 의 '오늘의 우선 점검' 바로 위에 놓입니다\)\. 1번에서 고른 기사로\n {3}해킹·침해사고·정보 유출·랜섬웨어 같은/);
+  assert.match(p, /중요한 순서로 5개 항목에 요약하세요\. 메일에는 앞의 3개만 싣고,\n {3}4·5번째는 앞의 항목을 쓸 수 없을 때 대신 씁니다/);
+  assert.match(p, /actions 와 내용이 겹치지 않게 하세요\. actions 에서 다룬 취약점·제품·사건은 digest 에 쓰지 말고 다른 소식으로 채우세요\./);
   assert.match(p, /ids 는 그 항목의 근거가 된 기사의 id 입니다\(1번에서 고른 기사의 id 만\)/);
+  // 속성 순서: actions 를 먼저 쓰고 digest 는 그 뒤(겹치지 않게 쓰려면 우선 점검이 먼저 나와야 함)
+  const keys = Object.keys(SCHEMA.properties);
+  assert.ok(keys.indexOf('actions') < keys.indexOf('digest'), keys.join(','));
 });

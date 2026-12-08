@@ -314,7 +314,7 @@ export async function collectBrief(cfg, { now = new Date(), date = kstDate(now),
     overview: '',
     // 메일 첫 화면 '오늘의 우선 점검'(Claude 요약이 있을 때만, 없으면 메일이 요약 문장을 대신 보인다)
     actions: draft.actions || [],
-    // 메일 첫 화면 '오늘의 뉴스 요약'(우선 점검 위): Claude 가 실린 기사로 쓴 3~5개 {title, detail, ids}. 없는 날은 그 칸 없음
+    // 메일 첫 화면 '오늘의 뉴스 요약'(우선 점검 위): Claude 가 실린 기사로 쓴 3개 {title, detail, ids}, 우선 점검과 겹치지 않게. 없는 날은 그 칸 없음
     digest: draft.digest || [],
     cvss_min: cfg.vulns.cvss_min,
     critical_total: failed.nvd ? null : critical.total,

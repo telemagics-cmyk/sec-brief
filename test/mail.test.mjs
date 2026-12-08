@@ -291,13 +291,14 @@ test('메일 첫 화면: 머리(이름·큰 제목·날짜), 건수 4칸, 오늘
   assert.equal(metricsOf(renderEmailHtml(many, {}))[1][3], 'Fortinet · Git 외 2');
 });
 
-test('메일 오늘의 뉴스 요약: 건수 칸과 우선 점검 사이 미색 상자, 굵은 제목(→ 원문 기사)·핵심 사실, 없는 날은 칸 없음', () => {
+test('메일 오늘의 뉴스 요약: 건수 칸과 우선 점검 사이 미색 상자, 굵은 제목(→ 원문 기사)·핵심 사실 3개, 없는 날은 칸 없음', () => {
   const b = sampleBrief();
   b.actions = [{ title: 'Plex Media Server 패치 확인', detail: 'CISA 기한 11.10 전 업데이트 여부 점검' }];
   b.digest = [
     { title: '놀유니버스 임직원 정보 유출', detail: '시스템 취약점으로 비정상 접근, 접근 차단 조치', ids: ['n-aaaa1111'] },
     { title: '<b>VeloCloud</b> 제로데이 악용', detail: 'SQL 삽입 취약점이 실제 공격에 쓰임', ids: ['n-zzzz', 'n-bbbb2222'] },
     { title: '근거 기사를 못 찾은 항목', detail: '', ids: ['n-zzzz'] },
+    { title: '넷째는 싣지 않음', detail: '메일에는 3개까지', ids: ['n-aaaa1111'] },
   ];
   const html = renderEmailHtml(b, { siteUrl: 'https://u.github.io/sec-brief', title: 'OO팀 일일 보안 브리핑' });
   const at = (s) => html.indexOf(s);
@@ -311,7 +312,8 @@ test('메일 오늘의 뉴스 요약: 건수 칸과 우선 점검 사이 미색 
     ['https://news.example/1', '놀유니버스 임직원 정보 유출', '시스템 취약점으로 비정상 접근, 접근 차단 조치'],
     ['https://news.example/2', '&lt;b&gt;VeloCloud&lt;/b&gt; 제로데이 악용', 'SQL 삽입 취약점이 실제 공격에 쓰임'],
     ['', '근거 기사를 못 찾은 항목', ''],
-  ], '제목은 실린 첫 근거 기사로, 글은 이스케이프');
+  ], '제목은 실린 첫 근거 기사로, 글은 이스케이프, 3개까지');
+  assert.ok(!html.includes('넷째는 싣지 않음'));
   assert.equal([...box.matchAll(/color:#906C2F;">•<\/td>/g)].length, 3, '금색 점');
   assert.equal([...box.matchAll(/border-top:1px solid #E3DDCF;/g)].length, 2 * 2, '둘째 항목부터 위에 가는 줄(점·글 두 칸)');
   // 없거나 빈 날(규칙 기반·예전 브리핑)은 칸도 없음
@@ -382,7 +384,7 @@ test('메일 크기: 평소 분량이면 Gmail 이 뒷부분을 자르는 크기
   b.news.international = Array.from({ length: 5 }, (_, i) => ({ ...b.news.international[0], id: `i${i}`, summary_ko: long, check_ko: '다'.repeat(36) }));
   b.advisories = Array.from({ length: 10 }, (_, i) => ({ ...b.advisories[1], id: `a${i}`, url: `https://www.boho.or.kr/${i}` }));
   b.actions = Array.from({ length: 3 }, (_, i) => ({ title: `확인할 일 ${i}`.padEnd(24, '라'), detail: '마'.repeat(48) }));
-  b.digest = Array.from({ length: 5 }, (_, i) => ({ title: `뉴스 요약 ${i}`.padEnd(36, '바'), detail: '사'.repeat(100), ids: [`d${i}`, `i${i}`] }));
+  b.digest = Array.from({ length: 3 }, (_, i) => ({ title: `뉴스 요약 ${i}`.padEnd(36, '바'), detail: '사'.repeat(100), ids: [`d${i}`, `i${i}`] }));
   // 최악에 가까운 날: KEV 신규 10건 + 자산 링크
   b.exploited = Array.from({ length: 10 }, (_, i) => ({ ...b.exploited[0], id: `CVE-2026-${i + 2}` }));
   b.critical = [b.critical[0], { ...b.critical[0], id: 'CVE-2026-3' }, { ...b.critical[0], id: 'CVE-2026-4' }];

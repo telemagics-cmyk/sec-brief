@@ -269,14 +269,15 @@ function priorityPanel(checks) {
 }
 
 /**
- * 오늘의 뉴스 요약: Claude 가 아래 '주요 보안 뉴스'에 실린 기사로 쓴 것(brief.digest — 제목·핵심 사실·근거 기사, 최대 5개).
- * 제목은 첫 근거 기사의 원문으로 연결한다. 없는 날(규칙 기반·예전 브리핑)은 빈 목록 → 칸을 넣지 않는다.
+ * 오늘의 뉴스 요약: Claude 가 아래 '주요 보안 뉴스'에 실린 기사로 쓴 것(brief.digest — 제목·핵심 사실·근거 기사, 3개,
+ * 우선 점검과 겹치는 것은 summarize.mjs 가 걸러 둠). 제목은 첫 근거 기사의 원문으로 연결한다.
+ * 없는 날(규칙 기반·예전 브리핑)은 빈 목록 → 칸을 넣지 않는다.
  */
 function digestItems(b) {
   const byId = new Map(allNews(b).map((n) => [n.id, n]));
   return (Array.isArray(b.digest) ? b.digest : [])
     .filter((x) => x?.title)
-    .slice(0, 5)
+    .slice(0, 3)
     .map((x) => ({ title: x.title, detail: x.detail || '', url: (Array.isArray(x.ids) ? x.ids : []).map((id) => byId.get(id)?.url).find(Boolean) || '' }));
 }
 

@@ -1,0 +1,3025 @@
+{
+  "version": 2,
+  "date": "2026-12-09",
+  "generated_at": "2026-12-09T07:01:03+09:00",
+  "window": {
+    "hours": 30,
+    "from": "2026-12-07T16:01:03.523Z",
+    "to": "2026-12-08T22:01:03.523Z",
+    "since_brief": "2026-12-08",
+    "since_at": "2026-12-07T22:01:03.494Z"
+  },
+  "engine": "claude-haiku-5-5",
+  "overview": "CISA가 악용 중인 Exchange 취약점의 완화 조치를 지시했고, 신규 고위험 Exchange·Ivanti 취약점 3건이 확인돼 서버 패치와 외부 노출 점검이 가장 시급합니다. 국내에서는 NHN페이코·현대카드 등 결제·금융 분야 개인정보 유출이 잇따라 접속 로그 점검이 필요합니다.",
+  "actions": [
+    {
+      "title": "Exchange 서버 긴급 점검",
+      "detail": "KEV 등재 취약점 완화 조치와 패치 적용 여부 확인"
+    },
+    {
+      "title": "결제·카드 접속 로그 확인",
+      "detail": "외부 접근과 비로그인 페이지 접속 이력 우선 검토"
+    },
+    {
+      "title": "CI 자동 업그레이드 중지",
+      "detail": "HashiCorp Terraform·Vault 자동 업그레이드 일시 중단 여부 확인"
+    }
+  ],
+  "digest": [
+    {
+      "title": "NHN페이코·현대카드 정보 유출 잇따라",
+      "detail": "NHN페이코 606만명, 현대카드 가맹점주 80만명 정보 유출, 수사와 신고 진행",
+      "ids": [
+        "n-a06d24e1",
+        "n-06404d8f"
+      ]
+    },
+    {
+      "title": "LG에너지솔루션 해킹으로 공장 가동 중단",
+      "detail": "랜섬웨어 추정 공격 후 사흘 만에 13곳 재가동, 생산 복구 진행",
+      "ids": [
+        "n-1f43cc8b"
+      ]
+    },
+    {
+      "title": "예탁결제원 해킹, 주주 정보 유출 정황",
+      "detail": "일부 개인주주의 주소 유출 정황 보도, 금융 인프라 기관 피해",
+      "ids": [
+        "n-dd73161f"
+      ]
+    }
+  ],
+  "cvss_min": 9,
+  "critical_total": 160,
+  "failed": {
+    "kev": false,
+    "nvd": false,
+    "kisa": false,
+    "news": false
+  },
+  "exploited": [],
+  "exploited_more": [],
+  "critical": [
+    {
+      "id": "CVE-2026-131664",
+      "ids": [
+        "CVE-2026-131664"
+      ],
+      "section": "critical",
+      "label": "Microsoft Exchange Online",
+      "vendor": "Microsoft",
+      "cna": "secure@microsoft.com",
+      "status": "Awaiting Analysis",
+      "published": "2026-12-08T18:21:59.683",
+      "description": "Heap-based buffer overflow in Microsoft Exchange Online allows an unauthorized attacker to execute code over a network.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-131664",
+          "text": "Heap-based buffer overflow in Microsoft Exchange Online allows an unauthorized attacker to execute code over a network."
+        }
+      ],
+      "cwes": [
+        "CWE-122"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "none",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": null,
+      "links": [
+        "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-131664",
+        "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73304"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-131664",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft Exchange Online",
+          "ranges": [],
+          "all": true
+        }
+      ],
+      "flags": {
+        "watch": "Microsoft",
+        "kisa": "Microsoft 제품 보안 업데이트 권고",
+        "news": true,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 16.8,
+      "ko": {
+        "title": "Exchange Online 힙 버퍼 오버플로",
+        "target": "Microsoft Exchange Online(클라우드, 버전 정보 없음)",
+        "impact": "미인증 원격 공격자가 네트워크로 코드 실행 가능(CVSS 9.8)",
+        "action": "벤더 공지 확인 필요, 서비스 측 조치 상태 점검"
+      }
+    },
+    {
+      "id": "CVE-2026-132575",
+      "ids": [
+        "CVE-2026-132575"
+      ],
+      "section": "critical",
+      "label": "Microsoft Exchange Server",
+      "vendor": "Microsoft",
+      "cna": "secure@microsoft.com",
+      "status": "Awaiting Analysis",
+      "published": "2026-12-08T18:22:04.877",
+      "description": "Use after free in Microsoft Exchange Server allows an unauthorized attacker to execute code over a network.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-132575",
+          "text": "Use after free in Microsoft Exchange Server allows an unauthorized attacker to execute code over a network."
+        }
+      ],
+      "cwes": [
+        "CWE-416"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "none",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": null,
+      "links": [
+        "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-132575",
+        "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73304"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-132575",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft Exchange Server Subscription Edition RTM",
+          "ranges": [
+            {
+              "si": "15.02.0.0",
+              "ee": "15.02.2562.058"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "Microsoft",
+        "kisa": "Microsoft 제품 보안 업데이트 권고",
+        "news": true,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 16.8,
+      "ko": {
+        "title": "Exchange Server 사용 후 해제(UAF)",
+        "target": "Microsoft Exchange Server(온프레미스, 버전 정보 없음)",
+        "impact": "미인증 원격 공격자가 네트워크로 코드 실행 가능(CVSS 9.8)",
+        "action": "Microsoft 보안 업데이트 적용, 외부 노출 서버 우선 점검"
+      }
+    },
+    {
+      "id": "CVE-2026-141275",
+      "ids": [
+        "CVE-2026-141275"
+      ],
+      "section": "critical",
+      "label": "Ivanti Virtual Traffic Manager",
+      "vendor": "",
+      "cna": "3c1d8aa1-5a33-4ea4-8992-aadd6440af75",
+      "status": "Received",
+      "published": "2026-12-08T16:17:57.803",
+      "description": "Missing authentication in Ivanti Virtual Traffic Manager before version 22.9R7 allows a remote unauthenticated attacker to bypass administrator authentication, resulting in full administrative access to the application.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-141275",
+          "text": "Missing authentication in Ivanti Virtual Traffic Manager before version 22.9R7 allows a remote unauthenticated attacker to bypass administrator authentication, resulting in full administrative access to the application."
+        }
+      ],
+      "cwes": [
+        "CWE-306"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "none",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": null,
+      "links": [
+        "https://hub.ivanti.com/s/article/Security-Advisory-Ivanti-Virtual-Traffic-Manager-CVE-2026-141275-CVE-2026-142393"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-141275",
+      "affected": [
+        {
+          "vendor": "Ivanti",
+          "product": "Virtual Traffic Manager",
+          "ranges": [],
+          "all": true
+        }
+      ],
+      "flags": {
+        "watch": "Ivanti",
+        "kisa": "",
+        "news": true,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 14.8,
+      "ko": {
+        "title": "Ivanti VTM 관리자 인증 누락",
+        "target": "Ivanti Virtual Traffic Manager 22.9R7 이전 버전",
+        "impact": "원격 미인증 공격자가 관리자 인증 우회, 전체 관리 권한 획득(CVSS 9.8)",
+        "action": "22.9R7 이상 업데이트, 관리 인터페이스 외부 노출 차단"
+      }
+    }
+  ],
+  "critical_more": [
+    {
+      "id": "CVE-2026-141666",
+      "ids": [
+        "CVE-2026-141666"
+      ],
+      "label": "Microsoft Windows Imaging Component",
+      "vendor": "Microsoft",
+      "cvss": 9.8,
+      "title": "Microsoft Windows Imaging Component 힙 버퍼 오버플로",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft Office for Android",
+          "ranges": [
+            {
+              "si": "16.0.1",
+              "ee": "16.0.20729.20036"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-118158",
+      "ids": [
+        "CVE-2026-118158"
+      ],
+      "label": "Microsoft Exchange Server",
+      "vendor": "Microsoft",
+      "cvss": 9.8,
+      "title": "Microsoft Exchange Server 해제 후 사용(UAF)",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft Exchange Server Subscription Edition RTM",
+          "ranges": [
+            {
+              "si": "15.02.0.0",
+              "ee": "15.02.2562.058"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-128173",
+      "ids": [
+        "CVE-2026-128173"
+      ],
+      "label": "Microsoft Exchange Online",
+      "vendor": "Microsoft",
+      "cvss": 9.8,
+      "title": "Microsoft Exchange Online 힙 버퍼 오버플로",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft Exchange Online",
+          "ranges": [],
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-132573",
+      "ids": [
+        "CVE-2026-132573"
+      ],
+      "label": "Microsoft Exchange Server",
+      "vendor": "Microsoft",
+      "cvss": 9.3,
+      "title": "Microsoft Exchange Server 크로스사이트 스크립팅(XSS)",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft Exchange Server Subscription Edition RTM",
+          "ranges": [
+            {
+              "si": "15.02.0.0",
+              "ee": "15.02.2562.058"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-130196",
+      "ids": [
+        "CVE-2026-130196"
+      ],
+      "label": "Microsoft Office SharePoint",
+      "vendor": "Microsoft",
+      "cvss": 9.8,
+      "title": "Microsoft Office SharePoint 신뢰할 수 없는 데이터 역직렬화",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft SharePoint Server Subscription Edition",
+          "ranges": [
+            {
+              "si": "16.0.0",
+              "ee": "16.0.20326.20440"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-132566",
+      "ids": [
+        "CVE-2026-132566"
+      ],
+      "label": "Microsoft Windows Kerberos",
+      "vendor": "Microsoft",
+      "cvss": 9.8,
+      "title": "Microsoft Windows Kerberos 범위 밖 쓰기",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 10 Version 1607",
+          "ranges": [
+            {
+              "si": "10.0.14393.0",
+              "ee": "10.0.14393.9782"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 10 Version 1809",
+          "ranges": [
+            {
+              "si": "10.0.17763.0",
+              "ee": "10.0.17763.9623"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 10 Version 21H2",
+          "ranges": [
+            {
+              "si": "10.0.19044.0",
+              "ee": "10.0.19044.7940"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 10 Version 22H2",
+          "ranges": [
+            {
+              "si": "10.0.19045.0",
+              "ee": "10.0.19045.7940"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 Version 24H2",
+          "ranges": [
+            {
+              "si": "10.0.26100.0",
+              "ee": "10.0.26100.10248"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 Version 25H2",
+          "ranges": [
+            {
+              "si": "10.0.26200.0",
+              "ee": "10.0.26200.10248"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 version 26H1",
+          "ranges": [
+            {
+              "si": "10.0.28000.0",
+              "ee": "10.0.28000.3779"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 Version 26H2",
+          "ranges": [
+            {
+              "si": "10.0.26300.0",
+              "ee": "10.0.26300.10248"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2016",
+          "ranges": [
+            {
+              "si": "10.0.14393.0",
+              "ee": "10.0.14393.9782"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2016 (Server Core installation)",
+          "ranges": [
+            {
+              "si": "10.0.14393.0",
+              "ee": "10.0.14393.9782"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2019",
+          "ranges": [
+            {
+              "si": "10.0.17763.0",
+              "ee": "10.0.17763.9623"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2019 (Server Core installation)",
+          "ranges": [
+            {
+              "si": "10.0.17763.0",
+              "ee": "10.0.17763.9623"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2022",
+          "ranges": [
+            {
+              "si": "10.0.20348.0",
+              "ee": "10.0.20348.6016"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2025",
+          "ranges": [
+            {
+              "si": "10.0.26100.0",
+              "ee": "10.0.26100.34029"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2025 (Server Core installation)",
+          "ranges": [
+            {
+              "si": "10.0.26100.0",
+              "ee": "10.0.26100.34029"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-135332",
+      "ids": [
+        "CVE-2026-135332"
+      ],
+      "label": "Microsoft Defender",
+      "vendor": "Microsoft",
+      "cvss": 9.8,
+      "title": "Microsoft Defender 힙 버퍼 오버플로",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Defender",
+          "ranges": [
+            {
+              "ee": "1.1.26100.4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-135352",
+      "ids": [
+        "CVE-2026-135352"
+      ],
+      "label": "Microsoft QUIC",
+      "vendor": "Microsoft",
+      "cvss": 9.8,
+      "title": "Microsoft QUIC 해제 후 사용(UAF)",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": ".NET 10.0 installed on Windows",
+          "ranges": [
+            {
+              "si": "10.0.0",
+              "ee": "10.0.16"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": ".NET 11.0 installed on Windows",
+          "ranges": [
+            {
+              "si": "11.0.0-preview.1",
+              "ee": "11.0.1"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft Visual Studio 2022 version 17.14",
+          "ranges": [
+            {
+              "si": "17.14.0",
+              "ee": "17.14.46"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft Visual Studio 2026 version 18.11",
+          "ranges": [
+            {
+              "si": "18.11.0",
+              "ee": "18.11.5"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft Visual Studio 2026 version 18.12",
+          "ranges": [
+            {
+              "si": "18.12.0",
+              "ee": "18.12.2"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 Version 24H2",
+          "ranges": [
+            {
+              "si": "10.0.26100.0",
+              "ee": "10.0.26100.10248"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 Version 25H2",
+          "ranges": [
+            {
+              "si": "10.0.26200.0",
+              "ee": "10.0.26200.10248"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 version 26H1",
+          "ranges": [
+            {
+              "si": "10.0.28000.0",
+              "ee": "10.0.28000.3779"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 Version 26H2",
+          "ranges": [
+            {
+              "si": "10.0.26300.0",
+              "ee": "10.0.26300.10248"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2022",
+          "ranges": [
+            {
+              "si": "10.0.20348.0",
+              "ee": "10.0.20348.6016"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2025",
+          "ranges": [
+            {
+              "si": "10.0.26100.0",
+              "ee": "10.0.26100.34029"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2025 (Server Core installation)",
+          "ranges": [
+            {
+              "si": "10.0.26100.0",
+              "ee": "10.0.26100.34029"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-135353",
+      "ids": [
+        "CVE-2026-135353"
+      ],
+      "label": "Microsoft Windows OLE",
+      "vendor": "Microsoft",
+      "cvss": 9.8,
+      "title": "Microsoft Windows OLE 범위 밖 쓰기",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 10 Version 1607",
+          "ranges": [
+            {
+              "si": "10.0.14393.0",
+              "ee": "10.0.14393.9782"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 10 Version 1809",
+          "ranges": [
+            {
+              "si": "10.0.17763.0",
+              "ee": "10.0.17763.9623"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 10 Version 21H2",
+          "ranges": [
+            {
+              "si": "10.0.19044.0",
+              "ee": "10.0.19044.7940"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 10 Version 22H2",
+          "ranges": [
+            {
+              "si": "10.0.19045.0",
+              "ee": "10.0.19045.7940"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 Version 24H2",
+          "ranges": [
+            {
+              "si": "10.0.26100.0",
+              "ee": "10.0.26100.10248"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 Version 25H2",
+          "ranges": [
+            {
+              "si": "10.0.26200.0",
+              "ee": "10.0.26200.10248"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 version 26H1",
+          "ranges": [
+            {
+              "si": "10.0.28000.0",
+              "ee": "10.0.28000.3779"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 Version 26H2",
+          "ranges": [
+            {
+              "si": "10.0.26300.0",
+              "ee": "10.0.26300.10248"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2016",
+          "ranges": [
+            {
+              "si": "10.0.14393.0",
+              "ee": "10.0.14393.9782"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2016 (Server Core installation)",
+          "ranges": [
+            {
+              "si": "10.0.14393.0",
+              "ee": "10.0.14393.9782"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2019",
+          "ranges": [
+            {
+              "si": "10.0.17763.0",
+              "ee": "10.0.17763.9623"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2019 (Server Core installation)",
+          "ranges": [
+            {
+              "si": "10.0.17763.0",
+              "ee": "10.0.17763.9623"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2022",
+          "ranges": [
+            {
+              "si": "10.0.20348.0",
+              "ee": "10.0.20348.6016"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2025",
+          "ranges": [
+            {
+              "si": "10.0.26100.0",
+              "ee": "10.0.26100.34029"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2025 (Server Core installation)",
+          "ranges": [
+            {
+              "si": "10.0.26100.0",
+              "ee": "10.0.26100.34029"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-136562",
+      "ids": [
+        "CVE-2026-136562"
+      ],
+      "label": "Microsoft Office SharePoint",
+      "vendor": "Microsoft",
+      "cvss": 9.8,
+      "title": "Microsoft Office SharePoint 힙 버퍼 오버플로",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft SharePoint Server Subscription Edition",
+          "ranges": [
+            {
+              "si": "16.0.0",
+              "ee": "16.0.20326.20440"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-142748",
+      "ids": [
+        "CVE-2026-142748"
+      ],
+      "label": "Microsoft",
+      "vendor": "Microsoft",
+      "cvss": 9.8,
+      "title": "Microsoft 코드 삽입",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft .NET Framework 3.5",
+          "ranges": [
+            {
+              "si": "3.5.0",
+              "ee": "2.0.50727.9192"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft .NET Framework 3.5 AND 4.6.2/4.7/4.7.1/4.7.2",
+          "ranges": [],
+          "truncated": true
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft .NET Framework 3.5 AND 4.7.2",
+          "ranges": [],
+          "truncated": true
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft .NET Framework 3.5 AND 4.8",
+          "ranges": [],
+          "truncated": true
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft .NET Framework 3.5 AND 4.8.1",
+          "ranges": [],
+          "truncated": true
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft .NET Framework 4.8",
+          "ranges": [
+            {
+              "si": "4.8.0",
+              "ee": "4.8.4813.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft .NET Framework 4.8.1",
+          "ranges": [
+            {
+              "si": "4.8.0.0",
+              "ee": "4.8.9366.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-122851",
+      "ids": [
+        "CVE-2026-122851"
+      ],
+      "label": "Microsoft Windows DNS",
+      "vendor": "Microsoft",
+      "cvss": 9.8,
+      "title": "Microsoft Windows DNS 힙 버퍼 오버플로",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2016",
+          "ranges": [
+            {
+              "si": "10.0.14393.0",
+              "ee": "10.0.14393.9782"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2016 (Server Core installation)",
+          "ranges": [
+            {
+              "si": "10.0.14393.0",
+              "ee": "10.0.14393.9782"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2019",
+          "ranges": [
+            {
+              "si": "10.0.17763.0",
+              "ee": "10.0.17763.9623"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2019 (Server Core installation)",
+          "ranges": [
+            {
+              "si": "10.0.17763.0",
+              "ee": "10.0.17763.9623"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2022",
+          "ranges": [
+            {
+              "si": "10.0.20348.0",
+              "ee": "10.0.20348.6016"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2025",
+          "ranges": [
+            {
+              "si": "10.0.26100.0",
+              "ee": "10.0.26100.34029"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2025 (Server Core installation)",
+          "ranges": [
+            {
+              "si": "10.0.26100.0",
+              "ee": "10.0.26100.34029"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-125570",
+      "ids": [
+        "CVE-2026-125570"
+      ],
+      "label": "Microsoft OpenSSH for Windows",
+      "vendor": "Microsoft",
+      "cvss": 9.8,
+      "title": "Microsoft OpenSSH for Windows 스택 버퍼 오버플로",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 10 Version 1809",
+          "ranges": [
+            {
+              "si": "10.0.17763.0",
+              "ee": "10.0.17763.9623"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 10 Version 21H2",
+          "ranges": [
+            {
+              "si": "10.0.19044.0",
+              "ee": "10.0.19044.7940"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 10 Version 22H2",
+          "ranges": [
+            {
+              "si": "10.0.19045.0",
+              "ee": "10.0.19045.7940"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 Version 24H2",
+          "ranges": [
+            {
+              "si": "10.0.26100.0",
+              "ee": "10.0.26100.10248"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 Version 25H2",
+          "ranges": [
+            {
+              "si": "10.0.26200.0",
+              "ee": "10.0.26200.10248"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 version 26H1",
+          "ranges": [
+            {
+              "si": "10.0.28000.0",
+              "ee": "10.0.28000.3779"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 Version 26H2",
+          "ranges": [
+            {
+              "si": "10.0.26300.0",
+              "ee": "10.0.26300.10248"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2019",
+          "ranges": [
+            {
+              "si": "10.0.17763.0",
+              "ee": "10.0.17763.9623"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2019 (Server Core installation)",
+          "ranges": [
+            {
+              "si": "10.0.17763.0",
+              "ee": "10.0.17763.9623"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2022",
+          "ranges": [
+            {
+              "si": "10.0.20348.0",
+              "ee": "10.0.20348.6016"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2025",
+          "ranges": [
+            {
+              "si": "10.0.26100.0",
+              "ee": "10.0.26100.34029"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2025 (Server Core installation)",
+          "ranges": [
+            {
+              "si": "10.0.26100.0",
+              "ee": "10.0.26100.34029"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-130095",
+      "ids": [
+        "CVE-2026-130095"
+      ],
+      "label": "Microsoft Office Visio",
+      "vendor": "Microsoft",
+      "cvss": 9.8,
+      "title": "Microsoft Office Visio 해제 후 사용(UAF)",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft 365 Apps for Enterprise",
+          "ranges": [],
+          "truncated": true
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft Office LTSC 2021",
+          "ranges": [
+            {
+              "si": "16.0.1",
+              "ee": "16.0.14334.21116"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft Office LTSC 2024",
+          "ranges": [
+            {
+              "si": "16.0.0",
+              "ee": "16.0.17932.21216"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-130098",
+      "ids": [
+        "CVE-2026-130098"
+      ],
+      "label": "Microsoft Office Visio",
+      "vendor": "Microsoft",
+      "cvss": 9.8,
+      "title": "Microsoft Office Visio 해제 후 사용(UAF)",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft 365 Apps for Enterprise",
+          "ranges": [],
+          "truncated": true
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft Office LTSC 2021",
+          "ranges": [
+            {
+              "si": "16.0.1",
+              "ee": "16.0.14334.21116"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft Office LTSC 2024",
+          "ranges": [
+            {
+              "si": "16.0.0",
+              "ee": "16.0.17932.21216"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-130134",
+      "ids": [
+        "CVE-2026-130134"
+      ],
+      "label": "Microsoft Office Visio",
+      "vendor": "Microsoft",
+      "cvss": 9.8,
+      "title": "Microsoft Office Visio 형 변환 오류",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft 365 Apps for Enterprise",
+          "ranges": [],
+          "truncated": true
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft Office LTSC 2021",
+          "ranges": [
+            {
+              "si": "16.0.1",
+              "ee": "16.0.14334.21116"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft Office LTSC 2024",
+          "ranges": [
+            {
+              "si": "16.0.0",
+              "ee": "16.0.17932.21216"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-136561",
+      "ids": [
+        "CVE-2026-136561"
+      ],
+      "label": "Microsoft Office SharePoint",
+      "vendor": "Microsoft",
+      "cvss": 9.8,
+      "title": "Microsoft Office SharePoint 힙 버퍼 오버플로",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft SharePoint Online",
+          "ranges": [],
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-145700",
+      "ids": [
+        "CVE-2026-145700"
+      ],
+      "label": "Microsoft Intune",
+      "vendor": "Microsoft",
+      "cvss": 9.8,
+      "title": "Microsoft Intune 힙 버퍼 오버플로",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft Tunnel VPN Gateway",
+          "ranges": [
+            {
+              "si": "20261026.0",
+              "ee": "20261028.3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-109470",
+      "ids": [
+        "CVE-2026-109470"
+      ],
+      "label": "Microsoft Remote Desktop Client",
+      "vendor": "Microsoft",
+      "cvss": 9.6,
+      "title": "Microsoft Remote Desktop Client 취약점",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Windows App Client for Windows Desktop",
+          "ranges": [
+            {
+              "si": "1.00",
+              "ee": "2.0.1750.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-44816",
+      "ids": [
+        "CVE-2026-44816"
+      ],
+      "label": "Microsoft Identity Manager (MIM)",
+      "vendor": "Microsoft",
+      "cvss": 9.9,
+      "title": "Microsoft Identity Manager (MIM) 취약점",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft Identity Manager",
+          "ranges": [
+            {
+              "si": "1.0.0",
+              "ee": "4.7.17.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-45493",
+      "ids": [
+        "CVE-2026-45493"
+      ],
+      "label": "Microsoft Identity Manager (MIM)",
+      "vendor": "Microsoft",
+      "cvss": 9.9,
+      "title": "Microsoft Identity Manager (MIM) 신뢰할 수 없는 데이터 역직렬화",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft Identity Manager",
+          "ranges": [
+            {
+              "si": "1.0.0",
+              "ee": "4.7.17.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-96240",
+      "ids": [
+        "CVE-2026-96240"
+      ],
+      "label": "Microsoft Identity Manager (MIM)",
+      "vendor": "Microsoft",
+      "cvss": 9.9,
+      "title": "Microsoft Identity Manager (MIM) 권한 검사 오류",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft Identity Manager",
+          "ranges": [
+            {
+              "si": "1.0.0",
+              "ee": "4.7.17.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-144371",
+      "ids": [
+        "CVE-2026-144371"
+      ],
+      "label": "Microsoft Windows Hyper-V",
+      "vendor": "Microsoft",
+      "cvss": 9,
+      "title": "Microsoft Windows Hyper-V 해제 후 사용(UAF)",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 10 Version 1607",
+          "ranges": [
+            {
+              "si": "10.0.14393.0",
+              "ee": "10.0.14393.9782"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 10 Version 1809",
+          "ranges": [
+            {
+              "si": "10.0.17763.0",
+              "ee": "10.0.17763.9623"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 10 Version 21H2",
+          "ranges": [
+            {
+              "si": "10.0.19044.0",
+              "ee": "10.0.19044.7940"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 10 Version 22H2",
+          "ranges": [
+            {
+              "si": "10.0.19045.0",
+              "ee": "10.0.19045.7940"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 Version 24H2",
+          "ranges": [
+            {
+              "si": "10.0.26100.0",
+              "ee": "10.0.26100.10248"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 Version 25H2",
+          "ranges": [
+            {
+              "si": "10.0.26200.0",
+              "ee": "10.0.26200.10248"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 version 26H1",
+          "ranges": [
+            {
+              "si": "10.0.28000.0",
+              "ee": "10.0.28000.3779"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 Version 26H2",
+          "ranges": [
+            {
+              "si": "10.0.26300.0",
+              "ee": "10.0.26300.10248"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2016",
+          "ranges": [
+            {
+              "si": "10.0.14393.0",
+              "ee": "10.0.14393.9782"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2016 (Server Core installation)",
+          "ranges": [
+            {
+              "si": "10.0.14393.0",
+              "ee": "10.0.14393.9782"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2019",
+          "ranges": [
+            {
+              "si": "10.0.17763.0",
+              "ee": "10.0.17763.9623"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2019 (Server Core installation)",
+          "ranges": [
+            {
+              "si": "10.0.17763.0",
+              "ee": "10.0.17763.9623"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2022",
+          "ranges": [
+            {
+              "si": "10.0.20348.0",
+              "ee": "10.0.20348.6016"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2025",
+          "ranges": [
+            {
+              "si": "10.0.26100.0",
+              "ee": "10.0.26100.34029"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2025 (Server Core installation)",
+          "ranges": [
+            {
+              "si": "10.0.26100.0",
+              "ee": "10.0.26100.34029"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-120164",
+      "ids": [
+        "CVE-2026-120164",
+        "CVE-2026-120171",
+        "CVE-2026-120166",
+        "CVE-2026-120172",
+        "CVE-2026-120161"
+      ],
+      "label": "SAP",
+      "vendor": "SAP",
+      "cvss": 10,
+      "title": "SAP 권한 검사 오류 등 5건",
+      "affected": [
+        {
+          "vendor": "SAP_SE",
+          "product": "SAP Kyma API Gateway",
+          "ranges": [
+            {
+              "ei": "3.12.1"
+            }
+          ]
+        },
+        {
+          "vendor": "SAP_SE",
+          "product": "SAP Commerce Cloud (yForms)",
+          "ranges": [],
+          "truncated": true
+        },
+        {
+          "vendor": "SAP_SE",
+          "product": "SAP Cloud SDK for JavaScript OpenAPI Generator",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-103934",
+      "ids": [
+        "CVE-2026-103934",
+        "CVE-2026-129311",
+        "CVE-2026-85282",
+        "CVE-2026-85283"
+      ],
+      "label": "Enclave",
+      "vendor": "",
+      "cvss": 10,
+      "title": "Enclave 보호 기능 실패 등 4건",
+      "affected": [
+        {
+          "vendor": "agentfront",
+          "product": "enclave",
+          "ranges": [
+            {
+              "ee": "2.15.1"
+            },
+            {
+              "ee": "2.19.0"
+            },
+            {
+              "ee": "2.15.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-130526",
+      "ids": [
+        "CVE-2026-130526",
+        "CVE-2026-138008",
+        "CVE-2026-136785",
+        "CVE-2026-136790"
+      ],
+      "label": "Adobe ColdFusion",
+      "vendor": "Adobe",
+      "cvss": 10,
+      "title": "Adobe ColdFusion XML 외부 개체(XXE) 등 4건",
+      "affected": [
+        {
+          "vendor": "Adobe",
+          "product": "ColdFusion 2025",
+          "ranges": [
+            {
+              "ei": "14"
+            }
+          ]
+        },
+        {
+          "vendor": "Adobe",
+          "product": "ColdFusion 2023",
+          "ranges": [
+            {
+              "ei": "26"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-126260",
+      "ids": [
+        "CVE-2026-126260"
+      ],
+      "label": "Fortinet FortiAnalyzer",
+      "vendor": "Fortinet",
+      "cvss": 9.8,
+      "title": "Fortinet FortiAnalyzer 서버 측 요청 위조(SSRF)",
+      "affected": [
+        {
+          "vendor": "Fortinet",
+          "product": "FortiAnalyzer",
+          "ranges": [
+            {
+              "exact": "8.0.0"
+            },
+            {
+              "si": "7.6.0",
+              "ei": "7.6.7"
+            },
+            {
+              "si": "7.4.0",
+              "ei": "7.4.11"
+            }
+          ]
+        },
+        {
+          "vendor": "Fortinet",
+          "product": "FortiManager",
+          "ranges": [
+            {
+              "exact": "8.0.0"
+            },
+            {
+              "si": "7.6.0",
+              "ei": "7.6.7"
+            },
+            {
+              "si": "7.4.0",
+              "ei": "7.4.11"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-146731",
+      "ids": [
+        "CVE-2026-146731",
+        "CVE-2026-146728",
+        "CVE-2026-146729",
+        "CVE-2026-146730",
+        "CVE-2026-146732",
+        "CVE-2026-146733"
+      ],
+      "label": "D-Link DCS-931L",
+      "vendor": "",
+      "cvss": 10,
+      "title": "D-Link DCS-931L 명령 삽입 등 6건",
+      "affected": [
+        {
+          "vendor": "D-Link",
+          "product": "DCS-931L",
+          "ranges": [
+            {
+              "exact": "1.12.03"
+            },
+            {
+              "exact": "1.12.02"
+            }
+          ]
+        },
+        {
+          "vendor": "D-Link",
+          "product": "DCS931L",
+          "ranges": [
+            {
+              "exact": "1.12.02"
+            },
+            {
+              "exact": "1.12.03"
+            }
+          ]
+        },
+        {
+          "vendor": "D-Link",
+          "product": "DCS932L",
+          "ranges": [
+            {
+              "exact": "1.12.02"
+            },
+            {
+              "exact": "1.12.03"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-146998",
+      "ids": [
+        "CVE-2026-146998",
+        "CVE-2026-146996",
+        "CVE-2026-147170",
+        "CVE-2026-147017"
+      ],
+      "label": "MISP",
+      "vendor": "",
+      "cvss": 10,
+      "title": "MISP 범위 밖 쓰기 등 4건",
+      "affected": [
+        {
+          "vendor": "MISP",
+          "product": "MISP",
+          "ranges": [
+            {
+              "ee": "2.5.54"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-126124",
+      "ids": [
+        "CVE-2026-126124"
+      ],
+      "label": "Ivanti IT Service Management",
+      "vendor": "",
+      "cvss": 10,
+      "title": "Ivanti IT Service Management 신뢰할 수 없는 데이터 역직렬화",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-136558",
+      "ids": [
+        "CVE-2026-136558"
+      ],
+      "label": "Microsoft Azure Kubernetes Service",
+      "vendor": "Microsoft",
+      "cvss": 9.9,
+      "title": "Microsoft Azure Kubernetes Service 권한 검사 오류",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-136774",
+      "ids": [
+        "CVE-2026-136774"
+      ],
+      "label": "Arista",
+      "vendor": "Arista",
+      "cvss": 9.8,
+      "title": "Arista 취약점",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-141501",
+      "ids": [
+        "CVE-2026-141501",
+        "CVE-2026-141500"
+      ],
+      "label": "Adobe Experience Manager",
+      "vendor": "Adobe",
+      "cvss": 9.9,
+      "title": "Adobe Experience Manager 코드 삽입 등 2건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-96783",
+      "ids": [
+        "CVE-2026-96783",
+        "CVE-2026-96784",
+        "CVE-2026-96781"
+      ],
+      "label": "MaxKey",
+      "vendor": "",
+      "cvss": 10,
+      "title": "MaxKey 하드코딩 암호 키 등 3건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-76112",
+      "ids": [
+        "CVE-2026-76112"
+      ],
+      "label": "Dell",
+      "vendor": "Dell",
+      "cvss": 9.9,
+      "title": "Dell 권한 검사 오류",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-136807",
+      "ids": [
+        "CVE-2026-136807"
+      ],
+      "label": "Arista",
+      "vendor": "Arista",
+      "cvss": 9.9,
+      "title": "Arista 서버 측 요청 위조(SSRF)",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-136805",
+      "ids": [
+        "CVE-2026-136805"
+      ],
+      "label": "Arista",
+      "vendor": "Arista",
+      "cvss": 9.1,
+      "title": "Arista 중요 기능 인증 누락",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-136809",
+      "ids": [
+        "CVE-2026-136809"
+      ],
+      "label": "Arista",
+      "vendor": "Arista",
+      "cvss": 9,
+      "title": "Arista 인증서 검증 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-48739",
+      "ids": [
+        "CVE-2026-48739",
+        "CVE-2026-48742",
+        "CVE-2026-59737"
+      ],
+      "label": "Coolify",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "Coolify 권한 우회(IDOR) 등 3건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-113473",
+      "ids": [
+        "CVE-2026-113473",
+        "CVE-2026-113479",
+        "CVE-2026-113476"
+      ],
+      "label": "CVE-2026-113473",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-113473 SQL 삽입 등 3건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-129558",
+      "ids": [
+        "CVE-2026-129558",
+        "CVE-2026-129559",
+        "CVE-2026-129560",
+        "CVE-2026-129561",
+        "CVE-2026-129562",
+        "CVE-2026-129566",
+        "CVE-2026-129567",
+        "CVE-2026-129568",
+        "CVE-2026-129569",
+        "CVE-2026-129570",
+        "CVE-2026-129571",
+        "CVE-2026-129573"
+      ],
+      "label": "CVE-2026-129558",
+      "vendor": "",
+      "cvss": 10,
+      "title": "CVE-2026-129558 스택 버퍼 오버플로 등 12건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-137830",
+      "ids": [
+        "CVE-2026-137830",
+        "CVE-2026-143944"
+      ],
+      "label": "CVE-2026-137830",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-137830 중요 기능 인증 누락 등 2건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-145737",
+      "ids": [
+        "CVE-2026-145737"
+      ],
+      "label": "In Solace Event Brokers",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "In Solace Event Brokers 스택 버퍼 오버플로",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-142511",
+      "ids": [
+        "CVE-2026-142511"
+      ],
+      "label": "CVE-2026-142511",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "CVE-2026-142511 중요 기능 인증 누락",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-121879",
+      "ids": [
+        "CVE-2026-121879"
+      ],
+      "label": "Siemens",
+      "vendor": "Siemens",
+      "cvss": 9.8,
+      "title": "Siemens 경로 조작",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-24224",
+      "ids": [
+        "CVE-2026-24224"
+      ],
+      "label": "NVIDIA CUDA-Quantum",
+      "vendor": "NVIDIA",
+      "cvss": 9.8,
+      "title": "NVIDIA CUDA-Quantum 신뢰할 수 없는 기능 포함",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-107438",
+      "ids": [
+        "CVE-2026-107438",
+        "CVE-2026-107439",
+        "CVE-2026-107440"
+      ],
+      "label": "CVE-2026-107438",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-107438 OS 명령 삽입 등 3건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-129565",
+      "ids": [
+        "CVE-2026-129565",
+        "CVE-2026-129572"
+      ],
+      "label": "CVE-2026-129565",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-129565 범위 밖 쓰기 등 2건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-147030",
+      "ids": [
+        "CVE-2026-147030",
+        "CVE-2026-147065",
+        "CVE-2026-147068"
+      ],
+      "label": "Mozilla",
+      "vendor": "Mozilla",
+      "cvss": 9.6,
+      "title": "Mozilla 해제 후 사용(UAF) 등 3건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-129183",
+      "ids": [
+        "CVE-2026-129183"
+      ],
+      "label": "CVE-2026-129183",
+      "vendor": "",
+      "cvss": 9.5,
+      "title": "CVE-2026-129183 입력값 검증 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-115306",
+      "ids": [
+        "CVE-2026-115306"
+      ],
+      "label": "CVE-2026-115306",
+      "vendor": "",
+      "cvss": 9.4,
+      "title": "CVE-2026-115306 취약점",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-115666",
+      "ids": [
+        "CVE-2026-115666"
+      ],
+      "label": "CVE-2026-115666",
+      "vendor": "",
+      "cvss": 9.4,
+      "title": "CVE-2026-115666 스택 버퍼 오버플로",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-114765",
+      "ids": [
+        "CVE-2026-114765",
+        "CVE-2026-114747",
+        "CVE-2026-114748"
+      ],
+      "label": "CVE-2026-114765",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "CVE-2026-114765 범위 밖 쓰기 등 3건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-129563",
+      "ids": [
+        "CVE-2026-129563"
+      ],
+      "label": "CVE-2026-129563",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-129563 경로 조작",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-129564",
+      "ids": [
+        "CVE-2026-129564"
+      ],
+      "label": "CVE-2026-129564",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-129564 중요 기능 인증 누락",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-110386",
+      "ids": [
+        "CVE-2026-110386"
+      ],
+      "label": "CVE-2026-110386",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-110386 힙 버퍼 오버플로",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-110387",
+      "ids": [
+        "CVE-2026-110387"
+      ],
+      "label": "CVE-2026-110387",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-110387 취약점",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-110388",
+      "ids": [
+        "CVE-2026-110388"
+      ],
+      "label": "CVE-2026-110388",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-110388 경로 조작",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-110389",
+      "ids": [
+        "CVE-2026-110389"
+      ],
+      "label": "CVE-2026-110389",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-110389 스택 버퍼 오버플로",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-129608",
+      "ids": [
+        "CVE-2026-129608"
+      ],
+      "label": "CVE-2026-129608",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-129608 중요 기능 인증 누락",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-114771",
+      "ids": [
+        "CVE-2026-114771"
+      ],
+      "label": "CVE-2026-114771",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-114771 인증 우회",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-146765",
+      "ids": [
+        "CVE-2026-146765",
+        "CVE-2026-146763",
+        "CVE-2026-146764"
+      ],
+      "label": "CVE-2026-146765",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "CVE-2026-146765 OS 명령 삽입 등 3건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-147502",
+      "ids": [
+        "CVE-2026-147502"
+      ],
+      "label": "NFS-Ganesha V4.0",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "NFS-Ganesha V4.0 버퍼 오버플로",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-147524",
+      "ids": [
+        "CVE-2026-147524"
+      ],
+      "label": "PlaylistDetect",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "PlaylistDetect 인자 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-147579",
+      "ids": [
+        "CVE-2026-147579"
+      ],
+      "label": "AIO Sandbox",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "AIO Sandbox 대체 경로 인증 우회",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-129184",
+      "ids": [
+        "CVE-2026-129184"
+      ],
+      "label": "CVE-2026-129184",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-129184 인증 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-133164",
+      "ids": [
+        "CVE-2026-133164"
+      ],
+      "label": "CVE-2026-133164",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-133164 범위 밖 읽기",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-93887",
+      "ids": [
+        "CVE-2026-93887"
+      ],
+      "label": "CVE-2026-93887",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-93887 힙 버퍼 오버플로",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-103596",
+      "ids": [
+        "CVE-2026-103596"
+      ],
+      "label": "CVE-2026-103596",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "CVE-2026-103596 입력값 검증 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-142510",
+      "ids": [
+        "CVE-2026-142510"
+      ],
+      "label": "CVE-2026-142510",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "CVE-2026-142510 스택 버퍼 오버플로",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-107475",
+      "ids": [
+        "CVE-2026-107475"
+      ],
+      "label": "CVE-2026-107475",
+      "vendor": "",
+      "cvss": 9.6,
+      "title": "CVE-2026-107475 오픈 리다이렉트",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-129189",
+      "ids": [
+        "CVE-2026-129189"
+      ],
+      "label": "CVE-2026-129189",
+      "vendor": "",
+      "cvss": 9.5,
+      "title": "CVE-2026-129189 이중 해제",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-107473",
+      "ids": [
+        "CVE-2026-107473"
+      ],
+      "label": "CVE-2026-107473",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "CVE-2026-107473 서버 측 요청 위조(SSRF)",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-115659",
+      "ids": [
+        "CVE-2026-115659"
+      ],
+      "label": "CVE-2026-115659",
+      "vendor": "",
+      "cvss": 9.4,
+      "title": "CVE-2026-115659 스택 버퍼 오버플로",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-133354",
+      "ids": [
+        "CVE-2026-133354"
+      ],
+      "label": "Red Hat",
+      "vendor": "Red Hat",
+      "cvss": 9.9,
+      "title": "Red Hat 권한 상승",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-141373",
+      "ids": [
+        "CVE-2026-141373"
+      ],
+      "label": "Red Hat",
+      "vendor": "Red Hat",
+      "cvss": 9.9,
+      "title": "Red Hat 입력값 검증 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-79765",
+      "ids": [
+        "CVE-2026-79765"
+      ],
+      "label": "Termix",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "Termix 권한 우회(IDOR)",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-129245",
+      "ids": [
+        "CVE-2026-129245",
+        "CVE-2024-35233"
+      ],
+      "label": "GeoServer",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "GeoServer 오류 메시지 정보 노출 등 2건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-146462",
+      "ids": [
+        "CVE-2026-146462"
+      ],
+      "label": "CVE-2026-146462",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-146462 SQL 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-109865",
+      "ids": [
+        "CVE-2026-109865"
+      ],
+      "label": "CVE-2026-109865",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-109865 사이트 간 요청 위조(CSRF)",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-147374",
+      "ids": [
+        "CVE-2026-147374"
+      ],
+      "label": "tgt",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "tgt 범위 밖 쓰기",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-76636",
+      "ids": [
+        "CVE-2026-76636"
+      ],
+      "label": "Diamond Key International Omega",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "Diamond Key International Omega 대체 경로 인증 우회",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-129093",
+      "ids": [
+        "CVE-2026-129093"
+      ],
+      "label": "CVE-2026-129093",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-129093 인증 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-114766",
+      "ids": [
+        "CVE-2026-114766"
+      ],
+      "label": "CVE-2026-114766",
+      "vendor": "",
+      "cvss": 9.6,
+      "title": "CVE-2026-114766 범위 밖 읽기",
+      "affected": []
+    },
+    {
+      "id": "CVE-2025-3274",
+      "ids": [
+        "CVE-2025-3274"
+      ],
+      "label": "OpenText Advanced Authentication",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "OpenText Advanced Authentication 세션 만료 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-110796",
+      "ids": [
+        "CVE-2026-110796",
+        "CVE-2026-110801"
+      ],
+      "label": "ZITADEL",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "ZITADEL 인증 부적절 등 2건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-147356",
+      "ids": [
+        "CVE-2026-147356"
+      ],
+      "label": "Edimax BR-6478AC",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "Edimax BR-6478AC 메모리 경계 오류",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-147357",
+      "ids": [
+        "CVE-2026-147357"
+      ],
+      "label": "Edimax BR-6478AC",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "Edimax BR-6478AC 메모리 경계 오류",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-129112",
+      "ids": [
+        "CVE-2026-129112"
+      ],
+      "label": "WatchGuard System Manager (WSM) Management Server",
+      "vendor": "",
+      "cvss": 9.4,
+      "title": "WatchGuard System Manager (WSM) Management Server 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-76638",
+      "ids": [
+        "CVE-2026-76638"
+      ],
+      "label": "Diamond Key International Omega",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "Diamond Key International Omega OS 명령 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-142372",
+      "ids": [
+        "CVE-2026-142372"
+      ],
+      "label": "CVE-2026-142372",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "CVE-2026-142372 인증 우회",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-147279",
+      "ids": [
+        "CVE-2026-147279"
+      ],
+      "label": "Custom Components API",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "Custom Components API 권한 우회(IDOR)",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-86558",
+      "ids": [
+        "CVE-2026-86558"
+      ],
+      "label": "ZTE SCP1.0",
+      "vendor": "",
+      "cvss": 9,
+      "title": "ZTE SCP1.0 SQL 삽입",
+      "affected": []
+    }
+  ],
+  "advisories": [
+    {
+      "id": "a-68373bbb",
+      "source": "KISA 보안공지",
+      "title": "Atlassian 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73305",
+      "date": "2026-12-08"
+    },
+    {
+      "id": "a-31203070",
+      "source": "KISA 보안공지",
+      "title": "Microsoft 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73304",
+      "date": "2026-12-08"
+    }
+  ],
+  "news": {
+    "domestic": [
+      {
+        "id": "n-a06d24e1",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "NHN페이코 개인·가맹점 606만명 개인정보 유출…계좌·주민번호 포함",
+        "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9yV0ExVTh2ZXFEOFpQN2FXaUdpd3R2bXNhMnZMWXJhRFZESDRROVExSUxkSWtvdk9QM05yTmVXSDVPcnpIRDJJaTRvejVlZngxRUxLdFYxREJubTFRSEVKeTRiRHBQc0nSAWxBVV95cUxQcGhWWXJNMjM4R2RHMjA0TDFWQ3FxdmFEamdYS2ViZ3NPQmpySG4ycEM2azRzdlBSTXl1ak9oXzR5WGlOQU1qRzlvd0pmUlRHaEFWcl9kNDJZWFNEU0pURTBxcVFjU0NrbExBUjc?oc=5",
+        "source": "머니투데이",
+        "published": "2026-12-08T17:38:14.000Z",
+        "snippet": "",
+        "outlets": [
+          "머니투데이",
+          "법치뉴스",
+          "YTN",
+          "한겨레",
+          "KBS 뉴스",
+          "디일렉",
+          "연합뉴스",
+          "조선일보",
+          "연합뉴스TV"
+        ],
+        "related": [
+          {
+            "title": "NHN페이코 606만 회원 정보 유출…NHN그룹 잇단 해킹 사고",
+            "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE9GbVF4SS1ITnpxclR2cmU4QnlMSnZvZ0w2QUg5bHFzVnE5STBhdWtXOXRCRWZha0VKQ0I2MFpyMjV5eWJ6MXB0THRicWlDd0pESGRyS2R4c0hUZXpjaXFUZmxWSnTSAWhBVV95cUxNT3pMTndoMWhuYmFsb0taUDB2VlNDLWljV2ROSU1sZ3I1Zmw5NVIzUzEzNkNBQWRsWkEzZmR0M0NhOWFGaUJDS3d1cmFmSXRHLVFsYUlNUzk2Xy11YnFZWVhsNnlzRDlWUg?oc=5",
+            "source": "법치뉴스"
+          },
+          {
+            "title": "NHN페이코 해킹 피해...회원 570만 명 정보 '줄줄'",
+            "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBjOUZ6cGVOQ0toWDlDWkNDcVExNm1oS3d6MHZNWDB4NnBmSlVxbl8zbldGWUdHR3hXN2h3WlJyUkJmYlQ0Y1oxWlVCT2h0MzF3SlR5VDhFTk1QTGNtVlczQ1dGSUQtdEtPMkRYMG5wdzRKLWpmS0E?oc=5",
+            "source": "YTN"
+          },
+          {
+            "title": "NHN페이코 606만명 정보 유출…주소·계좌번호·연락처 포함",
+            "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1XRjJyR21qRmtkRkVoM1B0ZllFRXNNWnB4ZC1vR2NSWGxuSXZXc18zNWJUSFRxUXllMEhweWhBX2QxTXdQb0ZXSEl0STEwMkVwbm5EMXFjNUlObUl3YlpXcDdWTFFsMXM?oc=5",
+            "source": "한겨레"
+          },
+          {
+            "title": "NHN페이코 해킹으로 개인정보 600여만 건 유출",
+            "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5Hbm5pY2h3ajZUeEhfTFJuQV92UDRkRXMtdHp6cEh6UzQtZ1lyeWZWV2FJS0tZMXNLbWgzMEdoSl9mLXVMc2NjYW1zdkJyd0cxazhKUmItNXhEdEE?oc=5",
+            "source": "KBS 뉴스"
+          },
+          {
+            "title": "NHN페이코 606만 회원정보 유출...일본 NHN테코러스도 해킹",
+            "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE5BalV0SklGc09oOEFjWjdtN0FYdGxXUVpoSnlpQlhEOU1RbmlVOHlLNFpTXzNhZTgzNTBYRzlVWlhXNUhVUEt1SmZCR09Bamh4Ylc3bHVRaGJjd1RJcXVubGtCeFF2dw?oc=5",
+            "source": "디일렉"
+          }
+        ],
+        "cves": [],
+        "score": 20.1,
+        "title_ko": "NHN페이코 606만명 개인정보 유출",
+        "summary_ko": "NHN페이코 개인·가맹점 회원 약 606만명의 주소·계좌번호 등이 유출됐다. NHN클라우드 데이터센터 해킹 여파로 알려졌고 경찰 수사가 시작됐다. 계좌정보 포함으로 2차 피해 우려가 크다.",
+        "check_ko": "계좌 연계 거래 이상 여부 확인"
+      },
+      {
+        "id": "n-06404d8f",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "현대카드, 가맹점주 80만명 개인정보 유출... AI 악용 가능성",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=147861",
+        "source": "보안뉴스",
+        "published": "2026-12-08T09:47:24.000Z",
+        "snippet": "현대카드에서 가맹점주 80만명의 개인정보가 유출되는 사고가 발생했다. 금융권 전반에서 해킹 사고가 계속되는 가운데 은행, 보험, 증권업계를 넘어 카드사까지 피해가 번지는 모양새다. 8일 금융권에 따르면, 현대카드는 해킹 공격으로 인해 가맹점주 개인정보가 유출된 사실을 확인하고 금융감독원와 개인정보보호위원회 등 관계 기관에 신고했다. 유출 항목은 가맹점명, 가맹점 주소, 가맹점 전화번호, 포…",
+        "outlets": [
+          "보안뉴스",
+          "신아일보",
+          "법치뉴스",
+          "블로터",
+          "아이티데일리",
+          "에너지경제신문",
+          "뉴스토마토",
+          "뉴스핌",
+          "한국일보",
+          "KBS 뉴스",
+          "Chosunbiz",
+          "IT조선",
+          "연합뉴스TV",
+          "MBC 뉴스",
+          "디지털데일리",
+          "동아일보",
+          "연합뉴스",
+          "연합인포맥스",
+          "조선일보",
+          "한국경제",
+          "중앙일보",
+          "전자신문"
+        ],
+        "related": [
+          {
+            "title": "현대카드, 가맹점주 개인정보 유출…80만건 규모 정황",
+            "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE4zSDhUS2ZrV29LZFJXcWFDWm5OcHNITzI5ZjhhMjhpU0xzUWRralhiU01EUmhic3E1X0I3M25rRi1mN0d0WXFmT2J6SGxNd3N6Q2VFeTNfR3RvX1JsQnpkbWtMbzlzcFJjWWpsWFdkS3U?oc=5",
+            "source": "신아일보"
+          },
+          {
+            "title": "현대카드도 뚫렸다…가맹점주 80만명 정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE56VmxIYWk1SXEzcDBSOTBXejE1RFpJTXRkaXZqbXc4TEhaMGN6RmNGRTR1TGlJaHFVSmdreUd5TEZkMzhsY2E2ZnVpWnpEYkM4YnBGY0UxSHM3ZE5OcHNnZkdZSEHSAWhBVV95cUxNLWNETWxyR1ZDUlFnUFVlWkdfb3FiU3pxNUs4Vk1XUnN1NGc2RkxFX2c2Q0hJclpFaDc5R3JJWlRYSXVRQUlWWExFUURHbTJBak9iaGNLQXRUd3lNay0wcTdMZTdYZGw4dg?oc=5",
+            "source": "법치뉴스"
+          },
+          {
+            "title": "현대카드, 해킹에 개인정보 80만건 유출…비로그인 페이지에 '구멍'",
+            "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9tdWpOX1FkRXNGR200dkU3SmFpY1E0S3ViMkp4RDBXVFd6elZpXzFGQmJ0ak96dXFuTnhVNU1tUVd4dkFUajlpSW9ieTRCTkpoQWdPVnZLdlNNUHV2RkMwQjlid3N0dm5a0gFsQVVfeXFMTjlHTDlzekMtVXZpbkdsMnAxXzVmb2V5Qng4aVhtd3QyVmkyYUptRUhTM0I1RC1nT1JCWkdHal9EdmZnRDUybjJaVFhxM2Z3ckRqREpsaFowTmNhOF9uYUpUSW5GYWFVbV9sTngw?oc=5",
+            "source": "블로터"
+          },
+          {
+            "title": "현대카드, 해킹으로 가맹점주 80만 명 개인정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE1qVFZuczAyODJ3Rkg2MTFmR185ZXFtNlFYblkzNkdXNnlQX0NxeXRwYktRQnJmRzdYNEIycTlobUFDaXZHdXNGWnZ6N3lKWEZNSTFTLWV5c0tMME9yTThITmQ5TDhJVnA4?oc=5",
+            "source": "아이티데일리"
+          },
+          {
+            "title": "퍼져가는 ‘해킹 사고’…현대카드서 가맹점주 정보 유출 80만건",
+            "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBqX2RpRWlHeTJ0dFFaRldOVWlBZ2h3M25odlZmdFFGWi0yaWYtQ1RwV0RHMUhwSGhGREJmZW9JSV8xZzF3dkZaOUpqMkdHZ2w0eVJzM3RqR3RybUk?oc=5",
+            "source": "에너지경제신문"
+          }
+        ],
+        "cves": [],
+        "score": 22,
+        "title_ko": "현대카드 가맹점주 80만명 정보 유출",
+        "summary_ko": "현대카드가 해킹으로 가맹점주 약 80만명의 개인정보가 유출된 사실을 확인하고 금감원·개인정보위에 신고했다. 비로그인 페이지 취약점 관련 보도가 나왔고 AI 악용 가능성도 거론된다.",
+        "check_ko": "비로그인 페이지 노출과 접근 로그 점검"
+      },
+      {
+        "id": "n-dd73161f",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "예탁결제원도 해킹 공격 받아…일부 개인정보 유출 정황",
+        "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE9jM1VTSnN1VkY4SU9NdEowaEFLTld5N0NvVEhrSXBZcDdLTHNDbm1xRWluSkxyUF91MFZqRHI2WjRBN01vZ05jN0pZLTFOai1DckFDRndMVlp4QThDbW1HYQ?oc=5",
+        "source": "뉴스토마토",
+        "published": "2026-12-08T12:49:52.000Z",
+        "snippet": "",
+        "outlets": [
+          "뉴스토마토",
+          "KBS 뉴스",
+          "세이프타임즈",
+          "연합뉴스TV",
+          "한국경제",
+          "파이낸셜뉴스"
+        ],
+        "related": [
+          {
+            "title": "한국예탁결제원도 해킹…주주 정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE45VFdfemx4bWNHVTZ1MFpBZDVHTUhqTGMtYXdoOEh0YjF2aGZHRFpkWmEyaF9wUmtqbG1YZ2ljakNqV1Y3cy1PeW1RY3VFSHJKdmVjcmV4QnVJajA?oc=5",
+            "source": "KBS 뉴스"
+          },
+          {
+            "title": "예탁결제원도 해킹 … 개인주주 주소 유출 정황",
+            "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE9MSTVWRkRnLV8zbi1YamJpNWlpZXBVNmpOdzZlWFlCRUdqUFFJYk1FWkp3SnFpLU95MEFVbzItYWNUNlBJWWJaeVRHVmpYUkstODZCLTliTEkxbWlWZlRVYnlRbl9TTnZxSnZVYUtma9IBc0FVX3lxTFBrWkJjQnJOWWx5U1prVDBXSEpMTkJzOHJaXy1tOVFZVDBFTDIwblVIY3BBOUh0eTJnWk5yVldVbWFGc3RWMDVkMGNVYVQ4ZGhwQ082a3pZXzdPV2R5QmkwWGJEMzlnVV9WaEpLYloxNkZnZ2s?oc=5",
+            "source": "세이프타임즈"
+          },
+          {
+            "title": "한국예탁결제원도 해킹…일부 주주 주소 정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE84VTlNV3NKeWp4U2hIdHR2RHMtLWR2QUJ5cmVybFNtbGJVay1UQUprN0NpN1lmUkg4eVF0SXlYRi1xM2UzemJPUVZGZTVRZGlOZmYxNnpaUEhEQ0JrWFNZNUp0eS1iWVU?oc=5",
+            "source": "연합뉴스TV"
+          },
+          {
+            "title": "예탁결제원까지 뚫렸다…증권업계서도 '연쇄 AI해킹'",
+            "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTFB6dkhRdDZNWHFURmdrNUtxcTBiXzFWOHoyRExqTWdHcy1sVGRDRWpjbXNkN0djalI0UWRQQ1ZnczVwZEFreWZ3MVpfallEMFpYVUc2VGdOQUxEZw?oc=5",
+            "source": "한국경제"
+          },
+          {
+            "title": "[단독] 예탁결제원도 해킹 공격...\"고객 정보 유출\"",
+            "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE9CVGFkZXR0aVBJLUlvOEJCNFFMNHZvTEF2R21BSS1JTXlURjc3ZjA5ZGlhR2hCUEVoaDBCMnpLbWxESUN1LWZ6UzNHT3FmdjdQSEozalkwcE9RQQ?oc=5",
+            "source": "파이낸셜뉴스"
+          }
+        ],
+        "cves": [],
+        "score": 18.3,
+        "title_ko": "예탁결제원도 해킹…주주 정보 유출 정황",
+        "summary_ko": "한국예탁결제원이 해킹 공격을 받아 일부 개인주주의 주소 등 개인정보가 유출된 정황이 보도됐다. 증권 결제를 다루는 금융 인프라 기관이라 파급력이 크다.",
+        "check_ko": "외부 접근과 계정 로그 점검"
+      },
+      {
+        "id": "n-1f43cc8b",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "LG엔솔, 사흘 만에 13곳 재가동…해킹 피해 가르는 ‘공장 회복력’",
+        "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1md2Y5SVVFQlU4RURfS3k2WFdMY194OW1tWjF5WUJRN3VWWU5oUUp4R3luOS1Kc295MTROUW1DRndaREpJamRLYm5JZzlaMmg0OXhZY0ZtNVJMbkd5U3lKMjlhSUJzckpUd3c?oc=5",
+        "source": "한겨레",
+        "published": "2026-12-08T14:54:00.000Z",
+        "snippet": "",
+        "outlets": [
+          "한겨레",
+          "MBC 뉴스",
+          "YTN"
+        ],
+        "related": [
+          {
+            "title": "LG엔솔 해킹 랜섬웨어 추정‥보안 투자 등한시한 국내 제조업 '경보'",
+            "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE5JUGZMdWh3R1NJSjl6VFk2MVFKSm5CZy1kQWZ4dng2ZmRncGNZeURTOHJKSlNObkNnN2d5UWVqY0U3cFJ4aDB2S3h3VjNsQzVTcDkyRWlldHVscmczY1M4RUNOVkpUS25DTHhLNVUwZVBadV81cFhkc9IBeEFVX3lxTE1Qd0dLcnBLR3FkRXhEelFVWUg0aEhEUE9kTzQ3ak1ZQ0RSaVRxdG5rcHFpVG9GZzdWbnRBdEkxV2kzUDFGbkotRHlOd3JydWdUcE1XUFZfczhzandFa3R4ajdiWjhzOHNEaTlPbEpIUC1XblFQUW1UQQ?oc=5",
+            "source": "MBC 뉴스"
+          },
+          {
+            "title": "LG엔솔 해킹에 산업계 긴장...삼성·SK '점검' 현대차 '레드팀'",
+            "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE10T3kxem1rcFMxZGp6Slg4dWx3S3RFd0JiN3NSb0NpblBIWGc1MFVkYkZYSGw4T0FWRnIyM2FMYkZXaEcwNTlDNTNpNElwZ09PRGhrdXJ3Qm50RVBpQlE?oc=5",
+            "source": "YTN"
+          }
+        ],
+        "cves": [],
+        "score": 15.1,
+        "title_ko": "LG엔솔, 사흘 만에 13곳 공장 재가동",
+        "summary_ko": "해킹 피해로 가동이 멈췄던 LG에너지솔루션 공장 13곳이 사흘 만에 재가동됐다. 제조 현장 해킹 피해에서 공장 복구 역량이 피해 규모를 가르는 요인으로 꼽혔다.",
+        "check_ko": "생산 공정 IT·OT 망 분리 여부 점검"
+      },
+      {
+        "id": "n-291fa9b1",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "페이소프트 해킹으로 6,694명 개인정보 유출…후원단체·가맹점으로 피해 확산",
+        "url": "https://www.dailysecu.com/news/articleView.html?idxno=210058",
+        "source": "데일리시큐",
+        "published": "2026-12-07T23:23:36.000Z",
+        "snippet": "정기결제 및 고객관리 솔루션 전문기업 페이소프트(대표 이상혁)가 외부 해킹 공격을 받아 납부자 6,694명의 개인정보가 유출됐다. 유출된 자료에는 성명과 연락처뿐 아니라 신용카드 번호와 유효기간 등 금융정보가 담긴 정기결제 동의서 이미지가 포함돼 부정결제와 금융사기 등 2차 피해가 우려된다. 특히 페이소프트는 일반 기업뿐 아니라 비영리단체와 후원기관의 정기결제 및 회원관리 업무를 지원하는…",
+        "outlets": [
+          "데일리시큐"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 9,
+        "title_ko": "페이소프트 해킹, 6,694명 정보 유출",
+        "summary_ko": "정기결제 솔루션 기업 페이소프트 해킹으로 납부자 6,694명의 성명·연락처·신용카드 번호 등이 유출됐다. 비영리단체와 후원기관으로 피해가 번져 부정결제 우려가 있다.",
+        "check_ko": "정기결제 연동 카드의 부정결제 모니터링"
+      },
+      {
+        "id": "n-bcccfc90",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "파르나스호텔, 9월 이어 또 개인정보 유출…“인수인계 때 누락된 관리자 계정 탈취 추정”",
+        "url": "https://www.dailysecu.com/news/articleView.html?idxno=210059",
+        "source": "데일리시큐",
+        "published": "2026-12-08T00:32:19.000Z",
+        "snippet": "파르나스호텔앤리조트가 두 달여 만에 또다시 해킹 피해를 입었다. 지난 9월 통합 멤버십 서비스 ‘파르나스 리워즈’ 회원의 개인정보가 유출된 데 이어 이번에는 식음 예약 시스템에 저장된 고객 개인정보가 외부에 유출됐다. 첫 번째 침해사고 이후 계정과 접근권한에 대한 긴급 보안점검을 실시했음에도 또 다른 시스템에서 개인정보 유출 사고가 발생하면서 회사의 전반적인 보안관리 체계를 점검해야 할 필…",
+        "outlets": [
+          "데일리시큐"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 9,
+        "title_ko": "파르나스호텔 두 번째 개인정보 유출",
+        "summary_ko": "9월 멤버십 정보 유출에 이어 식음 예약 시스템의 고객 개인정보가 외부에 유출됐다. 인수인계 과정에서 누락된 관리자 계정 탈취가 원인으로 추정된다.",
+        "check_ko": "인수인계 계정과 관리자 권한 목록 점검"
+      },
+      {
+        "id": "n-872a5591",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "KISA, 자체 복구 도구 3종으로 162억원 규모 랜섬웨어 피해 예방",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=147842",
+        "source": "보안뉴스",
+        "published": "2026-12-08T03:00:00.000Z",
+        "snippet": "한국인터넷진흥원(KISA)이 자체 랜섬웨어 복구 도구 3종으로 올해 약 162억7000만원 피해를 막았다고 8일 밝혔다. KISA는 국내 의료기관을 겨냥한 연쇄 랜섬웨어 사고 등에 대응, 2월 랜섬웨어대응팀을 꾸려 신규·변종 암호화 방식을 분석하고 데이터 복원 가능성을 확인하는 체계를 가동했다. 분석 단계에 인공지능(AI)을 도입해 소요 시간을 줄이면서 현장에 투입할 자체 복구 도구 3종을…",
+        "outlets": [
+          "보안뉴스",
+          "데이터넷",
+          "전자신문"
+        ],
+        "related": [
+          {
+            "title": "KISA, 랜섬웨어 복구 도구로 162억 피해 예방",
+            "url": "https://www.datanet.co.kr/news/articleView.html?idxno=301017",
+            "source": "데이터넷"
+          },
+          {
+            "title": "KISA, 랜섬웨어 복구 도구 자체 개발…올해 163억원 피해 막아",
+            "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE1iaG03bF9fUlVfT3pPYXlvNDFwd2h1Njl2My1VWjlzTzNnTUIwbDdvcDdPbEwyWXBSemNVenlHc19vaFp6S0RUVl9KaFk0QQ?oc=5",
+            "source": "전자신문"
+          }
+        ],
+        "cves": [],
+        "score": 12.1,
+        "title_ko": "KISA, 자체 복구 도구로 162억 피해 예방",
+        "summary_ko": "KISA가 자체 개발한 랜섬웨어 복구 도구 3종으로 올해 약 162억 7000만원 규모 피해를 막았다고 밝혔다. 랜섬웨어대응팀을 꾸리고 분석 단계에 AI를 도입했다.",
+        "check_ko": "KISA 랜섬웨어 복구 도구 활용 가능 여부 검토"
+      }
+    ],
+    "international": [
+      {
+        "id": "n-ba76e309",
+        "region": "international",
+        "lang": "en",
+        "title": "CISA orders feds to mitigate exploited Exchange flaw by Thursday",
+        "url": "https://www.bleepingcomputer.com/news/security/cisa-orders-feds-to-mitigate-exploited-exchange-flaw-by-thursday/",
+        "source": "BleepingComputer",
+        "published": "2026-12-08T11:35:20.000Z",
+        "snippet": "The US Cybersecurity and Infrastructure Security Agency (CISA) ordered government agencies on Monday to mitigate an actively exploited Exchange Server flaw. [...]",
+        "outlets": [
+          "BleepingComputer"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 10,
+        "title_ko": "CISA, 악용 중인 Exchange 취약점 조치 지시",
+        "summary_ko": "CISA가 실제 악용되는 Microsoft Exchange Server 취약점에 대해 연방기관에 목요일까지 완화 조치를 완료하라고 지시했다. 해당 취약점은 KEV 카탈로그에 등재돼 이메일 계정 공격에 쓰이고 있다.",
+        "check_ko": "Exchange 서버 패치와 완화 조치 적용 확인"
+      },
+      {
+        "id": "n-24a33fc5",
+        "region": "international",
+        "lang": "en",
+        "title": "Nestle Investigating Potential Cyberattack as Hackers Claim Data Theft",
+        "url": "https://www.securityweek.com/nestle-investigating-potential-cyberattack-as-hackers-claim-data-theft/",
+        "source": "SecurityWeek",
+        "published": "2026-12-08T10:30:19.000Z",
+        "snippet": "Two hacking groups have claimed the theft of more than 987,000 employee and partner records from the company. The post Nestle Investigating Potential Cyberattack as Hackers Claim Data Theft appeared first on SecurityWee…",
+        "outlets": [
+          "SecurityWeek"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 10,
+        "title_ko": "Nestlé 사이버공격 조사…데이터 탈취 주장",
+        "summary_ko": "Nestlé가 잠재적 사이버공격을 조사 중이다. 두 해킹 조직이 직원·파트너 기록 98만 7천여 건 이상을 탈취했다고 주장했으나 진위는 확인되지 않았다.",
+        "check_ko": "유출 주장 데이터의 진위와 노출 여부 확인"
+      },
+      {
+        "id": "n-70d03caf",
+        "region": "international",
+        "lang": "en",
+        "title": "HashiCorp Urges Users to Pause Automated Terraform and Vault Upgrades After CI Attack",
+        "url": "https://thehackernews.com/2026/12/hashicorp-urges-users-to-pause.html",
+        "source": "The Hacker News",
+        "published": "2026-12-08T08:48:17.000Z",
+        "snippet": "HashiCorp has restricted new software releases and advised users to temporarily avoid automated upgrades of Terraform, Vault, and its other products. The move follows an attack late last week in which the infrastructure…",
+        "outlets": [
+          "The Hacker News",
+          "SecurityWeek"
+        ],
+        "related": [
+          {
+            "title": "HashiCorp Restricts Software Releases Following Cyberattack",
+            "url": "https://www.securityweek.com/hashicorp-restricts-software-releases-following-cyberattack/",
+            "source": "SecurityWeek"
+          }
+        ],
+        "cves": [],
+        "score": 9.2,
+        "title_ko": "HashiCorp, CI 공격 후 자동 업그레이드 중지 권고",
+        "summary_ko": "HashiCorp가 지난주 CI 공격 이후 신규 릴리스를 제한하고 Terraform·Vault 등의 자동 업그레이드를 일시 중단하라고 권고했다. 공급망 침해에 대비한 조치다.",
+        "check_ko": "Terraform·Vault 자동 업그레이드 일시 중지 적용"
+      }
+    ],
+    "merged": true,
+    "order": [
+      "n-a06d24e1",
+      "n-06404d8f",
+      "n-ba76e309",
+      "n-dd73161f",
+      "n-1f43cc8b",
+      "n-24a33fc5",
+      "n-291fa9b1",
+      "n-70d03caf",
+      "n-bcccfc90",
+      "n-872a5591"
+    ]
+  },
+  "sources": [
+    {
+      "id": "kev",
+      "name": "CISA KEV",
+      "ok": true,
+      "count": 1,
+      "ms": 372
+    },
+    {
+      "id": "bleepingcomputer",
+      "name": "BleepingComputer",
+      "ok": true,
+      "count": 15,
+      "ms": 448
+    },
+    {
+      "id": "securityweek",
+      "name": "SecurityWeek",
+      "ok": true,
+      "count": 10,
+      "ms": 496
+    },
+    {
+      "id": "therecord",
+      "name": "The Record",
+      "ok": true,
+      "count": 5,
+      "ms": 566
+    },
+    {
+      "id": "thehackernews",
+      "name": "The Hacker News",
+      "ok": true,
+      "count": 50,
+      "ms": 569
+    },
+    {
+      "id": "zdnetkr",
+      "name": "지디넷코리아",
+      "ok": true,
+      "count": 30,
+      "ms": 587
+    },
+    {
+      "id": "krebs",
+      "name": "Krebs on Security",
+      "ok": true,
+      "count": 10,
+      "ms": 787
+    },
+    {
+      "id": "kisa-vuln",
+      "name": "KISA 취약점 정보",
+      "ok": true,
+      "count": 10,
+      "ms": 1289
+    },
+    {
+      "id": "kisa-notice",
+      "name": "KISA 보안공지",
+      "ok": true,
+      "count": 10,
+      "ms": 1321
+    },
+    {
+      "id": "dailysecu",
+      "name": "데일리시큐",
+      "ok": true,
+      "count": 50,
+      "ms": 1330
+    },
+    {
+      "id": "kisa-alert",
+      "name": "KISA 경보단계",
+      "ok": true,
+      "count": 10,
+      "ms": 1341
+    },
+    {
+      "id": "boannews",
+      "name": "보안뉴스",
+      "ok": true,
+      "count": 50,
+      "ms": 1486
+    },
+    {
+      "id": "datanet",
+      "name": "데이터넷",
+      "ok": true,
+      "count": 50,
+      "ms": 1812
+    },
+    {
+      "id": "darkreading",
+      "name": "Dark Reading",
+      "ok": true,
+      "count": 50,
+      "ms": 3001
+    },
+    {
+      "id": "gnews-kr",
+      "name": "Google 뉴스",
+      "ok": true,
+      "count": 100,
+      "ms": 3131
+    },
+    {
+      "id": "nvd-kev",
+      "name": "NVD (KEV 상세)",
+      "ok": true,
+      "count": 1,
+      "ms": 3434
+    },
+    {
+      "id": "nvd",
+      "name": "NVD (신규 CVE)",
+      "ok": true,
+      "count": 2481,
+      "ms": 9985
+    },
+    {
+      "id": "epss",
+      "name": "FIRST EPSS",
+      "ok": true,
+      "count": 68,
+      "ms": 520
+    }
+  ],
+  "summarizer": {
+    "engine": "claude-haiku-5-5",
+    "ok": true,
+    "ms": 49232,
+    "applied": {
+      "news": 10,
+      "vulns": 3,
+      "overview": true,
+      "actions": 3,
+      "digest": 3
+    },
+    "rejected": [],
+    "input_tokens": 12134,
+    "output_tokens": 12151
+  },
+  "stats": {
+    "news": {
+      "items": 420,
+      "fresh": 190,
+      "clusters": 120,
+      "eligible": 78
+    },
+    "nvd_published": 2481,
+    "kev_catalog": "2026.12.08",
+    "kev_recent": 1
+  }
+}

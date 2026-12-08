@@ -6,7 +6,7 @@
 // 공개 저장소이므로 주소·계정·토큰은 저장소가 아니라 비밀값(환경 변수)으로만 받고, Actions 기록에서는 가린다.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { alertOf, briefUrl, emptyNote, renderMarkdown, sinceNote, sortedBadges } from './brief.mjs';
+import { alertOf, allNews, briefUrl, emptyNote, renderMarkdown, sinceNote, sortedBadges } from './brief.mjs';
 import { secret } from './config.mjs';
 import { getAccount, mask, obtainAccessToken, outlookConfigured, sendGraphMail } from './outlook.mjs';
 import { writeAtomic } from './store.mjs';
@@ -58,7 +58,7 @@ export function mailSubject(b, title = '일일 보안 브리핑') {
 
 // ------------------------------------------------------------------ HTML 본문 (메일 프로그램용)
 // 디자인(2026-11-19 사용자가 준 두 번째 시안): 미색 바탕·흰 본문·남색 글자·금색 강조.
-// 구성: 머리(이름 | 조직, 큰 제목, 오른쪽 날짜) → (경보) → 건수 4칸 → 오늘의 우선 점검(남색 상자) → 웹에서 보기(구역 링크)
+// 구성: 머리(이름 | 조직, 큰 제목, 오른쪽 날짜) → (경보) → 건수 4칸 → 오늘의 뉴스 요약(미색 상자, 있는 날) → 오늘의 우선 점검(남색 상자) → 웹에서 보기(구역 링크)
 //       → 주요 보안 뉴스(국내|해외, 국내 언론 기사가 많은 날은 통합) → KISA 보안 업데이트 권고 → 실제 악용 확인 취약점(있는 날)
 //       → 신규 고위험 취약점(제품·주요 영향·CVSS 표) → 관심 회사 소식(Secret 이 있을 때) → 꼬리(이름·링크·수집 상태).
 // Outlook(Windows) 은 Word 로 그려 div 의 폭·여백을 무시하므로 뼈대는 표로 짜고 배경색은 bgcolor 로도 준다.
@@ -79,7 +79,7 @@ const C = {
   panelHead: '#FAF8F2', num: '#E9C48A', key: '#FFFFFF', desc: '#EDF1F0', panelRule: '#50616A',
   navRule: '#D4D7D3', navLabel: '#53616A', link: '#3B5260',
   colTitle: '#263D4B', gold: '#A88442', count: '#74551D',
-  story: '#253B49', meta: '#53636B', summary: '#354952', check: '#384C56', checkLabel: '#79571F', rule: '#DADBD4',
+  story: '#253B49', meta: '#53636B', summary: '#354952', check: '#384C56', checkLabel: '#79571F', rule: '#DADBD4', digestRule: '#E3DDCF',
   mark: '#906C2F', kisa: '#2C434E', scope: '#4F5E64', th: '#F4F2EB', thRule: '#D3D5CE', thText: '#42535B',
   product: '#253C49', impact: '#3C505A',
   corp: '#F2F5EF', corpBar: '#55705F', corpLabel: '#415F51', corpHead: '#263F37', corpText: '#425A50',
@@ -264,6 +264,30 @@ function priorityPanel(checks) {
   });
   return `<table ${TBL} bgcolor="${C.navy}" style="background:${C.navy};"><tr><td class="panel" style="padding:20px 24px 14px;">
 <h2 class="panel-title" style="margin:0 0 6px;font-size:23px;line-height:33px;font-weight:bold;letter-spacing:-0.9px;color:${C.panelHead};">${h(checks.title)}</h2>
+<table ${TBL}>${rows.join('\n')}</table>
+</td></tr></table>`;
+}
+
+/**
+ * 오늘의 뉴스 요약: Claude 가 아래 '주요 보안 뉴스'에 실린 기사로 쓴 것(brief.digest — 제목·핵심 사실·근거 기사, 최대 5개).
+ * 제목은 첫 근거 기사의 원문으로 연결한다. 없는 날(규칙 기반·예전 브리핑)은 빈 목록 → 칸을 넣지 않는다.
+ */
+function digestItems(b) {
+  const byId = new Map(allNews(b).map((n) => [n.id, n]));
+  return (Array.isArray(b.digest) ? b.digest : [])
+    .filter((x) => x?.title)
+    .slice(0, 5)
+    .map((x) => ({ title: x.title, detail: x.detail || '', url: (Array.isArray(x.ids) ? x.ids : []).map((id) => byId.get(id)?.url).find(Boolean) || '' }));
+}
+
+/** 미색 상자(금색 윗줄): 금색 점, 굵은 제목(→ 원문 기사)에 핵심 사실을 이어 쓴다(좁으면 그대로 줄바꿈) */
+function digestPanel(items) {
+  const rows = items.map((x, i) => {
+    const rule = i ? `border-top:1px solid ${C.digestRule};` : '';
+    return `<tr><td width="18" valign="top" style="width:18px;padding:8px 0;${rule}font-family:Arial,sans-serif;font-size:17px;line-height:25px;color:${C.mark};">•</td><td valign="top" style="padding:8px 0;${rule}"><p style="margin:0;font-size:15px;line-height:25px;color:${C.summary};"><strong style="color:${C.ink};">${a(x.url, h(x.title), C.ink)}</strong>${x.detail ? `&nbsp; ${h(x.detail)}` : ''}</p></td></tr>`;
+  });
+  return `<table ${TBL} bgcolor="${C.mast}" style="background:${C.mast};"><tr><td class="panel" style="padding:20px 24px 14px;border-top:2px solid ${C.gold};">
+<h2 class="panel-title" style="margin:0 0 6px;font-size:23px;line-height:33px;font-weight:bold;letter-spacing:-0.9px;color:${C.ink};">오늘의 뉴스 요약</h2>
 <table ${TBL}>${rows.join('\n')}</table>
 </td></tr></table>`;
 }
@@ -459,7 +483,7 @@ export function sentences(text) {
   return String(text || '').split(/(?<=[^A-Za-z0-9\s.][.!?])\s+/).map((s) => s.trim()).filter(Boolean);
 }
 
-/** 웹 페이지와 같은 순서: 뉴스(국내|해외) → KISA → 악용 확인 → 신규 고위험 (그 앞에 건수·우선 점검, 메일에만 관심 회사 소식) */
+/** 웹 페이지와 같은 순서: 뉴스(국내|해외) → KISA → 악용 확인 → 신규 고위험 (그 앞에 건수·뉴스 요약·우선 점검, 메일에만 관심 회사 소식) */
 export function renderEmailHtml(b, { siteUrl = '', title = '일일 보안 브리핑', org = '', extraNews = null, assetUrl = '' } = {}) {
   const assetHref = (id) => assetLink(assetUrl, b.date, id);
   const dayUrl = briefUrl(siteUrl, b.date);
@@ -512,6 +536,9 @@ ${since ? dateLine(h(since), C.clock, ' date-clock') : ''}
     ['KEV 신규 등재', b.failed?.kev ? '–' : exTotal, b.failed?.kev ? '수집 실패' : '이번 수집 기준', !b.failed?.kev && exTotal > 0],
   ])}</td></tr>`);
 
+  // 오늘의 뉴스 요약(있는 날) → 오늘의 우선 점검: 무슨 일이 있었는지 먼저, 그다음 무엇을 확인할지
+  const digest = digestItems(b);
+  if (digest.length) rows.push(`<tr><td style="padding:0 0 14px;">${digestPanel(digest)}</td></tr>`);
   const checks = todayChecks(b);
   if (checks.items.length) rows.push(`<tr><td>${priorityPanel(checks)}</td></tr>`);
   if (dayUrl) rows.push(`<tr><td style="padding:10px 0 0;">${webNav(dayUrl, ex.length > 0)}</td></tr>`);

@@ -192,6 +192,8 @@ test('메일에 숨김 글·보이지 않는 문자를 넣지 않는다(스팸 �
 test('메일 디자인: 시안의 표 뼈대 — 최대 900px(Outlook(Windows) 680 한 단), 밝은 화면 전용, 좁은 창은 위아래로', () => {
   const b = sampleBrief();
   b.overview = '오늘의 요약 문장입니다. 패치가 시급합니다.';
+  // 오늘의 뉴스 요약 상자까지 넣고 아래 Outlook·Word 규칙(조건 주석·class 첫 이름 등)을 확인
+  b.digest = [{ title: '놀유니버스 임직원 정보 유출', detail: '비정상 접근 차단', ids: ['n-aaaa1111'] }, { title: 'VeloCloud 제로데이 악용', detail: '실제 공격', ids: ['n-bbbb2222'] }];
   const html = renderEmailHtml(b, { siteUrl: 'https://u.github.io/sec-brief', title: 'OO팀 일일 보안 브리핑' });
   // Word(Outlook Windows) 는 표의 max-width 를 고정 폭처럼 써서 넓히면 좁은 읽기 창에서 가로로 밀린다 → Word 에는 680 표만,
   // 최대 900 은 div 에(Word 는 div 폭을 무시 — 2026-11-27 Word 렌더로 확인). 본문 표에는 max-width 를 두지 않는다
@@ -289,6 +291,34 @@ test('메일 첫 화면: 머리(이름·큰 제목·날짜), 건수 4칸, 오늘
   assert.equal(metricsOf(renderEmailHtml(many, {}))[1][3], 'Fortinet · Git 외 2');
 });
 
+test('메일 오늘의 뉴스 요약: 건수 칸과 우선 점검 사이 미색 상자, 굵은 제목(→ 원문 기사)·핵심 사실, 없는 날은 칸 없음', () => {
+  const b = sampleBrief();
+  b.actions = [{ title: 'Plex Media Server 패치 확인', detail: 'CISA 기한 11.10 전 업데이트 여부 점검' }];
+  b.digest = [
+    { title: '놀유니버스 임직원 정보 유출', detail: '시스템 취약점으로 비정상 접근, 접근 차단 조치', ids: ['n-aaaa1111'] },
+    { title: '<b>VeloCloud</b> 제로데이 악용', detail: 'SQL 삽입 취약점이 실제 공격에 쓰임', ids: ['n-zzzz', 'n-bbbb2222'] },
+    { title: '근거 기사를 못 찾은 항목', detail: '', ids: ['n-zzzz'] },
+  ];
+  const html = renderEmailHtml(b, { siteUrl: 'https://u.github.io/sec-brief', title: 'OO팀 일일 보안 브리핑' });
+  const at = (s) => html.indexOf(s);
+  assert.ok(at('class="metric-label"') < at('>오늘의 뉴스 요약<') && at('>오늘의 뉴스 요약<') < at('>오늘의 우선 점검<'), '건수 → 뉴스 요약 → 우선 점검');
+  assert.equal(html.split('>오늘의 뉴스 요약<').length - 1, 1);
+  // 미색 상자, 금색 윗줄(남색 우선 점검 상자와 같은 제목 크기 — 휴대폰 줄임 규칙 .panel·.panel-title 도 같이)
+  assert.match(html, /bgcolor="#F8F5ED" style="background:#F8F5ED;"><tr><td class="panel" style="padding:20px 24px 14px;border-top:2px solid #A88442;">\n<h2 class="panel-title" [^>]*color:#203645;">오늘의 뉴스 요약<\/h2>/);
+  const box = html.slice(at('>오늘의 뉴스 요약<'), at('>오늘의 우선 점검<'));
+  const items = [...box.matchAll(/<strong style="color:#203645;">(?:<a href="([^"]+)"[^>]*>)?([^<]+)(?:<\/a>)?<\/strong>(?:&nbsp; ([^<]+))?<\/p>/g)].map((m) => [m[1] || '', m[2], m[3] || '']);
+  assert.deepEqual(items, [
+    ['https://news.example/1', '놀유니버스 임직원 정보 유출', '시스템 취약점으로 비정상 접근, 접근 차단 조치'],
+    ['https://news.example/2', '&lt;b&gt;VeloCloud&lt;/b&gt; 제로데이 악용', 'SQL 삽입 취약점이 실제 공격에 쓰임'],
+    ['', '근거 기사를 못 찾은 항목', ''],
+  ], '제목은 실린 첫 근거 기사로, 글은 이스케이프');
+  assert.equal([...box.matchAll(/color:#906C2F;">•<\/td>/g)].length, 3, '금색 점');
+  assert.equal([...box.matchAll(/border-top:1px solid #E3DDCF;/g)].length, 2 * 2, '둘째 항목부터 위에 가는 줄(점·글 두 칸)');
+  // 없거나 빈 날(규칙 기반·예전 브리핑)은 칸도 없음
+  assert.ok(!renderEmailHtml(sampleBrief(), {}).includes('오늘의 뉴스 요약'));
+  assert.ok(!renderEmailHtml(sampleBrief({ digest: [] }), {}).includes('오늘의 뉴스 요약'));
+});
+
 test('KISA 공지 이름 줄이기: 제품·보안·신규·대상 앞까지, 취약점 정보는 번호 뒤 첫 낱말, 같은 이름은 한 번, 경보는 뺌', () => {
   assert.deepEqual(kisaNames([
     { title: 'Fortinet 제품 보안 업데이트 권고' },
@@ -352,6 +382,7 @@ test('메일 크기: 평소 분량이면 Gmail 이 뒷부분을 자르는 크기
   b.news.international = Array.from({ length: 5 }, (_, i) => ({ ...b.news.international[0], id: `i${i}`, summary_ko: long, check_ko: '다'.repeat(36) }));
   b.advisories = Array.from({ length: 10 }, (_, i) => ({ ...b.advisories[1], id: `a${i}`, url: `https://www.boho.or.kr/${i}` }));
   b.actions = Array.from({ length: 3 }, (_, i) => ({ title: `확인할 일 ${i}`.padEnd(24, '라'), detail: '마'.repeat(48) }));
+  b.digest = Array.from({ length: 5 }, (_, i) => ({ title: `뉴스 요약 ${i}`.padEnd(36, '바'), detail: '사'.repeat(100), ids: [`d${i}`, `i${i}`] }));
   // 최악에 가까운 날: KEV 신규 10건 + 자산 링크
   b.exploited = Array.from({ length: 10 }, (_, i) => ({ ...b.exploited[0], id: `CVE-2026-${i + 2}` }));
   b.critical = [b.critical[0], { ...b.critical[0], id: 'CVE-2026-3' }, { ...b.critical[0], id: 'CVE-2026-4' }];

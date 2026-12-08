@@ -5,14 +5,16 @@ import { findCveIds, truncate } from './util.mjs';
 
 // 자르는 길이는 지시문의 글자 수보다 넉넉히 — 모델이 조금 넘겨 쓴 문장이 '…'로 끊기지 않게
 // (action_detail: 지시 40자, 2026-11-19 첫 생성에서 50자 한도에 '외부 노출…'로 잘림 → 64)
-const LIMITS = { title_ko: 48, summary_ko: 140, check: 40, target: 80, impact: 90, action: 90, overview: 320, action_title: 26, action_detail: 64 };
+const LIMITS = { title_ko: 48, summary_ko: 140, check: 40, target: 80, impact: 90, action: 90, overview: 320, action_title: 26, action_detail: 64, digest_title: 36, digest_detail: 100 };
 const ACTIONS_MAX = 3;
+const DIGEST_MAX = 5;
 
-// 구조화 출력은 배열 개수·글자 수 제한(minItems·maxLength)을 지원하지 않는다 → 개수·길이는 지시문에 쓰고 applySummary 가 자른다
-const SCHEMA = {
+// 구조화 출력은 배열 개수·글자 수 제한(minItems·maxLength)을 지원하지 않는다 → 개수·길이는 지시문에 쓰고 applySummary 가 자른다.
+// 속성 순서대로 쓰므로 digest(오늘의 뉴스 요약)는 기사를 고른 news 뒤에 둔다.
+export const SCHEMA = {
   type: 'object',
   additionalProperties: false,
-  required: ['overview', 'actions', 'news', 'vulns'],
+  required: ['overview', 'actions', 'news', 'digest', 'vulns'],
   properties: {
     overview: { type: 'string' },
     actions: {
@@ -38,6 +40,19 @@ const SCHEMA = {
           title_ko: { type: 'string' },
           summary_ko: { type: 'string' },
           check: { type: 'string' },
+        },
+      },
+    },
+    digest: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['title', 'detail', 'ids'],
+        properties: {
+          title: { type: 'string' },
+          detail: { type: 'string' },
+          ids: { type: 'array', items: { type: 'string' } },
         },
       },
     },
@@ -85,6 +100,12 @@ export function systemPrompt({ domesticLimit, internationalLimit, mergedDomestic
    예: 'SSO 접속 로그 확인'), detail 은 어디서 무엇을 볼지(40자 이내, 예: '비정상 로그인·세션 사용 이력 우선 검토')입니다.
    - 실제 악용이 확인된 취약점(CISA KEV)·사이버위기 경보가 있으면 그것을 먼저 다루세요.
    - 오늘 자료(news·vulns·kisa_advisories)에 근거한 일만 쓰고, 같은 일을 두 번 쓰지 마세요.
+6. digest: 메일 첫머리의 '오늘의 뉴스 요약'입니다. 1번에서 고른 기사로 해킹·침해사고·정보 유출·랜섬웨어·실제 악용 같은
+   주요 보안 소식을 중요한 순서로 3~5개 항목에 요약하세요. title 은 무슨 일인지(24자 이내, 명사형, 예: 'OO사 랜섬웨어 감염'),
+   detail 은 피해·원인·대응 같은 핵심 사실(60자 이내, 예: '생산 설비 일부 중단, 고객 정보 유출 여부 조사 중'),
+   ids 는 그 항목의 근거가 된 기사의 id 입니다(1번에서 고른 기사의 id 만).
+   - 같은 사건이나 같은 흐름(한 회사의 피해와 수사 착수, 비슷한 개인정보 유출 사고 등)을 다룬 기사는 한 항목으로 묶으세요.
+   - 침해·유출 소식이 적은 날은 그 밖의 중요한 보안 뉴스(악용 중인 취약점, 정책·제도, 위협 동향)로 채우세요.
 
 규칙
 - 자료에 있는 사실만 쓰세요. 자료에 없는 패치 버전·피해 규모·공격자 이름을 지어내지 마세요. 모르면 "벤더 공지 확인 필요"처럼 쓰세요.
@@ -158,7 +179,7 @@ export function coverageOf(draft, out, { domesticLimit, internationalLimit }) {
 
 /**
  * 모델 응답을 초안에 반영한다. 반영하지 못한 부분은 규칙 기반 문안이 그대로 남는다.
- * @returns {{applied:{news:number, vulns:number, overview:boolean}, rejected:string[]}}
+ * @returns {{applied:{news:number, filled?:number, vulns:number, overview:boolean, actions:number, digest:number}, rejected:string[]}}
  */
 export function applySummary(draft, out, { domesticLimit, internationalLimit, mergedDomestic = 7, mergedInternational = 3 }) {
   const rejected = [];
@@ -257,8 +278,25 @@ export function applySummary(draft, out, { domesticLimit, internationalLimit, me
     if (!actions.some((y) => y.title === title)) actions.push({ title, detail });
   }
   if (actions.length) draft.actions = actions;
+
+  // 오늘의 뉴스 요약(메일 첫 화면, 우선 점검 위): 메일에 실린 기사(draft.news)에 근거한 항목만 — 근거 id 는 실린 기사만 남기고,
+  // 하나도 남지 않거나 지어낸 CVE 가 든 항목·같은 제목은 버리고 앞에서부터 5개
+  const shown = new Set([...(draft.news?.domestic || []), ...(draft.news?.international || [])].map((n) => n.id));
+  const digest = [];
+  for (const x of Array.isArray(out.digest) ? out.digest : []) {
+    if (digest.length >= DIGEST_MAX) break;
+    const title = clean(x?.title, LIMITS.digest_title);
+    const detail = clean(x?.detail, LIMITS.digest_detail);
+    const ids = [...new Set((Array.isArray(x?.ids) ? x.ids : []).filter((id) => shown.has(id)))];
+    if (!title || !ids.length || !onlyKnownCves(`${title} ${detail}`, allCves)) {
+      rejected.push('digest');
+      continue;
+    }
+    if (!digest.some((y) => y.title === title)) digest.push({ title, detail, ids });
+  }
+  if (digest.length) draft.digest = digest;
   const filled = Math.max(0, newsShown - newsApplied);
-  return { applied: { news: newsApplied, ...(filled ? { filled } : {}), vulns: vulnsApplied, overview: overviewApplied, actions: actions.length }, rejected };
+  return { applied: { news: newsApplied, ...(filled ? { filled } : {}), vulns: vulnsApplied, overview: overviewApplied, actions: actions.length, digest: digest.length }, rejected };
 }
 
 export function supportsServerFallback(model) {
@@ -279,7 +317,9 @@ export async function callClaude(draft, { model, effort, domesticLimit, internat
   const client = new Anthropic();
   const params = {
     model,
-    max_tokens: 16000,
+    // 평소 출력 3천~1만1천 토큰(생각 포함, 2026-11~12 기록 — 오늘의 뉴스 요약으로 수백 늘어남). 상한에서 잘리면 그날은 규칙 기반이라
+    // 넉넉히. SDK 는 스트리밍 없이 10분(128000 토큰에 60분 꼴 — 약 21333)을 넘길 수 있는 상한을 거절하므로 그 아래
+    max_tokens: 20000,
     system: systemPrompt({ domesticLimit, internationalLimit, mergedDomestic, mergedInternational }),
     messages: [{ role: 'user', content: JSON.stringify(buildInput(draft, { newsCandidates })) }],
     output_config: { effort, format: { type: 'json_schema', schema: SCHEMA } },

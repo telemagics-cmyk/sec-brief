@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildKakaoTemplate, kakaoText, renderMarkdown, ruleOverview } from '../src/brief.mjs';
-import { applySummary, buildInput, coverageOf, systemPrompt } from '../src/summarize.mjs';
+import { applySummary, buildInput, coverageOf, SCHEMA, systemPrompt } from '../src/summarize.mjs';
 import { charLength } from '../src/util.mjs';
 import { sampleBrief } from './fixtures.mjs';
 
@@ -117,6 +117,57 @@ test('Claude 응답 반영: 모르는 ID·지어낸 CVE 는 버리고 나머지�
   assert.ok(r.rejected.includes('action'));
 });
 
+test('Claude 응답 반영 — 오늘의 뉴스 요약: 메일에 실린 기사에 근거한 항목만, 지어낸 CVE·같은 제목은 버리고 5개까지', () => {
+  const d = draftFrom(sampleBrief());
+  const news = [
+    { id: 'n-aaaa1111', title_ko: '놀유니버스 임직원 정보 유출', summary_ko: '비정상 접근 차단', check: '접속 기록 검토' },
+    { id: 'n-bbbb2222', title_ko: 'Arista VeloCloud 제로데이 악용', summary_ko: 'SQL 삽입 실제 공격', check: '장비 노출 확인' },
+  ];
+  const digest = [
+    { title: '  놀유니버스  임직원 정보 유출 ', detail: '시스템 취약점으로 비정상 접근, 접근 차단 조치', ids: ['n-aaaa1111'] },
+    { title: '지어낸 번호', detail: 'CVE-2099-0004 악용', ids: ['n-bbbb2222'] },
+    { title: '메일에 없는 기사', detail: '근거가 실린 기사가 아님', ids: ['n-zzzz'] },
+    { title: '근거 없음', detail: 'ids 비움', ids: [] },
+    { title: '놀유니버스 임직원 정보 유출', detail: '같은 제목은 한 번', ids: ['n-aaaa1111'] },
+    { title: 'VeloCloud 제로데이 악용', detail: 'SQL 삽입 취약점이 실제 공격에 쓰임', ids: ['n-zzzz', 'n-bbbb2222', 'n-bbbb2222'] },
+  ];
+  const r = applySummary(d, { overview: '', actions: [], vulns: [], news, digest }, { domesticLimit: 5, internationalLimit: 5 });
+  assert.deepEqual(d.digest, [
+    { title: '놀유니버스 임직원 정보 유출', detail: '시스템 취약점으로 비정상 접근, 접근 차단 조치', ids: ['n-aaaa1111'] },
+    { title: 'VeloCloud 제로데이 악용', detail: 'SQL 삽입 취약점이 실제 공격에 쓰임', ids: ['n-bbbb2222'] },
+  ], '실린 기사 id 만 남기고 겹친 id 는 한 번');
+  assert.equal(r.applied.digest, 2);
+  assert.equal(r.rejected.filter((x) => x === 'digest').length, 3);
+  // 앞에서부터 5개, 긴 글은 자름
+  const d2 = draftFrom(sampleBrief());
+  const many = Array.from({ length: 7 }, (_, i) => ({ title: `소식 ${i}`, detail: '가'.repeat(150), ids: ['n-aaaa1111'] }));
+  applySummary(d2, { overview: '', actions: [], vulns: [], news, digest: many }, { domesticLimit: 5, internationalLimit: 5 });
+  assert.deepEqual(d2.digest.map((x) => x.title), ['소식 0', '소식 1', '소식 2', '소식 3', '소식 4']);
+  assert.ok(d2.digest.every((x) => x.detail.length <= 100 && x.detail.endsWith('…')));
+  // 없거나 모두 버린 날은 digest 를 만들지 않음(메일에 칸 없음)
+  const d3 = draftFrom(sampleBrief());
+  const r3 = applySummary(d3, { overview: '', actions: [], vulns: [], news }, { domesticLimit: 5, internationalLimit: 5 });
+  assert.equal(d3.digest, undefined);
+  assert.equal(r3.applied.digest, 0);
+});
+
+test('구조화 출력 스키마: 모든 객체는 additionalProperties false·속성 모두 required, 지원하지 않는 제한(개수·길이) 없음', () => {
+  const walk = (s, path) => {
+    for (const k of ['minItems', 'maxItems', 'minLength', 'maxLength', 'pattern', 'minimum', 'maximum']) assert.ok(!(k in s), `${path}: ${k}`);
+    if (s.type === 'object') {
+      assert.equal(s.additionalProperties, false, path);
+      assert.deepEqual([...s.required].sort(), Object.keys(s.properties).sort(), path);
+      for (const [k, v] of Object.entries(s.properties)) walk(v, `${path}.${k}`);
+    } else if (s.type === 'array') walk(s.items, `${path}[]`);
+    else assert.equal(s.type, 'string', path);
+  };
+  walk(SCHEMA, '$');
+  // 속성 순서대로 쓰므로 뉴스 요약은 기사를 고른 뒤
+  const keys = Object.keys(SCHEMA.properties);
+  assert.ok(keys.indexOf('news') < keys.indexOf('digest'), keys.join(','));
+  assert.deepEqual(Object.keys(SCHEMA.properties.digest.items.properties), ['title', 'detail', 'ids']);
+});
+
 test('Claude 입력 자료: 기사·취약점만 담고 길이를 줄인다', () => {
   const d = draftFrom(sampleBrief());
   const input = buildInput(d, { newsCandidates: 1 });
@@ -195,4 +246,8 @@ test('Claude 지시문: 고를 기사 수를 정확히(후보가 모자랄 때�
   assert.match(p, /국내 언론 기사 7건과 해외 언론 기사 5건을 고르고\(조건에 맞는 후보가 그보다 적을 때만 적게\)/);
   assert.ok(!/최대 \d+건/.test(p), '상한만 말하지 않음');
   assert.match(p, /vulns 의 모든 항목에 대해\(입력 vulns 의 항목 수만큼 빠짐없이\)/);
+  // 오늘의 뉴스 요약: 고른 기사로, 해킹·침해·유출 중심 3~5개, 근거 기사 id
+  assert.match(p, /6\. digest: 메일 첫머리의 '오늘의 뉴스 요약'입니다\. 1번에서 고른 기사로 해킹·침해사고·정보 유출·랜섬웨어·실제 악용/);
+  assert.match(p, /3~5개 항목에 요약하세요/);
+  assert.match(p, /ids 는 그 항목의 근거가 된 기사의 id 입니다\(1번에서 고른 기사의 id 만\)/);
 });

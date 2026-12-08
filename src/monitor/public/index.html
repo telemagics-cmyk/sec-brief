@@ -118,7 +118,7 @@
 
       <section id="reportGroup" class="sect" aria-labelledby="sectReport" hidden>
         <h3 id="sectReport">보고서 (Claude API)</h3>
-        <p class="hint">알림 기사에서 [보고서 만들기]를 누르면 Claude 가 관련 자료를 웹에서 더 찾아 요약, 분석, 대응 방안을 씁니다. 그다음 다른 모델이 사실관계와 출처를 따로 점검해 고치고, Word와 PowerPoint 파일로 저장합니다.</p>
+        <p class="hint">알림 기사에서 [보고서 만들기]를 누르면 Claude 가 관련 자료를 웹에서 더 찾아 요약, 분석, 대응 방안을 쓰고, Word와 PowerPoint 파일로 저장합니다.</p>
         <div class="key-box">
           <p id="keyStatus" class="key-status"></p>
           <div class="key-row">
@@ -134,11 +134,11 @@
           <label class="f"><span class="lab">작성 모델</span><select id="reportModel"></select></label>
           <label class="f"><span class="lab">작성 부서 <span class="opt">보고서 머리에 표시, 선택</span></span><input type="text" id="reportAuthor" maxlength="40"></label>
         </div>
-        <p id="checkNote" class="fine"></p>
+        <p id="reportNote" class="fine"></p>
         <label class="f block"><span class="lab">우리 조직 설명 <span class="opt">선택, 1,500자 이내</span></span>
           <textarea id="reportOrg" rows="5" maxlength="1500" placeholder="예) 제조업(전자 부품), 국내 공장 3곳. 생산 관리 시스템(MES)과 업무망 분리. 원격 접속은 SSL VPN. 정보보호팀 5명, 보안관제는 외부 위탁."></textarea>
         </label>
-        <p class="fine">관련성과 대응 방안을 우리 환경에 맞추는 데 씁니다. 보고서를 쓰고 점검하는 단계에서 Claude API 로 보내지만, 웹 검색을 하는 단계에는 보내지 않습니다. 비밀번호나 IP 주소 같은 민감한 정보는 넣지 마세요.</p>
+        <p class="fine">관련성과 대응 방안을 우리 환경에 맞추는 데 씁니다. 보고서를 쓰는 단계에서 Claude API 로 보내지만, 웹 검색을 하는 단계에는 보내지 않습니다. 비밀번호나 IP 주소 같은 민감한 정보는 넣지 마세요.</p>
         <p id="templateNote" class="fine"></p>
       </section>
     </div>
@@ -155,8 +155,7 @@
     <p id="rdArticle" class="rd-article"></p>
     <dl class="rd-facts">
       <div><dt>작성</dt><dd id="rdModel"></dd></div>
-      <div><dt>교차 점검</dt><dd id="rdCheck"></dd></div>
-      <div><dt>걸리는 시간</dt><dd id="rdTime">15~20분쯤</dd></div>
+      <div><dt>걸리는 시간</dt><dd id="rdTime">6~12분쯤</dd></div>
       <div><dt>비용</dt><dd id="rdCost"></dd></div>
     </dl>
     <p class="fine">Claude API 로 보내는 내용: 기사 제목·주소·요약과 같은 소식을 다룬 다른 기사 제목, 알림 규칙 이름과 맞은 말, 설정의 '우리 조직 설명'. 조직 설명은 웹 검색을 하는 단계에는 보내지 않습니다. 완성된 Word·PowerPoint 파일은 이 PC 에 저장됩니다.</p>

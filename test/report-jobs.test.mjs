@@ -302,30 +302,21 @@ test('보고서 일감: 키가 없으면 시작 안 함, 만들면 Word·PowerPo
   }
 });
 
-/** 교차 점검까지 마친 조사 결과(가짜) */
-function checkedResearch() {
+/** 단계별 걸린 시간이 적힌 조사 결과(가짜, research.mjs 의 stats.stages 모양) */
+function timedResearch() {
   const base = fakeResearch();
   const fn = async (a, o) => {
     const out = await base.fn(a, o);
-    o.onProgress({ stage: 'verify', searches: 1, fetches: 2, detail: '검색: 2차 공지' });
     return {
       ...out,
-      report: { ...RAW, headline: '고친 핵심 한 줄' },
-      draft: RAW,
-      check: { status: 'done', verdict: '일부 고침', summary: '날짜를 원문대로 고쳤습니다.', fixes: [{ where: '경과 1', before: '12월 5일', after: '12월 6일', reason: '공지 원문', sources: [1] }], unverifiable: [], dropped: [], added: 0 },
-      checkMemo: '## 점검 범위\n날짜\n## 고칠 곳\n- 경과 1: 12월 5일 → 12월 6일 https://unverified.example.net/c',
       stats: {
         ...out.stats,
-        costUsd: 1.2,
-        ms: 881000,
+        ms: 261000,
         stages: {
           related: { ms: 4000 },
           research: { ms: 192000, input: 30000, output: 4000, cacheRead: 20000, cacheWrite: 9000, turns: 2 },
           write: { ms: 65000, input: 12000, output: 6000, cacheRead: 0, cacheWrite: 0, firstTextMs: 20000 },
-          verify: { ms: 540000, input: 90000, output: 30000, cacheRead: 60000, cacheWrite: 15000, turns: 1 },
-          apply: { ms: 80000, input: 14000, output: 7000, cacheRead: 0, cacheWrite: 0, firstTextMs: 35000, stop: 'end_turn' },
         },
-        check: { model: 'claude-sonnet-5-5', modelName: 'Claude Sonnet 5.5', effort: 'max', applyEffort: 'medium', searches: 1, fetches: 2, costUsd: 0.466, servedBy: '' },
       },
     };
   };
@@ -334,9 +325,9 @@ function checkedResearch() {
 
 const titleShape = (xml) => xml.match(/<p:sp><p:nvSpPr><p:cNvPr id="2" name="제목"\/>[\s\S]*?<\/p:sp>/)[0];
 
-test('보고서 일감: 교차 점검 메모·결과를 남기고, 등록한 회사 양식(정리본)이 있으면 그 양식으로, 읽을 수 없으면 기본 모양으로', async () => {
+test('보고서 일감: 단계별 걸린 시간을 남기고(교차 점검 없음), 등록한 회사 양식(정리본)이 있으면 그 양식으로, 읽을 수 없으면 기본 모양으로', async () => {
   const logs = [];
-  const t = setup({ research: checkedResearch(), alerts: [alert('a1'), alert('a2')], log: (s) => logs.push(s) });
+  const t = setup({ research: timedResearch(), alerts: [alert('a1'), alert('a2')], log: (s) => logs.push(s) });
   try {
     await t.keystore.save(KEY);
     // 시험용 양식(내장 모양 PPTX 를 양식으로 읽어 정리본으로 저장 — 회사 양식은 저장소에 두지 않는다)
@@ -348,33 +339,27 @@ test('보고서 일감: 교차 점검 메모·결과를 남기고, 등록한 회
     t.jobs.start('a1');
     await waitFor(() => t.jobs.view().jobs[0]?.status === 'done');
     const r = t.jobs.view().reports[0];
-    assert.equal(r.check, '일부 고침', '목록에 점검 판정');
+    assert.equal(r.check, undefined, '목록에 교차 점검 판정 칸은 없다');
     const folder = join(t.jobs.root, r.id);
-    assert.deepEqual(readdirSync(folder).sort(), [r.docx, r.pptx, 'report.json', '조사메모.txt', '교차점검메모.txt'].sort());
-    const memo = readFileSync(join(folder, '교차점검메모.txt'), 'utf8');
-    // 생각 수준은 실제로 쓴 값(사실 확인 최대·반영 보통), 걸린 시간은 점검 두 단계
-    assert.ok(memo.includes('- 점검: Claude Sonnet 5.5 · 사실 확인 생각 수준 최대 · 반영 보통 · 웹 검색 1회 · 읽은 웹 페이지 2개 · 대략 비용 $0.47'), memo.slice(0, 400));
-    assert.ok(memo.includes('- 걸린 시간: 사실 확인 9분 · 점검 반영 1분 20초\n'));
-    assert.ok(memo.includes('- 결과: 일부 고침 — 고친 곳 1건'));
-    assert.ok(memo.includes('hxxps://unverified.example.net/c') && !memo.includes('https://unverified.example.net/c'), '확인한 출처가 아닌 주소는 열리지 않게');
+    assert.deepEqual(readdirSync(folder).sort(), [r.docx, r.pptx, 'report.json', '조사메모.txt'].sort(), '교차점검메모.txt 는 만들지 않는다');
     const notes = readFileSync(join(folder, '조사메모.txt'), 'utf8');
-    assert.ok(notes.includes('- 교차 점검: 일부 고침 — 고친 곳 1건 (기록은 교차점검메모.txt)'));
-    assert.ok(notes.includes('- 걸린 시간: 관련 보도 4초 · 조사 3분 12초 · 작성 1분 5초 · 사실 확인 9분 · 점검 반영 1분 20초 · 모두 14분 41초\n'));
-    assert.ok(logs.includes('  걸린 시간: 관련 보도 4초 · 조사 3분 12초 · 작성 1분 5초 · 사실 확인 9분 · 점검 반영 1분 20초 · 모두 14분 41초'), logs.join('\n'));
+    assert.ok(notes.includes('- 걸린 시간: 관련 보도 4초 · 조사 3분 12초 · 작성 1분 5초 · 모두 4분 21초\n'), notes.slice(0, 600));
+    assert.ok(!notes.includes('교차 점검'));
+    assert.ok(logs.includes('  걸린 시간: 관련 보도 4초 · 조사 3분 12초 · 작성 1분 5초 · 모두 4분 21초'), logs.join('\n'));
     const saved = JSON.parse(readFileSync(join(folder, 'report.json'), 'utf8'));
-    assert.equal(saved.version, 2);
-    assert.equal(saved.report.headline, '고친 핵심 한 줄');
-    assert.deepEqual(saved.draft, RAW, '교차 점검 전 초안도 남긴다');
-    assert.equal(saved.check.verdict, '일부 고침');
-    assert.equal(saved.stats.stages.apply.output, 7000, '단계별 시간·토큰은 report.json 에 남는다');
-    assert.equal(saved.stats.check.applyEffort, 'medium');
-    assert.equal(t.jobs.view().checkMode, '사실 확인 생각 수준 최대, 반영 보통', '화면에 보일 점검 방식(지금 설정)');
+    assert.equal(saved.version, 3);
+    assert.deepEqual(saved.report, RAW);
+    assert.ok(!('draft' in saved) && !('check' in saved), '교차 점검 초안·결과 칸은 없다');
+    assert.equal(saved.stats.stages.write.output, 6000, '단계별 시간·토큰은 report.json 에 남는다');
+    const v = t.jobs.view();
+    assert.ok(!('checkMode' in v) && !('checkModelName' in v), '화면 상태에 점검 방식 칸은 없다');
     const docx = unzip(readFileSync(join(folder, r.docx)))['word/document.xml'].toString('utf8');
-    assert.ok(docx.includes('Claude Sonnet 5.5 · 사실 확인 생각 수준 최대 · 반영 보통 · 고친 곳 1건'), 'Word 의 점검 요약에도 실제로 쓴 생각 수준');
+    assert.ok(docx.includes('Claude Opus 5.5(일부 Claude Opus 4.8) 조사·작성'), 'Word 머리 표의 작성 줄');
+    assert.ok(!docx.includes('교차 점검') && !docx.includes('작성·검증'));
     const pptx = unzip(readFileSync(join(folder, r.pptx)));
     const slide2 = pptx['ppt/slides/slide2.xml'].toString('utf8');
     assert.ok(titleShape(slide2).includes('typeface="+mj-ea"') && !titleShape(slide2).includes('<a:solidFill>'), '양식 모양: 본문 제목은 양식의 제목 글꼴·글자색');
-    assert.ok(Object.keys(pptx).some((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n) && pptx[n].toString('utf8').includes('교차 점검 결과')));
+    assert.ok(!Object.keys(pptx).some((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n) && pptx[n].toString('utf8').includes('교차 점검')), 'PowerPoint 에 교차 점검 슬라이드·줄은 없다');
     assert.deepEqual(logs.filter((l) => l.startsWith('!')), []);
 
     // 양식 파일이 망가지면 기록을 남기고 기본 모양으로 만든다(보고서는 만든다)
@@ -446,9 +431,9 @@ test('보고서 일감: 한 번에 하나씩·같은 알림은 하나만·최대
 
 test('걸린 시간 글: 초·분·시간, 단계 기록이 없거나 빠진 단계는 건너뜀', () => {
   assert.deepEqual([0, 499, 45000, 60000, 185000, 3600000, 3725000, NaN].map(durationText), ['0초', '0초', '45초', '1분', '3분 5초', '1시간', '1시간 2분', '0초']);
-  assert.equal(stagesText({ research: { ms: 192000 }, apply: { ms: 80000 }, write: {} }), '조사 3분 12초 · 점검 반영 1분 20초');
+  assert.equal(stagesText({ research: { ms: 192000 }, related: { ms: 4000 }, write: {} }), '관련 보도 4초 · 조사 3분 12초', '단계 차례대로, 시간이 없는 단계는 건너뜀');
   assert.equal(stagesText(undefined), '');
-  assert.equal(stagesText({ verify: { ms: 1000 } }, ['apply']), '');
+  assert.equal(stagesText({ verify: { ms: 540000 }, apply: { ms: 80000 } }), '', '1.1.x 의 교차 점검 단계 기록은 읽지 않는다');
 });
 
 test('파일 이름: 쓸 수 없는 글자·예약 이름·길이', () => {

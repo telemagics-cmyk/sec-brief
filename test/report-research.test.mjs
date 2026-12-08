@@ -4,13 +4,9 @@ import { test } from 'node:test';
 import * as sdk from '@anthropic-ai/sdk';
 import { RELEVANCE_LEVELS, RISK_LEVELS, TERMS } from '../src/monitor/report/model.mjs';
 import {
-  APPLY_EFFORT,
-  CHECK_SCHEMA,
   REPORT_SCHEMA,
   ReportError,
-  applyInput,
   collectSeen,
-  factSheet,
   josa,
   echoContent,
   errorText,
@@ -66,9 +62,6 @@ test('보고서 형식(구조화 출력): 모든 칸 필수·모르는 칸 금�
     for (const bad of ['minLength', 'maxLength', 'minimum', 'maximum', 'maxItems']) assert.equal(node[bad], undefined, `${path}: ${bad} 는 지원되지 않음`);
   };
   walk(REPORT_SCHEMA, '$');
-  walk(CHECK_SCHEMA, '$check');
-  assert.deepEqual(CHECK_SCHEMA.properties.report, REPORT_SCHEMA, '교차 점검 결과의 report 는 같은 보고서 형식');
-  assert.deepEqual(CHECK_SCHEMA.properties.check.properties.verdict.enum, ['확인됨', '일부 고침', '크게 고침']);
   assert.deepEqual(REPORT_SCHEMA.properties.risk.properties.level.enum, RISK_LEVELS);
   assert.deepEqual(REPORT_SCHEMA.properties.relevance.properties.level.enum, RELEVANCE_LEVELS);
   assert.deepEqual(REPORT_SCHEMA.properties.actions.items.properties.term.enum, TERMS);
@@ -398,60 +391,13 @@ function scripted() {
       ],
     },
     { stop_reason: 'end_turn', usage: { input_tokens: 3000, output_tokens: 2000 }, content: [{ type: 'text', text: JSON.stringify(REPORT) }] },
-    // 3-1) 교차 점검: 새 자료 검색(2차 공지·번호가 겹칠 주소), 원문 다시 읽기, 메모
-    {
-      stop_reason: 'end_turn',
-      usage: { input_tokens: 2000, output_tokens: 1500, server_tool_use: { web_search_requests: 1, web_fetch_requests: 1 } },
-      content: [
-        { type: 'server_tool_use', id: 'c1', name: 'web_search', input: { query: '가나다전지 랜섬웨어 생산 라인' } },
-        {
-          type: 'web_search_tool_result',
-          tool_use_id: 'c1',
-          content: [
-            { type: 'web_search_result', url: 'https://vendor.example.com/advisory/2', title: '제조사 2차 공지', encrypted_content: 'e', page_age: 'December 7, 2026' },
-            { type: 'web_search_result', url: 'https://vendor.example.com/advisory/3', title: '번호 겹침', encrypted_content: 'e', page_age: null },
-          ],
-        },
-        { type: 'server_tool_use', id: 'c2', name: 'web_fetch', input: { url: 'https://vendor.example.com/advisory/1' } },
-        { type: 'web_fetch_tool_result', tool_use_id: 'c2', content: { type: 'web_fetch_result', url: 'https://vendor.example.com/advisory/1', content: { type: 'document', source: { type: 'text', media_type: 'text/plain', data: '…' }, title: 'VPN 보안 공지' }, retrieved_at: null } },
-        {
-          type: 'text',
-          text: [
-            '원문을 다시 읽었습니다.',
-            '## 점검 범위',
-            '핵심 요약·경과·분석의 날짜와 숫자를 원문과 맞춰 봤다.',
-            '## 고칠 곳',
-            "- 핵심 요약 1: '일부' → '두 개 라인' [3]",
-            '## 뒷받침하지 않는 출처',
-            '- [8] 이 사건과 관계없는 공지',
-            '## 확인하지 못한 내용',
-            '- 유출 여부',
-            '## 추가 출처',
-            '[10] 제조사 2차 공지 | 제조사 | 2026-12-07 | https://vendor.example.com/advisory/2',
-            '[11] 안 받은 주소 | x | 2026-12-07 | https://unseen.example.com/x',
-            '[3] 번호 겹침 | y | 2026-12-07 | https://vendor.example.com/advisory/3',
-          ].join('\n'),
-        },
-      ],
-    },
-    // 3-2) 고친 보고서와 점검 결과(구조화 출력)
-    { stop_reason: 'end_turn', usage: { input_tokens: 4000, output_tokens: 2500 }, content: [{ type: 'text', text: JSON.stringify({ report: FIXED, check: CHECKED }) }] },
   ];
 }
-
-const FIXED = { ...REPORT, summary: ['생산 관리 시스템 두 개 라인이 멈췄습니다 [3].'] };
-const CHECKED = {
-  verdict: '일부 고침',
-  summary: '요약의 피해 범위를 원문대로 고쳤습니다.',
-  fixes: [{ where: '핵심 요약 1', before: '일부', after: '두 개 라인', reason: '제조사 공지 원문', sources: [3] }],
-  drop_sources: [8, 1],
-  unverifiable: ['유출 여부'],
-};
 
 test('조사·작성 흐름: 멈추면 받은 내용·컨테이너로 이어 가고, 조직 설명·감지 규칙은 작성 단계에만, 출처는 확인한 것만', async () => {
   // 가짜 시계: 응답 하나를 받을 때마다 정해 둔 만큼 흐른다(단계별 시간 기록 확인용)
   let clockMs = 1_000_000;
-  const spent = [5000, 7000, 3000, 9000, 4000];
+  const spent = [5000, 7000, 3000];
   const { client, calls } = fakeClient(scripted().map((r, i) => () => {
     clockMs += spent[i];
     return r;
@@ -468,8 +414,8 @@ test('조사·작성 흐름: 멈추면 받은 내용·컨테이너로 이어 가
     now: Date.parse('2026-12-07T05:00:00Z'),
     clock: () => clockMs,
   });
-  assert.equal(calls.length, 5);
-  const [p1, p2, p3, p4, p5] = calls.map((c) => c.params);
+  assert.equal(calls.length, 3, '조사(이어 가기 1번)와 작성만 — 1.2.0 부터 교차 점검 요청은 없다');
+  const [p1, p2, p3] = calls.map((c) => c.params);
   // 1단계: 웹 도구·효율·대신 답할 모델·캐시
   assert.deepEqual(p1.tools.map((t) => t.type), ['web_search_20260318', 'web_fetch_20260318']);
   assert.equal(p1.tools[0].max_uses, 6);
@@ -482,9 +428,9 @@ test('조사·작성 흐름: 멈추면 받은 내용·컨테이너로 이어 가
   assert.equal(p1.container, undefined);
   assert.match(p1.messages[0].content, /\[2\] 가나다전지 랜섬웨어 피해 \| 데일리시큐/, '알림에 모인 보도는 번호를 붙여 준다');
   assert.match(p1.messages[0].content, /오늘: 2026-12-07/);
-  for (const p of [p1, p2, p4]) {
+  for (const p of [p1, p2]) {
     const all = JSON.stringify(p);
-    assert.ok(!all.includes('XYZ 제조사'), '웹 도구를 쓰는 단계(조사·교차 점검)에는 조직 설명을 보내지 않는다');
+    assert.ok(!all.includes('XYZ 제조사'), '웹 도구를 쓰는 단계(조사)에는 조직 설명을 보내지 않는다');
     assert.ok(!all.includes('동종업계 보안 이슈'), '감지 규칙 이름도 보내지 않는다');
   }
   // 이어 가기: 받은 내용을 그대로 assistant 로 붙이고, 컨테이너 번호를 넘긴다(추가 user 메시지 없음)
@@ -505,127 +451,37 @@ test('조사·작성 흐름: 멈추면 받은 내용·컨테이너로 이어 가
   assert.ok(input.includes('같은 공지 [3]'), '같은 주소의 다른 번호(5)는 앞 번호(3)로');
   assert.ok(!/^## 출처/m.test(input), '모델이 적은 출처 목록은 빼고 확인한 목록만');
   assert.ok(!input.includes('먼저 원문을 확인하겠습니다'), '메모 앞의 혼잣말은 뺀다');
-  // 3-1단계 교차 점검: Sonnet 5.5·생각 수준 max(thinking 은 보내지 않음 — 적응형), 웹 도구, 사실 칸만(제목·위험도·관련성·대응방안·점검 목록 없음)
-  assert.equal(p4.model, 'claude-sonnet-5-5');
-  assert.deepEqual(p4.output_config, { effort: 'max' });
-  assert.equal(p4.thinking, undefined);
-  assert.equal(p4.max_tokens, 64000);
-  assert.deepEqual(p4.tools.map((t) => [t.type, t.max_uses]), [['web_search_20260318', 4], ['web_fetch_20260318', 8]]);
-  assert.deepEqual(p4.betas, ['server-side-fallback-2026-07-01'], 'Sonnet 5.5 도 대신 답할 모델을 쓴다');
-  const draftText = p4.messages[0].content;
-  assert.ok(draftText.includes(factSheet(REPORT)), '초안의 사실 칸을 그대로 보낸다');
-  assert.ok(draftText.includes('https://vendor.example.com/advisory/1'), '확인한 출처 목록');
-  assert.match(draftText, /\[9\] 번부터/, '새 자료 번호는 기존 번호 다음부터');
-  for (const hidden of [REPORT.title, REPORT.risk.reason, REPORT.relevance.points[0], REPORT.actions[0].title, REPORT.checklist[0]]) {
-    assert.ok(!draftText.includes(hidden), `사실 칸이 아닌 내용은 웹 도구 단계에 보내지 않는다: ${hidden}`);
-  }
-  // 3-2단계: 도구 없음, 구조화 출력(CHECK_SCHEMA), 조직 설명은 여기에만, '추가 출처' 칸은 빼고 받은 주소만 출처 목록에.
-  // 생각 수준은 보통(1.1.1) — max 에서는 글을 쓰기 전 생각만으로 64000 토큰 상한에 걸렸다
-  assert.equal(p5.model, 'claude-sonnet-5-5');
-  assert.equal(p5.tools, undefined);
-  assert.equal(p5.output_config.effort, 'medium');
-  assert.equal(APPLY_EFFORT, 'medium');
-  assert.deepEqual(p5.output_config.format, { type: 'json_schema', schema: CHECK_SCHEMA });
-  const applyText = p5.messages[0].content;
-  assert.ok(applyText.includes(ORG));
-  assert.ok(applyText.includes(JSON.stringify(REPORT)), '초안 JSON 전체');
-  assert.ok(applyText.includes("'일부' → '두 개 라인'"), '점검 메모');
-  assert.ok(!/^## 추가 출처/m.test(applyText), '메모의 추가 출처 칸은 빼고');
-  assert.match(applyText, /^\[10\] 제조사 2차 공지 \| 제조사 \| 2026-12-07 \| https:\/\/vendor\.example\.com\/advisory\/2$/m, '점검 때 실제로 받은 새 출처는 목록에');
-  assert.ok(!applyText.includes('unseen.example.com'), '받지 않은 주소는 넣지 않는다');
-  assert.ok(!applyText.includes('번호 겹침'), '기존 번호와 겹치는 새 출처는 넣지 않는다');
-  // 결과: 고친 보고서, 초안·메모 보관, 뒷받침하지 않는 출처(8) 빼기(1번 출발 기사는 빼지 않음), 새 출처(10) 더하기
-  assert.deepEqual(out.report, FIXED);
-  assert.deepEqual(out.draft, REPORT);
-  assert.deepEqual(out.sources.map((s) => [s.n, s.title]), [[1, ALERT.title], [3, 'VPN 보안 공지'], [10, '제조사 2차 공지']]);
-  assert.equal(out.check.status, 'done');
-  assert.equal(out.check.verdict, '일부 고침');
-  assert.deepEqual(out.check.fixes, CHECKED.fixes);
-  assert.deepEqual(out.check.dropped, [{ n: 8, title: 'KISA 공지', outlet: 'KISA' }]);
-  assert.equal(out.check.added, 1);
-  assert.match(out.checkMemo, /^## 점검 범위/, '메모 앞의 혼잣말은 뺀다');
+  // 결과: 확인한 출처만(받지 않은 9번은 빼고, 같은 주소의 5번은 3번으로 합침)
+  assert.deepEqual(out.report, REPORT);
+  assert.deepEqual(out.sources.map((s) => [s.n, s.title]), [[1, ALERT.title], [3, 'VPN 보안 공지'], [8, 'KISA 공지']]);
   assert.deepEqual(out.unverified, [9]);
   assert.equal(out.stats.searches, 1);
   assert.equal(out.stats.fetches, 1);
   assert.equal(out.stats.resumes, 1);
   assert.equal(out.stats.related, 1);
-  assert.deepEqual({ ...out.stats.check, costUsd: 0 }, { model: 'claude-sonnet-5-5', modelName: 'Claude Sonnet 5.5', effort: 'max', applyEffort: 'medium', searches: 1, fetches: 1, costUsd: 0, servedBy: '' });
-  assert.ok(out.stats.check.costUsd > 0.01, '점검 비용(웹 검색 포함)');
-  assert.ok(out.stats.costUsd > out.stats.check.costUsd, '전체 비용에 점검 비용을 더한다');
-  // 단계별 걸린 시간·토큰 수·값(점검 단계도 한곳에): 이어 간 조사는 두 응답을 더하고, 글이 나오기 시작한 때도 남긴다
+  for (const gone of ['check', 'draft', 'checkMemo']) assert.equal(out[gone], undefined, `교차 점검 결과(${gone})는 없다`);
+  assert.equal(out.stats.check, undefined);
+  // 단계별 걸린 시간·토큰 수·값: 이어 간 조사는 두 응답을 더하고, 글이 나오기 시작한 때도 남긴다
   assert.deepEqual(out.stats.stages, {
     related: { ms: 0 },
     research: { ms: 12000, input: 1500, output: 1000, cacheRead: 1000, cacheWrite: 0, costUsd: 0.036, turns: 2 },
     write: { ms: 3000, input: 3000, output: 2000, cacheRead: 0, cacheWrite: 0, costUsd: 0.052, firstTextMs: 3000 },
-    verify: { ms: 9000, input: 2000, output: 1500, cacheRead: 0, cacheWrite: 0, costUsd: 0.029, turns: 1 },
-    apply: { ms: 4000, input: 4000, output: 2500, cacheRead: 0, cacheWrite: 0, costUsd: 0.033, firstTextMs: 4000, stop: 'end_turn' },
   });
-  assert.equal(out.stats.ms, 28000);
-  assert.deepEqual([...new Set(progress.map((p) => p.stage))], ['related', 'research', 'write', 'verify']);
-  assert.ok(progress.some((p) => p.stage === 'verify' && p.detail === '검색: 가나다전지 랜섬웨어 생산 라인'));
+  assert.equal(out.stats.ms, 15000);
+  assert.ok(Math.abs(out.stats.costUsd - (0.036 + 0.052)) <= 0.001, `전체 비용 = 조사 + 작성: ${out.stats.costUsd}`);
+  assert.deepEqual([...new Set(progress.map((p) => p.stage))], ['related', 'research', 'write']);
   assert.ok(progress.some((p) => p.detail === '검색: 가나다전지 랜섬웨어 VPN'));
   assert.ok(progress.some((p) => p.detail === '읽기: kisa.example.kr'));
-});
-
-test('반영 요청 글(applyInput): 초안 JSON·메모(추가 출처 칸 뺌)·출처 목록·조직 설명(없으면 설명 없음)·오늘', () => {
-  const memo = '## 고칠 곳\n- 요약 1: 일부 → 두 개 라인 [3]\n## 추가 출처\n[10] 2차 공지 | 제조사 | 2026-12-07 | https://vendor.example.com/advisory/2\n## 확인하지 못한 내용\n- 유출 여부';
-  const pool = [{ n: 1, title: '출발 기사', outlet: '보안뉴스', date: '2026-12-07', url: 'https://news.example.com/a' }];
-  const text = applyInput({ draft: { title: '제목' }, memo, pool, now: Date.parse('2026-12-07T05:00:00Z') });
-  assert.ok(text.startsWith('<보고서 초안 JSON>\n{"title":"제목"}\n</보고서 초안 JSON>'));
-  assert.ok(text.includes('- 요약 1: 일부 → 두 개 라인 [3]') && text.includes('## 확인하지 못한 내용'));
-  assert.ok(!text.includes('추가 출처') && !text.includes('advisory/2'), '추가 출처 칸은 빼고(받은 주소만 출처 목록으로 넘긴다)');
-  assert.match(text, /<확인한 출처>\n\[1\] 출발 기사 \| 보안뉴스 \| 2026-12-07 \| https:\/\/news\.example\.com\/a\n<\/확인한 출처>/);
-  assert.ok(text.includes('<우리 조직>\n(설명 없음)\n</우리 조직>'));
-  assert.ok(text.endsWith('오늘: 2026-12-07 (한국 시각)'));
-});
-
-test('교차 점검 실패: 보고서는 초안 그대로·점검 못 함으로 남기고(받은 메모는 보관), 취소만 그대로 취소', async () => {
-  const base = { sdk, settings: settings(), org: ORG, getFeed: async () => [], now: Date.parse('2026-12-07T05:00:00Z') };
-  const s = scripted();
-  // 점검 요청이 API 오류로 실패
-  const limit = sdk.APIError.generate(429, { error: { type: 'rate_limit_error', message: 'rate limited' } }, 'rate limited', new Headers());
-  const a = await research(ALERT, { ...base, client: fakeClient([s[0], s[1], s[2], limit]).client });
-  assert.deepEqual(a.report, REPORT, '초안 그대로');
-  assert.deepEqual(a.sources.map((x) => x.n), [1, 3, 8], '출처도 그대로');
-  assert.equal(a.check.status, 'failed');
-  assert.equal(a.check.code, 'rate');
-  assert.equal(a.checkMemo, '');
-  // 메모는 받았지만 반영 결과가 JSON 이 아님 → 점검 못 함, 메모는 남긴다
-  const b = await research(ALERT, { ...base, client: fakeClient([s[0], s[1], s[2], s[3], { stop_reason: 'end_turn', content: [{ type: 'text', text: '고쳤습니다' }] }]).client });
-  assert.deepEqual(b.report, REPORT);
-  assert.deepEqual([b.check.status, b.check.code], ['failed', 'format']);
-  assert.match(b.checkMemo, /^## 점검 범위/);
-  assert.ok(b.stats.check.costUsd > 0, '실패해도 쓴 비용은 센다');
-  // 점검이 거절됨
-  const c = await research(ALERT, { ...base, client: fakeClient([s[0], s[1], s[2], { stop_reason: 'refusal', content: [] }]).client });
-  assert.deepEqual([c.check.status, c.check.code], ['failed', 'refusal']);
-  assert.match(c.check.error, /교차 점검을 거절했습니다/, '조사(을/를) 맞춤');
-  assert.deepEqual({ ...c.stats.stages.verify, ms: 0 }, { ms: 0, input: 100, output: 50, cacheRead: 0, cacheWrite: 0, costUsd: 0.001, turns: 1 }, '실패한 사실 확인 단계도 받은 응답까지 센다');
-  assert.equal(c.stats.stages.apply, undefined);
-  assert.ok(c.stats.check.costUsd > 0, '거절된 점검 요청 값도 센다');
-  // 1.1.0 첫 실제 실행처럼 반영 단계가 글을 쓰기 전에 길이 상한에 걸림 → 점검 못 함, 그 단계의 시간·토큰·값은 남긴다
-  const d = await research(ALERT, { ...base, client: fakeClient([s[0], s[1], s[2], s[3], { stop_reason: 'max_tokens', usage: { input_tokens: 12000, output_tokens: 64000 }, content: [] }]).client });
-  assert.deepEqual([d.check.status, d.check.code], ['failed', 'too-long']);
-  assert.deepEqual(d.report, REPORT, '초안 그대로');
-  assert.deepEqual({ ...d.stats.stages.apply, ms: 0 }, { ms: 0, input: 12000, output: 64000, cacheRead: 0, cacheWrite: 0, costUsd: 0.664, firstTextMs: null, stop: 'max_tokens' });
-  assert.ok(d.stats.check.costUsd >= 0.66, `반영 단계 값(출력 64000 토큰)도 센다: ${d.stats.check.costUsd}`);
-  assert.match(d.checkMemo, /^## 점검 범위/, '사실 확인 메모는 남긴다');
-  // 점검 중 취소 → 보고서를 만들지 않고 취소
-  const ctrl = new AbortController();
-  const cancel = async () => {
-    ctrl.abort();
-    throw new sdk.APIUserAbortError();
-  };
-  await assert.rejects(research(ALERT, { ...base, signal: ctrl.signal, client: fakeClient([s[0], s[1], s[2], cancel]).client }), (e) => e.code === 'canceled');
-  // 은/는·이/가 고르기
-  assert.deepEqual([josa('조사', '이', '가'), josa('교차 점검', '이', '가'), josa('교차 점검 반영', '을', '를'), josa('Claude', '을', '를')], ['가', '이', '을', '를']);
 });
 
 test('조사·작성 실패: 거절·길이 상한·JSON 아님·멈춤이 계속됨·취소는 알맞은 오류로', async () => {
   const base = { client: null, sdk, settings: settings(), org: ORG, getFeed: async () => [] };
   const run = (responses, extra = {}) => research(ALERT, { ...base, client: fakeClient(responses).client, ...extra });
   const s = scripted();
-  await assert.rejects(run([{ stop_reason: 'refusal', stop_details: { category: 'cyber' }, content: [] }]), (e) => e.code === 'refusal' && /cyber/.test(e.message));
+  await assert.rejects(run([{ stop_reason: 'refusal', stop_details: { category: 'cyber' }, content: [] }]), (e) => e.code === 'refusal' && /cyber/.test(e.message) && e.message.includes('조사를 거절했습니다'));
+  await assert.rejects(run([s[1], { stop_reason: 'refusal', content: [] }]), (e) => e.code === 'refusal' && e.message.includes('보고서 작성을 거절했습니다'));
+  // 은/는·이/가 고르기(받침 있으면 앞의 것)
+  assert.deepEqual([josa('조사', '이', '가'), josa('보고서 작성', '을', '를'), josa('Claude', '을', '를')], ['가', '을', '를']);
   await assert.rejects(run([s[1], { stop_reason: 'max_tokens', content: [{ type: 'text', text: '{"title":' }] }]), (e) => e.code === 'too-long');
   await assert.rejects(run([s[1], { stop_reason: 'end_turn', content: [{ type: 'text', text: '보고서입니다' }] }]), (e) => e.code === 'format');
   await assert.rejects(run(Array.from({ length: 6 }, () => s[0])), (e) => e.code === 'too-long' && /이어 가기/.test(e.message));

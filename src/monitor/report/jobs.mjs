@@ -1,5 +1,5 @@
 // 보고서 만들기 일감: 한 번에 하나씩(기다리는 것 포함 최대 5건), 취소할 수 있고 진행 상황을 화면에 알린다.
-// 결과는 local/monitor/reports/<YYYY-MM-DD_HHMM>_<번호>/ 에 Word·PowerPoint·조사 메모·교차 점검 메모·내용(JSON)으로 남기고
+// 결과는 local/monitor/reports/<YYYY-MM-DD_HHMM>_<번호>/ 에 Word·PowerPoint·조사 메모·내용(JSON)으로 남기고
 // reports/index.json 에 목록(최근 200건)을 둔다. 파일 열기는 이 목록에 있는 보고서만 받는다.
 // PowerPoint 는 local/monitor/brand/report-template.pptx(tools/set-report-template.mjs 로 등록한 회사 양식 정리본)가 있으면 그 양식으로 만든다.
 import { spawn } from 'node:child_process';
@@ -8,11 +8,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { writeAtomic } from '../../store.mjs';
 import { buildDocx } from './docx.mjs';
-import { buildModel, checkEffortText, checkLine, kstText, scopeText } from './model.mjs';
+import { buildModel, kstText, scopeText } from './model.mjs';
 import { cleanText } from './ooxml.mjs';
 import { buildPptx, usableTemplate } from './pptx.mjs';
 import { readTemplateFile } from './template.mjs';
-import { APPLY_EFFORT, CHECK_EFFORT, CHECK_MODEL, DEFAULT_MODEL, MODELS, ReportError, errorText, explainError, hasProfile, modelName, research as defaultResearch, trimUrl, urlKey } from './research.mjs';
+import { DEFAULT_MODEL, MODELS, ReportError, errorText, explainError, hasProfile, modelName, research as defaultResearch, trimUrl, urlKey } from './research.mjs';
 
 const QUEUE_MAX = 5;
 const KEEP_FINISHED = 10; // 화면에 남겨 둘 끝난 일감
@@ -20,7 +20,6 @@ const INDEX_MAX = 200;
 const ID_RE = /^\d{4}-\d{2}-\d{2}_\d{4}_[0-9a-f]{8}$/;
 const FILE_RE = /^[^\\/:*?"<>|\u0000-\u001f]{1,120}\.(?:docx|pptx)$/;
 const MEMO_FILE = '조사메모.txt';
-const CHECK_MEMO_FILE = '교차점검메모.txt';
 export const TEMPLATE_FILE = ['brand', 'report-template.pptx']; // 모니터 저장 폴더 안 위치
 
 /** 파일 이름: 글자·숫자·공백·._()·- 만, 40자 안, Windows 예약 이름 피함 */
@@ -77,25 +76,18 @@ export function durationText(ms) {
   return `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}`;
 }
 
-const STAGE_KO = { related: '관련 보도', research: '조사', write: '작성', verify: '사실 확인', apply: '점검 반영' };
+const STAGE_KO = { related: '관련 보도', research: '조사', write: '작성' };
 
-/** 단계별 걸린 시간 한 줄(research.mjs 의 stats.stages): '관련 보도 4초 · 조사 3분 12초 · …'. 기록이 없으면 '' */
-export function stagesText(stages, keys = Object.keys(STAGE_KO)) {
+/** 단계별 걸린 시간 한 줄(research.mjs 의 stats.stages): '관련 보도 4초 · 조사 3분 12초 · 작성 1분 30초'. 기록이 없으면 '' */
+export function stagesText(stages) {
   const st = stages && typeof stages === 'object' ? stages : {};
-  return keys.filter((k) => Number.isFinite(st[k]?.ms)).map((k) => `${STAGE_KO[k]} ${durationText(st[k].ms)}`).join(' · ');
+  return Object.keys(STAGE_KO).filter((k) => Number.isFinite(st[k]?.ms)).map((k) => `${STAGE_KO[k]} ${durationText(st[k].ms)}`).join(' · ');
 }
 
 // 단계별 걸린 시간 + 모두 걸린 시간(기록이 없으면 '')
 function timingText(stats) {
   const t = stagesText(stats?.stages);
   return t && Number.isFinite(stats.ms) ? `${t} · 모두 ${durationText(stats.ms)}` : t;
-}
-
-// 교차 점검 모델 이름(일부를 다른 모델이 대신 답했으면 함께 적는다)
-function checkModelName(s) {
-  if (!s?.modelName) return '';
-  const served = s.servedBy && s.servedBy !== s.model ? modelName(s.servedBy) : '';
-  return served ? `${s.modelName}(일부 ${served})` : s.modelName;
 }
 
 const validEntry = (e) => e && typeof e === 'object' && ID_RE.test(e.id) && FILE_RE.test(e.docx) && FILE_RE.test(e.pptx);
@@ -199,7 +191,7 @@ export function createReportJobs({
 
   function progress(job, p) {
     if (job.status !== 'running' || !p) return;
-    if (['related', 'research', 'write', 'verify'].includes(p.stage)) job.stage = p.stage;
+    if (['related', 'research', 'write'].includes(p.stage)) job.stage = p.stage;
     for (const k of ['searches', 'fetches', 'chars']) if (Number.isFinite(p[k])) job[k] = p[k];
     if (p.detail !== undefined) job.detail = String(p.detail).replace(/\s+/g, ' ').slice(0, 80);
     emit(false);
@@ -215,7 +207,6 @@ export function createReportJobs({
       `- 조사 범위: ${scopeText(m)} · 대략 비용 $${out.stats.costUsd.toFixed(2)}`,
       ...(timingText(out.stats) ? [`- 걸린 시간: ${timingText(out.stats)}`] : []),
       ...(out.unverified.length ? [`- 받은 자료에서 확인하지 못해 보고서에서 뺀 출처 번호: ${out.unverified.map((n) => `[${n}]`).join(' ')}`] : []),
-      ...(m.check.status !== 'none' ? [`- 교차 점검: ${checkLine(m)}${out.checkMemo ? ` (기록은 ${CHECK_MEMO_FILE})` : ''}`] : []),
       '- 이 메모는 Claude 가 웹 검색으로 모은 자료입니다. 보고서의 출처 번호는 다시 매겨져 이 메모의 번호와 다를 수 있습니다.',
       '- 확인한 출처가 아닌 주소는 눌러도 열리지 않게 바꿔 두었습니다(hxxps://…, file[:]…). 그런 주소는 열지 마세요.',
       '',
@@ -227,23 +218,6 @@ export function createReportJobs({
 
   // 메모에서 눌러 열 수 있게 둘 주소: 출발 기사·관련 보도·보고서에 남은 출처
   const allowedUrls = (job, out) => new Set([job.alert.url, ...(job.alert.others || []).map((o) => o.url), ...out.sources.map((s) => s.url)].map(urlKey).filter(Boolean));
-
-  function checkMemoFile(job, out, m) {
-    const s = out.stats.check || {};
-    const head = [
-      `# 교차 점검 메모 — ${m.title}`,
-      '',
-      `- 점검: ${m.meta.checkModelName || 'Claude Sonnet 5.5'} · ${checkEffortText(m.meta, ' · ')} · 웹 검색 ${Number(s.searches) || 0}회 · 읽은 웹 페이지 ${Number(s.fetches) || 0}개 · 대략 비용 $${(Number(s.costUsd) || 0).toFixed(2)}`,
-      ...(stagesText(out.stats.stages, ['verify', 'apply']) ? [`- 걸린 시간: ${stagesText(out.stats.stages, ['verify', 'apply'])}`] : []),
-      `- 결과: ${checkLine(m)}`,
-      '- 작성 단계의 보고서를 출처 원문과 따로 맞춰 본 기록입니다. 보고서의 출처 번호는 다시 매겨져 이 메모의 번호와 다를 수 있습니다.',
-      '- 확인한 출처가 아닌 주소는 눌러도 열리지 않게 바꿔 두었습니다(hxxps://…, file[:]…). 그런 주소는 열지 마세요.',
-      '',
-      '---',
-      '',
-    ];
-    return memoText(`${head.join('\n')}${out.checkMemo}\n`, allowedUrls(job, out));
-  }
 
   // 등록한 회사 양식(정리본). 없으면 null, 읽을 수 없거나 크기가 맞지 않으면 기록을 남기고 내장 모양으로
   function reportFrame() {
@@ -288,20 +262,16 @@ export function createReportJobs({
       fetches: out.stats.fetches,
       costUsd: out.stats.costUsd,
       author: settings.report?.author || '',
-      checkModelName: checkModelName(out.stats.check),
-      checkEffort: out.stats.check?.effort || '',
-      applyEffort: out.stats.check?.applyEffort || '',
     };
-    const m = buildModel(out.report, { sources: out.sources, meta, check: out.check });
+    const m = buildModel(out.report, { sources: out.sources, meta });
     const base = `${kstText(createdAt).slice(0, 10)} ${safeFileName(m.title)}`;
     const folder = join(root, id);
     mkdirSync(folder, { recursive: true });
     writeFileSync(join(folder, `${base}.docx`), buildDocx(m, { now: createdAt }));
     writeFileSync(join(folder, `${base}.pptx`), buildPptx(m, { now: createdAt, frame: reportFrame() }));
     writeFileSync(join(folder, MEMO_FILE), notesFile(job, out, m), 'utf8');
-    if (out.checkMemo) writeFileSync(join(folder, CHECK_MEMO_FILE), checkMemoFile(job, out, m), 'utf8');
-    // 내용(JSON): 고친 보고서(report)와 교차 점검 전 초안(draft)·점검 결과를 함께 남긴다
-    const saved = { version: 2, createdAt, alert: job.alert, stats: out.stats, sources: out.sources, unverified: out.unverified, report: out.report, draft: out.draft ?? null, check: out.check ?? null };
+    // 내용(JSON). version 1: 1.0.0, 2: 1.1.x(교차 점검 초안·결과 포함), 3: 1.2.0~(교차 점검 없음, stats.stages 에 단계별 시간)
+    const saved = { version: 3, createdAt, alert: job.alert, stats: out.stats, sources: out.sources, unverified: out.unverified, report: out.report };
     writeFileSync(join(folder, 'report.json'), `${JSON.stringify(saved, null, 2)}\n`, 'utf8');
     return {
       id,
@@ -318,7 +288,6 @@ export function createReportJobs({
       searches: out.stats.searches,
       fetches: out.stats.fetches,
       sources: m.sources.length,
-      check: m.check.status === 'none' ? '' : m.check.verdict,
       docx: `${base}.docx`,
       pptx: `${base}.pptx`,
     };
@@ -470,8 +439,6 @@ export function createReportJobs({
         reports: reports.slice(0, 30),
         total: reports.length,
         dir: root,
-        checkModelName: modelName(CHECK_MODEL),
-        checkMode: checkEffortText({ checkEffort: CHECK_EFFORT, applyEffort: APPLY_EFFORT }),
         template: templateInfo(),
       };
     },

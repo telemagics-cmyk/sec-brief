@@ -1,11 +1,11 @@
 // 보안 이슈 보고서 → Word 문서(DOCX). 외부 라이브러리 없이 OOXML 을 직접 쓴다.
 // 구성: 머리(제목·작성 정보) → 1 한눈에 보기 → 2 사건 개요(육하원칙) → 3 경과 → 4 분석 → 5 우리와의 관련성
-//       → 6 대응방안 → 7 점검 목록 → (확인되지 않은 내용) → 교차 점검 결과 → 참고 자료
+//       → 6 대응방안 → 7 점검 목록 → (확인되지 않은 내용) → 참고 자료
 // Word 함정(이 PC 에서 겪은 것): lang 을 ko-KR 로만 두면 영문도 한글 글꼴로 그림(en-US + eastAsia ko-KR),
 // 맑은 고딕 '1줄' 간격은 글자 크기의 약 1.7배(표 칸은 고정 줄 높이), 한글·숫자 자동 간격(autoSpaceDN)은 끔.
 import { zipToBuffer } from './zip.mjs';
 import { XML_HEAD, REL, xmlEsc, cleanText, relsXml, contentTypesXml, corePropsXml, appPropsXml, CORE_TYPE, APP_TYPE, COLOR, RISK_COLOR, RELEVANCE_COLOR, TERM_COLOR } from './ooxml.mjs';
-import { kstText, scopeText, processText, checkLine, checkEffortText, LEVEL_KO, TERM_HINT, CHECK_FAILED } from './model.mjs';
+import { kstText, scopeText, processText, LEVEL_KO, TERM_HINT } from './model.mjs';
 
 const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
 const FONT = 'Malgun Gothic';
@@ -111,7 +111,7 @@ function headBlock(m, links) {
     ['출발 기사', [cellPara(webLink(links, a.url, a.title || '(제목 없음)', { sz: 18 })), ...(articleLine ? [small(articleLine)] : [])]],
     ['감지 조건', [plain(`${LEVEL_KO[m.meta.level] || ''} 알림 · ${m.meta.rule || '-'}${m.meta.matched.length ? ` (맞은 말: ${m.meta.matched.join(', ')})` : ''}`)]],
     ['조사 범위', [plain(scopeText(m))]],
-    ['작성·검증', [plain(processText(m)), ...(checkLine(m) ? [small(`교차 점검: ${checkLine(m)}`, m.check.status === 'failed' ? { color: COLOR.caution, b: true } : {})] : [])]],
+    ['작성', [plain(processText(m))]],
   ];
   return [
     para(run('보안 이슈 보고서', { b: true, sz: 18, color: COLOR.goldText }), { after: 40 }),
@@ -184,38 +184,6 @@ function checklistXml(m) {
   return m.checklist.map((c) => para(`${run('□', { color: COLOR.goldText })}<w:r><w:tab/></w:r>${run(c)}`, { after: 50, ind: { left: 340, hanging: 340 } })).join('');
 }
 
-// 교차 점검(다른 모델이 사실관계·출처를 원문과 다시 맞춰 본 결과)
-const VERDICT_COLOR = { 확인됨: '2E6B4F', '일부 고침': COLOR.navy, '크게 고침': 'B42318', [CHECK_FAILED]: COLOR.sub };
-
-function checkXml(m) {
-  const c = m.check;
-  const verdictCell = {
-    fill: VERDICT_COLOR[c.verdict] ?? COLOR.sub,
-    anchor: 'center',
-    paras: [cellPara(run('교차 점검', { sz: 16, color: 'FFFFFF' }), { sz: 16, jc: 'center' }), cellPara(run(c.verdict, { b: true, sz: 24, color: 'FFFFFF' }), { sz: 24, jc: 'center' })],
-  };
-  const about = c.status === 'failed'
-    ? [plain(`교차 점검을 마치지 못했습니다${c.error ? `(${c.error})` : ''}. 이 보고서는 작성 단계의 내용 그대로입니다.`, { b: true, color: COLOR.caution })]
-    : [plain(c.summary || '출처 원문과 맞춰 본 결과 고칠 곳을 찾지 못했습니다.')];
-  about.push(small(`${m.meta.checkModelName || 'Claude Sonnet 5.5'} · ${checkEffortText(m.meta, ' · ')}${c.status === 'done' ? ` · 고친 곳 ${c.fixes.length}건${c.dropped.length ? ` · 뺀 출처 ${c.dropped.length}건` : ''}` : ''}`));
-  const out = [table([1900, TEXT_WIDTH - 1900], null, [[verdictCell, { anchor: 'center', paras: about }]])];
-  if (c.fixes.length) {
-    out.push(h2('고친 곳'));
-    out.push(table(
-      [1500, 4300, TEXT_WIDTH - 1500 - 4300],
-      ['위치', '고친 내용', '까닭·근거'],
-      c.fixes.map((f) => [
-        { paras: [plain(f.where, { b: true })] },
-        { paras: [...(f.before ? [small(`전: ${f.before}`)] : []), plain(`후: ${f.after || '-'}`)] },
-        { paras: [cellPara(`${run(f.reason || '-', { sz: 17 })}${f.refs.length ? run(' ', { sz: 16 }) : ''}${refRuns(f.refs)}`, { sz: 17 })] },
-      ]),
-    ));
-  }
-  if (c.unverifiable.length) out.push(h2('점검하지 못한 내용'), ...c.unverifiable.map((u) => bullet(run(u))));
-  if (c.dropped.length) out.push(h2('참고 자료에서 뺀 출처'), ...c.dropped.map((d) => bullet(run(`${d.title}${d.outlet ? ` — ${d.outlet}` : ''}`))));
-  return out.join('');
-}
-
 function sourcesXml(m, links) {
   if (!m.sources.length) return note('참고 자료가 없습니다.');
   let bm = 100;
@@ -269,7 +237,6 @@ export function buildDocx(m, { now = Date.now() } = {}) {
     ['대응방안', () => actionsXml(m)],
     ['점검 목록', () => checklistXml(m)],
     ...(m.unknowns.length ? [['확인되지 않은 내용', () => m.unknowns.map((u) => bullet(run(u))).join('')]] : []),
-    ...(m.check.status !== 'none' ? [['교차 점검 결과', () => checkXml(m)]] : []),
     ['참고 자료', () => sourcesXml(m, links)],
   ];
   const body = `${headBlock(m, links)}${sections.map(([title, xml], i) => `${h1(title, i + 1)}${xml()}`).join('')}`;

@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildDocx } from '../src/monitor/report/docx.mjs';
-import { buildModel, checkEffortText, checkLine, processText, scopeText } from '../src/monitor/report/model.mjs';
+import { buildModel, processText, scopeText } from '../src/monitor/report/model.mjs';
 import { buildPptx, measure, usableTemplate } from '../src/monitor/report/pptx.mjs';
 import { exportTemplate, parseTemplate } from '../src/monitor/report/template.mjs';
 import { crc32, unzip, zipToBuffer } from '../src/monitor/report/zip.mjs';
@@ -233,19 +233,8 @@ test('PowerPoint 보고서: XML·관계·슬라이드 목록이 맞고, 쪽 수�
   assert.ok(measure.countLines([{ t: clipped }], 300, 12, false) <= 2 && clipped.endsWith('…'));
 });
 
-// ------------------------------------------------------------------ 교차 점검 결과·회사 양식
+// ------------------------------------------------------------------ 작성 줄·구성·회사 양식
 
-const CHECK = {
-  status: 'done',
-  verdict: '크게 고침',
-  summary: `날짜와 피해 규모를 원문대로 고쳤습니다. ${NAUGHTY}`,
-  fixes: [
-    { where: NAUGHTY, before: LONG, after: `고친 문장 ${NAUGHTY}`, reason: LONG, sources: [2, 99] },
-    ...Array.from({ length: 14 }, (_, i) => ({ where: `경과 ${i + 1}`, before: '12월 5일', after: '12월 6일', reason: '공지 원문의 날짜', sources: [10] })),
-  ],
-  unverifiable: [NAUGHTY, '유출 여부'],
-  dropped: [{ n: 3, title: `뺀 출처 ${NAUGHTY}`, outlet: 'y' }],
-};
 const OLD_NOTICE = /초안입니다|사실관계는 원문으로 확인하세요|AI\(Claude\)로/;
 const slideTexts = (files) => Object.keys(files)
   .filter((x) => /^ppt\/slides\/slide\d+\.xml$/.test(x))
@@ -257,51 +246,34 @@ const boxesOf = (xml) => [...xml.matchAll(/<p:cNvPr id="(\d+)" name="([^"]*)"\/>
   .filter((x) => x[1] !== '1')
   .map((x) => [x[2], Number(x[4]) / 12700, (Number(x[4]) + Number(x[6])) / 12700]);
 
-test('교차 점검 결과: Word·PowerPoint 에 판정·고친 곳·뺀 출처를 싣고, 예전 안내 문구(AI 초안)는 없다', () => {
-  const m = buildModel(rawReport(1), { sources: sources(6), meta: { ...META, checkModelName: 'Claude Sonnet 5.5', checkEffort: 'max', applyEffort: 'medium' }, check: CHECK });
-  assert.equal(m.check.fixes.length, 12, '고친 곳은 12건까지');
-  assert.deepEqual(m.check.fixes[0].refs, [2], '없는 출처 번호(99)는 뺌');
-  assert.equal(checkLine(m), '크게 고침 — 고친 곳 12건 · 뺀 출처 1건');
-  // 생각 수준은 실제로 쓴 값(1.1.1: 사실 확인 최대·반영 보통). 기록이 없던 1.1.0 보고서·두 단계가 같으면 한 번만
-  assert.equal(processText(m), 'Claude Opus 5.5 조사·작성 → Claude Sonnet 5.5 교차 점검(사실 확인 생각 수준 최대, 반영 보통)');
-  assert.equal(processText(buildModel(rawReport(1), { sources: sources(6), meta: { ...META, checkModelName: 'Claude Sonnet 5.5' }, check: CHECK })), 'Claude Opus 5.5 조사·작성 → Claude Sonnet 5.5 교차 점검(생각 수준 최대)');
-  assert.equal(checkEffortText({ checkEffort: 'high', applyEffort: 'high' }), '생각 수준 높음');
-  assert.equal(checkEffortText({ checkEffort: '아무거나', applyEffort: 'medium' }, ' · '), '사실 확인 생각 수준 최대 · 반영 보통');
-  assert.ok(!HANJA.test(JSON.stringify(m.check)) && !INVISIBLE.test(JSON.stringify(m.check)));
+test('작성 줄·구성(1.2.0): 교차 점검 쪽·줄 없이 작성 한 줄, 참고 자료가 마지막 장, 예전 안내 문구(AI 초안)는 없다', () => {
+  const m = buildModel(rawReport(1), { sources: sources(6), meta: META });
+  assert.equal(processText(m), 'Claude Opus 5.5 조사·작성');
+  assert.equal(m.check, undefined, '보고서 내용에 교차 점검 칸은 없다');
+  // 1.1.x 의 머리 정보·점검 결과를 넘겨도 쓰지 않는다
+  const old = buildModel(rawReport(1), { sources: sources(6), meta: { ...META, checkModelName: 'Claude Sonnet 5.5', checkEffort: 'max', applyEffort: 'medium' }, check: { status: 'done', verdict: '크게 고침' } });
+  assert.equal(processText(old), 'Claude Opus 5.5 조사·작성');
+  assert.ok(old.check === undefined && !('checkModelName' in old.meta) && !('checkEffort' in old.meta));
 
   const docx = visible(checkPackage('docx', buildDocx(m, { now: META.createdAt }))['word/document.xml'].toString('utf8'));
   assert.ok(!OLD_NOTICE.test(docx), 'Word: 예전 안내 문구 없음');
-  assert.ok(docx.includes('작성·검증') && docx.includes(processText(m)), 'Word: 머리 표에 작성·검증 줄');
-  assert.ok(docx.includes('교차 점검: 크게 고침 — 고친 곳 12건 · 뺀 출처 1건'));
-  assert.ok(docx.indexOf('교차 점검 결과') < docx.lastIndexOf('참고 자료'), 'Word: 교차 점검 결과는 참고 자료 앞');
-  for (const s of ['고친 곳', '점검하지 못한 내용', '참고 자료에서 뺀 출처', '유출 여부']) assert.ok(docx.includes(s), `Word: ${s}`);
+  assert.ok(docx.includes('\n작성\nClaude Opus 5.5 조사·작성\n'), 'Word: 머리 표에 작성 줄');
+  assert.ok(!docx.includes('교차 점검') && !docx.includes('작성·검증'), 'Word: 교차 점검 글 없음');
+  assert.ok(docx.includes('9. 참고 자료') && !docx.includes('10. '), 'Word: 확인되지 않은 내용(8) 다음 참고 자료(9)가 마지막 장');
 
   const slides = slideTexts(checkPackage('pptx', buildPptx(m, { now: META.createdAt })));
-  for (const s of slides) assert.ok(!OLD_NOTICE.test(s.text), `${s.name}: 예전 안내 문구 없음`);
+  for (const s of slides) {
+    assert.ok(!OLD_NOTICE.test(s.text), `${s.name}: 예전 안내 문구 없음`);
+    assert.ok(!s.text.includes('교차 점검'), `${s.name}: 교차 점검 글 없음`);
+  }
   const titles = slides.map((s) => titleOf(s.xml));
-  const checkAt = titles.findIndex((x) => x.startsWith('8. 교차 점검 결과'));
-  const sourcesAt = titles.findIndex((x) => x.startsWith('9. 참고 자료'));
-  assert.ok(checkAt > 0 && sourcesAt > checkAt, `교차 점검 결과 → 참고 자료 차례: ${titles.join(' | ')}`);
-  assert.ok(titles.filter((x) => x.startsWith('8. 교차 점검 결과')).length >= 2, '고친 곳이 많으면 표가 다음 슬라이드로 이어진다');
-  assert.ok(slides[1].text.includes('교차 점검') && slides[1].text.includes(checkLine(m)), '한눈에 보기에 점검 결과 한 줄');
-  assert.ok(slides.some((s) => s.text.includes(processText(m))), '참고 자료의 작성·검증 줄');
-
-  // 점검 못 함: 까닭을 적고, 점검을 안 한 보고서(옛 형식)에는 교차 점검 슬라이드가 없다
-  const failed = buildModel(rawReport(1), { sources: sources(), meta: META, check: { status: 'failed', error: 'Claude API 요청 한도를 넘었습니다' } });
-  assert.equal(checkLine(failed), '점검 못 함 — Claude API 요청 한도를 넘었습니다');
-  const fs2 = slideTexts(checkPackage('pptx', buildPptx(failed, { now: META.createdAt })));
-  assert.ok(fs2.some((s) => s.text.includes('교차 점검을 마치지 못했습니다(Claude API 요청 한도를 넘었습니다). 이 보고서는 작성 단계의 내용 그대로입니다.')));
-  const none = buildModel(rawReport(1), { sources: sources(), meta: META });
-  assert.equal(none.check.status, 'none');
-  assert.ok(!slideTexts(checkPackage('pptx', buildPptx(none, { now: META.createdAt }))).some((s) => titleOf(s.xml).includes('교차 점검')));
-  assert.ok(!visible(buildDocxXml(none)).includes('교차 점검 결과'));
+  assert.ok(titles[titles.length - 1].startsWith('8. 참고 자료'), `참고 자료가 마지막: ${titles.join(' | ')}`);
+  assert.ok(!titles.some((x) => x.startsWith('9.')), '9번 장은 없다');
+  assert.ok(slides.some((s) => s.text.includes(`조사 범위: ${scopeText(m)} · Claude Opus 5.5 조사·작성`)), '참고 자료의 조사 범위·작성 줄');
 });
 
-const buildDocxXml = (m) => unzip(buildDocx(m, { now: META.createdAt }))['word/document.xml'].toString('utf8');
-
 test('회사 양식(정리본) PowerPoint: 양식의 마스터·레이아웃·그림을 쓰고, 글은 양식의 본문 구역 안, 맺음 레이아웃이 있으면 맺음 슬라이드', () => {
-  // 1.1.1 보고서처럼 교차 점검 생각 수준이 두 가지(긴 작성·검증 줄)여도 본문 구역 안
-  const m = buildModel(rawReport(3), { sources: sources(18), meta: { ...META, checkModelName: 'Claude Sonnet 5.5', checkEffort: 'max', applyEffort: 'medium' }, check: CHECK });
+  const m = buildModel(rawReport(3), { sources: sources(18), meta: META });
   // 시험용 양식: 내장 모양으로 만든 PPTX 를 양식으로 읽는다(회사 양식 파일은 저장소에 두지 않는다)
   const parsed = parseTemplate(buildPptx(buildModel(rawReport(1), { sources: sources(), meta: META }), { now: META.createdAt }));
   assert.equal(parsed.source, 'template');
@@ -340,7 +312,7 @@ test('회사 양식(정리본) PowerPoint: 양식의 마스터·레이아웃·�
 });
 
 test('내장 모양 PowerPoint: 글은 본문 구역(74~498pt) 안, 표지·쪽 번호도 슬라이드 안', () => {
-  const m = buildModel(rawReport(4), { sources: sources(24), meta: { ...META, checkModelName: 'Claude Sonnet 5.5', checkEffort: 'max', applyEffort: 'medium' }, check: CHECK });
+  const m = buildModel(rawReport(4), { sources: sources(24), meta: META });
   for (const s of slideTexts(unzip(buildPptx(m, { now: META.createdAt }))).slice(1)) {
     for (const [name, y0, y1] of boxesOf(s.xml)) {
       if (name === '제목') continue;

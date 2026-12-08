@@ -1,13 +1,13 @@
 // 보안 이슈 보고서 → PowerPoint(PPTX). 외부 라이브러리 없이 OOXML 을 직접 쓴다.
 // 구성(A4 가로 780×540pt): 표지 → 1 한눈에 보기 → 2 사건 개요 → 3 경과 → 4 분석 → 5 우리와의 관련성 → 6 대응방안
-//                        → 7 점검 목록(·확인되지 않은 내용) → 8 교차 점검 결과 → 9 참고 자료 (→ 맺음: 양식에 맺음 레이아웃이 있을 때)
+//                        → 7 점검 목록(·확인되지 않은 내용) → 8 참고 자료 (→ 맺음: 양식에 맺음 레이아웃이 있을 때)
 // 틀은 내장 틀(남색·금색)이거나, 등록한 회사 양식을 정리한 틀(template.mjs)이다. 회사 양식이면 양식의 마스터·레이아웃·그림을 그대로 쓰고,
 // 본문 구역·제목 자리·표지 글자색은 양식에서 읽은 값을, 표·상자 색은 양식과 어울리는 색(COMPANY)을 쓴다.
 // PowerPoint 에는 넘치는 글을 다음 쪽으로 보내는 기능이 없으므로, 맑은 고딕 글자 폭 실측값(EASM 콘솔 보고서에서 PowerPoint 로 잰 값)으로
 // 글 높이를 계산해 직접 쪽을 나눈다. 한글 낱말 가운데서 줄이 바뀌지 않게 문단마다 eaLnBrk="0" 을 쓴다.
 import { XML_HEAD, REL, xmlEsc, cleanText, relsXml, COLOR, RISK_COLOR, RELEVANCE_COLOR, TERM_COLOR } from './ooxml.mjs';
 import { packagePptx, PML_NS as NS } from './pptx-package.mjs';
-import { kstText, scopeText, refText, processText, checkLine, checkEffortText, CHECK_FAILED, TERMS, TERM_HINT } from './model.mjs';
+import { kstText, scopeText, refText, processText, TERMS, TERM_HINT } from './model.mjs';
 
 const PML = 'application/vnd.openxmlformats-officedocument.presentationml';
 const SLIDE_W = 780;
@@ -18,7 +18,6 @@ const COVER_TITLE = { x: 60, y: 146, w: 660, h: 116 };
 // 내장 표지(남색 바탕) 글자색: 모두 남색과 대비 4.5 이상
 const COVER = { label: 'D8B66A', main: 'FFFFFF', soft: 'C9D3DA' };
 const SOURCES = 's-sources';
-const CHECK = 's-check';
 
 // 색. 글자에 쓰는 색은 흰 바탕과 대비 4.5 이상(accent 는 줄·글머리표 같은 장식에만, 강조 글자는 accentText),
 // 위험도·관련성·시기 색은 흰 글자를 올려도 대비 4.5 이상. title 의 'inherit' 은 양식의 제목 글자색을 따른다는 뜻
@@ -465,7 +464,6 @@ const muted = (text, sz = 11, opts = {}) => T(text, { sz, color: P.sub, ...opts 
 // 띄어 쓴 칸은 연결 밖에 둔다(연결 밑줄이 빈칸까지 이어지지 않게)
 const refRun = (refs) => (refs.length ? [{ t: '  ', sz: 9 }, { t: refText(refs), sz: 9, color: P.link, link: { slide: SOURCES } }] : []);
 const box = (o) => ({ fill: 'FFFFFF', line: P.line, ...o });
-const verdictColor = (v) => ({ 확인됨: '2E6B4F', '일부 고침': P.navy, '크게 고침': 'B42318', [CHECK_FAILED]: P.sub })[v] ?? P.sub;
 
 function coverInfo(m) {
   const a = m.meta.article;
@@ -558,11 +556,7 @@ function glanceSlides(deck, m, title) {
   if (m.summary.length) sec.boxes([box({ w: WIDTH, title: '핵심 요약', name: '핵심 요약', paras: [head('핵심 요약'), ...m.summary.map((t) => T(t, { sz: 11, bullet: true, before: 5, line: 1.08 }))] })]);
   const a = m.meta.article;
   const from = [a.outlet, a.published ? kstText(a.published) : ''].filter(Boolean).join(', ');
-  const lines = [R([{ t: '출발 기사  ', b: true, color: P.sub }, { t: a.title || '(제목 없음)', color: P.link, ...(a.url ? { link: { url: a.url } } : {}) }, ...(from ? [{ t: `  ${from}`, color: P.sub }] : [])], { sz: 9.5, line: 1.05 })];
-  // 점검 못 함은 연결 없이 주의 색으로(PowerPoint 는 연결된 글자를 테마의 연결 색으로 그린다)
-  if (m.check.status === 'done') lines.push(R([{ t: '교차 점검  ', b: true, color: P.sub }, { t: checkLine(m), color: P.link, link: { slide: CHECK } }], { sz: 9.5, line: 1.05, before: 3 }));
-  if (m.check.status === 'failed') lines.push(R([{ t: '교차 점검  ', b: true, color: P.sub }, { t: checkLine(m), b: true, color: P.caution }], { sz: 9.5, line: 1.05, before: 3 }));
-  sec.text(lines);
+  sec.text([R([{ t: '출발 기사  ', b: true, color: P.sub }, { t: a.title || '(제목 없음)', color: P.link, ...(a.url ? { link: { url: a.url } } : {}) }, ...(from ? [{ t: `  ${from}`, color: P.sub }] : [])], { sz: 9.5, line: 1.05 })]);
   sec.finish();
 }
 
@@ -650,45 +644,6 @@ function checklistSlides(deck, m, title) {
     cols.push({ w: WIDTH - 448, fill: P.panel, line: P.panelLine, title: '확인되지 않은 내용', name: '확인되지 않은 내용', paras: [head('확인되지 않은 내용', P.caution), ...m.unknowns.map((u) => T(u, { sz: 10, bullet: true, before: 4, line: 1.08 }))] });
   }
   sec.boxes(cols);
-  sec.finish();
-}
-
-// 교차 점검 결과: 판정 → 고친 곳(위치·전/후·까닭과 근거 출처) → 점검하지 못한 내용·참고 자료에서 뺀 출처
-function checkSlides(deck, m, title) {
-  const sec = new Section(deck, title);
-  const c = m.check;
-  const done = c.status === 'done';
-  const about = [
-    done
-      ? T(c.summary || '출처 원문과 맞춰 본 결과 고칠 곳을 찾지 못했습니다.', { sz: 11, line: 1.1 })
-      : T(`교차 점검을 마치지 못했습니다${c.error ? `(${c.error})` : ''}. 이 보고서는 작성 단계의 내용 그대로입니다.`, { sz: 11, b: true, color: P.caution, line: 1.1 }),
-    muted(`${m.meta.checkModelName || 'Claude Sonnet 5.5'} · ${checkEffortText(m.meta, ' · ')}${done ? ` · 고친 곳 ${c.fixes.length}건${c.dropped.length ? ` · 뺀 출처 ${c.dropped.length}건` : ''}` : ''}`, 9, { before: 6 }),
-  ];
-  sec.boxes([
-    { w: 160, fill: verdictColor(c.verdict), anchor: 'ctr', name: '판정', paras: [T('교차 점검', { sz: 10, color: 'FFFFFF', align: 'ctr' }), T(c.verdict, { sz: 22, b: true, color: 'FFFFFF', align: 'ctr', before: 2 })] },
-    box({ w: WIDTH - 168, anchor: 'ctr', title: '점검 요약', name: '점검 요약', paras: about }),
-  ]);
-  if (c.fixes.length) {
-    sec.text([head('고친 곳')], { gap: 2, need: 60 });
-    sec.table({
-      cols: [110, 350, 260],
-      head: ['위치', '고친 내용', '까닭 · 근거'],
-      name: '고친 곳',
-      rows: c.fixes.map((f) => [
-        { paras: [T(f.where, { sz: 9.5, b: true, color: P.navy, line: 1.05 })] },
-        { paras: [...(f.before ? [T(`전: ${f.before}`, { sz: 8.5, color: P.sub, line: 1.05 })] : []), T(`후: ${f.after || '-'}`, { sz: 9.5, before: f.before ? 3 : 0, line: 1.05 })] },
-        { paras: [R([{ t: f.reason || '-' }, ...refRun(f.refs)], { sz: 9, line: 1.05 })] },
-      ]),
-    });
-  }
-  const tail = [];
-  if (c.unverifiable.length) {
-    tail.push({ fill: P.panel, line: P.panelLine, title: '점검하지 못한 내용', name: '점검하지 못한 내용', paras: [head('점검하지 못한 내용', P.caution), ...c.unverifiable.map((u) => T(u, { sz: 10, bullet: true, before: 4, line: 1.08 }))] });
-  }
-  if (c.dropped.length) {
-    tail.push(box({ title: '참고 자료에서 뺀 출처', name: '참고 자료에서 뺀 출처', paras: [head('참고 자료에서 뺀 출처'), ...c.dropped.map((d) => T(`${d.title}${d.outlet ? ` — ${d.outlet}` : ''}`, { sz: 10, bullet: true, before: 4, line: 1.08 }))] }));
-  }
-  if (tail.length) sec.boxes(tail.map((t) => ({ ...t, w: tail.length > 1 ? (WIDTH - 8) / 2 : WIDTH })));
   sec.finish();
 }
 
@@ -813,7 +768,6 @@ export function buildPptx(m, { now = Date.now(), frame = null } = {}) {
       ['우리와의 관련성', relevanceSlides],
       ['대응방안', actionsSlides],
       [m.unknowns.length ? '점검 목록과 확인되지 않은 내용' : '점검 목록', checklistSlides],
-      ...(m.check.status !== 'none' ? [['교차 점검 결과', checkSlides, CHECK]] : []),
       ['참고 자료', sourcesSlides, SOURCES],
     ];
     plan.forEach(([name, build, anchor], i) => {

@@ -5,10 +5,10 @@ import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { DEFAULT_SETTINGS, matchItem, searchQueries, termRegex, validateSettings } from '../src/monitor/rules.mjs';
+import { DEFAULT_SETTINGS, loadSettings, matchItem, migrateSettings, searchQueries, termRegex, validateSettings } from '../src/monitor/rules.mjs';
 import { browserCommand } from '../src/monitor/run.mjs';
-import { loadUiToken, startServer } from '../src/monitor/server.mjs';
-import { playArgs, playSound, soundPath } from '../src/monitor/sound.mjs';
+import { FONT_FILES, loadUiToken, startServer } from '../src/monitor/server.mjs';
+import { BUILTIN_SOUNDS, builtinWav, playArgs, playSound, soundPath } from '../src/monitor/sound.mjs';
 import { createMonitor, targetKey } from '../src/monitor/watch.mjs';
 
 /** 시험용 설정: 회사 'OO회사', 동종업계 '가나다전지/GND Battery'·'라마바배터리' */
@@ -188,6 +188,76 @@ test('모니터 소리: 소리 폴더의 .wav 이름만, PowerShell 로 창 없�
   rmSync(here, { recursive: true, force: true });
 });
 
+test('내장 소리(사이렌·경보음·경고음): 올바른 WAV, 긴급 기본값은 사이렌, 저장 폴더에 만들고 바뀐 파일은 다시 만든다', () => {
+  assert.deepEqual(BUILTIN_SOUNDS.map((s) => s.id), ['builtin:siren', 'builtin:alarm', 'builtin:beep']);
+  assert.deepEqual(DEFAULT_SETTINGS.sounds.urgent, { file: 'builtin:siren', times: 1 }, '긴급 기본값은 사이렌');
+  for (const [id, seconds] of [['builtin:siren', 3.6], ['builtin:alarm', 2.56], ['builtin:beep', 0.75]]) {
+    const b = builtinWav(id);
+    assert.equal(b.toString('ascii', 0, 4), 'RIFF');
+    assert.equal(b.toString('ascii', 8, 16), 'WAVEfmt ');
+    assert.deepEqual([b.readUInt16LE(20), b.readUInt16LE(22), b.readUInt32LE(24), b.readUInt16LE(34)], [1, 1, 22050, 16], `${id}: PCM 모노 22.05kHz 16비트`);
+    assert.equal(b.readUInt32LE(40), b.length - 44);
+    assert.ok(Math.abs((b.length - 44) / 2 / 22050 - seconds) < 0.01, `${id}: 길이`);
+    let peak = 0;
+    for (let i = 44; i < b.length; i += 2) peak = Math.max(peak, Math.abs(b.readInt16LE(i)));
+    assert.ok(peak > 0.25 * 32767 && peak <= 0.31 * 32767, `${id}: 크기(최대의 30%)`);
+    assert.equal(Math.abs(b.readInt16LE(44)), 0, `${id}: 첫 소리는 0 에서 시작(틱 소리 없음)`);
+  }
+  assert.throws(() => builtinWav('builtin:../x'));
+  // 설정: 내장 소리 번호는 받고, 모르는 번호·경로는 버린다
+  const s = validateSettings({ sounds: { urgent: { file: 'builtin:alarm', times: 2 }, high: { file: 'builtin:evil', times: 1 }, info: { file: 'builtin:../../x.wav', times: 1 } } });
+  assert.deepEqual(s.sounds.urgent, { file: 'builtin:alarm', times: 2 });
+  assert.equal(s.sounds.high.file, '');
+  assert.equal(s.sounds.info.file, '');
+  // 파일: 만들 폴더가 없으면 내장 소리는 쓰지 않고, 있으면 만들고, 바뀐 파일은 다시 만든다
+  const dir = mkdtempSync(join(tmpdir(), 'sb-bsnd-'));
+  try {
+    assert.equal(soundPath('builtin:siren', dir), '', '만들 폴더를 받지 않으면 내장 소리 없음');
+    const cache = join(dir, 'sounds');
+    const p = soundPath('builtin:siren', dir, cache);
+    assert.equal(p, join(cache, 'siren.wav'));
+    assert.ok(readFileSync(p).equals(builtinWav('builtin:siren')));
+    writeFileSync(p, 'RIFF 바뀐 파일');
+    assert.equal(soundPath('builtin:siren', dir, cache), p);
+    assert.ok(readFileSync(p).equals(builtinWav('builtin:siren')), '바뀐 파일은 다시 만든다');
+    const calls = [];
+    const run = (cmd, a) => (calls.push(a.at(-1)), { on() {}, unref() {} });
+    assert.equal(playSound('builtin:beep', 1, { cacheDir: cache, run, platform: 'win32' }), true);
+    assert.ok(calls[0].includes(join(cache, 'beep.wav')));
+    assert.equal(playSound('builtin:beep', 1, { run, platform: 'win32' }), false, '만들 폴더 없이는 재생하지 않음');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+  // 경로의 작은따옴표는 두 번 써서 글자 그대로(PowerShell 문자열이 끊기지 않게)
+  assert.match(playArgs("C:\\Users\\O'Neil\\sounds\\siren.wav", 1).at(-1), /SoundPlayer 'C:\\Users\\O''Neil\\sounds\\siren\.wav'; /);
+  assert.match(playArgs('C:\\a\u2019b\\s.wav', 1).at(-1), /'C:\\a\u2019\u2019b\\s\.wav'/);
+});
+
+test('설정 옮기기(1.0.0 → 1.1.0): 옛 기본 긴급 소리만 사이렌으로, 고른 소리는 그대로, 한 번만', () => {
+  const old = { version: 1, sounds: { urgent: { file: 'Alarm01.wav', times: 2 }, high: { file: 'Windows Notify Calendar.wav', times: 1 }, info: { file: 'Windows Notify Email.wav', times: 1 } } };
+  const m = migrateSettings(old);
+  assert.equal(m.changed, true);
+  assert.deepEqual(m.settings.sounds.urgent, { file: 'builtin:siren', times: 1 });
+  assert.deepEqual(m.settings.sounds.info, old.sounds.info, '다른 소리는 그대로');
+  assert.equal(old.sounds.urgent.file, 'Alarm01.wav', '받은 값은 바꾸지 않는다');
+  assert.deepEqual(migrateSettings({ ...old, sounds: { ...old.sounds, urgent: { file: 'Alarm01.wav', times: 3 } } }).settings.sounds.urgent, { file: 'Alarm01.wav', times: 3 }, '횟수를 바꾼 사용자 설정');
+  assert.deepEqual(migrateSettings({ ...old, sounds: { ...old.sounds, urgent: { file: 'Alarm05.wav', times: 2 } } }).settings.sounds.urgent.file, 'Alarm05.wav');
+  const v2 = { ...old, version: 2 };
+  assert.deepEqual(migrateSettings(v2), { settings: v2, changed: false }, '이미 옮긴 설정(사용자가 다시 Alarm01 을 고른 경우 포함)은 그대로');
+  // 파일에서 읽을 때 한 번 옮기고 저장한다
+  const dir = mkdtempSync(join(tmpdir(), 'sb-mig-'));
+  try {
+    writeFileSync(join(dir, 'settings.json'), JSON.stringify(old));
+    assert.equal(loadSettings(dir).sounds.urgent.file, 'builtin:siren');
+    const saved = JSON.parse(readFileSync(join(dir, 'settings.json'), 'utf8'));
+    assert.equal(saved.version, 2);
+    assert.equal(saved.sounds.urgent.file, 'builtin:siren');
+    assert.equal(saved.sounds.info.file, 'Windows Notify Email.wav');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 function raw(port, { method = 'GET', path = '/', host, headers = {}, body } = {}) {
   return new Promise((resolve, reject) => {
     const req = request({ host: '127.0.0.1', port, method, path, headers: { host: host || `127.0.0.1:${port}`, ...headers } }, (res) => {
@@ -260,7 +330,25 @@ test('모니터 화면 서버: 이 PC(127.0.0.1)만, 다른 주소 이름은 거
     assert.equal(page.status, 200);
     assert.ok(!page.body.includes(token) && !page.body.includes('monitor-token'), '화면 파일에는 열쇠가 없다(누구나 받을 수 있으므로)');
     assert.match(page.headers['content-security-policy'], /script-src 'self'/);
+    assert.match(page.headers['content-security-policy'], /font-src 'self'/);
     assert.equal(page.headers['x-frame-options'], 'DENY');
+    // 화면 글꼴은 정해 둔 이름만, 로고는 모니터 폴더의 brand/logo.png 가 쓸 수 있는 PNG 일 때만(저장소에는 로고가 없다)
+    const font = await raw(port, { path: `/fonts/${FONT_FILES[0]}` });
+    assert.equal(font.status, 200);
+    assert.equal(font.headers['content-type'], 'font/woff2');
+    assert.equal((await raw(port, { path: '/fonts/LICENSE.txt' })).status, 404);
+    assert.equal((await raw(port, { path: '/fonts/../monitor.js' })).status, 200, '주소는 정리된 뒤 정해 둔 이름과만 맞춘다');
+    assert.ok(!page.body.includes('<img class="brand-logo"'), '로고가 없으면 자리만 비운다');
+    assert.equal((await raw(port, { path: '/brand/logo.png' })).status, 404);
+    mkdirSync(join(dir, 'brand'), { recursive: true });
+    writeFileSync(join(dir, 'brand', 'logo.png'), 'PNG 아님');
+    assert.equal((await raw(port, { path: '/brand/logo.png' })).status, 404, 'PNG 가 아니면 주지 않는다');
+    const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+    writeFileSync(join(dir, 'brand', 'logo.png'), png);
+    const logo = await raw(port, { path: '/brand/logo.png' });
+    assert.equal(logo.status, 200);
+    assert.equal(logo.headers['content-type'], 'image/png');
+    assert.match((await raw(port)).body, /<img class="brand-logo" src="\/brand\/logo\.png" alt="회사 로고" width="1" height="1">/);
     // 알림·설정을 읽는 요청도 열쇠가 있어야(같은 PC 의 다른 계정·다른 웹사이트는 열쇠를 모름)
     assert.equal((await raw(port, { path: '/api/state' })).status, 403, '열쇠 없이 상태 읽기');
     assert.equal((await raw(port, { path: '/api/state', headers: { 'x-monitor-token': 'x'.repeat(48) } })).status, 403, '틀린 열쇠');

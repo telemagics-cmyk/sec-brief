@@ -51,9 +51,28 @@ const PS_UNPROTECT = `${PS_HEAD}$b=[Security.Cryptography.ProtectedData]::Unprot
 /** 시험용(기록 파일에 키가 남지 않는지 본다) */
 export const PS_SCRIPTS = { protect: PS_PROTECT, unprotect: PS_UNPROTECT };
 
+/**
+ * PowerShell 을 켜지 못한 오류를 알기 쉬운 문구로 바꾼다.
+ * EPERM·EACCES 는 보안 프로그램이나 정책이 실행 자체를 막은 경우다(이런 PC 에서는 'spawn EPERM' 만 보인다).
+ */
+export function launchError(err) {
+  if (err?.code !== 'EPERM' && err?.code !== 'EACCES') return err;
+  return Object.assign(new Error('이 PC 의 보안 프로그램이나 정책이 Windows 암호화(PowerShell) 실행을 막았습니다'), {
+    code: 'blocked',
+    hint: 'ANTHROPIC_API_KEY 환경 변수로 키를 쓰거나 보안 담당자에게 예외를 요청하세요',
+  });
+}
+
 function powershell(script, input, timeoutMs = 20000) {
   return new Promise((resolve, reject) => {
-    const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+    let child;
+    try {
+      // EPERM 은 'error' 이벤트가 아니라 spawn() 이 바로 던진다(EACCES·ENOENT 는 'error' 이벤트)
+      child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+    } catch (err) {
+      reject(launchError(err));
+      return;
+    }
     const out = [];
     let errText = '';
     const timer = setTimeout(() => child.kill(), timeoutMs);
@@ -63,7 +82,7 @@ function powershell(script, input, timeoutMs = 20000) {
     });
     child.on('error', (err) => {
       clearTimeout(timer);
-      reject(err);
+      reject(launchError(err));
     });
     child.on('close', (code) => {
       clearTimeout(timer);
@@ -100,7 +119,7 @@ export function keyStore(dir, { crypto = dpapi, platform = process.platform } = 
   async function save(key, now = Date.now()) {
     const k = String(key ?? '').trim();
     if (!validKey(k)) throw Object.assign(new Error('API 키 모양이 아닙니다(sk-ant- 로 시작하는 키를 붙여 넣으세요)'), { code: 'invalid' });
-    if (platform !== 'win32' && crypto === dpapi) throw Object.assign(new Error('키 저장은 Windows 에서만 됩니다 — ANTHROPIC_API_KEY 환경 변수를 쓰세요'), { code: 'platform' });
+    if (platform !== 'win32' && crypto === dpapi) throw Object.assign(new Error('키 저장은 Windows 에서만 됩니다. ANTHROPIC_API_KEY 환경 변수를 쓰세요'), { code: 'platform' });
     const blob = await crypto.protect(k);
     if (!blob || blob.includes(k)) throw new Error('키를 암호화하지 못했습니다');
     writeAtomic(path, `${JSON.stringify({ version: 1, blob, hint: k.slice(-4), savedAt: now }, null, 2)}\n`);
@@ -137,7 +156,7 @@ export function keyStore(dir, { crypto = dpapi, platform = process.platform } = 
       const x = read();
       if (!x) return null;
       const k = (await crypto.unprotect(x.blob)).trim();
-      if (!validKey(k)) throw new Error('저장된 API 키를 풀지 못했습니다 — 설정에서 키를 다시 등록하세요');
+      if (!validKey(k)) throw new Error('저장된 API 키를 풀지 못했습니다. 설정에서 키를 다시 등록하세요');
       return k;
     },
     remove() {

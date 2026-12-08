@@ -1,25 +1,54 @@
 // 보안 이슈 보고서 → PowerPoint(PPTX). 외부 라이브러리 없이 OOXML 을 직접 쓴다.
 // 구성(A4 가로 780×540pt): 표지 → 1 한눈에 보기 → 2 사건 개요 → 3 경과 → 4 분석 → 5 우리와의 관련성 → 6 대응방안
-//                        → 7 점검 목록(·확인되지 않은 내용) → 8 참고 자료
+//                        → 7 점검 목록(·확인되지 않은 내용) → 8 교차 점검 결과 → 9 참고 자료 (→ 맺음: 양식에 맺음 레이아웃이 있을 때)
+// 틀은 내장 틀(남색·금색)이거나, 등록한 회사 양식을 정리한 틀(template.mjs)이다. 회사 양식이면 양식의 마스터·레이아웃·그림을 그대로 쓰고,
+// 본문 구역·제목 자리·표지 글자색은 양식에서 읽은 값을, 표·상자 색은 양식과 어울리는 색(COMPANY)을 쓴다.
 // PowerPoint 에는 넘치는 글을 다음 쪽으로 보내는 기능이 없으므로, 맑은 고딕 글자 폭 실측값(EASM 콘솔 보고서에서 PowerPoint 로 잰 값)으로
 // 글 높이를 계산해 직접 쪽을 나눈다. 한글 낱말 가운데서 줄이 바뀌지 않게 문단마다 eaLnBrk="0" 을 쓴다.
-import { zipToBuffer } from './zip.mjs';
-import { XML_HEAD, REL, xmlEsc, cleanText, relsXml, contentTypesXml, corePropsXml, appPropsXml, CORE_TYPE, APP_TYPE, COLOR, RISK_COLOR, RELEVANCE_COLOR, TERM_COLOR } from './ooxml.mjs';
-import { kstText, scopeText, refText, TERMS, TERM_HINT } from './model.mjs';
+import { XML_HEAD, REL, xmlEsc, cleanText, relsXml, COLOR, RISK_COLOR, RELEVANCE_COLOR, TERM_COLOR } from './ooxml.mjs';
+import { packagePptx, PML_NS as NS } from './pptx-package.mjs';
+import { kstText, scopeText, refText, processText, checkLine, CHECK_FAILED, TERMS, TERM_HINT } from './model.mjs';
 
-const NS = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"';
 const PML = 'application/vnd.openxmlformats-officedocument.presentationml';
 const SLIDE_W = 780;
 const SLIDE_H = 540;
 const LEFT = 30;
 const WIDTH = 720;
-const TOP = 74; // 본문을 놓는 구역(제목 띠 아래 ~ 아래 안내 줄 위)
-const BOTTOM = 498;
-const TITLE_BOX = { x: 30, y: 20, w: 560, h: 34 };
 const COVER_TITLE = { x: 60, y: 146, w: 660, h: 116 };
-// 표지(남색 바탕) 글자색: 모두 남색과 대비 4.5 이상
+// 내장 표지(남색 바탕) 글자색: 모두 남색과 대비 4.5 이상
 const COVER = { label: 'D8B66A', main: 'FFFFFF', soft: 'C9D3DA' };
 const SOURCES = 's-sources';
+const CHECK = 's-check';
+
+// 색. 글자에 쓰는 색은 흰 바탕과 대비 4.5 이상(accent 는 줄·글머리표 같은 장식에만, 강조 글자는 accentText),
+// 위험도·관련성·시기 색은 흰 글자를 올려도 대비 4.5 이상. title 의 'inherit' 은 양식의 제목 글자색을 따른다는 뜻
+const BUILTIN = {
+  ink: COLOR.ink, title: COLOR.navy, navy: COLOR.navy, sub: COLOR.sub, head: COLOR.head, line: COLOR.line, grid: 'A9B1B8',
+  link: COLOR.link, caution: COLOR.caution, panel: COLOR.panel, panelLine: COLOR.goldLine, card: 'F4F6F8', cardLine: 'DCE2E7',
+  accent: COLOR.gold, accentText: COLOR.goldText, risk: RISK_COLOR, relevance: RELEVANCE_COLOR, term: TERM_COLOR,
+};
+// 회사 양식(참고 양식에서 잰 색): 파랑 008CD6(흰 바탕 대비 3.7 — 장식에만)·글자 파랑 0070C0·남색 004098·회색 F2F2F2/F7F7F7·테두리 D5DCE5
+const COMPANY = {
+  ink: '262626', title: 'inherit', navy: '004098', sub: '5F6672', head: 'F2F2F2', line: 'D5DCE5', grid: 'A6A6A6',
+  link: COLOR.link, caution: COLOR.caution, panel: 'F7F7F7', panelLine: 'D5DCE5', card: 'F2F2F2', cardLine: 'D9D9D9',
+  accent: '008CD6', accentText: '0070C0', risk: RISK_COLOR, relevance: RELEVANCE_COLOR, term: TERM_COLOR,
+};
+// 본문 구역(제목 띠 아래 ~ 아래 장식 위)·제목 자리·쪽 번호 자리
+const BUILTIN_GEOMETRY = { top: 74, bottom: 498, title: { x: 30, y: 20, w: 560, h: 34 }, titleSz: 18, titleFont: '+mn-ea', pageNo: { x: 690, y: 511, w: 60, h: 16 }, pageSz: 8.5 };
+const templateGeometry = (area) => ({
+  top: area.top + 6,
+  bottom: area.bottom - 4,
+  title: area.title,
+  titleSz: 16,
+  titleFont: '+mj-ea',
+  pageNo: { x: 690, y: 516, w: 68, h: 14 },
+  pageSz: 8,
+});
+
+// 지금 만드는 보고서의 틀·색·구역. buildPptx 가 시작할 때 정하고 끝나면 되돌린다(buildPptx 는 중간에 기다리는 일이 없어 다른 보고서와 섞이지 않는다)
+let FRAME = null;
+let P = BUILTIN;
+let G = BUILTIN_GEOMETRY;
 
 const E = (pt) => Math.round(pt * 12700);
 const SZ = (pt) => Math.max(Math.round(pt * 100), 100);
@@ -95,7 +124,7 @@ function countLines(runs, width, sz, bold) {
   return lines;
 }
 
-// 문단: { runs: [{ t, b, color, sz, link }], sz, b, color, align, bullet(true 또는 글자), before, after, line, keep, hang }
+// 문단: { runs: [{ t, b, color, sz, link, font }], sz, b, color, font, align, bullet(true 또는 글자), before, after, line, keep, hang }
 const T = (text, opts = {}) => ({ runs: [{ t: cleanText(text).trim() }], ...opts });
 const R = (runs, opts = {}) => ({ runs: runs.map((r) => ({ ...r, t: cleanText(r.t) })), ...opts });
 
@@ -161,19 +190,27 @@ const colorXml = (c) => (/^[0-9A-F]{6}$/.test(c) ? `<a:srgbClr val="${c}"/>` : `
 const fillXml = (c) => `<a:solidFill>${colorXml(c)}</a:solidFill>`;
 // 바탕을 칠한 칸의 기본 글자색: 밝은 바탕은 짙은 글자, 어두운 바탕은 흰 글자
 function textOn(fill) {
-  if (!fill || !/^[0-9A-F]{6}$/.test(fill)) return COLOR.ink;
+  if (!fill || !/^[0-9A-F]{6}$/.test(fill)) return P.ink;
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(fill.slice(i, i + 2), 16));
-  return 0.299 * r + 0.587 * g + 0.114 * b > 140 ? COLOR.ink : 'FFFFFF';
+  return 0.299 * r + 0.587 * g + 0.114 * b > 140 ? P.ink : 'FFFFFF';
 }
 
 const GROUP_HEAD = '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>';
 const xfrm = ({ x, y, w, h }) => `<a:xfrm><a:off x="${E(x)}" y="${E(y)}"/><a:ext cx="${E(w)}" cy="${E(h)}"/></a:xfrm>`;
+
+// 레이아웃별 제목 자리. 회사 양식의 표지는 coverTemplate 이 제목 높이에 맞춰 따로 정한다(slide.titleSpec)
+function titleSpec(layout) {
+  if (layout === 'body') return { ...G.title, sz: G.titleSz, color: P.title, anchor: 'ctr', font: G.titleFont };
+  if (layout === 'closing') return { x: 0, y: 135, w: SLIDE_W, h: 80, sz: 60, color: FRAME.closingColor, anchor: 'ctr', align: 'ctr' };
+  return { ...COVER_TITLE, sz: 28, color: COVER.main, anchor: 'b', line: 1.05 };
+}
 
 class Slide {
   constructor(layout) {
     this.layout = layout;
     this.shapes = [];
     this.title = '';
+    this.titleSpec = null;
     this.nextId = 3; // 1 은 도형 묶음, 2 는 제목
     this.links = [];
   }
@@ -191,16 +228,17 @@ class Slide {
 
   runProps(run, p, base) {
     const color = run.color ?? p.color ?? base;
+    const face = run.font ?? p.font ?? '+mn-ea';
     const link = run.link
       ? `<a:hlinkClick r:id="${this.link(run.link)}"${run.link.slide ? ' action="ppaction://hlinksldjump"' : ''}/>`
       : '';
-    return `<a:rPr lang="ko-KR" altLang="en-US" sz="${SZ(run.sz ?? p.sz ?? 10)}" b="${run.b ?? p.b ? 1 : 0}" dirty="0">${fillXml(color)}<a:latin typeface="+mn-ea"/><a:ea typeface="+mn-ea"/>${link}</a:rPr>`;
+    return `<a:rPr lang="ko-KR" altLang="en-US" sz="${SZ(run.sz ?? p.sz ?? 10)}" b="${run.b ?? p.b ? 1 : 0}" dirty="0">${color === 'inherit' ? '' : fillXml(color)}<a:latin typeface="${face}"/><a:ea typeface="${face}"/>${link}</a:rPr>`;
   }
 
-  paraXml(p, base = COLOR.ink) {
+  paraXml(p, base = P.ink) {
     const marker = markerWidth(p);
     const bullet = p.bullet
-      ? `<a:buClr>${colorXml(p.bullet === true ? COLOR.gold : COLOR.goldText)}</a:buClr><a:buFont typeface="${p.bullet === true ? 'Arial' : '+mn-ea'}"/><a:buChar char="${p.bullet === true ? '•' : xmlEsc(p.bullet)}"/>`
+      ? `<a:buClr>${colorXml(p.bullet === true ? P.accent : P.accentText)}</a:buClr><a:buFont typeface="${p.bullet === true ? 'Arial' : '+mn-ea'}"/><a:buChar char="${p.bullet === true ? '•' : xmlEsc(p.bullet)}"/>`
       : '<a:buNone/>';
     const pPr = `<a:pPr marL="${E(marker)}" indent="${p.bullet ? -E(marker) : 0}" algn="${p.align ?? 'l'}" eaLnBrk="0" latinLnBrk="0">`
       + `<a:lnSpc><a:spcPct val="${Math.round((p.line ?? 1) * 100000)}"/></a:lnSpc><a:spcBef><a:spcPts val="${Math.round((p.before ?? 0) * 100)}"/></a:spcBef><a:spcAft><a:spcPts val="${Math.round((p.after ?? 0) * 100)}"/></a:spcAft>${bullet}</a:pPr>`;
@@ -224,7 +262,7 @@ class Slide {
 
   // 표 한 덩어리: rows = [{ cells: [{ paras, fill, anchor }], h }]
   table({ x, y, cols, rows, firstRow, name = '표' }) {
-    const border = (tag) => `<a:${tag} w="${E(0.5)}" cap="flat" cmpd="sng" algn="ctr">${fillXml('A9B1B8')}<a:prstDash val="solid"/></a:${tag}>`;
+    const border = (tag) => `<a:${tag} w="${E(0.5)}" cap="flat" cmpd="sng" algn="ctr">${fillXml(P.grid)}<a:prstDash val="solid"/></a:${tag}>`;
     const borders = ['lnL', 'lnR', 'lnT', 'lnB'].map(border).join('');
     const totalW = cols.reduce((a, b) => a + b, 0);
     const totalH = rows.reduce((a, r) => a + r.h, 0);
@@ -239,14 +277,13 @@ class Slide {
   }
 
   xml(number) {
-    const cover = this.layout === 'cover';
-    const spec = cover ? { ...COVER_TITLE, sz: 28, color: COVER.main, anchor: 'b', line: 1.05 } : { ...TITLE_BOX, sz: 18, color: COLOR.navy, anchor: 'ctr', line: 1 };
+    const spec = this.titleSpec ?? titleSpec(this.layout);
     const title = `<p:sp><p:nvSpPr><p:cNvPr id="2" name="제목"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr><p:spPr>${xfrm(spec)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>`
-      + `<p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" rtlCol="0" anchor="${spec.anchor}"><a:noAutofit/></a:bodyPr><a:lstStyle/>${this.paraXml(T(this.title, { sz: spec.sz, b: true, color: spec.color, line: spec.line }))}</p:txBody></p:sp>`;
-    const pageNo = cover
+      + `<p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" rtlCol="0" anchor="${spec.anchor}"><a:noAutofit/></a:bodyPr><a:lstStyle/>${this.paraXml(T(this.title, { sz: spec.sz, b: true, color: spec.color, line: spec.line, align: spec.align, font: spec.font }))}</p:txBody></p:sp>`;
+    const pageNo = this.layout !== 'body'
       ? ''
-      : `<p:sp><p:nvSpPr><p:cNvPr id="${this.id()}" name="쪽 번호"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr>${xfrm({ x: 690, y: 511, w: 60, h: 16 })}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>`
-        + `<p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" rtlCol="0" anchor="ctr"><a:noAutofit/></a:bodyPr><a:lstStyle/><a:p><a:pPr algn="r"/><a:fld id="{B6F15528-21DE-4FAA-801E-634DDDAF4B2B}" type="slidenum"><a:rPr lang="en-US" sz="${SZ(8.5)}" dirty="0">${fillXml(COLOR.sub)}<a:latin typeface="+mn-ea"/><a:ea typeface="+mn-ea"/></a:rPr><a:t>${number}</a:t></a:fld></a:p></p:txBody></p:sp>`;
+      : `<p:sp><p:nvSpPr><p:cNvPr id="${this.id()}" name="쪽 번호"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr>${xfrm(G.pageNo)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>`
+        + `<p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" rtlCol="0" anchor="ctr"><a:noAutofit/></a:bodyPr><a:lstStyle/><a:p><a:pPr algn="r"/><a:fld id="{B6F15528-21DE-4FAA-801E-634DDDAF4B2B}" type="slidenum"><a:rPr lang="en-US" sz="${SZ(G.pageSz)}" dirty="0">${fillXml(P.sub)}<a:latin typeface="+mn-ea"/><a:ea typeface="+mn-ea"/></a:rPr><a:t>${number}</a:t></a:fld></a:p></p:txBody></p:sp>`;
     return `${XML_HEAD}<p:sld ${NS}><p:cSld><p:spTree>${GROUP_HEAD}${title}${this.shapes.join('')}${pageNo}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
   }
 }
@@ -261,7 +298,7 @@ const rowHeight = (cells, cols) => Math.max(...cells.map((c, i) => cellHeight(c,
 function fitCell(cell, w, maxH) {
   if (cellHeight(cell, w) <= maxH) return cell;
   const inner = cellInner(w);
-  const note = T('… 이하 생략(전체 내용은 Word 보고서에 있습니다)', { sz: 8, color: COLOR.sub });
+  const note = T('… 이하 생략(전체 내용은 Word 보고서에 있습니다)', { sz: 8, color: P.sub });
   let room = maxH - CELL.t - CELL.b - paraHeight(note, inner);
   const kept = [];
   for (const p of cell.paras) {
@@ -291,15 +328,15 @@ class Section {
   page() {
     this.slide = this.deck.add('body');
     this.slides.push(this.slide);
-    this.y = TOP;
+    this.y = G.top;
   }
 
   room() {
-    return BOTTOM - this.y;
+    return G.bottom - this.y;
   }
 
   atTop() {
-    return this.y <= TOP + 0.5;
+    return this.y <= G.top + 0.5;
   }
 
   finish() {
@@ -309,19 +346,19 @@ class Section {
     });
   }
 
-  // 틀 없는 글
-  text(paras, { gap = 6 } = {}) {
+  // 틀 없는 글. need: 이 글 뒤에 붙어 나와야 하는 내용의 높이(소제목이 쪽 끝에 홀로 남지 않게)
+  text(paras, { gap = 6, need = 0 } = {}) {
     const h = parasHeight(paras, WIDTH);
-    if (this.room() < h && !this.atTop()) this.page();
+    if (this.room() < h + need && !this.atTop()) this.page();
     this.slide.shape({ x: LEFT, y: this.y, w: WIDTH, h, paras });
     this.y += h + gap;
   }
 
   // 표: 쪽이 모자라면 머리글을 되풀이하며 다음 슬라이드로 이어 간다
   table({ cols, head, rows, name }) {
-    const headCells = head.map((t) => ({ fill: COLOR.head, anchor: 'ctr', paras: [T(t, { sz: 9.5, b: true, align: 'ctr', color: COLOR.navy })] }));
+    const headCells = head.map((t) => ({ fill: P.head, anchor: 'ctr', paras: [T(t, { sz: 9.5, b: true, align: 'ctr', color: P.navy })] }));
     const headH = rowHeight(headCells, cols);
-    const maxRow = BOTTOM - TOP - headH - 2;
+    const maxRow = G.bottom - G.top - headH - 2;
     const prepared = rows.map((cells) => {
       const fitted = cells.map((c, i) => fitCell(c, cols[i], maxRow));
       return { cells: fitted, h: rowHeight(fitted, cols) };
@@ -353,7 +390,7 @@ class Section {
     }
     const inner = (it) => it.w - BOX_INS[0] - BOX_INS[2];
     const fullHeight = Math.max(...items.map((it) => parasHeight(it.paras, inner(it)))) + BOX_INS[1] + BOX_INS[3];
-    if (fullHeight > this.room() && fullHeight <= BOTTOM - TOP && !this.atTop()) this.page();
+    if (fullHeight > this.room() && fullHeight <= G.bottom - G.top && !this.atTop()) this.page();
     while (items.some((it) => it.rest.length)) {
       if (this.room() < minRoom && !this.atTop()) this.page();
       const room = this.room() - BOX_INS[1] - BOX_INS[3];
@@ -390,7 +427,7 @@ class Section {
           tallest = Math.max(tallest, used);
         }
         if (took.length && it.rest.length && it.title) {
-          it.rest.unshift(T(`${it.title} (계속)`, { sz: 10, b: true, color: COLOR.sub, keep: true, after: 3 }));
+          it.rest.unshift(T(`${it.title} (계속)`, { sz: 10, b: true, color: P.sub, keep: true, after: 3 }));
           it.title = '';
         }
       }
@@ -423,32 +460,84 @@ class Deck {
 }
 
 // ───────── 슬라이드 내용 ─────────
-const head = (text, color = COLOR.navy) => T(text, { sz: 12.5, b: true, color, keep: true, after: 3 });
-const muted = (text, sz = 11) => T(text, { sz, color: COLOR.sub });
+const head = (text, color = P.navy) => T(text, { sz: 12.5, b: true, color, keep: true, after: 3 });
+const muted = (text, sz = 11, opts = {}) => T(text, { sz, color: P.sub, ...opts });
 // 띄어 쓴 칸은 연결 밖에 둔다(연결 밑줄이 빈칸까지 이어지지 않게)
-const refRun = (refs) => (refs.length ? [{ t: '  ', sz: 9 }, { t: refText(refs), sz: 9, color: COLOR.link, link: { slide: SOURCES } }] : []);
-const box = (o) => ({ fill: 'FFFFFF', line: COLOR.line, ...o });
+const refRun = (refs) => (refs.length ? [{ t: '  ', sz: 9 }, { t: refText(refs), sz: 9, color: P.link, link: { slide: SOURCES } }] : []);
+const box = (o) => ({ fill: 'FFFFFF', line: P.line, ...o });
+const verdictColor = (v) => ({ 확인됨: '2E6B4F', '일부 고침': P.navy, '크게 고침': 'B42318', [CHECK_FAILED]: P.sub })[v] ?? P.sub;
+
+function coverInfo(m) {
+  const a = m.meta.article;
+  const made = `${kstText(m.meta.createdAt)} 작성${m.meta.author ? ` · ${m.meta.author}` : ''}`;
+  const from = [a.outlet, a.published ? kstText(a.published) : ''].filter(Boolean).join(' · ');
+  return { made, article: `출발 기사: ${a.title || '(제목 없음)'}${from ? ` (${from})` : ''}` };
+}
 
 function coverSlide(deck, m) {
   const s = deck.add('cover');
-  const a = m.meta.article;
+  if (FRAME.source === 'template') {
+    coverTemplate(s, m);
+    return;
+  }
   s.title = clipText(m.title, COVER_TITLE.w, 28, true, 3);
   // 제목은 아래쪽(금색 줄 위)에 붙으므로, 보고서 이름은 제목 줄 수에 맞춰 제목 바로 위에 놓는다
   const titleH = countLines([{ t: s.title }], COVER_TITLE.w, 28, true) * 28 * LINE_HEIGHT * 1.05;
   s.shape({ x: 60, y: COVER_TITLE.y + COVER_TITLE.h - titleH - 34, w: 660, h: 26, anchor: 'b', paras: [T('보안 이슈 보고서', { sz: 14, b: true, color: COVER.label })], name: '보고서 이름' });
   s.shape({ x: 60, y: 272, w: 84, h: 3, fill: COVER.label, name: '금색 줄' });
   if (m.headline) s.shape({ x: 60, y: 286, w: 660, h: 56, paras: [T(clipText(m.headline, 660, 12.5, false, 3), { sz: 12.5, color: COVER.soft, line: 1.05 })], name: '핵심 한 줄' });
-  s.shape({ x: 60, y: 356, w: 132, h: 26, geom: 'roundRect', radius: 5, fill: RISK_COLOR[m.risk.level], anchor: 'ctr', paras: [T(`위험도 ${m.risk.level}`, { sz: 11, b: true, color: 'FFFFFF', align: 'ctr' })], name: '위험도' });
+  s.shape({ x: 60, y: 356, w: 132, h: 26, geom: 'roundRect', radius: 5, fill: P.risk[m.risk.level], anchor: 'ctr', paras: [T(`위험도 ${m.risk.level}`, { sz: 11, b: true, color: 'FFFFFF', align: 'ctr' })], name: '위험도' });
   s.shape({ x: 202, y: 356, w: 132, h: 26, geom: 'roundRect', radius: 5, line: COVER.soft, lineW: 1, anchor: 'ctr', paras: [T(`관련성 ${m.relevance.level}`, { sz: 11, b: true, color: 'FFFFFF', align: 'ctr' })], name: '관련성' });
-  const made = `${kstText(m.meta.createdAt)} 작성${m.meta.author ? ` · ${m.meta.author}` : ''}`;
-  const from = [a.outlet, a.published ? kstText(a.published) : ''].filter(Boolean).join(' · ');
+  const info = coverInfo(m);
   s.shape({
     x: 60, y: 430, w: 660, h: 62, anchor: 'b', name: '작성 정보',
     paras: [
-      T(made, { sz: 11, b: true, color: COVER.main }),
-      T(clipText(`출발 기사: ${a.title || '(제목 없음)'}${from ? ` (${from})` : ''}`, 660, 9.5, false, 2), { sz: 9.5, color: COVER.soft, before: 4, line: 1.05 }),
+      T(info.made, { sz: 11, b: true, color: COVER.main }),
+      T(clipText(info.article, 660, 9.5, false, 2), { sz: 9.5, color: COVER.soft, before: 4, line: 1.05 }),
     ],
   });
+}
+
+// 회사 양식 표지: 위쪽 로고 줄(~45pt)과 아래 띠(~390pt) 사이 흰 바탕 가운데에 보고서 이름·제목·핵심 한 줄·위험도를 세로로 모아 놓고,
+// 작성 정보는 띠 아래(~445pt 밑) 흰 바탕에 둔다. 제목 글자색은 양식의 표지 제목 색(coverColor)이다
+function coverTemplate(s, m) {
+  const X = 60;
+  const W = 660;
+  const lineH = (sz) => sz * LINE_HEIGHT * 1.05;
+  s.title = clipText(m.title, W, 26, true, 3);
+  const titleH = Math.ceil(countLines([{ t: s.title }], W, 26, true) * lineH(26)) + 2;
+  const headline = m.headline ? clipText(m.headline, W, 12, false, 3) : '';
+  const headH = headline ? Math.ceil(countLines([{ t: headline }], W, 12, false) * lineH(12)) + 2 : 0;
+  const labelH = 20;
+  const chipH = 26;
+  const block = labelH + 10 + titleH + (headline ? 12 + headH : 0) + 18 + chipH;
+  let y = Math.max(76, Math.round(230 - block / 2));
+  s.shape({ x: X, y, w: W, h: labelH, anchor: 'ctr', paras: [T('보안 이슈 보고서', { sz: 13, b: true, color: P.sub, align: 'ctr' })], name: '보고서 이름' });
+  y += labelH + 10;
+  s.titleSpec = { x: X, y, w: W, h: titleH, sz: 26, color: FRAME.coverColor, anchor: 'ctr', align: 'ctr', line: 1.05 };
+  y += titleH;
+  if (headline) {
+    y += 12;
+    s.shape({ x: X, y, w: W, h: headH, paras: [T(headline, { sz: 12, color: P.sub, align: 'ctr', line: 1.05 })], name: '핵심 한 줄' });
+    y += headH;
+  }
+  y += 18;
+  const chipW = 132;
+  const x0 = (SLIDE_W - chipW * 2 - 10) / 2;
+  s.shape({ x: x0, y, w: chipW, h: chipH, geom: 'roundRect', radius: 5, fill: P.risk[m.risk.level], anchor: 'ctr', paras: [T(`위험도 ${m.risk.level}`, { sz: 11, b: true, color: 'FFFFFF', align: 'ctr' })], name: '위험도' });
+  s.shape({ x: x0 + chipW + 10, y, w: chipW, h: chipH, geom: 'roundRect', radius: 5, line: P.navy, lineW: 1, anchor: 'ctr', paras: [T(`관련성 ${m.relevance.level}`, { sz: 11, b: true, color: P.navy, align: 'ctr' })], name: '관련성' });
+  const info = coverInfo(m);
+  s.shape({
+    x: X, y: 456, w: W, h: 46, name: '작성 정보',
+    paras: [
+      T(info.made, { sz: 10.5, b: true, color: P.ink, align: 'ctr' }),
+      T(clipText(info.article, W, 9, false, 2), { sz: 9, color: P.sub, before: 3, align: 'ctr', line: 1.05 }),
+    ],
+  });
+}
+
+function closingSlide(deck) {
+  deck.add('closing').title = '감사합니다.';
 }
 
 function glanceSlides(deck, m, title) {
@@ -456,20 +545,24 @@ function glanceSlides(deck, m, title) {
   const cardW = 168;
   const textW = WIDTH - cardW - 10;
   const headParas = [
-    ...(m.headline ? [T(m.headline, { sz: 13, b: true, color: COLOR.navy, line: 1.05 })] : []),
-    ...(m.risk.reason ? [R([{ t: '판단 근거  ', b: true, color: COLOR.goldText }, { t: m.risk.reason }], { sz: 10, before: m.headline ? 6 : 0, line: 1.08 })] : []),
+    ...(m.headline ? [T(m.headline, { sz: 13, b: true, color: P.navy, line: 1.05 })] : []),
+    ...(m.risk.reason ? [R([{ t: '판단 근거  ', b: true, color: P.accentText }, { t: m.risk.reason }], { sz: 10, before: m.headline ? 6 : 0, line: 1.08 })] : []),
   ];
-  const h = Math.min(Math.max(96, parasHeight(headParas, textW - 24) + 16), BOTTOM - TOP - 120);
+  const h = Math.min(Math.max(96, parasHeight(headParas, textW - 24) + 16), G.bottom - G.top - 120);
   sec.slide.shape({
-    x: LEFT, y: sec.y, w: cardW, h, fill: RISK_COLOR[m.risk.level], anchor: 'ctr', ins: [8, 6, 8, 6], name: '위험도',
+    x: LEFT, y: sec.y, w: cardW, h, fill: P.risk[m.risk.level], anchor: 'ctr', ins: [8, 6, 8, 6], name: '위험도',
     paras: [T('우리 관점 위험도', { sz: 10, color: 'FFFFFF', align: 'ctr' }), T(m.risk.level, { sz: 28, b: true, color: 'FFFFFF', align: 'ctr', before: 2 }), T(`관련성 ${m.relevance.level}`, { sz: 10, color: 'FFFFFF', align: 'ctr', before: 4 })],
   });
-  sec.slide.shape({ x: LEFT + cardW + 10, y: sec.y, w: textW, h, fill: COLOR.panel, line: COLOR.goldLine, ins: [12, 8, 12, 8], anchor: 'ctr', paras: headParas.length ? headParas : [muted('요약할 내용이 없습니다.')], name: '핵심' });
+  sec.slide.shape({ x: LEFT + cardW + 10, y: sec.y, w: textW, h, fill: P.panel, line: P.panelLine, ins: [12, 8, 12, 8], anchor: 'ctr', paras: headParas.length ? headParas : [muted('요약할 내용이 없습니다.')], name: '핵심' });
   sec.y += h + 12;
   if (m.summary.length) sec.boxes([box({ w: WIDTH, title: '핵심 요약', name: '핵심 요약', paras: [head('핵심 요약'), ...m.summary.map((t) => T(t, { sz: 11, bullet: true, before: 5, line: 1.08 }))] })]);
   const a = m.meta.article;
   const from = [a.outlet, a.published ? kstText(a.published) : ''].filter(Boolean).join(', ');
-  sec.text([R([{ t: '출발 기사  ', b: true, color: COLOR.sub }, { t: a.title || '(제목 없음)', color: COLOR.link, ...(a.url ? { link: { url: a.url } } : {}) }, ...(from ? [{ t: `  ${from}`, color: COLOR.sub }] : [])], { sz: 9.5, line: 1.05 })]);
+  const lines = [R([{ t: '출발 기사  ', b: true, color: P.sub }, { t: a.title || '(제목 없음)', color: P.link, ...(a.url ? { link: { url: a.url } } : {}) }, ...(from ? [{ t: `  ${from}`, color: P.sub }] : [])], { sz: 9.5, line: 1.05 })];
+  // 점검 못 함은 연결 없이 주의 색으로(PowerPoint 는 연결된 글자를 테마의 연결 색으로 그린다)
+  if (m.check.status === 'done') lines.push(R([{ t: '교차 점검  ', b: true, color: P.sub }, { t: checkLine(m), color: P.link, link: { slide: CHECK } }], { sz: 9.5, line: 1.05, before: 3 }));
+  if (m.check.status === 'failed') lines.push(R([{ t: '교차 점검  ', b: true, color: P.sub }, { t: checkLine(m), b: true, color: P.caution }], { sz: 9.5, line: 1.05, before: 3 }));
+  sec.text(lines);
   sec.finish();
 }
 
@@ -478,8 +571,8 @@ function overviewSlides(deck, m, title) {
   const w = (WIDTH - 8) / 2;
   for (let i = 0; i < m.overview.length; i += 2) {
     sec.boxes(m.overview.slice(i, i + 2).map(([k, v]) => ({
-      w, fill: 'F4F6F8', line: 'DCE2E7', title: k, name: k,
-      paras: [T(k, { sz: 11, b: true, color: COLOR.goldText, keep: true, after: 3 }), T(v, { sz: 11, line: 1.1, color: v === '확인되지 않음' ? COLOR.sub : COLOR.ink })],
+      w, fill: P.card, line: P.cardLine, title: k, name: k,
+      paras: [T(k, { sz: 11, b: true, color: P.accentText, keep: true, after: 3 }), T(v, { sz: 11, line: 1.1, color: v === '확인되지 않음' ? P.sub : P.ink })],
     })));
   }
   sec.finish();
@@ -493,9 +586,9 @@ function timelineSlides(deck, m, title) {
       head: ['날짜', '내용', '출처'],
       name: '경과',
       rows: m.timeline.map((t) => [
-        { anchor: 'ctr', paras: [T(t.date, { sz: 10, b: true, color: COLOR.navy })] },
+        { anchor: 'ctr', paras: [T(t.date, { sz: 10, b: true, color: P.navy })] },
         { anchor: 'ctr', paras: [T(t.event, { sz: 10, line: 1.05 })] },
-        { anchor: 'ctr', paras: [R(t.refs.length ? [{ t: refText(t.refs), color: COLOR.link, link: { slide: SOURCES } }] : [{ t: '-', color: COLOR.sub }], { sz: 9, align: 'ctr' })] },
+        { anchor: 'ctr', paras: [R(t.refs.length ? [{ t: refText(t.refs), color: P.link, link: { slide: SOURCES } }] : [{ t: '-', color: P.sub }], { sz: 9, align: 'ctr' })] },
       ]),
     });
   } else sec.text([muted('날짜별 경과를 확인하지 못했습니다.')]);
@@ -508,7 +601,7 @@ function analysisSlides(deck, m, title) {
   m.analysis.forEach((a, i) => {
     sec.boxes([box({
       w: WIDTH, title: a.heading, name: `분석 ${i + 1}`,
-      paras: [head(a.heading), ...a.points.map((p) => R([{ t: p.text }, ...(p.confirmed ? [] : [{ t: '  확인 안 됨', b: true, sz: 9, color: COLOR.caution }]), ...refRun(p.refs)], { sz: 10.5, bullet: true, before: 4, line: 1.08 }))],
+      paras: [head(a.heading), ...a.points.map((p) => R([{ t: p.text }, ...(p.confirmed ? [] : [{ t: '  확인 안 됨', b: true, sz: 9, color: P.caution }]), ...refRun(p.refs)], { sz: 10.5, bullet: true, before: 4, line: 1.08 }))],
     })]);
   });
   sec.finish();
@@ -517,7 +610,7 @@ function analysisSlides(deck, m, title) {
 function relevanceSlides(deck, m, title) {
   const sec = new Section(deck, title);
   sec.boxes([
-    { w: 160, fill: RELEVANCE_COLOR[m.relevance.level], anchor: 'ctr', name: '관련성', paras: [T('우리와의 관련성', { sz: 10, color: 'FFFFFF', align: 'ctr' }), T(m.relevance.level, { sz: 26, b: true, color: 'FFFFFF', align: 'ctr', before: 2 })] },
+    { w: 160, fill: P.relevance[m.relevance.level], anchor: 'ctr', name: '관련성', paras: [T('우리와의 관련성', { sz: 10, color: 'FFFFFF', align: 'ctr' }), T(m.relevance.level, { sz: 26, b: true, color: 'FFFFFF', align: 'ctr', before: 2 })] },
     box({
       w: WIDTH - 168, title: '관련성 근거', name: '관련성 근거',
       paras: m.relevance.points.length ? m.relevance.points.map((p, i) => T(p, { sz: 11, bullet: true, before: i ? 6 : 0, line: 1.1 })) : [muted('우리 조직과의 관련성을 판단할 자료가 부족합니다.')],
@@ -532,14 +625,14 @@ function actionsSlides(deck, m, title) {
   sec.boxes(TERMS.map((term) => {
     const list = m.actions.filter((a) => a.term === term);
     return box({
-      w, line: TERM_COLOR[term], lineW: 1.25, title: term, name: `대응 ${term}`,
+      w, line: P.term[term], lineW: 1.25, title: term, name: `대응 ${term}`,
       paras: [
-        R([{ t: term, color: TERM_COLOR[term] }, { t: `  ${TERM_HINT[term]}`, sz: 9.5, b: false, color: COLOR.sub }], { sz: 14, b: true, keep: true, after: 2 }),
+        R([{ t: term, color: P.term[term] }, { t: `  ${TERM_HINT[term]}`, sz: 9.5, b: false, color: P.sub }], { sz: 14, b: true, keep: true, after: 2 }),
         ...(list.length
           ? list.flatMap((a, i) => [
             T(a.title, { sz: 10.5, b: true, before: i ? 10 : 4, line: 1.05, keep: true }),
             ...(a.detail ? [T(a.detail, { sz: 9.5, before: 2, line: 1.08 })] : []),
-            ...(a.owner ? [T(`담당(제안): ${a.owner}`, { sz: 8.5, color: COLOR.sub, before: 2 })] : []),
+            ...(a.owner ? [T(`담당(제안): ${a.owner}`, { sz: 8.5, color: P.sub, before: 2 })] : []),
           ])
           : [muted('해당 없음', 10)]),
       ],
@@ -554,9 +647,48 @@ function checklistSlides(deck, m, title) {
   const check = [head('점검 목록'), ...(m.checklist.length ? m.checklist.map((c) => T(c, { sz: 10.5, bullet: '□', before: 5, line: 1.08 })) : [muted('점검 목록이 없습니다.', 10.5)])];
   const cols = [box({ w: m.unknowns.length ? 440 : WIDTH, title: '점검 목록', name: '점검 목록', paras: check })];
   if (m.unknowns.length) {
-    cols.push({ w: WIDTH - 448, fill: COLOR.panel, line: COLOR.goldLine, title: '확인되지 않은 내용', name: '확인되지 않은 내용', paras: [head('확인되지 않은 내용', COLOR.caution), ...m.unknowns.map((u) => T(u, { sz: 10, bullet: true, before: 4, line: 1.08 }))] });
+    cols.push({ w: WIDTH - 448, fill: P.panel, line: P.panelLine, title: '확인되지 않은 내용', name: '확인되지 않은 내용', paras: [head('확인되지 않은 내용', P.caution), ...m.unknowns.map((u) => T(u, { sz: 10, bullet: true, before: 4, line: 1.08 }))] });
   }
   sec.boxes(cols);
+  sec.finish();
+}
+
+// 교차 점검 결과: 판정 → 고친 곳(위치·전/후·까닭과 근거 출처) → 점검하지 못한 내용·참고 자료에서 뺀 출처
+function checkSlides(deck, m, title) {
+  const sec = new Section(deck, title);
+  const c = m.check;
+  const done = c.status === 'done';
+  const about = [
+    done
+      ? T(c.summary || '출처 원문과 맞춰 본 결과 고칠 곳을 찾지 못했습니다.', { sz: 11, line: 1.1 })
+      : T(`교차 점검을 마치지 못했습니다${c.error ? `(${c.error})` : ''}. 이 보고서는 작성 단계의 내용 그대로입니다.`, { sz: 11, b: true, color: P.caution, line: 1.1 }),
+    muted(`${m.meta.checkModelName || 'Claude Sonnet 5.5'} · 생각 수준 최대${done ? ` · 고친 곳 ${c.fixes.length}건${c.dropped.length ? ` · 뺀 출처 ${c.dropped.length}건` : ''}` : ''}`, 9, { before: 6 }),
+  ];
+  sec.boxes([
+    { w: 160, fill: verdictColor(c.verdict), anchor: 'ctr', name: '판정', paras: [T('교차 점검', { sz: 10, color: 'FFFFFF', align: 'ctr' }), T(c.verdict, { sz: 22, b: true, color: 'FFFFFF', align: 'ctr', before: 2 })] },
+    box({ w: WIDTH - 168, anchor: 'ctr', title: '점검 요약', name: '점검 요약', paras: about }),
+  ]);
+  if (c.fixes.length) {
+    sec.text([head('고친 곳')], { gap: 2, need: 60 });
+    sec.table({
+      cols: [110, 350, 260],
+      head: ['위치', '고친 내용', '까닭 · 근거'],
+      name: '고친 곳',
+      rows: c.fixes.map((f) => [
+        { paras: [T(f.where, { sz: 9.5, b: true, color: P.navy, line: 1.05 })] },
+        { paras: [...(f.before ? [T(`전: ${f.before}`, { sz: 8.5, color: P.sub, line: 1.05 })] : []), T(`후: ${f.after || '-'}`, { sz: 9.5, before: f.before ? 3 : 0, line: 1.05 })] },
+        { paras: [R([{ t: f.reason || '-' }, ...refRun(f.refs)], { sz: 9, line: 1.05 })] },
+      ]),
+    });
+  }
+  const tail = [];
+  if (c.unverifiable.length) {
+    tail.push({ fill: P.panel, line: P.panelLine, title: '점검하지 못한 내용', name: '점검하지 못한 내용', paras: [head('점검하지 못한 내용', P.caution), ...c.unverifiable.map((u) => T(u, { sz: 10, bullet: true, before: 4, line: 1.08 }))] });
+  }
+  if (c.dropped.length) {
+    tail.push(box({ title: '참고 자료에서 뺀 출처', name: '참고 자료에서 뺀 출처', paras: [head('참고 자료에서 뺀 출처'), ...c.dropped.map((d) => T(`${d.title}${d.outlet ? ` — ${d.outlet}` : ''}`, { sz: 10, bullet: true, before: 4, line: 1.08 }))] }));
+  }
+  if (tail.length) sec.boxes(tail.map((t) => ({ ...t, w: tail.length > 1 ? (WIDTH - 8) / 2 : WIDTH })));
   sec.finish();
 }
 
@@ -570,24 +702,25 @@ function sourcesSlides(deck, m, title) {
       name: '참고 자료',
       rows: m.sources.map((s) => [
         { anchor: 'ctr', paras: [T(`[${s.n}]`, { sz: 9.5, b: true, align: 'ctr' })] },
-        { anchor: 'ctr', paras: [R([{ t: s.title, ...(s.url ? { color: COLOR.link, link: { url: s.url } } : {}) }], { sz: 9.5, line: 1.05 }), ...(s.url ? [T(clipText(s.url, cellInner(cols[1]), 7.5, false, 1), { sz: 7.5, color: COLOR.sub, before: 1 })] : [])] },
-        { anchor: 'ctr', paras: [T([s.outlet, s.date].filter(Boolean).join(' · ') || '-', { sz: 9, color: COLOR.sub })] },
+        { anchor: 'ctr', paras: [R([{ t: s.title, ...(s.url ? { color: P.link, link: { url: s.url } } : {}) }], { sz: 9.5, line: 1.05 }), ...(s.url ? [T(clipText(s.url, cellInner(cols[1]), 7.5, false, 1), { sz: 7.5, color: P.sub, before: 1 })] : [])] },
+        { anchor: 'ctr', paras: [T([s.outlet, s.date].filter(Boolean).join(' · ') || '-', { sz: 9, color: P.sub })] },
       ]),
     });
   } else sec.text([muted('참고 자료가 없습니다.')]);
-  sec.text([muted(`조사 범위: ${scopeText(m)} · 작성: ${m.meta.modelName || 'Claude'}(AI)`, 8.5)]);
+  sec.text([muted(`조사 범위: ${scopeText(m)} · ${processText(m)}`, 8.5)]);
   sec.finish();
 }
 
-// ───────── 틀(마스터·레이아웃·테마) ─────────
-const titlePh = (box, anchor) => `<p:sp><p:nvSpPr><p:cNvPr id="2" name="제목"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr><p:spPr>${xfrm(box)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="${anchor}"><a:normAutofit/></a:bodyPr><a:lstStyle/><a:p><a:r><a:rPr lang="ko-KR"/><a:t>제목</a:t></a:r></a:p></p:txBody></p:sp>`;
+// ───────── 내장 틀(마스터·레이아웃·테마) ─────────
+const titlePh = (b, anchor) => `<p:sp><p:nvSpPr><p:cNvPr id="2" name="제목"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr><p:spPr>${xfrm(b)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr><p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" anchor="${anchor}"><a:normAutofit/></a:bodyPr><a:lstStyle/><a:p><a:r><a:rPr lang="ko-KR"/><a:t>제목</a:t></a:r></a:p></p:txBody></p:sp>`;
 const decoRect = (id, name, b, fill) => `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${name}"/><p:cNvSpPr/><p:nvPr userDrawn="1"/></p:nvSpPr><p:spPr>${xfrm(b)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>${fillXml(fill)}<a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="ko-KR"/></a:p></p:txBody></p:sp>`;
 const decoText = (id, name, b, text, { sz, color, align = 'l' }) => `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${name}"/><p:cNvSpPr txBox="1"/><p:nvPr userDrawn="1"/></p:nvSpPr><p:spPr>${xfrm(b)}<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/></p:spPr>`
   + `<p:txBody><a:bodyPr wrap="square" lIns="0" tIns="0" rIns="0" bIns="0" rtlCol="0" anchor="ctr"><a:noAutofit/></a:bodyPr><a:lstStyle/><a:p><a:pPr algn="${align}" eaLnBrk="0" latinLnBrk="0"/><a:r><a:rPr lang="ko-KR" altLang="en-US" sz="${SZ(sz)}" dirty="0">${fillXml(color)}<a:latin typeface="+mn-ea"/><a:ea typeface="+mn-ea"/></a:rPr><a:t>${xmlEsc(text)}</a:t></a:r></a:p></p:txBody></p:sp>`;
 const layoutXml = (name, type, shapes, bg = '') => `${XML_HEAD}<p:sldLayout ${NS} type="${type}" preserve="1" userDrawn="1"><p:cSld name="${name}">${bg}<p:spTree>${GROUP_HEAD}${shapes}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`;
 
 function themeXml() {
-  const scheme = [['dk1', COLOR.ink], ['lt1', 'FFFFFF'], ['dk2', COLOR.navy], ['lt2', COLOR.head], ['accent1', COLOR.navy], ['accent2', COLOR.gold], ['accent3', COLOR.sub], ['accent4', COLOR.caution], ['accent5', '2E5E8C'], ['accent6', 'B42318'], ['hlink', COLOR.link], ['folHlink', '6B4E9B']];
+  const B = BUILTIN;
+  const scheme = [['dk1', B.ink], ['lt1', 'FFFFFF'], ['dk2', B.navy], ['lt2', B.head], ['accent1', B.navy], ['accent2', B.accent], ['accent3', B.sub], ['accent4', B.caution], ['accent5', '2E5E8C'], ['accent6', 'B42318'], ['hlink', B.link], ['folHlink', '6B4E9B']];
   const fonts = '<a:latin typeface="Malgun Gothic"/><a:ea typeface="Malgun Gothic"/><a:cs typeface="Malgun Gothic"/>';
   const fill = '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>';
   const line = (w) => `<a:ln w="${w}" cap="flat" cmpd="sng" algn="ctr">${fill}<a:prstDash val="solid"/></a:ln>`;
@@ -598,18 +731,20 @@ function themeXml() {
 }
 
 const LEVEL1 = (sz, color) => `<a:lvl1pPr marL="0" algn="l" defTabSz="914400" rtl="0" eaLnBrk="0" latinLnBrk="0" hangingPunct="1"><a:spcBef><a:spcPct val="0"/></a:spcBef><a:buNone/><a:defRPr sz="${sz}" kern="1200"><a:solidFill><a:schemeClr val="${color}"/></a:solidFill><a:latin typeface="+mn-ea"/><a:ea typeface="+mn-ea"/><a:cs typeface="+mn-cs"/></a:defRPr></a:lvl1pPr>`;
+const DEFAULT_TEXT_STYLE = '<p:defaultTextStyle><a:defPPr><a:defRPr lang="ko-KR"/></a:defPPr><a:lvl1pPr marL="0" algn="l" defTabSz="914400" rtl="0" eaLnBrk="1" latinLnBrk="0" hangingPunct="1"><a:defRPr sz="1800" kern="1200"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill><a:latin typeface="+mn-lt"/><a:ea typeface="+mn-ea"/><a:cs typeface="+mn-cs"/></a:defRPr></a:lvl1pPr></p:defaultTextStyle>';
 
-function frameParts() {
-  const master = `${XML_HEAD}<p:sldMaster ${NS}><p:cSld><p:bg><p:bgPr><a:solidFill><a:schemeClr val="bg1"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree>${GROUP_HEAD}${titlePh(TITLE_BOX, 'ctr')}</p:spTree></p:cSld>`
+function builtinParts() {
+  const B = BUILTIN;
+  const titleBox = BUILTIN_GEOMETRY.title;
+  const master = `${XML_HEAD}<p:sldMaster ${NS}><p:cSld><p:bg><p:bgPr><a:solidFill><a:schemeClr val="bg1"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree>${GROUP_HEAD}${titlePh(titleBox, 'ctr')}</p:spTree></p:cSld>`
     + '<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>'
     + '<p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/><p:sldLayoutId id="2147483650" r:id="rId2"/></p:sldLayoutIdLst>'
     + `<p:txStyles><p:titleStyle>${LEVEL1(1800, 'tx2').replace('<a:defRPr sz="1800"', '<a:defRPr sz="1800" b="1"')}</p:titleStyle><p:bodyStyle>${LEVEL1(1200, 'tx1')}</p:bodyStyle><p:otherStyle>${LEVEL1(1800, 'tx1')}</p:otherStyle></p:txStyles></p:sldMaster>`;
-  const cover = layoutXml('표지', 'title', `${titlePh(COVER_TITLE, 'b')}${decoRect(10, '금색 띠', { x: 0, y: 522, w: SLIDE_W, h: 18 }, COLOR.gold)}`, `<p:bg><p:bgPr><a:solidFill><a:srgbClr val="${COLOR.navy}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>`);
-  const body = layoutXml('본문', 'titleOnly', titlePh(TITLE_BOX, 'ctr')
-    + decoRect(10, '금색 줄', { x: LEFT, y: 58, w: WIDTH, h: 2 }, COLOR.gold)
-    + decoText(11, '보고서 이름', { x: 600, y: 30, w: 150, h: 16 }, '보안 이슈 보고서', { sz: 8.5, color: COLOR.sub, align: 'r' })
-    + decoRect(12, '아래 줄', { x: LEFT, y: 506, w: WIDTH, h: 0.75 }, COLOR.line)
-    + decoText(13, '안내', { x: LEFT, y: 511, w: 600, h: 16 }, 'AI(Claude)로 자료를 찾아 정리한 초안입니다 — 사실관계는 원문으로 확인하세요', { sz: 8, color: COLOR.sub }));
+  const cover = layoutXml('표지', 'title', `${titlePh(COVER_TITLE, 'b')}${decoRect(10, '금색 띠', { x: 0, y: 522, w: SLIDE_W, h: 18 }, B.accent)}`, `<p:bg><p:bgPr><a:solidFill><a:srgbClr val="${B.navy}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>`);
+  const body = layoutXml('본문', 'titleOnly', titlePh(titleBox, 'ctr')
+    + decoRect(10, '금색 줄', { x: LEFT, y: 58, w: WIDTH, h: 2 }, B.accent)
+    + decoText(11, '보고서 이름', { x: 600, y: 30, w: 150, h: 16 }, '보안 이슈 보고서', { sz: 8.5, color: B.sub, align: 'r' })
+    + decoRect(12, '아래 줄', { x: LEFT, y: 506, w: WIDTH, h: 0.75 }, B.line));
   const toMaster = relsXml([{ id: 'rId1', type: REL.slideMaster, target: '../slideMasters/slideMaster1.xml' }]);
   return [
     ['ppt/theme/theme1.xml', themeXml()],
@@ -623,98 +758,80 @@ function frameParts() {
     ['ppt/slideLayouts/slideLayout2.xml', body],
     ['ppt/slideLayouts/_rels/slideLayout1.xml.rels', toMaster],
     ['ppt/slideLayouts/_rels/slideLayout2.xml.rels', toMaster],
-  ];
+  ].map(([name, data]) => ({ name, data }));
 }
 
-const DEFAULT_TEXT_STYLE = '<p:defaultTextStyle><a:defPPr><a:defRPr lang="ko-KR"/></a:defPPr><a:lvl1pPr marL="0" algn="l" defTabSz="914400" rtl="0" eaLnBrk="1" latinLnBrk="0" hangingPunct="1"><a:defRPr sz="1800" kern="1200"><a:solidFill><a:schemeClr val="tx1"/></a:solidFill><a:latin typeface="+mn-lt"/><a:ea typeface="+mn-ea"/><a:cs typeface="+mn-cs"/></a:defRPr></a:lvl1pPr></p:defaultTextStyle>';
-
-function packagePptx(slides, { title, now }) {
-  const parts = [];
-  const overrides = {
-    'ppt/presentation.xml': `${PML}.presentation.main+xml`,
-    'ppt/slideMasters/slideMaster1.xml': `${PML}.slideMaster+xml`,
-    'ppt/slideLayouts/slideLayout1.xml': `${PML}.slideLayout+xml`,
-    'ppt/slideLayouts/slideLayout2.xml': `${PML}.slideLayout+xml`,
-    'ppt/theme/theme1.xml': 'application/vnd.openxmlformats-officedocument.theme+xml',
-    'ppt/presProps.xml': `${PML}.presProps+xml`,
-    'ppt/viewProps.xml': `${PML}.viewProps+xml`,
-    'ppt/tableStyles.xml': `${PML}.tableStyles+xml`,
-    'docProps/core.xml': CORE_TYPE,
-    'docProps/app.xml': APP_TYPE,
+let builtinCache = null;
+function builtinFrame() {
+  builtinCache ??= {
+    source: 'builtin',
+    cx: E(SLIDE_W),
+    cy: E(SLIDE_H),
+    sizeType: 'A4',
+    notesCx: 6858000,
+    notesCy: 9144000,
+    defaultTextStyle: DEFAULT_TEXT_STYLE,
+    masters: [{ id: '2147483648', part: 'ppt/slideMasters/slideMaster1.xml' }],
+    presTheme: 'ppt/theme/theme1.xml',
+    layouts: { cover: 'ppt/slideLayouts/slideLayout1.xml', body: 'ppt/slideLayouts/slideLayout2.xml' },
+    parts: builtinParts(),
+    types: {
+      'ppt/slideMasters/slideMaster1.xml': `${PML}.slideMaster+xml`,
+      'ppt/slideLayouts/slideLayout1.xml': `${PML}.slideLayout+xml`,
+      'ppt/slideLayouts/slideLayout2.xml': `${PML}.slideLayout+xml`,
+      'ppt/theme/theme1.xml': 'application/vnd.openxmlformats-officedocument.theme+xml',
+    },
+    imageDefaults: {},
   };
-  slides.forEach((s, i) => {
-    const name = `ppt/slides/slide${i + 1}.xml`;
-    overrides[name] = `${PML}.slide+xml`;
-    parts.push([name, s.xml]);
-    parts.push([`ppt/slides/_rels/slide${i + 1}.xml.rels`, relsXml([
-      { id: 'rId1', type: REL.slideLayout, target: `../slideLayouts/slideLayout${s.layout === 'cover' ? 1 : 2}.xml` },
-      ...s.links.map((l, n) => (l.url
-        ? { id: `rId${n + 2}`, type: REL.hyperlink, target: l.url, external: true }
-        : { id: `rId${n + 2}`, type: REL.slide, target: `slide${l.slide}.xml` })),
-    ])]);
-  });
-  const presRels = [
-    { id: 'rId1', type: REL.slideMaster, target: 'slideMasters/slideMaster1.xml' },
-    ...slides.map((_, i) => ({ id: `rId${i + 2}`, type: REL.slide, target: `slides/slide${i + 1}.xml` })),
-  ];
-  const n = slides.length + 2;
-  presRels.push(
-    { id: `rId${n}`, type: REL.presProps, target: 'presProps.xml' },
-    { id: `rId${n + 1}`, type: REL.viewProps, target: 'viewProps.xml' },
-    { id: `rId${n + 2}`, type: REL.tableStyles, target: 'tableStyles.xml' },
-    { id: `rId${n + 3}`, type: REL.theme, target: 'theme/theme1.xml' },
-  );
-  const presentation = `${XML_HEAD}<p:presentation ${NS}><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst>`
-    + `<p:sldIdLst>${slides.map((_, i) => `<p:sldId id="${256 + i}" r:id="rId${i + 2}"/>`).join('')}</p:sldIdLst>`
-    + `<p:sldSz cx="${E(SLIDE_W)}" cy="${E(SLIDE_H)}" type="A4"/><p:notesSz cx="6858000" cy="9144000"/>${DEFAULT_TEXT_STYLE}</p:presentation>`;
-  const all = [
-    ['[Content_Types].xml', contentTypesXml(overrides)],
-    ['_rels/.rels', relsXml([
-      { id: 'rId1', type: REL.officeDocument, target: 'ppt/presentation.xml' },
-      { id: 'rId2', type: REL.coreProps, target: 'docProps/core.xml' },
-      { id: 'rId3', type: REL.appProps, target: 'docProps/app.xml' },
-    ])],
-    ['ppt/presentation.xml', presentation],
-    ['ppt/_rels/presentation.xml.rels', relsXml(presRels)],
-    ['ppt/presProps.xml', `${XML_HEAD}<p:presentationPr ${NS}/>`],
-    ['ppt/viewProps.xml', `${XML_HEAD}<p:viewPr ${NS}/>`],
-    ['ppt/tableStyles.xml', `${XML_HEAD}<a:tblStyleLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" def="{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}"/>`],
-    ['docProps/core.xml', corePropsXml({ title, now })],
-    ['docProps/app.xml', appPropsXml(`<Slides>${slides.length}</Slides>`)],
-    ...frameParts(),
-    ...parts,
-  ];
-  const mtime = new Date(now);
-  return zipToBuffer(all.map(([name, text]) => ({ name, data: Buffer.from(text, 'utf8'), mtime })));
+  return builtinCache;
+}
+
+// 회사 양식을 쓸 수 있는지: 정리한 틀이고, 이 보고서의 좌표 기준인 A4 가로(780×540pt)일 때만(다른 크기면 글 배치가 어긋난다)
+export function usableTemplate(frame) {
+  return frame?.source === 'template' && Math.abs(frame.cx / 12700 - SLIDE_W) <= 1 && Math.abs(frame.cy / 12700 - SLIDE_H) <= 1;
 }
 
 // ───────── 파일 조립 ─────────
-/** @param {object} m buildModel() 결과 */
-export function buildPptx(m, { now = Date.now() } = {}) {
-  const deck = new Deck();
-  coverSlide(deck, m);
-  const plan = [
-    ['한눈에 보기', glanceSlides],
-    ['사건 개요', overviewSlides],
-    ['경과', timelineSlides],
-    ['분석', analysisSlides],
-    ['우리와의 관련성', relevanceSlides],
-    ['대응방안', actionsSlides],
-    [m.unknowns.length ? '점검 목록과 확인되지 않은 내용' : '점검 목록', checklistSlides],
-    ['참고 자료', sourcesSlides, SOURCES],
-  ];
-  plan.forEach(([name, build, anchor], i) => {
-    const first = deck.slides.length;
-    build(deck, m, `${i + 1}. ${name}`);
-    if (anchor) deck.anchors.set(anchor, deck.slides[first]);
-  });
-  const slideNo = new Map(deck.slides.map((s, i) => [s, i + 1]));
-  const slides = deck.slides.map((s, i) => ({
-    xml: s.xml(i + 1),
-    layout: s.layout,
-    links: s.links.map((l) => (l.url ? { url: l.url } : { slide: slideNo.get(deck.anchors.get(l.slide)) ?? i + 1 })),
-  }));
-  return packagePptx(slides, { title: `보안 이슈 보고서 — ${cleanText(m.title)}`, now });
+/**
+ * @param {object} m buildModel() 결과
+ * @param {{now?:number, frame?:object|null}} o frame: template.mjs readTemplateFile() 의 틀(없거나 쓸 수 없으면 내장 틀)
+ */
+export function buildPptx(m, { now = Date.now(), frame = null } = {}) {
+  const saved = [FRAME, P, G];
+  const company = usableTemplate(frame);
+  FRAME = company ? frame : builtinFrame();
+  P = company ? COMPANY : BUILTIN;
+  G = company ? templateGeometry(frame.area) : BUILTIN_GEOMETRY;
+  try {
+    const deck = new Deck();
+    coverSlide(deck, m);
+    const plan = [
+      ['한눈에 보기', glanceSlides],
+      ['사건 개요', overviewSlides],
+      ['경과', timelineSlides],
+      ['분석', analysisSlides],
+      ['우리와의 관련성', relevanceSlides],
+      ['대응방안', actionsSlides],
+      [m.unknowns.length ? '점검 목록과 확인되지 않은 내용' : '점검 목록', checklistSlides],
+      ...(m.check.status !== 'none' ? [['교차 점검 결과', checkSlides, CHECK]] : []),
+      ['참고 자료', sourcesSlides, SOURCES],
+    ];
+    plan.forEach(([name, build, anchor], i) => {
+      const first = deck.slides.length;
+      build(deck, m, `${i + 1}. ${name}`);
+      if (anchor) deck.anchors.set(anchor, deck.slides[first]);
+    });
+    if (FRAME.layouts.closing) closingSlide(deck);
+    const slideNo = new Map(deck.slides.map((s, i) => [s, i + 1]));
+    const slides = deck.slides.map((s, i) => ({
+      xml: s.xml(i + 1),
+      layout: s.layout,
+      links: s.links.map((l) => (l.url ? { url: l.url } : { slide: slideNo.get(deck.anchors.get(l.slide)) ?? i + 1 })),
+    }));
+    return packagePptx(FRAME, slides, { title: `보안 이슈 보고서 — ${cleanText(m.title)}`, now });
+  } finally {
+    [FRAME, P, G] = saved;
+  }
 }
 
 // 시험·점검용

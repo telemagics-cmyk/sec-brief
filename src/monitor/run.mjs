@@ -13,7 +13,7 @@ import { createMonitor } from './watch.mjs';
 export const MONITOR_DIR = join(ROOT, 'local', 'monitor');
 export const MONITOR_PORT = 4840;
 /** 모니터 배포판 버전(tools/package-monitor.mjs 가 묶음 이름에 쓴다) */
-export const MONITOR_VERSION = '1.0.0';
+export const MONITOR_VERSION = '1.1.0';
 
 /**
  * 명령줄 → runMonitor 옵션. 쓸 수 있는 것: --port 번호(--port=번호), --no-open
@@ -79,7 +79,7 @@ export async function runMonitor(cfg, { port = MONITOR_PORT, open = true, dir = 
     const s = settings;
     if (s.muted || s.muteUntil > Date.now()) return;
     const v = s.sounds?.[level];
-    if (v?.file && v.times > 0) playSound(v.file, v.times);
+    if (v?.file && v.times > 0) playSound(v.file, v.times, { cacheDir: join(dir, 'sounds') });
   };
   const monitor = createMonitor({ cfg, dir, getSettings: () => settings, alarm, log, onChange: (info) => srv?.broadcast(info) });
   // 알림 기사로 보고서 만들기(Claude API) — 키는 이 PC 의 local/monitor/api-key.json(Windows 암호화)
@@ -94,7 +94,7 @@ export async function runMonitor(cfg, { port = MONITOR_PORT, open = true, dir = 
       log(`! ${join(dir, KEY_IMPORT_FILE)} 에서 API 키를 찾지 못해 옮기지 않았습니다. 화면의 설정에서 키를 등록한 뒤 이 파일을 지우세요.`);
     }
   } catch (err) {
-    log(`! 배포판에 담아 온 API 키를 이 PC 에 저장하지 못했습니다(${err.message}). ${KEY_IMPORT_FILE} 은 그대로 두었으니 다음에 켤 때 다시 시도합니다.`);
+    log(`! 배포판에 담아 온 API 키를 이 PC 에 저장하지 못했습니다(${err.hint ? `${err.message}. ${err.hint}` : err.message}). ${KEY_IMPORT_FILE} 은 그대로 두었으니 다음에 켤 때 다시 시도합니다.`);
   }
   const reports = createReportJobs({
     dir,

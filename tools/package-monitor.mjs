@@ -3,9 +3,11 @@
 //   node tools/package-monitor.mjs                 dist/ 에 만든다: 이 PC 의 모니터 설정과 저장한 Claude API 키를 함께 담는다(이름 끝 '-키포함')
 //   node tools/package-monitor.mjs --no-key        API 키는 빼고 만든다(다른 사람에게 줄 때)
 //   node tools/package-monitor.mjs --no-settings   설정도 빼고 기본 설정으로 만든다
+//   node tools/package-monitor.mjs --no-brand      화면 로고·보고서 회사 양식(local/monitor/brand)을 빼고 만든다
 //   node tools/package-monitor.mjs --no-runtime    Node.js 를 넣지 않는다(받는 PC 에 Node.js 22 이상 필요)
 //   node tools/package-monitor.mjs --node 24.23.0  함께 넣을 Node.js 버전(22 이상)
 //   node tools/package-monitor.mjs --out <폴더>     결과를 둘 폴더(기본: dist — 저장소에 올리지 않는다)
+// 이 PC 에만 있는 회사 표시(화면 로고 logo.png, 보고서 PowerPoint 양식 정리본)는 저장소에 없지만 배포판에는 담는다(--no-brand 로 뺀다).
 // 넣지 않는 것: 알림 기록(state.json)·만든 보고서·화면 접속 열쇠(ui-token)·이 PC 에서만 풀리는 암호화된 키 파일(api-key.json),
 // 일일 브리핑(수집·발송) 코드와 nodemailer. 넣을 소스는 src/monitor/main.mjs 에서 import 를 따라가 정한다.
 // API 키: 이 PC 의 Windows 암호화(DPAPI)는 다른 PC 에서 풀 수 없다 → 풀어서 평문 파일(local/monitor/api-key-import.txt)로 담고,
@@ -17,10 +19,14 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { TEMPLATE_FILE } from '../src/monitor/report/jobs.mjs';
 import { KEY_IMPORT_FILE, keyImportText, keyStore, parseKeyImport, validKey } from '../src/monitor/report/keystore.mjs';
+import { usableTemplate } from '../src/monitor/report/pptx.mjs';
+import { readTemplateFile } from '../src/monitor/report/template.mjs';
 import { unzip, zipToBuffer } from '../src/monitor/report/zip.mjs';
-import { validateSettings } from '../src/monitor/rules.mjs';
+import { migrateSettings, validateSettings } from '../src/monitor/rules.mjs';
 import { MONITOR_PORT, MONITOR_VERSION } from '../src/monitor/run.mjs';
+import { FONT_FILES, brandLogo } from '../src/monitor/server.mjs';
 
 export const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const DEFAULT_NODE = '24.23.0';
@@ -29,12 +35,16 @@ const ENTRY = 'src/monitor/main.mjs';
 const PUBLIC_DIR = 'src/monitor/public';
 const BAT = 'tools/monitor-dist/news-monitor.bat';
 const DATA = 'local/monitor';
+const BRAND = `${DATA}/brand`;
+const FONT_DIR = `${PUBLIC_DIR}/fonts`;
+const FONT_LICENSE = 'LICENSE.txt';
 export const README = '처음 읽어 주세요.txt';
 const SDK = 'node_modules/@anthropic-ai/sdk';
 
 /** 묶음 안에 있으면 안 되는 것(묶음 안 상대 경로). 넣는 목록을 고치다 실수해도 막히도록 다 만든 뒤 한 번 더 본다 */
 const FORBIDDEN = [
-  new RegExp(`^${DATA}/(?!settings\\.json$|${KEY_IMPORT_FILE.replace(/\./g, '\\.')}$)`), // 기록·보고서·접속 열쇠·이 PC 의 암호화된 키
+  // 기록·보고서·접속 열쇠·이 PC 의 암호화된 키(설정·옮길 키·회사 표시 세 파일만 된다)
+  new RegExp(`^${DATA}/(?!settings\\.json$|${KEY_IMPORT_FILE.replace(/\./g, '\\.')}$|brand/(?:logo\\.png|report-template\\.pptx|report-template\\.json)$)`),
   /(^|\/)\.env/i,
   /^\.(git|dual-brain|github)/,
   /^(test|data|_site|dist|tools)\//,
@@ -125,7 +135,7 @@ function batText(root) {
 // ------------------------------------------------------------------ 안내 파일
 
 /** 처음 읽어 주세요.txt — 메모장으로 열리게 UTF-8(BOM)·CRLF */
-export function readmeText({ version, nodeVersion = '', keyHint = '', settings = false, rules = 0 }) {
+export function readmeText({ version, nodeVersion = '', keyHint = '', settings = false, rules = 0, brand = [] }) {
   const L = [
     `보안뉴스 모니터 ${version} — Windows 64비트용${nodeVersion ? ` (Node.js v${nodeVersion} 포함)` : ' (Node.js 22 이상을 따로 설치해야 함)'}`,
     '',
@@ -157,6 +167,13 @@ export function readmeText({ version, nodeVersion = '', keyHint = '', settings =
   } else {
     L.push('- Claude API 키는 들어 있지 않습니다. 보고서를 만들려면 화면의 [설정] › 보고서(Claude API)에 키를 붙여 넣고 [키 저장]을 누르세요.');
   }
+  if (brand.includes('logo')) L.push('- 화면 왼쪽 위에 보이는 회사 로고(local\\monitor\\brand\\logo.png).');
+  if (brand.includes('template')) {
+    L.push(
+      '- 보고서 PowerPoint 의 회사 양식(local\\monitor\\brand\\report-template.pptx, 만든 PC 에서 등록한 정리본).',
+      '  양식을 바꾸려면 만든 PC 에서 다시 등록하고 새 배포판을 만드세요.',
+    );
+  }
   L.push(
     '- 알림 기록과 만든 보고서는 들어 있지 않습니다. 처음 켜면 최근 24시간 기사를 소리 없이 목록에만 보여 주고,',
     '  그다음 확인부터 새 기사에 소리를 냅니다.',
@@ -174,9 +191,15 @@ export function readmeText({ version, nodeVersion = '', keyHint = '', settings =
     );
   }
   L.push(
+    '■ 알림 소리',
+    '- 긴급 알림의 기본 소리는 사이렌입니다. 화면의 [설정] › 확인 주기와 소리에서 단계별로 바꾸고 [들어 보기]로 확인할 수 있습니다.',
+    '',
     '■ 보고서를 만들 때 밖으로 보내는 것',
     '- [보고서 만들기]를 누르면 기사 제목·주소·요약, 알림 규칙 이름·맞은 말, 설정의 "우리 조직 설명"이 Claude API 로 보내집니다.',
-    '  규칙 이름과 조직 설명은 보고서를 쓰는 단계에만 보내고, 웹 검색 단계에는 넣지 않습니다. 보고서 1건 약 0.5~1.5달러(Opus 기준).',
+    '  규칙 이름과 조직 설명은 보고서를 쓰고 점검하는 단계에만 보내고, 웹 검색을 하는 단계에는 넣지 않습니다.',
+    '- 보고서를 다 쓰면 Claude Sonnet 5.5 가 사실관계와 출처를 웹에서 따로 확인해 고칩니다(교차 점검).',
+    '  점검 결과는 보고서의 "교차 점검 결과" 쪽과 보고서 폴더의 교차점검메모.txt 에 남습니다.',
+    '- 보고서 1건에 6~12분쯤 걸리고, 비용은 약 0.8~2.5달러입니다(Opus 기준, 교차 점검 포함, 추정).',
     '',
     '■ 요구 사항',
     '- Windows 10·11 (64비트), 최신 브라우저(Microsoft Edge, Chrome)',
@@ -219,12 +242,13 @@ export function readmeText({ version, nodeVersion = '', keyHint = '', settings =
     '',
     '■ 들어 있는 파일',
     '- news-monitor.bat ........ 실행',
-    '- src\\ .................... 프로그램',
+    '- src\\ .................... 프로그램(화면 글꼴 IBM Plex 는 src\\monitor\\public\\fonts, 사용권 SIL Open Font License 는 같은 폴더의 LICENSE.txt)',
     '- config.json ............. 뉴스 출처 목록',
     '- node_modules\\ ........... Claude API 연결 라이브러리(@anthropic-ai/sdk 와 구성 요소, 사용권은 각 폴더에)',
   );
   if (nodeVersion) L.push('- runtime\\node.exe, runtime\\LICENSE  Node.js 실행 파일과 사용권');
-  if (settings || keyHint) L.push(`- local\\monitor\\ .......... ${[settings && '설정(settings.json)', keyHint && `옮겨 올 API 키(${KEY_IMPORT_FILE})`].filter(Boolean).join(' · ')}`);
+  const local = [settings && '설정(settings.json)', keyHint && `옮겨 올 API 키(${KEY_IMPORT_FILE})`, brand.length && '회사 로고·보고서 양식(brand)'].filter(Boolean);
+  if (local.length) L.push(`- local\\monitor\\ .......... ${local.join(' · ')}`);
   L.push('');
   return Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(L.join('\r\n'), 'utf8')]);
 }
@@ -330,7 +354,7 @@ function verifyPackage(file, entries, { top, key }) {
       if (probes.some((p) => text.includes(p))) throw new Error(`API 키가 다른 파일에 섞였습니다: ${rel}`);
     }
   }
-  for (const req of ['news-monitor.bat', ENTRY, 'src/monitor/run.mjs', `${PUBLIC_DIR}/index.html`, 'config.json', 'package.json', `${SDK}/package.json`, README]) {
+  for (const req of ['news-monitor.bat', ENTRY, 'src/monitor/run.mjs', `${PUBLIC_DIR}/index.html`, ...FONT_FILES.map((f) => `${FONT_DIR}/${f}`), `${FONT_DIR}/${FONT_LICENSE}`, 'config.json', 'package.json', `${SDK}/package.json`, README]) {
     if (!got[`${top}/${req}`]) throw new Error(`꼭 필요한 파일이 없습니다: ${req}`);
   }
   if (key ? parseKeyImport(got[keyEntry]?.toString('utf8')) !== key : got[keyEntry]) throw new Error('담은 API 키 파일이 예상과 다릅니다');
@@ -344,12 +368,13 @@ function verifyPackage(file, entries, { top, key }) {
  * @param {string} [o.dataDir] 설정·키를 읽을 모니터 폴더(기본: 저장소의 local/monitor)
  * @param {boolean} [o.includeSettings] 설정(settings.json)을 담을지
  * @param {boolean} [o.includeKey] 저장한 Claude API 키를 담을지
+ * @param {boolean} [o.includeBrand] 화면 로고·보고서 회사 양식(모니터 폴더의 brand/)을 담을지
  * @param {() => Promise<string|null>} [o.loadKey] 키 읽기(기본: 이 PC 의 Windows 암호화를 푼다)
  * @param {{exe: Buffer, license: Buffer, version: string} | null} [o.runtime] 함께 넣을 Node.js(없으면 받는 PC 에 Node.js 필요)
  * @param {Date} [o.now]
  * @param {Function} [o.log]
  */
-export async function buildMonitorPackage({ outDir, root = REPO, dataDir, includeSettings = true, includeKey = true, loadKey, runtime = null, now = new Date(), log = console.log }) {
+export async function buildMonitorPackage({ outDir, root = REPO, dataDir, includeSettings = true, includeKey = true, includeBrand = true, loadKey, runtime = null, now = new Date(), log = console.log }) {
   const dir = dataDir ?? join(root, DATA);
   const top = `news-monitor-${MONITOR_VERSION}`;
   const files = [];
@@ -362,8 +387,19 @@ export async function buildMonitorPackage({ outDir, root = REPO, dataDir, includ
   // 프로그램: 시작 파일에서 import 를 따라간 소스, 화면 파일, 뉴스 출처 설정(config.json)
   const graph = moduleGraph(root, ENTRY);
   for (const rel of graph.files) addFile(rel);
+  const unknown = (rel) => new Error(`${rel}: 묶음에 넣을지 정해지지 않은 파일입니다(tools/package-monitor.mjs 확인)`);
   for (const d of readdirSync(join(root, PUBLIC_DIR), { withFileTypes: true }).sort(byName)) {
-    if (!d.isFile() || !/\.(html|css|js)$/.test(d.name)) throw new Error(`${PUBLIC_DIR}/${d.name}: 묶음에 넣을지 정해지지 않은 파일입니다(tools/package-monitor.mjs 확인)`);
+    if (d.isDirectory() && d.name === 'fonts') {
+      // 화면 글꼴: 서버가 주는 이름(FONT_FILES)과 사용권만
+      const want = new Set([...FONT_FILES, FONT_LICENSE]);
+      for (const f of readdirSync(join(root, FONT_DIR), { withFileTypes: true }).sort(byName)) {
+        if (!f.isFile() || !want.has(f.name)) throw unknown(`${FONT_DIR}/${f.name}`);
+        addFile(`${FONT_DIR}/${f.name}`);
+      }
+      for (const f of want) if (!existsSync(join(root, FONT_DIR, f))) throw new Error(`화면 글꼴 파일이 없습니다: ${FONT_DIR}/${f}`);
+      continue;
+    }
+    if (!d.isFile() || !/\.(html|css|js)$/.test(d.name)) throw unknown(`${PUBLIC_DIR}/${d.name}`);
     addFile(`${PUBLIC_DIR}/${d.name}`);
   }
   addFile('config.json');
@@ -385,7 +421,7 @@ export async function buildMonitorPackage({ outDir, root = REPO, dataDir, includ
     if (existsSync(p)) {
       let s;
       try {
-        s = validateSettings(JSON.parse(readFileSync(p, 'utf8')));
+        s = validateSettings(migrateSettings(JSON.parse(readFileSync(p, 'utf8'))).settings); // 옛 판 설정도 지금 판으로(옛 기본 긴급 소리 → 사이렌)
       } catch (err) {
         throw new Error(`모니터 설정(${p})을 읽지 못했습니다: ${err.message}`);
       }
@@ -402,12 +438,36 @@ export async function buildMonitorPackage({ outDir, root = REPO, dataDir, includ
     if (key) addData(`${DATA}/${KEY_IMPORT_FILE}`, keyImportText(key));
     else log('저장된 Claude API 키가 없어 키 없이 묶습니다(받는 PC 의 화면 [설정]에서 등록).');
   }
+  // 회사 표시: 화면 로고(쓸 수 있는 PNG 일 때), 보고서 양식(다시 읽어 쓸 수 있는 정리본일 때)과 그 등록 정보
+  const brand = [];
+  if (includeBrand) {
+    const logo = brandLogo(dir);
+    if (logo) {
+      addData(`${BRAND}/logo.png`, logo.data);
+      brand.push('logo');
+    } else if (existsSync(join(dir, 'brand', 'logo.png'))) log('brand/logo.png 가 쓸 수 있는 PNG(1MB 안)가 아니어서 넣지 않습니다.');
+    const tpl = join(dir, ...TEMPLATE_FILE);
+    if (existsSync(tpl)) {
+      let frame = null;
+      try {
+        frame = readTemplateFile(tpl);
+      } catch (err) {
+        log(`등록한 보고서 양식을 읽지 못해 넣지 않습니다: ${err.message}`);
+      }
+      if (frame && usableTemplate(frame)) {
+        addData(`${BRAND}/report-template.pptx`, readFileSync(tpl));
+        const info = tpl.replace(/\.pptx$/i, '.json');
+        if (existsSync(info)) addData(`${BRAND}/report-template.json`, readFileSync(info));
+        brand.push('template');
+      } else if (frame) log('등록한 보고서 양식의 슬라이드 크기가 A4 가로(780×540pt)가 아니어서 넣지 않습니다.');
+    }
+  }
   if (runtime) {
     addData('runtime/node.exe', runtime.exe);
     addData('runtime/LICENSE', runtime.license);
   }
   const keyHint = key ? key.slice(-4) : '';
-  addData(README, readmeText({ version: MONITOR_VERSION, nodeVersion: runtime?.version || '', keyHint, settings, rules }));
+  addData(README, readmeText({ version: MONITOR_VERSION, nodeVersion: runtime?.version || '', keyHint, settings, rules, brand }));
 
   for (const f of files) if (FORBIDDEN.some((re) => re.test(f.rel))) throw new Error(`넣으면 안 되는 파일입니다: ${f.rel}`);
   const entries = files.map((f) => ({ name: `${top}/${f.rel}`, data: f.data, mtime: f.mtime }));
@@ -416,26 +476,27 @@ export async function buildMonitorPackage({ outDir, root = REPO, dataDir, includ
   const buf = zipToBuffer(entries);
   writeOver(file, buf);
   verifyPackage(file, entries, { top, key });
-  return { file, top, count: entries.length, bytes: buf.length, sha256: sha256(buf), keyHint, settings, rules, runtime: runtime?.version || '' };
+  return { file, top, count: entries.length, bytes: buf.length, sha256: sha256(buf), keyHint, settings, rules, brand, runtime: runtime?.version || '' };
 }
 
 // ------------------------------------------------------------------ 명령줄
 
 async function main(argv) {
-  const flags = new Set(['--no-key', '--no-settings', '--no-runtime']);
+  const flags = new Set(['--no-key', '--no-settings', '--no-runtime', '--no-brand']);
   const valued = new Set(['--node', '--out']);
   const opts = {};
   for (let i = 0; i < argv.length; i++) {
     if (flags.has(argv[i])) opts[argv[i]] = true;
     else if (valued.has(argv[i]) && argv[i + 1] !== undefined) opts[argv[i]] = argv[++i];
-    else throw new Error(`알 수 없는 옵션입니다: ${argv[i]} (쓸 수 있는 것: --no-key, --no-settings, --no-runtime, --node 버전, --out 폴더)`);
+    else throw new Error(`알 수 없는 옵션입니다: ${argv[i]} (쓸 수 있는 것: --no-key, --no-settings, --no-brand, --no-runtime, --node 버전, --out 폴더)`);
   }
   const outDir = resolve(opts['--out'] ?? join(REPO, 'dist'));
   const runtime = opts['--no-runtime'] ? null : await nodeRuntime(String(opts['--node'] ?? DEFAULT_NODE).replace(/^v/, ''), join(outDir, '.cache'));
-  const r = await buildMonitorPackage({ outDir, includeKey: !opts['--no-key'], includeSettings: !opts['--no-settings'], runtime });
+  const r = await buildMonitorPackage({ outDir, includeKey: !opts['--no-key'], includeSettings: !opts['--no-settings'], includeBrand: !opts['--no-brand'], runtime });
   const what = [
     r.settings ? `모니터 설정(알림 규칙 ${r.rules}개)` : '기본 설정',
     r.keyHint ? `Claude API 키(끝 ${r.keyHint})` : 'API 키 없음',
+    r.brand.length ? [r.brand.includes('logo') && '화면 로고', r.brand.includes('template') && '보고서 회사 양식'].filter(Boolean).join('·') : '회사 표시 없음',
     r.runtime ? `Node.js v${r.runtime}` : 'Node.js 없음(받는 PC 에 설치 필요)',
   ];
   console.log(`\n보안뉴스 모니터 배포판을 만들고 다시 읽어 확인했습니다(버전 ${MONITOR_VERSION}):`);

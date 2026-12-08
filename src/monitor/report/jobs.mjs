@@ -1,16 +1,18 @@
 // 보고서 만들기 일감: 한 번에 하나씩(기다리는 것 포함 최대 5건), 취소할 수 있고 진행 상황을 화면에 알린다.
-// 결과는 local/monitor/reports/<YYYY-MM-DD_HHMM>_<번호>/ 에 Word·PowerPoint·조사 메모·내용(JSON)으로 남기고
+// 결과는 local/monitor/reports/<YYYY-MM-DD_HHMM>_<번호>/ 에 Word·PowerPoint·조사 메모·교차 점검 메모·내용(JSON)으로 남기고
 // reports/index.json 에 목록(최근 200건)을 둔다. 파일 열기는 이 목록에 있는 보고서만 받는다.
+// PowerPoint 는 local/monitor/brand/report-template.pptx(tools/set-report-template.mjs 로 등록한 회사 양식 정리본)가 있으면 그 양식으로 만든다.
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { writeAtomic } from '../../store.mjs';
 import { buildDocx } from './docx.mjs';
-import { buildModel, kstText, scopeText } from './model.mjs';
+import { buildModel, checkLine, kstText, scopeText } from './model.mjs';
 import { cleanText } from './ooxml.mjs';
-import { buildPptx } from './pptx.mjs';
-import { DEFAULT_MODEL, MODELS, ReportError, explainError, hasProfile, modelName, research as defaultResearch, trimUrl, urlKey } from './research.mjs';
+import { buildPptx, usableTemplate } from './pptx.mjs';
+import { readTemplateFile } from './template.mjs';
+import { CHECK_MODEL, DEFAULT_MODEL, MODELS, ReportError, errorText, explainError, hasProfile, modelName, research as defaultResearch, trimUrl, urlKey } from './research.mjs';
 
 const QUEUE_MAX = 5;
 const KEEP_FINISHED = 10; // 화면에 남겨 둘 끝난 일감
@@ -18,6 +20,8 @@ const INDEX_MAX = 200;
 const ID_RE = /^\d{4}-\d{2}-\d{2}_\d{4}_[0-9a-f]{8}$/;
 const FILE_RE = /^[^\\/:*?"<>|\u0000-\u001f]{1,120}\.(?:docx|pptx)$/;
 const MEMO_FILE = '조사메모.txt';
+const CHECK_MEMO_FILE = '교차점검메모.txt';
+export const TEMPLATE_FILE = ['brand', 'report-template.pptx']; // 모니터 저장 폴더 안 위치
 
 /** 파일 이름: 글자·숫자·공백·._()·- 만, 40자 안, Windows 예약 이름 피함 */
 export function safeFileName(s, max = 40) {
@@ -63,6 +67,13 @@ const alertSnapshot = (a) => ({
   matched: Array.isArray(a.matched) ? a.matched.slice(0, 6) : [],
   others: Array.isArray(a.others) ? a.others.slice(-40).map((o) => ({ outlet: String(o.outlet || ''), url: String(o.url || ''), title: String(o.title || '') })) : [],
 });
+
+// 교차 점검 모델 이름(일부를 다른 모델이 대신 답했으면 함께 적는다)
+function checkModelName(s) {
+  if (!s?.modelName) return '';
+  const served = s.servedBy && s.servedBy !== s.model ? modelName(s.servedBy) : '';
+  return served ? `${s.modelName}(일부 ${served})` : s.modelName;
+}
 
 const validEntry = (e) => e && typeof e === 'object' && ID_RE.test(e.id) && FILE_RE.test(e.docx) && FILE_RE.test(e.pptx);
 
@@ -110,6 +121,8 @@ export function createReportJobs({
   onChange = () => {},
   log = console.log,
   throttleMs = 1500,
+  templateFile = join(dir, ...TEMPLATE_FILE),
+  readTemplate = readTemplateFile,
 }) {
   const root = join(dir, 'reports');
   const indexPath = join(root, 'index.json');
@@ -163,7 +176,7 @@ export function createReportJobs({
 
   function progress(job, p) {
     if (job.status !== 'running' || !p) return;
-    if (['related', 'research', 'write'].includes(p.stage)) job.stage = p.stage;
+    if (['related', 'research', 'write', 'verify'].includes(p.stage)) job.stage = p.stage;
     for (const k of ['searches', 'fetches', 'chars']) if (Number.isFinite(p[k])) job[k] = p[k];
     if (p.detail !== undefined) job.detail = String(p.detail).replace(/\s+/g, ' ').slice(0, 80);
     emit(false);
@@ -178,14 +191,58 @@ export function createReportJobs({
       `- 만든 때: ${kstText(m.meta.createdAt)} (한국 시각) · 모델: ${m.meta.modelName}`,
       `- 조사 범위: ${scopeText(m)} · 대략 비용 $${out.stats.costUsd.toFixed(2)}`,
       ...(out.unverified.length ? [`- 받은 자료에서 확인하지 못해 보고서에서 뺀 출처 번호: ${out.unverified.map((n) => `[${n}]`).join(' ')}`] : []),
+      ...(m.check.status !== 'none' ? [`- 교차 점검: ${checkLine(m)}${out.checkMemo ? ` (기록은 ${CHECK_MEMO_FILE})` : ''}`] : []),
       '- 이 메모는 Claude 가 웹 검색으로 모은 자료입니다. 보고서의 출처 번호는 다시 매겨져 이 메모의 번호와 다를 수 있습니다.',
       '- 확인한 출처가 아닌 주소는 눌러도 열리지 않게 바꿔 두었습니다(hxxps://…, file[:]…). 그런 주소는 열지 마세요.',
       '',
       '---',
       '',
     ];
-    const allowed = new Set([a.url, ...(a.others || []).map((o) => o.url), ...out.sources.map((s) => s.url)].map(urlKey).filter(Boolean));
-    return memoText(`${head.join('\n')}${out.notes}\n`, allowed);
+    return memoText(`${head.join('\n')}${out.notes}\n`, allowedUrls(job, out));
+  }
+
+  // 메모에서 눌러 열 수 있게 둘 주소: 출발 기사·관련 보도·보고서에 남은 출처
+  const allowedUrls = (job, out) => new Set([job.alert.url, ...(job.alert.others || []).map((o) => o.url), ...out.sources.map((s) => s.url)].map(urlKey).filter(Boolean));
+
+  function checkMemoFile(job, out, m) {
+    const s = out.stats.check || {};
+    const head = [
+      `# 교차 점검 메모 — ${m.title}`,
+      '',
+      `- 점검: ${m.meta.checkModelName || 'Claude Sonnet 5.5'} · 생각 수준 최대 · 웹 검색 ${Number(s.searches) || 0}회 · 읽은 웹 페이지 ${Number(s.fetches) || 0}개 · 대략 비용 $${(Number(s.costUsd) || 0).toFixed(2)}`,
+      `- 결과: ${checkLine(m)}`,
+      '- 작성 단계의 보고서를 출처 원문과 따로 맞춰 본 기록입니다. 보고서의 출처 번호는 다시 매겨져 이 메모의 번호와 다를 수 있습니다.',
+      '- 확인한 출처가 아닌 주소는 눌러도 열리지 않게 바꿔 두었습니다(hxxps://…, file[:]…). 그런 주소는 열지 마세요.',
+      '',
+      '---',
+      '',
+    ];
+    return memoText(`${head.join('\n')}${out.checkMemo}\n`, allowedUrls(job, out));
+  }
+
+  // 등록한 회사 양식(정리본). 없으면 null, 읽을 수 없거나 크기가 맞지 않으면 기록을 남기고 내장 모양으로
+  function reportFrame() {
+    try {
+      const frame = readTemplate(templateFile);
+      if (!frame) return null;
+      if (usableTemplate(frame)) return frame;
+      log('! 등록한 보고서 양식의 슬라이드 크기가 A4 가로(780×540pt)가 아니어서 기본 모양으로 만듭니다');
+    } catch (err) {
+      log(`! 등록한 보고서 양식을 읽지 못해 기본 모양으로 만듭니다: ${err.message}`);
+    }
+    return null;
+  }
+
+  // 화면에 보일 양식 상태: 등록한 회사 양식이 있으면 등록 때 적은 이름·시각(tools/set-report-template.mjs 의 .json), 없으면 null
+  function templateInfo() {
+    if (!existsSync(templateFile)) return null;
+    let info = {};
+    try {
+      info = JSON.parse(readFileSync(templateFile.replace(/\.pptx$/i, '.json'), 'utf8')) || {};
+    } catch {
+      info = {};
+    }
+    return { name: typeof info.name === 'string' ? cleanText(info.name).slice(0, 120) : '', registeredAt: Number.isFinite(info.registeredAt) ? info.registeredAt : 0 };
   }
 
   function writeReport(job, out, settings) {
@@ -206,15 +263,18 @@ export function createReportJobs({
       fetches: out.stats.fetches,
       costUsd: out.stats.costUsd,
       author: settings.report?.author || '',
+      checkModelName: checkModelName(out.stats.check),
     };
-    const m = buildModel(out.report, { sources: out.sources, meta });
+    const m = buildModel(out.report, { sources: out.sources, meta, check: out.check });
     const base = `${kstText(createdAt).slice(0, 10)} ${safeFileName(m.title)}`;
     const folder = join(root, id);
     mkdirSync(folder, { recursive: true });
     writeFileSync(join(folder, `${base}.docx`), buildDocx(m, { now: createdAt }));
-    writeFileSync(join(folder, `${base}.pptx`), buildPptx(m, { now: createdAt }));
+    writeFileSync(join(folder, `${base}.pptx`), buildPptx(m, { now: createdAt, frame: reportFrame() }));
     writeFileSync(join(folder, MEMO_FILE), notesFile(job, out, m), 'utf8');
-    const saved = { version: 1, createdAt, alert: job.alert, stats: out.stats, sources: out.sources, unverified: out.unverified, report: out.report };
+    if (out.checkMemo) writeFileSync(join(folder, CHECK_MEMO_FILE), checkMemoFile(job, out, m), 'utf8');
+    // 내용(JSON): 고친 보고서(report)와 교차 점검 전 초안(draft)·점검 결과를 함께 남긴다
+    const saved = { version: 2, createdAt, alert: job.alert, stats: out.stats, sources: out.sources, unverified: out.unverified, report: out.report, draft: out.draft ?? null, check: out.check ?? null };
     writeFileSync(join(folder, 'report.json'), `${JSON.stringify(saved, null, 2)}\n`, 'utf8');
     return {
       id,
@@ -231,6 +291,7 @@ export function createReportJobs({
       searches: out.stats.searches,
       fetches: out.stats.fetches,
       sources: m.sources.length,
+      check: m.check.status === 'none' ? '' : m.check.verdict,
       docx: `${base}.docx`,
       pptx: `${base}.pptx`,
     };
@@ -245,7 +306,7 @@ export function createReportJobs({
     let sdk = null;
     try {
       const cred = credential();
-      if (cred.source === 'none') throw new ReportError('Claude API 키가 없습니다 — 설정에서 API 키를 등록하세요', 'no-key');
+      if (cred.source === 'none') throw new ReportError('Claude API 키가 없습니다', 'no-key', '설정에서 API 키를 등록하세요');
       const key = cred.source === 'stored' ? await keystore.load() : null;
       sdk = await loadSdk();
       const Anthropic = sdk.default || sdk.Anthropic;
@@ -278,8 +339,8 @@ export function createReportJobs({
       log(`보고서를 만들었습니다: ${join(root, entry.id)}`);
     } catch (err) {
       const e = ctrl.signal.aborted ? new ReportError('취소했습니다', 'canceled') : explainError(err, sdk);
-      Object.assign(job, { status: e.code === 'canceled' ? 'canceled' : 'error', error: e.code === 'canceled' ? '' : e.message, errorCode: e.code });
-      if (e.code !== 'canceled') log(`! 보고서를 만들지 못했습니다: ${e.message}`);
+      Object.assign(job, { status: e.code === 'canceled' ? 'canceled' : 'error', error: e.code === 'canceled' ? '' : errorText(e), errorCode: e.code });
+      if (e.code !== 'canceled') log(`! 보고서를 만들지 못했습니다: ${errorText(e)}`);
     } finally {
       job.endedAt = now();
       delete job.ctrl;
@@ -343,8 +404,8 @@ export function createReportJobs({
       if (!alert) throw new ReportError('알림을 찾지 못했습니다(오래돼 목록에서 지워졌을 수 있음)', 'not-found');
       const same = active().find((j) => j.alertId === alert.id);
       if (same) return { id: same.id, existing: true };
-      if (credential().source === 'none') throw new ReportError('Claude API 키가 없습니다 — 설정에서 API 키를 등록하세요', 'no-key');
-      if (active().length >= QUEUE_MAX) throw new ReportError(`기다리는 보고서가 많습니다(최대 ${QUEUE_MAX}건) — 끝난 뒤 다시 요청하세요`, 'busy');
+      if (credential().source === 'none') throw new ReportError('Claude API 키가 없습니다', 'no-key', '설정에서 API 키를 등록하세요');
+      if (active().length >= QUEUE_MAX) throw new ReportError(`기다리는 보고서가 많습니다(최대 ${QUEUE_MAX}건)`, 'busy', '앞의 보고서가 끝난 뒤 다시 요청하세요');
       const s = getSettings();
       const pick = [model, s.report?.model].find((m) => MODELS.some((x) => x.id === m)) || DEFAULT_MODEL;
       const job = { id: randomBytes(6).toString('hex'), alertId: alert.id, alert: alertSnapshot(alert), model: pick, status: 'queued', queuedAt: now() };
@@ -381,6 +442,8 @@ export function createReportJobs({
         reports: reports.slice(0, 30),
         total: reports.length,
         dir: root,
+        checkModelName: modelName(CHECK_MODEL),
+        template: templateInfo(),
       };
     },
     /** 보고서 파일·폴더 열기: kind = docx | pptx | folder */

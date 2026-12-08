@@ -2,14 +2,18 @@
 // Windows 에서는 실제 DPAPI 왕복도 한 번 본다).
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
 import { test } from 'node:test';
-import { createReportJobs, safeFileName } from '../src/monitor/report/jobs.mjs';
-import { PS_SCRIPTS, dpapi, keyStore, validKey } from '../src/monitor/report/keystore.mjs';
+import { TEMPLATE_FILE, createReportJobs, safeFileName } from '../src/monitor/report/jobs.mjs';
+import { PS_SCRIPTS, dpapi, keyStore, launchError, validKey } from '../src/monitor/report/keystore.mjs';
+import { buildModel } from '../src/monitor/report/model.mjs';
+import { buildPptx } from '../src/monitor/report/pptx.mjs';
 import { ReportError } from '../src/monitor/report/research.mjs';
+import { exportTemplate, parseTemplate } from '../src/monitor/report/template.mjs';
+import { unzip } from '../src/monitor/report/zip.mjs';
 import { DEFAULT_SETTINGS, validateSettings } from '../src/monitor/rules.mjs';
 import { startServer } from '../src/monitor/server.mjs';
 
@@ -78,7 +82,7 @@ const waitFor = async (cond, ms = 5000) => {
   }
 };
 
-function setup({ research, env = {}, profile = false, alerts = [alert('a1')], settingsOver = {} } = {}) {
+function setup({ research, env = {}, profile = false, alerts = [alert('a1')], settingsOver = {}, log = () => {} } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'sb-rep-'));
   const keystore = keyStore(dir, { crypto: fakeCrypto });
   const settings = validateSettings({ ...structuredClone(DEFAULT_SETTINGS), report: { model: 'claude-sonnet-5-5', org: '우리 조직: XYZ 제조', author: '정보보호팀' }, ...settingsOver });
@@ -99,7 +103,7 @@ function setup({ research, env = {}, profile = false, alerts = [alert('a1')], se
     loadSdk: async () => ({ default: FakeAnthropic }),
     research: research.fn,
     open: (target, opts = {}) => (opened.push([target, Boolean(opts.select)]), true),
-    log: () => {},
+    log,
     throttleMs: 5,
   });
   return { dir, keystore, jobs, opened, clients, settings, alerts };
@@ -131,7 +135,57 @@ test('키 보관: 키 모양 검사, 파일에는 암호화된 값과 끝 4자�
   }
 });
 
-test('키 보관(Windows 실제 DPAPI): 저장한 것을 같은 사용자가 풀 수 있다', { skip: process.platform !== 'win32' }, async () => {
+// 보안 프로그램이 PowerShell 의 DPAPI 암호화 실행을 막는 PC 가 있다(실행 단계에서 spawn EPERM).
+// 그런 PC 에서는 실제 DPAPI 시험을 할 수 없으니 까닭을 밝히고 건너뛴다(막힌 경우의 안내는 아래 시험이 본다).
+const BLOCKED_SKIP = '이 PC 의 보안 프로그램이 PowerShell DPAPI 암호화 실행을 막아 실제 DPAPI 시험을 건너뜀';
+
+test('키 보관: 보안 프로그램이 PowerShell 실행을 막으면(spawn EPERM) 원인과 할 일을 알린다(화면 서버·보고서 일감까지)', async () => {
+  const eperm = Object.assign(new Error('spawn EPERM'), { code: 'EPERM', syscall: 'spawn' });
+  for (const code of ['EPERM', 'EACCES']) {
+    const e = launchError(Object.assign(new Error(`spawn ${code}`), { code }));
+    assert.equal(e.code, 'blocked');
+    assert.match(e.message, /보안 프로그램/);
+    assert.match(e.hint, /ANTHROPIC_API_KEY/);
+  }
+  const other = Object.assign(new Error('spawn powershell.exe ENOENT'), { code: 'ENOENT' });
+  assert.equal(launchError(other), other, '다른 오류는 그대로');
+  // 저장(암호화)이 막힌 PC: 화면에는 원인과 할 일
+  const dir = mkdtempSync(join(tmpdir(), 'sb-blocked-'));
+  const blockedProtect = { protect: async () => Promise.reject(launchError(eperm)), unprotect: fakeCrypto.unprotect };
+  const ks = keyStore(dir, { crypto: blockedProtect });
+  await assert.rejects(ks.save(KEY), (e) => e.code === 'blocked');
+  const monitor = { state: { alerts: [], sources: [], lastCheck: 0 }, running: false, check: async () => {}, markRead: () => {} };
+  const s = validateSettings(structuredClone(DEFAULT_SETTINGS));
+  const srv = await startServer({ monitor, dir, cfg: {}, getSettings: () => s, setSettings: () => {}, schedule: () => ({ nextCheck: 0 }), reports: null, keystore: ks, port: 0 });
+  try {
+    const r = await raw(srv.port, { method: 'POST', path: '/api/api-key', headers: { 'content-type': 'application/json', 'x-monitor-token': srv.token }, body: JSON.stringify({ key: KEY }) });
+    assert.equal(r.status, 400);
+    const body = JSON.parse(r.body);
+    assert.equal(body.error, 'blocked');
+    assert.match(body.message, /보안 프로그램.*ANTHROPIC_API_KEY/);
+    assert.ok(!r.body.includes(KEY.slice(0, 20)), '응답에 키가 없다');
+  } finally {
+    srv.server.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+  // 저장된 키를 푸는 쪽이 막힌 PC: 보고서 일감의 오류에도 할 일이 보인다
+  const research = fakeResearch();
+  const t = setup({ research });
+  try {
+    await t.keystore.save(KEY);
+    t.keystore.load = async () => Promise.reject(launchError(eperm));
+    t.jobs.start('a1');
+    await waitFor(() => t.jobs.view().jobs[0]?.status === 'error');
+    const job = t.jobs.view().jobs[0];
+    assert.equal(job.errorCode, 'blocked');
+    assert.match(job.error, /보안 프로그램.*ANTHROPIC_API_KEY/);
+    assert.equal(research.calls.length, 0, '키를 못 풀면 Claude 를 부르지 않는다');
+  } finally {
+    rmSync(t.dir, { recursive: true, force: true });
+  }
+});
+
+test('키 보관(Windows 실제 DPAPI): 저장한 것을 같은 사용자가 풀 수 있다', { skip: process.platform !== 'win32' }, async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'sb-dpapi-'));
   try {
     const ks = keyStore(dir);
@@ -139,33 +193,53 @@ test('키 보관(Windows 실제 DPAPI): 저장한 것을 같은 사용자가 풀
     const blob = JSON.parse(readFileSync(join(dir, 'api-key.json'), 'utf8')).blob;
     assert.ok(blob.length > 100 && !blob.includes('sk-ant'));
     assert.equal(await ks.load(), KEY);
-    await assert.rejects(dpapi.unprotect(Buffer.from('not a dpapi blob').toString('base64')));
+    // 풀 수 없는 값은 PowerShell 이 켜진 뒤 DPAPI 가 거절해야 한다(실행이 막힌 것과 구별)
+    const bad = await dpapi.unprotect(Buffer.from('not a dpapi blob').toString('base64')).then(() => null, (e) => e);
+    if (bad?.code === 'blocked') throw bad;
+    assert.ok(bad && /DPAPI/.test(bad.message), String(bad?.message));
+  } catch (e) {
+    if (e.code === 'blocked') return t.skip(BLOCKED_SKIP);
+    throw e;
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
 });
 
-test('키 보관(Windows): PowerShell 기록(Transcription)이 켜져 있어도 키는 기록 파일에 남지 않는다', { skip: process.platform !== 'win32' }, async () => {
+test('키 보관(Windows): PowerShell 기록(Transcription)이 켜져 있어도 키는 기록 파일에 남지 않는다', { skip: process.platform !== 'win32' }, async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'sb-dpapi-t-'));
   const runPs = (script, input) =>
-    new Promise((done) => {
-      const c = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+    new Promise((done, fail) => {
+      let c;
+      try {
+        c = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+      } catch (err) {
+        fail(launchError(err));
+        return;
+      }
       let out = '';
+      c.on('error', (err) => fail(launchError(err)));
+      c.stdin.on('error', () => {});
       c.stdout.on('data', (d) => (out += d));
       c.on('close', (code) => done({ code, out: out.trim() }));
       c.stdin.end(input);
     });
   try {
-    const blob = await dpapi.protect(KEY);
     // 그룹 정책의 '기록 켜기' 대신 같은 세션에서 Start-Transcript 로 흉내 낸다
-    for (const [name, script, input] of [['protect', PS_SCRIPTS.protect, KEY], ['unprotect', PS_SCRIPTS.unprotect, blob]]) {
+    const steps = [['protect', PS_SCRIPTS.protect, () => KEY], ['unprotect', PS_SCRIPTS.unprotect, () => dpapi.protect(KEY)]];
+    for (const [name, script, inputOf] of steps) {
       const tpath = join(dir, `${name}.txt`);
-      const r = await runPs(`Start-Transcript -Path '${tpath}' | Out-Null; ${script}; Stop-Transcript | Out-Null`, input);
+      let r;
+      try {
+        r = await runPs(`Start-Transcript -Path '${tpath}' | Out-Null; ${script}; Stop-Transcript | Out-Null`, await inputOf());
+      } catch (e) {
+        if (e.code === 'blocked') return t.skip(BLOCKED_SKIP);
+        throw e;
+      }
       assert.equal(r.code, 0, name);
       if (name === 'unprotect') assert.equal(r.out, KEY);
-      const t = readFileSync(tpath, 'utf8');
-      assert.ok(t.length > 100, `${name}: 기록 파일이 만들어져야 시험이 뜻이 있다`);
-      assert.ok(!t.includes(KEY) && !t.includes(KEY.slice(14, 40)), `${name}: 기록 파일에 키가 남음`);
+      const text = readFileSync(tpath, 'utf8');
+      assert.ok(text.length > 100, `${name}: 기록 파일이 만들어져야 시험이 뜻이 있다`);
+      assert.ok(!text.includes(KEY) && !text.includes(KEY.slice(14, 40)), `${name}: 기록 파일에 키가 남음`);
     }
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -223,6 +297,72 @@ test('보고서 일감: 키가 없으면 시작 안 함, 만들면 Word·PowerPo
     // 다시 켜도(새 일감 관리자) 목록이 남아 있다
     const again = createReportJobs({ dir: t.dir, getSettings: () => t.settings, findAlert: () => null, keystore: t.keystore, env: {}, profileExists: () => false, research: research.fn, log: () => {} });
     assert.equal(again.view().reports[0].id, r.id);
+  } finally {
+    rmSync(t.dir, { recursive: true, force: true });
+  }
+});
+
+/** 교차 점검까지 마친 조사 결과(가짜) */
+function checkedResearch() {
+  const base = fakeResearch();
+  const fn = async (a, o) => {
+    const out = await base.fn(a, o);
+    o.onProgress({ stage: 'verify', searches: 1, fetches: 2, detail: '검색: 2차 공지' });
+    return {
+      ...out,
+      report: { ...RAW, headline: '고친 핵심 한 줄' },
+      draft: RAW,
+      check: { status: 'done', verdict: '일부 고침', summary: '날짜를 원문대로 고쳤습니다.', fixes: [{ where: '경과 1', before: '12월 5일', after: '12월 6일', reason: '공지 원문', sources: [1] }], unverifiable: [], dropped: [], added: 0 },
+      checkMemo: '## 점검 범위\n날짜\n## 고칠 곳\n- 경과 1: 12월 5일 → 12월 6일 https://unverified.example.net/c',
+      stats: { ...out.stats, costUsd: 1.2, check: { model: 'claude-sonnet-5-5', modelName: 'Claude Sonnet 5.5', effort: 'max', searches: 1, fetches: 2, costUsd: 0.466, servedBy: '' } },
+    };
+  };
+  return { fn, calls: base.calls };
+}
+
+const titleShape = (xml) => xml.match(/<p:sp><p:nvSpPr><p:cNvPr id="2" name="제목"\/>[\s\S]*?<\/p:sp>/)[0];
+
+test('보고서 일감: 교차 점검 메모·결과를 남기고, 등록한 회사 양식(정리본)이 있으면 그 양식으로, 읽을 수 없으면 기본 모양으로', async () => {
+  const logs = [];
+  const t = setup({ research: checkedResearch(), alerts: [alert('a1'), alert('a2')], log: (s) => logs.push(s) });
+  try {
+    await t.keystore.save(KEY);
+    // 시험용 양식(내장 모양 PPTX 를 양식으로 읽어 정리본으로 저장 — 회사 양식은 저장소에 두지 않는다)
+    const sample = buildPptx(buildModel(RAW, { sources: [], meta: {} }), { now: 0 });
+    const tpl = join(t.dir, ...TEMPLATE_FILE);
+    mkdirSync(join(tpl, '..'), { recursive: true });
+    writeFileSync(tpl, exportTemplate(parseTemplate(sample)));
+
+    t.jobs.start('a1');
+    await waitFor(() => t.jobs.view().jobs[0]?.status === 'done');
+    const r = t.jobs.view().reports[0];
+    assert.equal(r.check, '일부 고침', '목록에 점검 판정');
+    const folder = join(t.jobs.root, r.id);
+    assert.deepEqual(readdirSync(folder).sort(), [r.docx, r.pptx, 'report.json', '조사메모.txt', '교차점검메모.txt'].sort());
+    const memo = readFileSync(join(folder, '교차점검메모.txt'), 'utf8');
+    assert.ok(memo.includes('- 점검: Claude Sonnet 5.5 · 생각 수준 최대 · 웹 검색 1회 · 읽은 웹 페이지 2개 · 대략 비용 $0.47'));
+    assert.ok(memo.includes('- 결과: 일부 고침 — 고친 곳 1건'));
+    assert.ok(memo.includes('hxxps://unverified.example.net/c') && !memo.includes('https://unverified.example.net/c'), '확인한 출처가 아닌 주소는 열리지 않게');
+    assert.ok(readFileSync(join(folder, '조사메모.txt'), 'utf8').includes('- 교차 점검: 일부 고침 — 고친 곳 1건 (기록은 교차점검메모.txt)'));
+    const saved = JSON.parse(readFileSync(join(folder, 'report.json'), 'utf8'));
+    assert.equal(saved.version, 2);
+    assert.equal(saved.report.headline, '고친 핵심 한 줄');
+    assert.deepEqual(saved.draft, RAW, '교차 점검 전 초안도 남긴다');
+    assert.equal(saved.check.verdict, '일부 고침');
+    const pptx = unzip(readFileSync(join(folder, r.pptx)));
+    const slide2 = pptx['ppt/slides/slide2.xml'].toString('utf8');
+    assert.ok(titleShape(slide2).includes('typeface="+mj-ea"') && !titleShape(slide2).includes('<a:solidFill>'), '양식 모양: 본문 제목은 양식의 제목 글꼴·글자색');
+    assert.ok(Object.keys(pptx).some((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n) && pptx[n].toString('utf8').includes('교차 점검 결과')));
+    assert.deepEqual(logs.filter((l) => l.startsWith('!')), []);
+
+    // 양식 파일이 망가지면 기록을 남기고 기본 모양으로 만든다(보고서는 만든다)
+    writeFileSync(tpl, 'PK 망가진 양식');
+    t.jobs.start('a2');
+    await waitFor(() => t.jobs.view().jobs.filter((j) => j.status === 'done').length === 2);
+    const r2 = t.jobs.view().reports[0];
+    const slide2b = unzip(readFileSync(join(t.jobs.root, r2.id, r2.pptx)))['ppt/slides/slide2.xml'].toString('utf8');
+    assert.ok(titleShape(slide2b).includes('typeface="+mn-ea"') && titleShape(slide2b).includes('<a:solidFill>'), '기본 모양');
+    assert.ok(logs.some((l) => l.startsWith('! 등록한 보고서 양식을 읽지 못해 기본 모양으로 만듭니다')), logs.join('\n'));
   } finally {
     rmSync(t.dir, { recursive: true, force: true });
   }

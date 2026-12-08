@@ -105,6 +105,82 @@ export function zipToBuffer(entries, { level = 6 } = {}) {
   return Buffer.concat(chunks);
 }
 
+/** 묶음 안의 경로 규칙: '/' 로 구분, 앞의 '/'·'\'·드라이브 문자·'.'·'..'·빈 칸·Windows 금지 글자 없음. 문제가 없으면 '' */
+export function checkEntryName(name) {
+  if (typeof name !== 'string' || !name || name.length > 400) return '이름이 비었거나 너무 깁니다';
+  if (name.includes('\\') || name.startsWith('/') || /^[a-zA-Z]:/.test(name)) return '경로는 상대 경로이고 / 로만 구분해야 합니다';
+  if (name.split('/').some((part) => part === '' || part === '.' || part === '..')) return '빈 경로 칸이나 . / .. 은 쓸 수 없습니다';
+  if (/[\u0000-\u001f<>:"|?*]/.test(name)) return 'Windows 에서 쓸 수 없는 문자가 있습니다';
+  return '';
+}
+
+function findEnd(buf) {
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 22 - MAX_U16); i--) {
+    if (buf.readUInt32LE(i) === SIG_END) return i;
+  }
+  throw new Error('ZIP 파일이 아니거나 끝부분이 잘렸습니다');
+}
+
+/**
+ * 중앙 디렉터리의 항목 목록(내용은 풀지 않는다): [{ name, nameBytes, flags, method, crc, packed, size, offset, dir }].
+ * 믿을 수 없는 파일(회사 양식 등)을 읽을 때 쓴다 — 크기를 먼저 보고 readEntry 로 하나씩 푼다. ZIP64 는 받지 않는다.
+ */
+export function listZip(buf) {
+  const end = findEnd(buf);
+  const count = buf.readUInt16LE(end + 10);
+  const start = buf.readUInt32LE(end + 16);
+  if (count === MAX_U16 || start === MAX_U32) throw new Error('ZIP64 파일은 읽지 않습니다');
+  const entries = [];
+  let p = start;
+  for (let i = 0; i < count; i++) {
+    if (p + 46 > buf.length || buf.readUInt32LE(p) !== SIG_CENTRAL) throw new Error('중앙 디렉터리가 손상됐습니다');
+    const flags = buf.readUInt16LE(p + 8);
+    const nameLength = buf.readUInt16LE(p + 28);
+    const extraLength = buf.readUInt16LE(p + 30);
+    const commentLength = buf.readUInt16LE(p + 32);
+    const nameBytes = buf.subarray(p + 46, p + 46 + nameLength);
+    const entry = {
+      name: nameBytes.toString(flags & FLAG_UTF8 ? 'utf8' : 'latin1'),
+      nameBytes,
+      flags,
+      method: buf.readUInt16LE(p + 10),
+      crc: buf.readUInt32LE(p + 16),
+      packed: buf.readUInt32LE(p + 20),
+      size: buf.readUInt32LE(p + 24),
+      offset: buf.readUInt32LE(p + 42),
+    };
+    if (entry.packed === MAX_U32 || entry.size === MAX_U32 || entry.offset === MAX_U32) throw new Error(`${entry.name}: ZIP64 항목은 읽지 않습니다`);
+    entry.dir = entry.name.endsWith('/');
+    entries.push(entry);
+    p += 46 + nameLength + extraLength + commentLength;
+  }
+  return entries;
+}
+
+/**
+ * 항목 하나의 내용을 풀고 크기·CRC·로컬 머리글 이름을 확인한다. 푸는 크기는 중앙 디렉터리에 적힌 값으로 제한한다
+ * (적힌 값을 속여 메모리를 채우는 파일 방지). 믿을 수 없는 파일은 maxSize 로 상한도 준다.
+ */
+export function readEntry(buf, entry, { maxSize = Infinity } = {}) {
+  if (entry.flags & 0x0001) throw new Error(`${entry.name}: 암호화된 항목은 읽지 않습니다`);
+  if (entry.size > maxSize) throw new Error(`${entry.name}: 내용이 너무 큽니다`);
+  const h = entry.offset;
+  if (h + 30 > buf.length || buf.readUInt32LE(h) !== SIG_LOCAL) throw new Error(`${entry.name}: 로컬 머리글이 손상됐습니다`);
+  const nameLength = buf.readUInt16LE(h + 26);
+  const extraLength = buf.readUInt16LE(h + 28);
+  if (!buf.subarray(h + 30, h + 30 + nameLength).equals(entry.nameBytes)) throw new Error(`${entry.name}: 로컬 머리글의 이름이 다릅니다`);
+  const from = h + 30 + nameLength + extraLength;
+  const packed = buf.subarray(from, from + entry.packed);
+  if (packed.length !== entry.packed) throw new Error(`${entry.name}: 내용이 잘렸습니다`);
+  let data;
+  if (entry.method === 0) data = Buffer.from(packed);
+  else if (entry.method === 8) data = zlib.inflateRawSync(packed, { maxOutputLength: Math.max(entry.size, 1) });
+  else throw new Error(`${entry.name}: 지원하지 않는 압축 방식(${entry.method})`);
+  if (data.length !== entry.size) throw new Error(`${entry.name}: 크기가 다릅니다`);
+  if (crc32(data) !== entry.crc) throw new Error(`${entry.name}: CRC 가 다릅니다(손상)`);
+  return data;
+}
+
 /**
  * ZIP 안의 파일들: { 이름: Buffer } (시험·점검용, 배포판을 만들 때 Node.js 공식 zip 에서 몇 파일을 꺼낼 때도 쓴다).
  * ZIP64·암호화는 읽지 않는다. only 를 주면 그 이름만 푼다.

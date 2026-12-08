@@ -4,8 +4,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildDocx } from '../src/monitor/report/docx.mjs';
-import { buildModel, scopeText } from '../src/monitor/report/model.mjs';
-import { buildPptx, measure } from '../src/monitor/report/pptx.mjs';
+import { buildModel, checkLine, processText, scopeText } from '../src/monitor/report/model.mjs';
+import { buildPptx, measure, usableTemplate } from '../src/monitor/report/pptx.mjs';
+import { exportTemplate, parseTemplate } from '../src/monitor/report/template.mjs';
 import { crc32, unzip, zipToBuffer } from '../src/monitor/report/zip.mjs';
 
 const NAUGHTY = `<b>&amp;"'</b> \u0001\u0008\u000b \u{6F22}\u{5B57}표기 \uD800 끝 \u{202E}거꾸로\u{202C} \u{200B}숨김 😀 \u{FEFF}`;
@@ -230,4 +231,116 @@ test('PowerPoint 보고서: XML·관계·슬라이드 목록이 맞고, 쪽 수�
   assert.ok(measure.countLines([{ t }], 200, 12, false) > measure.countLines([{ t }], 600, 12, false));
   const clipped = measure.clipText(t, 300, 12, false, 2);
   assert.ok(measure.countLines([{ t: clipped }], 300, 12, false) <= 2 && clipped.endsWith('…'));
+});
+
+// ------------------------------------------------------------------ 교차 점검 결과·회사 양식
+
+const CHECK = {
+  status: 'done',
+  verdict: '크게 고침',
+  summary: `날짜와 피해 규모를 원문대로 고쳤습니다. ${NAUGHTY}`,
+  fixes: [
+    { where: NAUGHTY, before: LONG, after: `고친 문장 ${NAUGHTY}`, reason: LONG, sources: [2, 99] },
+    ...Array.from({ length: 14 }, (_, i) => ({ where: `경과 ${i + 1}`, before: '12월 5일', after: '12월 6일', reason: '공지 원문의 날짜', sources: [10] })),
+  ],
+  unverifiable: [NAUGHTY, '유출 여부'],
+  dropped: [{ n: 3, title: `뺀 출처 ${NAUGHTY}`, outlet: 'y' }],
+};
+const OLD_NOTICE = /초안입니다|사실관계는 원문으로 확인하세요|AI\(Claude\)로/;
+const slideTexts = (files) => Object.keys(files)
+  .filter((x) => /^ppt\/slides\/slide\d+\.xml$/.test(x))
+  .sort((a, b) => Number(a.match(/\d+/)[0]) - Number(b.match(/\d+/)[0]))
+  .map((n) => ({ name: n, xml: files[n].toString('utf8'), text: visible(files[n].toString('utf8')) }));
+const titleOf = (xml) => visible(xml.match(/<p:sp><p:nvSpPr><p:cNvPr id="2" name="제목"\/>[\s\S]*?<\/p:sp>/)?.[0] ?? '');
+// 슬라이드 도형의 세로 자리(pt): [이름, 위, 아래] (도형 묶음 머리 id 1 은 뺀다)
+const boxesOf = (xml) => [...xml.matchAll(/<p:cNvPr id="(\d+)" name="([^"]*)"\/>[\s\S]*?<a:off x="(-?\d+)" y="(-?\d+)"\/><a:ext cx="(\d+)" cy="(\d+)"\/>/g)]
+  .filter((x) => x[1] !== '1')
+  .map((x) => [x[2], Number(x[4]) / 12700, (Number(x[4]) + Number(x[6])) / 12700]);
+
+test('교차 점검 결과: Word·PowerPoint 에 판정·고친 곳·뺀 출처를 싣고, 예전 안내 문구(AI 초안)는 없다', () => {
+  const m = buildModel(rawReport(1), { sources: sources(6), meta: { ...META, checkModelName: 'Claude Sonnet 5.5' }, check: CHECK });
+  assert.equal(m.check.fixes.length, 12, '고친 곳은 12건까지');
+  assert.deepEqual(m.check.fixes[0].refs, [2], '없는 출처 번호(99)는 뺌');
+  assert.equal(checkLine(m), '크게 고침 — 고친 곳 12건 · 뺀 출처 1건');
+  assert.equal(processText(m), 'Claude Opus 5.5 조사·작성 → Claude Sonnet 5.5 교차 점검(생각 수준 최대)');
+  assert.ok(!HANJA.test(JSON.stringify(m.check)) && !INVISIBLE.test(JSON.stringify(m.check)));
+
+  const docx = visible(checkPackage('docx', buildDocx(m, { now: META.createdAt }))['word/document.xml'].toString('utf8'));
+  assert.ok(!OLD_NOTICE.test(docx), 'Word: 예전 안내 문구 없음');
+  assert.ok(docx.includes('작성·검증') && docx.includes(processText(m)), 'Word: 머리 표에 작성·검증 줄');
+  assert.ok(docx.includes('교차 점검: 크게 고침 — 고친 곳 12건 · 뺀 출처 1건'));
+  assert.ok(docx.indexOf('교차 점검 결과') < docx.lastIndexOf('참고 자료'), 'Word: 교차 점검 결과는 참고 자료 앞');
+  for (const s of ['고친 곳', '점검하지 못한 내용', '참고 자료에서 뺀 출처', '유출 여부']) assert.ok(docx.includes(s), `Word: ${s}`);
+
+  const slides = slideTexts(checkPackage('pptx', buildPptx(m, { now: META.createdAt })));
+  for (const s of slides) assert.ok(!OLD_NOTICE.test(s.text), `${s.name}: 예전 안내 문구 없음`);
+  const titles = slides.map((s) => titleOf(s.xml));
+  const checkAt = titles.findIndex((x) => x.startsWith('8. 교차 점검 결과'));
+  const sourcesAt = titles.findIndex((x) => x.startsWith('9. 참고 자료'));
+  assert.ok(checkAt > 0 && sourcesAt > checkAt, `교차 점검 결과 → 참고 자료 차례: ${titles.join(' | ')}`);
+  assert.ok(titles.filter((x) => x.startsWith('8. 교차 점검 결과')).length >= 2, '고친 곳이 많으면 표가 다음 슬라이드로 이어진다');
+  assert.ok(slides[1].text.includes('교차 점검') && slides[1].text.includes(checkLine(m)), '한눈에 보기에 점검 결과 한 줄');
+  assert.ok(slides.some((s) => s.text.includes(processText(m))), '참고 자료의 작성·검증 줄');
+
+  // 점검 못 함: 까닭을 적고, 점검을 안 한 보고서(옛 형식)에는 교차 점검 슬라이드가 없다
+  const failed = buildModel(rawReport(1), { sources: sources(), meta: META, check: { status: 'failed', error: 'Claude API 요청 한도를 넘었습니다' } });
+  assert.equal(checkLine(failed), '점검 못 함 — Claude API 요청 한도를 넘었습니다');
+  const fs2 = slideTexts(checkPackage('pptx', buildPptx(failed, { now: META.createdAt })));
+  assert.ok(fs2.some((s) => s.text.includes('교차 점검을 마치지 못했습니다(Claude API 요청 한도를 넘었습니다). 이 보고서는 작성 단계의 내용 그대로입니다.')));
+  const none = buildModel(rawReport(1), { sources: sources(), meta: META });
+  assert.equal(none.check.status, 'none');
+  assert.ok(!slideTexts(checkPackage('pptx', buildPptx(none, { now: META.createdAt }))).some((s) => titleOf(s.xml).includes('교차 점검')));
+  assert.ok(!visible(buildDocxXml(none)).includes('교차 점검 결과'));
+});
+
+const buildDocxXml = (m) => unzip(buildDocx(m, { now: META.createdAt }))['word/document.xml'].toString('utf8');
+
+test('회사 양식(정리본) PowerPoint: 양식의 마스터·레이아웃·그림을 쓰고, 글은 양식의 본문 구역 안, 맺음 레이아웃이 있으면 맺음 슬라이드', () => {
+  const m = buildModel(rawReport(3), { sources: sources(18), meta: { ...META, checkModelName: 'Claude Sonnet 5.5' }, check: CHECK });
+  // 시험용 양식: 내장 모양으로 만든 PPTX 를 양식으로 읽는다(회사 양식 파일은 저장소에 두지 않는다)
+  const parsed = parseTemplate(buildPptx(buildModel(rawReport(1), { sources: sources(), meta: META }), { now: META.createdAt }));
+  assert.equal(parsed.source, 'template');
+  assert.ok(usableTemplate(parsed), 'A4 가로 양식');
+  const frame0 = parseTemplate(exportTemplate(parsed, { now: META.createdAt }));
+  assert.deepEqual(Object.keys(frame0.layouts).filter((k) => frame0.layouts[k]), Object.keys(parsed.layouts).filter((k) => parsed.layouts[k]), '정리본을 다시 읽어도 같은 레이아웃');
+  const frame = { ...frame0, layouts: { ...frame0.layouts, closing: frame0.layouts.cover }, closingColor: 'bg1', coverColor: '0070C0' };
+
+  const builtin = slideTexts(checkPackage('pptx', buildPptx(m, { now: META.createdAt })));
+  const files = checkPackage('pptx', buildPptx(m, { now: META.createdAt, frame }));
+  const slides = slideTexts(files);
+  assert.equal(slides.length, builtin.length + 1, '내용 슬라이드 수는 같고 맺음 한 장이 더 붙는다');
+  const last = slides[slides.length - 1];
+  assert.equal(titleOf(last.xml), '감사합니다.');
+  assert.match(last.xml, /<a:schemeClr val="bg1"\/>/, '맺음 글자색은 양식에서 읽은 색');
+  const lastRels = files[last.name.replace('slides/', 'slides/_rels/').replace('.xml', '.xml.rels')].toString('utf8');
+  assert.ok(lastRels.includes(`Target="../../${frame.layouts.closing}"`), '맺음 슬라이드는 맺음 레이아웃');
+  assert.match(slides[0].xml, /<a:srgbClr val="0070C0"\/>/, '표지 제목은 양식의 표지 글자색');
+  const pres = files['ppt/presentation.xml'].toString('utf8');
+  assert.equal([...pres.matchAll(/<p:sldMasterId /g)].length, frame.masters.length, '양식의 마스터를 그대로');
+  // 본문 슬라이드: 제목 글자색은 양식을 따르고(색 지정 없음) 제목 글꼴은 양식의 제목 글꼴, 글은 본문 구역 안
+  const top = frame.area.top + 6 - 0.01;
+  const bottom = frame.area.bottom - 4 + 0.01;
+  for (const s of slides.slice(1, -1)) {
+    const title = s.xml.match(/<p:sp><p:nvSpPr><p:cNvPr id="2" name="제목"\/>[\s\S]*?<\/p:sp>/)[0];
+    assert.ok(!title.includes('<a:solidFill>') && title.includes('typeface="+mj-ea"'), `${s.name}: 제목은 양식의 글자색·제목 글꼴`);
+    for (const [name, y0, y1] of boxesOf(s.xml)) {
+      if (name === '제목' || name === '쪽 번호') continue;
+      assert.ok(y0 >= top && y1 <= bottom, `${s.name}: '${name}' ${y0.toFixed(1)}~${y1.toFixed(1)}pt 가 본문 구역(${top.toFixed(1)}~${bottom.toFixed(1)}) 밖`);
+    }
+  }
+  // 크기가 다른 양식(16:9)은 쓰지 않고 내장 모양으로
+  const wide = { ...frame, cx: 12192000, cy: 6858000 };
+  assert.equal(usableTemplate(wide), false);
+  assert.equal(slideTexts(unzip(buildPptx(m, { now: META.createdAt, frame: wide }))).length, builtin.length);
+});
+
+test('내장 모양 PowerPoint: 글은 본문 구역(74~498pt) 안, 표지·쪽 번호도 슬라이드 안', () => {
+  const m = buildModel(rawReport(4), { sources: sources(24), meta: META, check: CHECK });
+  for (const s of slideTexts(unzip(buildPptx(m, { now: META.createdAt }))).slice(1)) {
+    for (const [name, y0, y1] of boxesOf(s.xml)) {
+      if (name === '제목') continue;
+      if (name === '쪽 번호') assert.ok(y1 <= 540, `${s.name}: 쪽 번호`);
+      else assert.ok(y0 >= 74 - 0.01 && y1 <= 498 + 0.01, `${s.name}: '${name}' ${y0.toFixed(1)}~${y1.toFixed(1)}pt`);
+    }
+  }
 });

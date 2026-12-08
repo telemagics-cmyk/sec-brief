@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isNoise } from '../news.mjs';
 import { writeAtomic } from '../store.mjs';
+import { validSoundName } from './sound.mjs';
 
 export const LEVELS = ['urgent', 'high', 'info'];
 export const LEVEL_KO = { urgent: '긴급', high: '주의', info: '참고' };
@@ -27,13 +28,13 @@ export const INCIDENT_EXCLUDE = ['그로스해킹', '그로스 해킹', '해킹�
  * scope: title(제목만) | all(제목+요약), langs: all | ko | en, search: Google 뉴스 검색으로도 찾기(terms 규칙만)
  */
 export const DEFAULT_SETTINGS = {
-  version: 1,
+  version: 2,
   intervalMinutes: 10,
   cooldownMinutes: 30, // 같은 규칙의 '주의·참고' 소리는 이 간격 안에 다시 내지 않는다(긴급은 늘 냄)
   muted: false,
   muteUntil: 0,
   sounds: {
-    urgent: { file: 'Alarm01.wav', times: 2 },
+    urgent: { file: 'builtin:siren', times: 1 }, // 내장 사이렌(sound.mjs) — 1.1.0 부터 기본값
     high: { file: 'Windows Notify Calendar.wav', times: 1 },
     info: { file: '', times: 0 },
   },
@@ -78,7 +79,7 @@ export function validateSettings(input, base = DEFAULT_SETTINGS) {
     const v = x.sounds?.[lv];
     if (!v) continue;
     const file = str(v.file, 80);
-    s.sounds[lv] = { file: /^[\w .()-]+\.wav$/i.test(file) ? file : '', times: Math.min(5, Math.max(0, Math.round(Number(v.times) || 0))) };
+    s.sounds[lv] = { file: validSoundName(file) ? file : '', times: Math.min(5, Math.max(0, Math.round(Number(v.times) || 0))) };
   }
   if (x.incidentTerms !== undefined) s.incidentTerms = termList(x.incidentTerms);
   s.report = { ...clone(DEFAULT_SETTINGS.report), ...(s.report && typeof s.report === 'object' ? s.report : {}) };
@@ -111,6 +112,19 @@ export function validateSettings(input, base = DEFAULT_SETTINGS) {
   return s;
 }
 
+// 옛 기본 긴급 소리(1.0.0: Windows Alarm01 두 번). 이 값 그대로면 새 기본값(내장 사이렌)으로 바꾼다 — 사용자가 고른 소리는 그대로 둔다
+const OLD_URGENT = { file: 'Alarm01.wav', times: 2 };
+
+/** 설정 파일(옛 판 포함) → 지금 판. 바꾼 것이 있으면 changed(파일에 다시 쓴다) */
+export function migrateSettings(raw) {
+  const x = raw && typeof raw === 'object' ? structuredClone(raw) : {};
+  if (Number(x.version) >= 2) return { settings: x, changed: false };
+  const u = x.sounds?.urgent;
+  if (u && u.file === OLD_URGENT.file && Number(u.times) === OLD_URGENT.times) x.sounds.urgent = clone(DEFAULT_SETTINGS.sounds.urgent);
+  x.version = 2;
+  return { settings: x, changed: true };
+}
+
 export function settingsPath(dir) {
   return join(dir, 'settings.json');
 }
@@ -123,11 +137,23 @@ export function loadSettings(dir) {
     saveSettings(dir, DEFAULT_SETTINGS);
     return clone(DEFAULT_SETTINGS);
   }
+  let s;
+  let changed = false;
   try {
-    return validateSettings(JSON.parse(readFileSync(p, 'utf8')));
+    const m = migrateSettings(JSON.parse(readFileSync(p, 'utf8')));
+    s = validateSettings(m.settings);
+    changed = m.changed;
   } catch {
     return { ...clone(DEFAULT_SETTINGS), broken: true };
   }
+  if (changed) {
+    try {
+      saveSettings(dir, s); // 한 번만 옮기게 바로 저장(못 써도 이번에는 옮긴 설정으로 동작)
+    } catch {
+      // 다음에 켤 때 다시 옮긴다
+    }
+  }
+  return s;
 }
 
 export function saveSettings(dir, s) {

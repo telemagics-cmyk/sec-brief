@@ -7,10 +7,30 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { KEY_IMPORT_FILE, keyImportText, keyStore, parseKeyImport } from '../src/monitor/report/keystore.mjs';
+import { buildModel } from '../src/monitor/report/model.mjs';
+import { buildPptx } from '../src/monitor/report/pptx.mjs';
+import { exportTemplate, parseTemplate } from '../src/monitor/report/template.mjs';
 import { unzip } from '../src/monitor/report/zip.mjs';
 import { DEFAULT_SETTINGS, validateSettings } from '../src/monitor/rules.mjs';
 import { MONITOR_PORT, MONITOR_VERSION, monitorArgs } from '../src/monitor/run.mjs';
+import { FONT_FILES } from '../src/monitor/server.mjs';
 import { README, REPO, buildMonitorPackage, moduleGraph } from '../tools/package-monitor.mjs';
+
+// 시험용 회사 표시(진짜 로고·양식은 저장소에 두지 않는다): 1×1 PNG, 내장 모양 PPTX 를 양식으로 읽어 만든 정리본
+const PNG_1x1 = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+const RAW = {
+  title: '가나다전지 랜섬웨어',
+  headline: '동종업계 제조사가 랜섬웨어에 감염됐습니다.',
+  risk: { level: '높음', reason: '같은 VPN 장비' },
+  summary: ['요점 하나 [1]'],
+  overview: { who: '가나다전지', when: '2026-12-06', where: '', what: '랜섬웨어', how: '', why: '' },
+  timeline: [],
+  analysis: [],
+  relevance: { level: '중간', points: ['같은 장비'] },
+  actions: [],
+  checklist: [],
+  unknowns: [],
+};
 
 const KEY = `sk-ant-api03-${'Zx9_'.repeat(20)}pQr7`;
 /** 시험용 암호화: 뒤집어 base64 */
@@ -92,10 +112,18 @@ test('배포판 만들기: 설정·키를 담고 기록·접속 열쇠·암호�
     s.muteUntil = Date.now() + 3600e3;
     writeFileSync(join(data, 'settings.json'), JSON.stringify(s));
     for (const f of ['state.json', 'ui-token', 'api-key.json', 'reports/index.json']) writeFileSync(join(data, f), '{}');
+    // 회사 표시: 로고·양식 정리본·등록 정보는 담고, brand 폴더의 다른 파일은 담지 않는다
+    mkdirSync(join(data, 'brand'), { recursive: true });
+    writeFileSync(join(data, 'brand', 'logo.png'), PNG_1x1);
+    const tpl = exportTemplate(parseTemplate(buildPptx(buildModel(RAW, { sources: [], meta: {} }), { now: 0 })), { now: 0 });
+    writeFileSync(join(data, 'brand', 'report-template.pptx'), tpl);
+    writeFileSync(join(data, 'brand', 'report-template.json'), JSON.stringify({ version: 1, name: '시험 양식.pptx', registeredAt: 1 }));
+    writeFileSync(join(data, 'brand', '원본 양식.pptx'), 'x');
     const out = join(work, 'out');
     const r = await buildMonitorPackage({ outDir: out, dataDir: data, loadKey: async () => KEY, runtime: null, log: () => {} });
     assert.equal(r.keyHint, KEY.slice(-4));
     assert.equal(r.rules, s.rules.length);
+    assert.deepEqual(r.brand, ['logo', 'template']);
     assert.ok(r.file.endsWith(`news-monitor-${MONITOR_VERSION}-windows-키포함.zip`), r.file);
 
     const z = unzip(readFileSync(r.file));
@@ -104,9 +132,13 @@ test('배포판 만들기: 설정·키를 담고 기록·접속 열쇠·암호�
       assert.ok(n.startsWith(top), n);
       return n.slice(top.length);
     });
-    for (const req of ['news-monitor.bat', 'src/monitor/main.mjs', 'src/monitor/public/index.html', 'src/monitor/public/monitor.js', 'src/monitor/public/monitor.css', 'config.json', 'package.json', 'node_modules/@anthropic-ai/sdk/package.json', README, 'local/monitor/settings.json', `local/monitor/${KEY_IMPORT_FILE}`]) {
+    const fonts = [...FONT_FILES, 'LICENSE.txt'].map((f) => `src/monitor/public/fonts/${f}`);
+    const brand = ['local/monitor/brand/logo.png', 'local/monitor/brand/report-template.pptx', 'local/monitor/brand/report-template.json'];
+    for (const req of ['news-monitor.bat', 'src/monitor/main.mjs', 'src/monitor/public/index.html', 'src/monitor/public/monitor.js', 'src/monitor/public/monitor.css', ...fonts, 'config.json', 'package.json', 'node_modules/@anthropic-ai/sdk/package.json', README, 'local/monitor/settings.json', `local/monitor/${KEY_IMPORT_FILE}`, ...brand]) {
       assert.ok(names.includes(req), req);
     }
+    assert.ok(z[`${top}local/monitor/brand/report-template.pptx`].equals(tpl));
+    assert.ok(!names.includes('local/monitor/brand/원본 양식.pptx'), 'brand 폴더의 다른 파일은 담지 않는다');
     for (const n of names) {
       assert.ok(!/^local\/monitor\/(state\.json|ui-token|api-key\.json|reports)/.test(n), n);
       assert.ok(!/^(src\/(cli|mail|kakao|outlook)\.mjs|test\/|data\/|tools\/|\.git|\.dual-brain|node_modules\/nodemailer)/.test(n), n);
@@ -128,6 +160,8 @@ test('배포판 만들기: 설정·키를 담고 기록·접속 열쇠·암호�
     const readme = z[top + README];
     assert.deepEqual([...readme.subarray(0, 3)], [0xef, 0xbb, 0xbf]);
     assert.ok(readme.toString('utf8').includes(`끝 ${KEY.slice(-4)}`));
+    assert.ok(readme.toString('utf8').includes('회사 로고') && readme.toString('utf8').includes('회사 양식'));
+    assert.ok(readme.toString('utf8').includes('교차 점검') && readme.toString('utf8').includes('사이렌'));
     const pkg = JSON.parse(z[`${top}package.json`].toString('utf8'));
     assert.deepEqual(Object.keys(pkg.dependencies), ['@anthropic-ai/sdk']);
 
@@ -143,15 +177,25 @@ test('배포판 만들기: 설정·키를 담고 기록·접속 열쇠·암호�
     assert.equal(res.status, 0, res.stderr);
     assert.equal(res.stdout.trim(), 'ok');
 
-    // 키·설정 없이: 키를 읽지 않고, local 폴더도 없다
+    // 키·설정·회사 표시 없이: 키를 읽지 않고, local 폴더도 없다
     const r2 = await buildMonitorPackage({
-      outDir: out, dataDir: data, includeKey: false, includeSettings: false, runtime: null, log: () => {},
+      outDir: out, dataDir: data, includeKey: false, includeSettings: false, includeBrand: false, runtime: null, log: () => {},
       loadKey: async () => {
         throw new Error('키를 읽으면 안 된다');
       },
     });
     assert.ok(r2.file.endsWith(`news-monitor-${MONITOR_VERSION}-windows.zip`), r2.file);
     assert.ok(!Object.keys(unzip(readFileSync(r2.file))).some((n) => n.includes('/local/')));
+    assert.deepEqual(r2.brand, []);
+
+    // 로고가 PNG 가 아니거나 양식이 망가졌으면 담지 않는다(만들기는 계속)
+    writeFileSync(join(data, 'brand', 'logo.png'), 'not a png');
+    writeFileSync(join(data, 'brand', 'report-template.pptx'), 'not a pptx');
+    const logs = [];
+    const r3 = await buildMonitorPackage({ outDir: out, dataDir: data, includeKey: false, runtime: null, log: (m) => logs.push(m) });
+    assert.deepEqual(r3.brand, []);
+    assert.ok(!Object.keys(unzip(readFileSync(r3.file))).some((n) => n.includes('/brand/')));
+    assert.ok(logs.some((m) => m.includes('logo.png')) && logs.some((m) => m.includes('양식')), logs.join('\n'));
   } finally {
     rmSync(work, { recursive: true, force: true });
   }

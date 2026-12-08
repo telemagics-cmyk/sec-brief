@@ -3,7 +3,7 @@
 // 열쇠는 이 PC 의 이 사용자만 읽을 수 있는 local/monitor/ui-token 에 있고, 모니터를 켤 때 화면 주소(?k=)로 넘긴다 —
 // 다른 웹사이트도, 같은 PC 의 다른 Windows 계정도 열쇠를 모르므로 알림·설정·API 키·보고서(비용)를 건드리지 못한다.
 import { randomBytes, timingSafeEqual } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,15 +11,41 @@ import { briefUrl } from '../brief.mjs';
 import { writeAtomic } from '../store.mjs';
 import { kstDate } from '../util.mjs';
 import { LEVEL_KO, saveSettings, validateSettings } from './rules.mjs';
-import { listSounds, playSound } from './sound.mjs';
+import { BUILTIN_SOUNDS, listSounds, playSound } from './sound.mjs';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), 'public');
 const STATIC = {
   '/monitor.js': ['monitor.js', 'text/javascript; charset=utf-8'],
   '/monitor.css': ['monitor.css', 'text/css; charset=utf-8'],
 };
-const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+// 화면 글꼴(IBM Plex Sans KR·Mono, SIL OFL 1.1 — public/fonts/LICENSE.txt). 정해 둔 이름만 준다
+export const FONT_FILES = ['IBMPlexSansKR-Regular.woff2', 'IBMPlexSansKR-Medium.woff2', 'IBMPlexSansKR-Bold.woff2', 'IBMPlexMono-Medium.woff2'];
+for (const f of FONT_FILES) STATIC[`/fonts/${f}`] = [join('fonts', f), 'font/woff2'];
+const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 export const APP_ID = 'sec-brief-monitor';
+
+const LOGO_MAX = 1024 * 1024;
+const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+
+/**
+ * 화면 왼쪽 위 로고: 모니터 저장 폴더의 brand/logo.png(이 PC 에만 두고 저장소에는 넣지 않는다 — 배포판에는 담긴다).
+ * 쓸 수 있는 PNG(1MB 안, 가로세로 4096 안)면 {data, width, height}, 아니면 null
+ */
+export function brandLogo(dir) {
+  try {
+    const path = join(dir, 'brand', 'logo.png');
+    const st = statSync(path);
+    if (!st.isFile() || st.size < 33 || st.size > LOGO_MAX) return null;
+    const data = readFileSync(path);
+    if (!data.subarray(0, 8).equals(PNG_SIG) || data.toString('latin1', 12, 16) !== 'IHDR') return null;
+    const width = data.readUInt32BE(16);
+    const height = data.readUInt32BE(20);
+    if (!width || !height || width > 4096 || height > 4096) return null;
+    return { data, width, height };
+  } catch {
+    return null;
+  }
+}
 
 function send(res, status, body, type = 'application/json; charset=utf-8', extra = {}) {
   res.writeHead(status, {
@@ -83,7 +109,12 @@ export function startServer({ monitor, dir, cfg, getSettings, setSettings, sched
   const token = TOKEN_RE.test(givenToken) ? givenToken : randomBytes(24).toString('hex');
   const clients = new Set();
   let allowedHosts = new Set([`127.0.0.1:${port}`, `localhost:${port}`]);
-  const html = () => readFileSync(join(PUBLIC, 'index.html'));
+  // 로고가 있으면 제목 왼쪽 자리(<!--brand-logo-->)에 넣는다(크기를 미리 적어 화면이 밀리지 않게)
+  const html = () => {
+    const page = readFileSync(join(PUBLIC, 'index.html'), 'utf8');
+    const logo = brandLogo(dir);
+    return logo ? page.replace('<!--brand-logo-->', `<img class="brand-logo" src="/brand/logo.png" alt="회사 로고" width="${logo.width}" height="${logo.height}">`) : page;
+  };
 
   const sameToken = (v) => {
     const got = Buffer.from(String(v || ''));
@@ -113,6 +144,7 @@ export function startServer({ monitor, dir, cfg, getSettings, setSettings, sched
       alerts: st.alerts.slice(0, 400),
       settings: s,
       sounds: listSounds(),
+      builtinSounds: BUILTIN_SOUNDS,
       levels: LEVEL_KO,
       briefUrl: cfg.site?.url ? briefUrl(cfg.site.url, day) : '',
       report: reports ? reports.view() : null,
@@ -120,7 +152,7 @@ export function startServer({ monitor, dir, cfg, getSettings, setSettings, sched
   }
 
   /** 보고서·키 요청의 실패: 화면에 보일 문구와 함께 400 */
-  const fail = (res, err) => send(res, err.code === 'not-found' || err.code === 'missing' ? 404 : 400, { error: err.code || 'error', message: String(err.message || '').slice(0, 200) });
+  const fail = (res, err) => send(res, err.code === 'not-found' || err.code === 'missing' ? 404 : 400, { error: err.code || 'error', message: String(err.hint ? `${err.message}. ${err.hint}` : err.message || '').slice(0, 200) });
 
   function broadcast(data) {
     const msg = `event: update\ndata: ${JSON.stringify(data)}\n\n`;
@@ -136,6 +168,10 @@ export function startServer({ monitor, dir, cfg, getSettings, setSettings, sched
       if (req.method === 'GET') {
         if (path === '/' || path === '/index.html') return send(res, 200, html(), 'text/html; charset=utf-8');
         if (STATIC[path]) return send(res, 200, readFileSync(join(PUBLIC, STATIC[path][0])), STATIC[path][1]);
+        if (path === '/brand/logo.png') {
+          const logo = brandLogo(dir);
+          return logo ? send(res, 200, logo.data, 'image/png') : send(res, 404, { error: 'not found' });
+        }
         if (path === '/api/ping') return send(res, 200, { app: APP_ID });
         if (path === '/api/state') return tokenOk(req) ? send(res, 200, stateBody()) : send(res, 403, { error: 'token' });
         if (path === '/api/events') {
@@ -185,11 +221,11 @@ export function startServer({ monitor, dir, cfg, getSettings, setSettings, sched
         return send(res, 200, { ok: true, settings: next });
       }
       if (path === '/api/sound-test') {
-        // 저장 전에 고른 소리를 들어 볼 수 있게 파일 이름을 받는다(소리 폴더의 .wav 이름만 — playSound 가 검사)
+        // 저장 전에 고른 소리를 들어 볼 수 있게 이름을 받는다(내장 소리 번호나 소리 폴더의 .wav 이름만 — playSound 가 검사)
         const s = getSettings();
         const lv = ['urgent', 'high', 'info'].includes(x.level) ? x.level : 'urgent';
         const file = typeof x.file === 'string' ? x.file : s.sounds[lv]?.file;
-        return send(res, 200, { ok: play(file, 1) });
+        return send(res, 200, { ok: play(file, 1, { cacheDir: join(dir, 'sounds') }) });
       }
       if (reports && path === '/api/report') {
         try {
@@ -214,7 +250,7 @@ export function startServer({ monitor, dir, cfg, getSettings, setSettings, sched
           broadcast({ report: true });
           return send(res, 200, { ok: true, hint: info.hint });
         } catch (err) {
-          return fail(res, { code: err.code || 'save', message: err.code ? err.message : '키를 저장하지 못했습니다(Windows 암호화 실패)' });
+          return fail(res, { code: err.code || 'save', message: err.code ? err.message : '키를 저장하지 못했습니다(Windows 암호화 실패)', hint: err.code ? err.hint : '' });
         }
       }
       if (keystore && path === '/api/api-key-delete') {

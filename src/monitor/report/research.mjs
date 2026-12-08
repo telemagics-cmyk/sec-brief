@@ -3,8 +3,8 @@
 //   1단계(조사): 웹 검색·읽기 도구로 사실을 모아 출처가 달린 조사 메모를 쓴다. 우리 조직 설명과 감지 규칙·맞은 말은
 //                보내지 않는다 — 검색어에 섞여 검색 업체로 나가지 않게.
 //   2단계(작성): 도구 없이 조사 메모 + 확인한 출처 + 우리 조직 설명으로 보고서 초안 JSON(구조화 출력)을 쓴다.
-//   3단계(교차 점검): Claude Sonnet 5.5(생각 수준 max)가 초안의 사실 문장을 출처 원문과 다시 맞춰 보고(웹 읽기·검색),
-//                그 메모대로 고친 보고서 JSON 과 점검 결과를 쓴다. 웹 도구를 쓰는 요청에는 조직 설명·대응방안처럼
+//   3단계(교차 점검): Claude Sonnet 5.5 가 초안의 사실 문장을 출처 원문과 다시 맞춰 보고(3-1, 생각 수준 max, 웹 읽기·검색),
+//                그 메모대로 고친 보고서 JSON 과 점검 결과를 쓴다(3-2, medium). 웹 도구를 쓰는 요청에는 조직 설명·대응방안처럼
 //                우리 조직에 맞춘 칸을 보내지 않는다(1단계와 같은 까닭). 점검이 실패하면 초안 그대로 두고 그 사실을 보고서에 적는다.
 // 출처는 이번 조사에서 실제로 받은 주소(알림 기사·관련 보도·검색 결과·읽은 페이지)만 남긴다 — 모델이 만든 주소는 버린다.
 import { existsSync, readFileSync } from 'node:fs';
@@ -21,9 +21,15 @@ export const MODELS = [
   { id: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5' },
 ];
 export const DEFAULT_MODEL = MODELS[0].id;
-/** 교차 점검 모델·생각 수준(사용자 지정: Sonnet 5.5, effort max). max 에서는 생각을 끌 수 없어 adaptive(기본)로 둔다 */
+/** 교차 점검 모델·사실 확인(3-1) 생각 수준(사용자 지정: Sonnet 5.5, effort max). max 에서는 생각을 끌 수 없어 adaptive(기본)로 둔다 */
 export const CHECK_MODEL = 'claude-sonnet-5-5';
 export const CHECK_EFFORT = 'max';
+/**
+ * 점검 메모대로 고쳐 쓰는 단계(3-2)의 생각 수준. 원문 대조는 3-1 에서 끝났고 여기서는 메모를 보고서 JSON 에 옮긴다.
+ * 1.1.0 에서는 max 였는데 첫 실제 실행(2026-12-08)에서 글을 쓰기 전 생각만으로 64000 토큰 상한에 걸려
+ * 점검 결과가 반영되지 않았다 → 1.1.1 부터 medium
+ */
+export const APPLY_EFFORT = 'medium';
 // 안전 분류기가 거절하면 서버가 대신 답하게 하는 모델(fallbacks: 'default') — 고를 수는 없고 이름·값만 안다
 const FALLBACK_NAMES = { 'claude-opus-5': 'Claude Opus 5', 'claude-opus-4-8': 'Claude Opus 4.8', 'claude-sonnet-5': 'Claude Sonnet 5' };
 export const modelName = (id) => MODELS.find((m) => m.id === id)?.name || FALLBACK_NAMES[id] || String(id || '');
@@ -49,16 +55,40 @@ function tokenCost(u, model, fallback) {
   return (n(u.input_tokens) * p.input + w5 * p.write5m + w1 * p.write1h + n(u.cache_read_input_tokens) * p.read + n(u.output_tokens) * p.output) / 1e6;
 }
 
-/**
- * 응답 하나의 대략적인 값(달러). usage.iterations 가 있으면 시도마다(대신 답한 모델은 그 값으로) 더한다 —
- * 그때 맨 위 usage 는 마지막 시도만 담는다.
- */
-export function messageCost(msg, requested) {
+// 응답 하나의 시도별 usage: usage.iterations 가 있으면 시도마다(대신 답한 모델 포함) — 그때 맨 위 usage 는 마지막 시도만 담는다
+function attemptsOf(msg) {
   const u = msg?.usage || {};
   const its = Array.isArray(u.iterations) ? u.iterations.filter((x) => x && (x.type === 'message' || x.type === 'fallback_message')) : [];
-  const tokens = its.length ? its.reduce((s, it) => s + tokenCost(it, it.model || requested, requested), 0) : tokenCost(u, msg?.model || requested, requested);
-  return tokens + (Number(u.server_tool_use?.web_search_requests) || 0) * SEARCH_PRICE;
+  return its.length ? its : [{ ...u, model: msg?.model }];
 }
+
+/** 응답 하나의 대략적인 값(달러). 시도마다(대신 답한 모델은 그 값으로) 더한다 */
+export function messageCost(msg, requested) {
+  const tokens = attemptsOf(msg).reduce((s, x) => s + tokenCost(x, x.model || requested, requested), 0);
+  return tokens + (Number(msg?.usage?.server_tool_use?.web_search_requests) || 0) * SEARCH_PRICE;
+}
+
+/** 응답들의 토큰 수(단계별 기록용): 입력·출력(생각 포함)·캐시 읽기·캐시 쓰기 */
+export function tokensOf(msgs) {
+  const n = (v) => Number(v) || 0;
+  const t = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 };
+  for (const x of msgs.flatMap(attemptsOf)) {
+    const c = x.cache_creation;
+    t.input += n(x.input_tokens);
+    t.output += n(x.output_tokens);
+    t.cacheRead += n(x.cache_read_input_tokens);
+    t.cacheWrite += n(x.cache_creation_input_tokens) || (c ? n(c.ephemeral_5m_input_tokens) + n(c.ephemeral_1h_input_tokens) : 0);
+  }
+  return t;
+}
+
+/** 단계 기록: 걸린 시간(ms)·토큰 수·대략 값(달러). 실패한 단계도 받은 응답까지 남긴다 */
+const stageOf = (ms, msgs, model, extra = {}) => ({
+  ms: Math.max(0, Math.round(ms)),
+  ...tokensOf(msgs),
+  costUsd: Math.round(msgs.reduce((s, m) => s + messageCost(m, model), 0) * 1000) / 1000,
+  ...extra,
+});
 
 // ------------------------------------------------------------------ 인증 정보 찾기(파일 존재만 본다)
 
@@ -637,14 +667,14 @@ const servedBy = (msg) => (msg.usage?.iterations || []).find((x) => x?.type === 
 
 /**
  * 웹 도구(서버 도구)를 쓰는 차례. 멈추면(pause_turn) 받은 내용을 그대로 붙여 이어 간다.
+ * 받은 응답은 turns 에 쌓는다 — 넘겨준 배열이면 도중에 실패해도 호출한 쪽이 받은 것까지 센다(시간·토큰·비용).
  * @returns {Promise<{turns:object[], searches:number, fetches:number, cost:number}>}
  */
-async function toolTurns(client, base, prompt, { signal, seen, model, what, onTool = () => {} }) {
+async function toolTurns(client, base, prompt, { signal, seen, model, what, onTool = () => {}, turns = [] }) {
   const aborted = () => {
     if (signal?.aborted) throw new ReportError('취소했습니다', 'canceled');
   };
   const messages = [{ role: 'user', content: prompt }];
-  const turns = [];
   let searches = 0;
   let fetches = 0;
   let cost = 0;
@@ -681,15 +711,21 @@ async function toolTurns(client, base, prompt, { signal, seen, model, what, onTo
 }
 
 /**
- * 3단계: 초안의 사실관계·출처를 다른 모델(Sonnet 5.5, 생각 수준 max)로 교차 점검하고 고친 보고서를 받는다.
+ * 3단계: 초안의 사실관계·출처를 다른 모델(Sonnet 5.5)로 교차 점검하고 고친 보고서를 받는다.
+ * 사실 확인(3-1)은 생각 수준 effort(max), 메모대로 고쳐 쓰기(3-2)는 applyEffort(medium).
  * 실패해도 던지지 않는다(취소만 던짐) — { ok:false, error } 를 돌려주면 호출한 쪽이 초안을 쓰고 그 사실을 보고서에 적는다.
+ * stats.stages 에 단계별(verify·apply) 걸린 시간·토큰 수·대략 값을 남긴다 — 실패한 단계도 받은 응답까지.
  * @param {object} draft 2단계 보고서 JSON
  * @param {{n,title,outlet,date,url}[]} sources 확인한 출처
  * @returns {Promise<{ok:boolean, report?:object, sources?:object[], check:object, memo:string, stats:object}>}
  */
-export async function crossCheck(draft, { client, sdk, sources, org = '', signal, onProgress = () => {}, now = Date.now(), model = CHECK_MODEL, effort = CHECK_EFFORT }) {
-  const stats = { model, modelName: modelName(model), effort, searches: 0, fetches: 0, costUsd: 0, servedBy: '' };
-  let cost = 0;
+export async function crossCheck(draft, { client, sdk, sources, org = '', signal, onProgress = () => {}, now = Date.now(), model = CHECK_MODEL, effort = CHECK_EFFORT, applyEffort = APPLY_EFFORT, clock = Date.now }) {
+  const stats = { model, modelName: modelName(model), effort, applyEffort, searches: 0, fetches: 0, costUsd: 0, servedBy: '', stages: {} };
+  const got = { verify: [], apply: [] }; // 단계별로 받은 응답(실패해도 시간·토큰·비용을 셀 수 있게)
+  let phase = 'verify';
+  let started = clock();
+  let firstText = 0;
+  const costOf = () => Math.round([...got.verify, ...got.apply].reduce((s, m) => s + messageCost(m, model), 0) * 1000) / 1000;
   let memo = '';
   try {
     // 3-1) 점검(웹 읽기·검색). 조직 설명·대응방안 칸은 싣지 않는다
@@ -716,8 +752,9 @@ export async function crossCheck(draft, { client, sdk, sources, org = '', signal
       model,
       what: '교차 점검',
       onTool: (p) => onProgress({ stage: 'verify', ...p }),
+      turns: got.verify,
     });
-    cost += t.cost;
+    stats.stages.verify = stageOf(clock() - started, got.verify, model, { turns: got.verify.length });
     stats.searches = t.searches;
     stats.fetches = t.fetches;
     memo = notesOf(t.turns);
@@ -739,14 +776,10 @@ export async function crossCheck(draft, { client, sdk, sources, org = '', signal
 
     // 3-2) 고친 보고서(도구 없음, 구조화 출력). 조직 설명은 도구 없는 이 요청에만
     if (signal?.aborted) throw new ReportError('취소했습니다', 'canceled');
+    phase = 'apply';
+    started = clock();
     onProgress({ stage: 'verify', searches: stats.searches, fetches: stats.fetches, chars: 0, detail: '점검 결과 반영 중' });
-    const input = [
-      `<보고서 초안 JSON>\n${JSON.stringify(draft)}\n</보고서 초안 JSON>`,
-      `<교차 점검 메모>\n${withoutSection(memo, '추가 출처')}\n</교차 점검 메모>`,
-      `<확인한 출처>\n${pool.map((s) => srcLine(s.n, s)).join('\n')}\n</확인한 출처>`,
-      `<우리 조직>\n${String(org || '').trim() || '(설명 없음)'}\n</우리 조직>`,
-      `오늘: ${dayText(now)} (한국 시각)`,
-    ].join('\n\n');
+    const input = applyInput({ draft, memo, pool, org, now });
     let lastChars = 0;
     const msg = await stream(
       client,
@@ -755,12 +788,13 @@ export async function crossCheck(draft, { client, sdk, sources, org = '', signal
         max_tokens: 64000,
         system: APPLY_SYSTEM,
         messages: [{ role: 'user', content: input }],
-        output_config: { effort, format: { type: 'json_schema', schema: CHECK_SCHEMA } },
+        output_config: { effort: applyEffort, format: { type: 'json_schema', schema: CHECK_SCHEMA } },
         ...fallbackParams(model),
       },
       signal,
       {
         text: (_delta, snapshot) => {
+          if (!firstText) firstText = Math.max(1, clock() - started);
           const n = String(snapshot || '').length;
           if (n - lastChars >= 400) {
             lastChars = n;
@@ -769,7 +803,9 @@ export async function crossCheck(draft, { client, sdk, sources, org = '', signal
         },
       },
     );
-    cost += messageCost(msg, model);
+    got.apply.push(msg);
+    // firstTextMs: 글(JSON)이 나오기 시작할 때까지 — 그 앞은 생각하는 시간. null 이면 글을 받기 전에 끝남
+    stats.stages.apply = stageOf(clock() - started, got.apply, model, { firstTextMs: firstText ? Math.round(firstText) : null, stop: msg.stop_reason || '' });
     checkStop(msg, '교차 점검 반영');
     let out;
     try {
@@ -781,7 +817,7 @@ export async function crossCheck(draft, { client, sdk, sources, org = '', signal
     const drop = new Set((Array.isArray(out.check.drop_sources) ? out.check.drop_sources : []).map(Number).filter((n) => Number.isInteger(n) && n !== 1));
     const dropped = pool.filter((s) => drop.has(s.n));
     stats.servedBy = servedBy(t.turns[t.turns.length - 1]) || servedBy(msg);
-    stats.costUsd = Math.round(cost * 1000) / 1000;
+    stats.costUsd = costOf();
     return {
       ok: true,
       report: out.report,
@@ -801,12 +837,31 @@ export async function crossCheck(draft, { client, sdk, sources, org = '', signal
   } catch (err) {
     const e = signal?.aborted ? new ReportError('취소했습니다', 'canceled') : explainError(err, sdk);
     if (e.code === 'canceled') throw e;
-    stats.costUsd = Math.round(cost * 1000) / 1000;
+    // 실패한 단계: 받은 응답까지의 시간·토큰(받은 것이 없으면 시간만)
+    if (!stats.stages[phase]) {
+      const last = got[phase][got[phase].length - 1];
+      stats.stages[phase] = stageOf(clock() - started, got[phase], model, phase === 'verify' ? { turns: got.verify.length } : { firstTextMs: firstText ? Math.round(firstText) : null, stop: last?.stop_reason || '' });
+    }
+    stats.costUsd = costOf();
     return { ok: false, check: { status: 'failed', error: e.message, code: e.code }, memo, stats };
   }
 }
 
 const withoutSection = (text, heading) => String(text ?? '').replace(new RegExp(`^#{1,4}\\s*(?:\\d+\\.\\s*)?${heading}\\s*$[\\s\\S]*?(?=^#{1,4}\\s|(?![\\s\\S]))`, 'm'), '').trim();
+
+/**
+ * 3-2(점검 결과 반영) 요청 글: 초안 JSON·교차 점검 메모('추가 출처' 칸은 빼고)·확인한 출처·우리 조직 설명·오늘.
+ * 도구 없는 요청이라 조직 설명을 싣는다.
+ */
+export function applyInput({ draft, memo, pool, org = '', now = Date.now() }) {
+  return [
+    `<보고서 초안 JSON>\n${JSON.stringify(draft)}\n</보고서 초안 JSON>`,
+    `<교차 점검 메모>\n${withoutSection(memo, '추가 출처')}\n</교차 점검 메모>`,
+    `<확인한 출처>\n${pool.map((s) => srcLine(s.n, s)).join('\n')}\n</확인한 출처>`,
+    `<우리 조직>\n${String(org || '').trim() || '(설명 없음)'}\n</우리 조직>`,
+    `오늘: ${dayText(now)} (한국 시각)`,
+  ].join('\n\n');
+}
 
 // ------------------------------------------------------------------ 전체 흐름
 
@@ -821,8 +876,12 @@ const withoutSection = (text, heading) => String(text ?? '').replace(new RegExp(
  * @param {string} [o.org] 우리 조직 설명(2단계에만 보낸다)
  * @param {AbortSignal} [o.signal]
  * @param {(p:object) => void} [o.onProgress]
+ * @param {() => number} [o.clock] 단계별 시간 재기(시험용으로 바꿀 수 있음)
+ * 돌려주는 stats.stages: 단계별(related·research·write·verify·apply) 걸린 시간(ms)·토큰 수·대략 값, stats.ms: 모두 걸린 시간
  */
-export async function research(alert, { client, sdk, settings, model = DEFAULT_MODEL, org = '', signal, onProgress = () => {}, getFeed, now = Date.now(), verify } = {}) {
+export async function research(alert, { client, sdk, settings, model = DEFAULT_MODEL, org = '', signal, onProgress = () => {}, getFeed, now = Date.now(), verify, clock = Date.now } = {}) {
+  const begun = clock();
+  const stages = {};
   const tick = (p) => {
     try {
       onProgress(p);
@@ -839,7 +898,9 @@ export async function research(alert, { client, sdk, settings, model = DEFAULT_M
     tick({ stage: 'related' });
     const others = (alert.others || []).filter((o) => safeUrl(o.url)).slice(-15).reverse();
     // 검색은 15초까지 걸릴 수 있다 — 취소하면 기다리지 않고 바로 멈춘다(검색은 뒤에서 저절로 끝남)
+    let started = clock();
     const found = await untilAborted(relatedNews(alert, settings, getFeed ? { getFeed } : {}), signal);
+    stages.related = { ms: Math.max(0, Math.round(clock() - started)) };
     aborted();
     const candidates = [];
     const seen = new Map();
@@ -864,6 +925,7 @@ export async function research(alert, { client, sdk, settings, model = DEFAULT_M
       cache_control: { type: 'ephemeral' }, // 이어 가기 요청은 앞부분이 같아 캐시로 싸게
       ...fallbackParams(model),
     };
+    started = clock();
     const phase1 = await toolTurns(client, base, researchPrompt(alert, candidates, now), {
       signal,
       seen,
@@ -872,6 +934,7 @@ export async function research(alert, { client, sdk, settings, model = DEFAULT_M
       onTool: (p) => tick({ stage: 'research', ...p }),
     });
     const { turns, searches, fetches } = phase1;
+    stages.research = stageOf(clock() - started, turns, model, { turns: turns.length });
     let cost = phase1.cost;
     const notes = notesOf(turns);
     if (!notes) throw new ReportError('조사 메모가 비었습니다', 'empty');
@@ -891,6 +954,8 @@ export async function research(alert, { client, sdk, settings, model = DEFAULT_M
       `오늘: ${dayText(now)} (한국 시각)`,
     ].join('\n\n');
     let lastChars = 0;
+    let firstText = 0;
+    started = clock();
     const msg2 = await stream(
       client,
       {
@@ -904,6 +969,7 @@ export async function research(alert, { client, sdk, settings, model = DEFAULT_M
       signal,
       {
         text: (_delta, snapshot) => {
+          if (!firstText) firstText = Math.max(1, clock() - started);
           const n = String(snapshot || '').length;
           if (n - lastChars >= 400) {
             lastChars = n;
@@ -913,6 +979,7 @@ export async function research(alert, { client, sdk, settings, model = DEFAULT_M
       },
     );
     cost += messageCost(msg2, model);
+    stages.write = stageOf(clock() - started, [msg2], model, { firstTextMs: firstText ? Math.round(firstText) : null });
     checkStop(msg2, '보고서 작성');
     let draft;
     try {
@@ -922,10 +989,12 @@ export async function research(alert, { client, sdk, settings, model = DEFAULT_M
     }
     const fallback = servedBy(turns[turns.length - 1]) || servedBy(msg2);
 
-    // 4) 교차 점검(Sonnet 5.5, 생각 수준 max). 실패하면 초안 그대로 두고 그 사실을 남긴다
+    // 4) 교차 점검(Sonnet 5.5, 사실 확인 생각 수준 max·반영 medium). 실패하면 초안 그대로 두고 그 사실을 남긴다
     aborted();
-    const checked = await (verify || crossCheck)(draft, { client, sdk, sources, org, signal, onProgress: tick, now });
+    const checked = await (verify || crossCheck)(draft, { client, sdk, sources, org, signal, onProgress: tick, now, clock });
     cost += Number(checked.stats?.costUsd) || 0;
+    // 점검 단계 기록(verify·apply)은 앞 단계들과 한곳(stats.stages)에 모은다
+    const { stages: checkStages, ...checkStats } = checked.stats || {};
     return {
       report: checked.ok ? checked.report : draft,
       draft,
@@ -944,7 +1013,9 @@ export async function research(alert, { client, sdk, settings, model = DEFAULT_M
         model,
         modelName: modelName(model),
         servedBy: fallback,
-        check: checked.stats,
+        ms: Math.max(0, Math.round(clock() - begun)),
+        stages: { ...stages, ...(checkStages && typeof checkStages === 'object' ? checkStages : {}) },
+        check: checkStats,
       },
     };
   } catch (err) {

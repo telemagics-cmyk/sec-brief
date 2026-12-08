@@ -309,8 +309,10 @@
   const STAGE_KO = Object.fromEntries(STAGES);
   const JOB_KO = { queued: '기다리는 중', running: '만드는 중', done: '완료', error: '실패', canceled: '취소함' };
   const MODEL_NOTE = { 'claude-opus-5-5': '가장 꼼꼼함, 기본', 'claude-sonnet-5-5': '더 빠르고 저렴함' };
-  // 보고서 1건의 대략 비용(작성 + 교차 점검, Claude API 사용료 추정)
-  const COST_HINT = { 'claude-opus-5-5': '약 $0.8~2.5', 'claude-sonnet-5-5': '약 $0.6~1.8' };
+  // 보고서 1건의 대략 비용·시간(작성 + 교차 점검, 추정). 첫 실제 실행(1.1.0, Opus 작성) $3.1·21분에서
+  // 1.1.1 의 반영 단계 변경(생각 수준 최대 → 보통, 다시 돌려 잰 값 약 $0.11·36초)을 반영해 어림한 값
+  const COST_HINT = { 'claude-opus-5-5': '약 $1.5~3', 'claude-sonnet-5-5': '약 $1.2~2.5' };
+  const TIME_HINT = '15~20분쯤';
   const RISK_CLASS = { 긴급: 'urgent', 높음: 'high', 보통: 'mid', 낮음: 'low' };
   const VERDICT_CLASS = { 확인됨: 'ok', '일부 고침': 'fix', '크게 고침': 'big', '점검 못 함': 'fail' };
   const verdictText = (v) => (v === '점검 못 함' ? '교차 점검 못 함' : `교차 점검 ${v}`);
@@ -339,8 +341,9 @@
       const d = $('reportDialog');
       $('rdArticle').textContent = a.title || '';
       $('rdModel').textContent = `${model.name}. 관련 자료를 웹에서 더 찾아 정리합니다.`;
-      $('rdCheck').textContent = `${rep.checkModelName || 'Claude Sonnet 5.5'}, 생각 수준 최대. 사실관계와 출처를 따로 확인해 고칩니다.`;
-      $('rdCost').textContent = `보고서 1건에 ${COST_HINT[model.id] || '약 $1~3'} (Claude API 사용료 추정)`;
+      $('rdCheck').textContent = `${rep.checkModelName || 'Claude Sonnet 5.5'}(${rep.checkMode || '생각 수준 최대'}). 사실관계와 출처를 따로 확인해 고칩니다.`;
+      $('rdTime').textContent = `${TIME_HINT} (기사에 따라 다름)`;
+      $('rdCost').textContent = `보고서 1건에 ${COST_HINT[model.id] || '약 $1.5~3'} (Claude API 사용료 추정)`;
       let settled = false;
       const finish = (ok) => {
         if (settled) return;
@@ -515,7 +518,7 @@
     const rep = data.report;
     if (!rep) return;
     const id = $('reportModel').value || rep.model;
-    $('checkNote').textContent = `작성이 끝나면 ${rep.checkModelName || 'Claude Sonnet 5.5'}(생각 수준 최대)가 사실관계와 출처를 따로 점검해 고칩니다. 보고서 1건에 6~12분쯤 걸리고, 비용은 ${COST_HINT[id] || '약 $1~3'}입니다(추정).`;
+    $('checkNote').textContent = `작성이 끝나면 ${rep.checkModelName || 'Claude Sonnet 5.5'}(${rep.checkMode || '생각 수준 최대'})가 사실관계와 출처를 따로 점검해 고칩니다. 보고서 1건에 ${TIME_HINT} 걸리고, 비용은 ${COST_HINT[id] || '약 $1.5~3'}입니다(추정).`;
   }
 
   async function saveKey() {

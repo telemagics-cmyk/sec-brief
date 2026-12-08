@@ -4,9 +4,11 @@ import { test } from 'node:test';
 import * as sdk from '@anthropic-ai/sdk';
 import { RELEVANCE_LEVELS, RISK_LEVELS, TERMS } from '../src/monitor/report/model.mjs';
 import {
+  APPLY_EFFORT,
   CHECK_SCHEMA,
   REPORT_SCHEMA,
   ReportError,
+  applyInput,
   collectSeen,
   factSheet,
   josa,
@@ -23,6 +25,7 @@ import {
   relatedQueries,
   research,
   titleWords,
+  tokensOf,
   urlKey,
   verifySources,
 } from '../src/monitor/report/research.mjs';
@@ -246,6 +249,8 @@ test('값 계산: 모델별 가격, 캐시 쓰기·읽기, 대신 답한 모델�
   near(messageCost(via('claude-sonnet-5'), 'claude-sonnet-5-5'), 2 + 10 + 0.2);
   assert.equal(modelName('claude-sonnet-5'), 'Claude Sonnet 5');
   assert.equal(modelName('claude-opus-5'), 'Claude Opus 5');
+  // 단계별 토큰 수: 값 계산과 같은 규칙(시도가 여럿이면 시도마다, 캐시 쓰기는 합계 칸이 없으면 5분·1시간을 더함)
+  assert.deepEqual(tokensOf([fb, { usage: { input_tokens: 10, output_tokens: 20, cache_read_input_tokens: 30, cache_creation: { ephemeral_5m_input_tokens: 40, ephemeral_1h_input_tokens: 2 } } }, {}]), { input: 2e6 + 10, output: 20, cacheRead: 30, cacheWrite: 42 });
 });
 
 test('취소: 관련 보도 검색을 기다리는 중에도 바로 멈춘다', async () => {
@@ -444,7 +449,13 @@ const CHECKED = {
 };
 
 test('조사·작성 흐름: 멈추면 받은 내용·컨테이너로 이어 가고, 조직 설명·감지 규칙은 작성 단계에만, 출처는 확인한 것만', async () => {
-  const { client, calls } = fakeClient(scripted());
+  // 가짜 시계: 응답 하나를 받을 때마다 정해 둔 만큼 흐른다(단계별 시간 기록 확인용)
+  let clockMs = 1_000_000;
+  const spent = [5000, 7000, 3000, 9000, 4000];
+  const { client, calls } = fakeClient(scripted().map((r, i) => () => {
+    clockMs += spent[i];
+    return r;
+  }));
   const progress = [];
   const out = await research(ALERT, {
     client,
@@ -455,6 +466,7 @@ test('조사·작성 흐름: 멈추면 받은 내용·컨테이너로 이어 가
     getFeed: async () => [],
     onProgress: (p) => progress.push(p),
     now: Date.parse('2026-12-07T05:00:00Z'),
+    clock: () => clockMs,
   });
   assert.equal(calls.length, 5);
   const [p1, p2, p3, p4, p5] = calls.map((c) => c.params);
@@ -507,10 +519,12 @@ test('조사·작성 흐름: 멈추면 받은 내용·컨테이너로 이어 가
   for (const hidden of [REPORT.title, REPORT.risk.reason, REPORT.relevance.points[0], REPORT.actions[0].title, REPORT.checklist[0]]) {
     assert.ok(!draftText.includes(hidden), `사실 칸이 아닌 내용은 웹 도구 단계에 보내지 않는다: ${hidden}`);
   }
-  // 3-2단계: 도구 없음, 구조화 출력(CHECK_SCHEMA), 조직 설명은 여기에만, '추가 출처' 칸은 빼고 받은 주소만 출처 목록에
+  // 3-2단계: 도구 없음, 구조화 출력(CHECK_SCHEMA), 조직 설명은 여기에만, '추가 출처' 칸은 빼고 받은 주소만 출처 목록에.
+  // 생각 수준은 보통(1.1.1) — max 에서는 글을 쓰기 전 생각만으로 64000 토큰 상한에 걸렸다
   assert.equal(p5.model, 'claude-sonnet-5-5');
   assert.equal(p5.tools, undefined);
-  assert.equal(p5.output_config.effort, 'max');
+  assert.equal(p5.output_config.effort, 'medium');
+  assert.equal(APPLY_EFFORT, 'medium');
   assert.deepEqual(p5.output_config.format, { type: 'json_schema', schema: CHECK_SCHEMA });
   const applyText = p5.messages[0].content;
   assert.ok(applyText.includes(ORG));
@@ -535,13 +549,34 @@ test('조사·작성 흐름: 멈추면 받은 내용·컨테이너로 이어 가
   assert.equal(out.stats.fetches, 1);
   assert.equal(out.stats.resumes, 1);
   assert.equal(out.stats.related, 1);
-  assert.deepEqual({ ...out.stats.check, costUsd: 0 }, { model: 'claude-sonnet-5-5', modelName: 'Claude Sonnet 5.5', effort: 'max', searches: 1, fetches: 1, costUsd: 0, servedBy: '' });
+  assert.deepEqual({ ...out.stats.check, costUsd: 0 }, { model: 'claude-sonnet-5-5', modelName: 'Claude Sonnet 5.5', effort: 'max', applyEffort: 'medium', searches: 1, fetches: 1, costUsd: 0, servedBy: '' });
   assert.ok(out.stats.check.costUsd > 0.01, '점검 비용(웹 검색 포함)');
   assert.ok(out.stats.costUsd > out.stats.check.costUsd, '전체 비용에 점검 비용을 더한다');
+  // 단계별 걸린 시간·토큰 수·값(점검 단계도 한곳에): 이어 간 조사는 두 응답을 더하고, 글이 나오기 시작한 때도 남긴다
+  assert.deepEqual(out.stats.stages, {
+    related: { ms: 0 },
+    research: { ms: 12000, input: 1500, output: 1000, cacheRead: 1000, cacheWrite: 0, costUsd: 0.036, turns: 2 },
+    write: { ms: 3000, input: 3000, output: 2000, cacheRead: 0, cacheWrite: 0, costUsd: 0.052, firstTextMs: 3000 },
+    verify: { ms: 9000, input: 2000, output: 1500, cacheRead: 0, cacheWrite: 0, costUsd: 0.029, turns: 1 },
+    apply: { ms: 4000, input: 4000, output: 2500, cacheRead: 0, cacheWrite: 0, costUsd: 0.033, firstTextMs: 4000, stop: 'end_turn' },
+  });
+  assert.equal(out.stats.ms, 28000);
   assert.deepEqual([...new Set(progress.map((p) => p.stage))], ['related', 'research', 'write', 'verify']);
   assert.ok(progress.some((p) => p.stage === 'verify' && p.detail === '검색: 가나다전지 랜섬웨어 생산 라인'));
   assert.ok(progress.some((p) => p.detail === '검색: 가나다전지 랜섬웨어 VPN'));
   assert.ok(progress.some((p) => p.detail === '읽기: kisa.example.kr'));
+});
+
+test('반영 요청 글(applyInput): 초안 JSON·메모(추가 출처 칸 뺌)·출처 목록·조직 설명(없으면 설명 없음)·오늘', () => {
+  const memo = '## 고칠 곳\n- 요약 1: 일부 → 두 개 라인 [3]\n## 추가 출처\n[10] 2차 공지 | 제조사 | 2026-12-07 | https://vendor.example.com/advisory/2\n## 확인하지 못한 내용\n- 유출 여부';
+  const pool = [{ n: 1, title: '출발 기사', outlet: '보안뉴스', date: '2026-12-07', url: 'https://news.example.com/a' }];
+  const text = applyInput({ draft: { title: '제목' }, memo, pool, now: Date.parse('2026-12-07T05:00:00Z') });
+  assert.ok(text.startsWith('<보고서 초안 JSON>\n{"title":"제목"}\n</보고서 초안 JSON>'));
+  assert.ok(text.includes('- 요약 1: 일부 → 두 개 라인 [3]') && text.includes('## 확인하지 못한 내용'));
+  assert.ok(!text.includes('추가 출처') && !text.includes('advisory/2'), '추가 출처 칸은 빼고(받은 주소만 출처 목록으로 넘긴다)');
+  assert.match(text, /<확인한 출처>\n\[1\] 출발 기사 \| 보안뉴스 \| 2026-12-07 \| https:\/\/news\.example\.com\/a\n<\/확인한 출처>/);
+  assert.ok(text.includes('<우리 조직>\n(설명 없음)\n</우리 조직>'));
+  assert.ok(text.endsWith('오늘: 2026-12-07 (한국 시각)'));
 });
 
 test('교차 점검 실패: 보고서는 초안 그대로·점검 못 함으로 남기고(받은 메모는 보관), 취소만 그대로 취소', async () => {
@@ -565,6 +600,16 @@ test('교차 점검 실패: 보고서는 초안 그대로·점검 못 함으로 
   const c = await research(ALERT, { ...base, client: fakeClient([s[0], s[1], s[2], { stop_reason: 'refusal', content: [] }]).client });
   assert.deepEqual([c.check.status, c.check.code], ['failed', 'refusal']);
   assert.match(c.check.error, /교차 점검을 거절했습니다/, '조사(을/를) 맞춤');
+  assert.deepEqual({ ...c.stats.stages.verify, ms: 0 }, { ms: 0, input: 100, output: 50, cacheRead: 0, cacheWrite: 0, costUsd: 0.001, turns: 1 }, '실패한 사실 확인 단계도 받은 응답까지 센다');
+  assert.equal(c.stats.stages.apply, undefined);
+  assert.ok(c.stats.check.costUsd > 0, '거절된 점검 요청 값도 센다');
+  // 1.1.0 첫 실제 실행처럼 반영 단계가 글을 쓰기 전에 길이 상한에 걸림 → 점검 못 함, 그 단계의 시간·토큰·값은 남긴다
+  const d = await research(ALERT, { ...base, client: fakeClient([s[0], s[1], s[2], s[3], { stop_reason: 'max_tokens', usage: { input_tokens: 12000, output_tokens: 64000 }, content: [] }]).client });
+  assert.deepEqual([d.check.status, d.check.code], ['failed', 'too-long']);
+  assert.deepEqual(d.report, REPORT, '초안 그대로');
+  assert.deepEqual({ ...d.stats.stages.apply, ms: 0 }, { ms: 0, input: 12000, output: 64000, cacheRead: 0, cacheWrite: 0, costUsd: 0.664, firstTextMs: null, stop: 'max_tokens' });
+  assert.ok(d.stats.check.costUsd >= 0.66, `반영 단계 값(출력 64000 토큰)도 센다: ${d.stats.check.costUsd}`);
+  assert.match(d.checkMemo, /^## 점검 범위/, '사실 확인 메모는 남긴다');
   // 점검 중 취소 → 보고서를 만들지 않고 취소
   const ctrl = new AbortController();
   const cancel = async () => {

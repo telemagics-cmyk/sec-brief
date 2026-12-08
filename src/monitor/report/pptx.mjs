@@ -7,7 +7,7 @@
 // 글 높이를 계산해 직접 쪽을 나눈다. 한글 낱말 가운데서 줄이 바뀌지 않게 문단마다 eaLnBrk="0" 을 쓴다.
 import { XML_HEAD, REL, xmlEsc, cleanText, relsXml, COLOR, RISK_COLOR, RELEVANCE_COLOR, TERM_COLOR } from './ooxml.mjs';
 import { packagePptx, PML_NS as NS } from './pptx-package.mjs';
-import { kstText, scopeText, refText, processText, checkLine, CHECK_FAILED, TERMS, TERM_HINT } from './model.mjs';
+import { kstText, scopeText, refText, processText, checkLine, checkEffortText, CHECK_FAILED, TERMS, TERM_HINT } from './model.mjs';
 
 const PML = 'application/vnd.openxmlformats-officedocument.presentationml';
 const SLIDE_W = 780;
@@ -662,7 +662,7 @@ function checkSlides(deck, m, title) {
     done
       ? T(c.summary || '출처 원문과 맞춰 본 결과 고칠 곳을 찾지 못했습니다.', { sz: 11, line: 1.1 })
       : T(`교차 점검을 마치지 못했습니다${c.error ? `(${c.error})` : ''}. 이 보고서는 작성 단계의 내용 그대로입니다.`, { sz: 11, b: true, color: P.caution, line: 1.1 }),
-    muted(`${m.meta.checkModelName || 'Claude Sonnet 5.5'} · 생각 수준 최대${done ? ` · 고친 곳 ${c.fixes.length}건${c.dropped.length ? ` · 뺀 출처 ${c.dropped.length}건` : ''}` : ''}`, 9, { before: 6 }),
+    muted(`${m.meta.checkModelName || 'Claude Sonnet 5.5'} · ${checkEffortText(m.meta, ' · ')}${done ? ` · 고친 곳 ${c.fixes.length}건${c.dropped.length ? ` · 뺀 출처 ${c.dropped.length}건` : ''}` : ''}`, 9, { before: 6 }),
   ];
   sec.boxes([
     { w: 160, fill: verdictColor(c.verdict), anchor: 'ctr', name: '판정', paras: [T('교차 점검', { sz: 10, color: 'FFFFFF', align: 'ctr' }), T(c.verdict, { sz: 22, b: true, color: 'FFFFFF', align: 'ctr', before: 2 })] },

@@ -12,6 +12,8 @@ export const LEVEL_KO = { urgent: '긴급', high: '주의', info: '참고' };
 /** 교차 점검 결과. '점검 못 함'은 점검 요청이 실패해 초안을 그대로 쓴 경우(모델이 고르는 값이 아님) */
 export const VERDICTS = ['확인됨', '일부 고침', '크게 고침'];
 export const CHECK_FAILED = '점검 못 함';
+/** 생각 수준(effort) 이름 */
+export const EFFORT_KO = { max: '최대', xhigh: '아주 높음', high: '높음', medium: '보통', low: '낮음' };
 
 const HANJA = /[\u{2E80}-\u{2FDF}\u{3400}-\u{4DBF}\u{4E00}-\u{9FFF}\u{F900}-\u{FAFF}\u{20000}-\u{3134F}]/gu;
 
@@ -183,14 +185,27 @@ function normalizeMeta(m) {
     costUsd: Number(m.costUsd) || 0,
     author: line(m.author, 40),
     checkModelName: line(m.checkModelName, 40),
+    checkEffort: EFFORT_KO[m.checkEffort] ? m.checkEffort : '',
+    applyEffort: EFFORT_KO[m.applyEffort] ? m.applyEffort : '',
   };
 }
 
-/** 작성·검증 한 줄: 'Claude Opus 5.5 조사·작성 → Claude Sonnet 5.5 교차 점검(생각 수준 최대)' */
+/**
+ * 교차 점검의 생각 수준: 사실 확인(3-1)과 반영(3-2)이 다르면 '사실 확인 생각 수준 최대, 반영 보통', 같으면 '생각 수준 최대'.
+ * 기록이 없으면(1.1.0 까지) 둘 다 최대였다.
+ * @param {{checkEffort?:string, applyEffort?:string}} meta
+ */
+export function checkEffortText(meta, sep = ', ') {
+  const check = EFFORT_KO[meta?.checkEffort] || '최대';
+  const apply = EFFORT_KO[meta?.applyEffort] || check;
+  return apply === check ? `생각 수준 ${check}` : `사실 확인 생각 수준 ${check}${sep}반영 ${apply}`;
+}
+
+/** 작성·검증 한 줄: 'Claude Opus 5.5 조사·작성 → Claude Sonnet 5.5 교차 점검(사실 확인 생각 수준 최대, 반영 보통)' */
 export function processText(m) {
   const writer = `${m.meta.modelName || 'Claude'} 조사·작성`;
   if (m.check.status === 'none') return writer;
-  return `${writer} → ${m.meta.checkModelName || 'Claude Sonnet 5.5'} 교차 점검(생각 수준 최대)`;
+  return `${writer} → ${m.meta.checkModelName || 'Claude Sonnet 5.5'} 교차 점검(${checkEffortText(m.meta)})`;
 }
 
 /** 교차 점검 결과 한 줄: '일부 고침 — 고친 곳 3건 · 뺀 출처 1건' / '점검 못 함 — 까닭' */

@@ -5,7 +5,7 @@
 // 맑은 고딕 '1줄' 간격은 글자 크기의 약 1.7배(표 칸은 고정 줄 높이), 한글·숫자 자동 간격(autoSpaceDN)은 끔.
 import { zipToBuffer } from './zip.mjs';
 import { XML_HEAD, REL, xmlEsc, cleanText, relsXml, contentTypesXml, corePropsXml, appPropsXml, CORE_TYPE, APP_TYPE, COLOR, RISK_COLOR, RELEVANCE_COLOR, TERM_COLOR } from './ooxml.mjs';
-import { kstText, scopeText, processText, checkLine, LEVEL_KO, TERM_HINT, CHECK_FAILED } from './model.mjs';
+import { kstText, scopeText, processText, checkLine, checkEffortText, LEVEL_KO, TERM_HINT, CHECK_FAILED } from './model.mjs';
 
 const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
 const FONT = 'Malgun Gothic';
@@ -197,7 +197,7 @@ function checkXml(m) {
   const about = c.status === 'failed'
     ? [plain(`교차 점검을 마치지 못했습니다${c.error ? `(${c.error})` : ''}. 이 보고서는 작성 단계의 내용 그대로입니다.`, { b: true, color: COLOR.caution })]
     : [plain(c.summary || '출처 원문과 맞춰 본 결과 고칠 곳을 찾지 못했습니다.')];
-  about.push(small(`${m.meta.checkModelName || 'Claude Sonnet 5.5'} · 생각 수준 최대${c.status === 'done' ? ` · 고친 곳 ${c.fixes.length}건${c.dropped.length ? ` · 뺀 출처 ${c.dropped.length}건` : ''}` : ''}`));
+  about.push(small(`${m.meta.checkModelName || 'Claude Sonnet 5.5'} · ${checkEffortText(m.meta, ' · ')}${c.status === 'done' ? ` · 고친 곳 ${c.fixes.length}건${c.dropped.length ? ` · 뺀 출처 ${c.dropped.length}건` : ''}` : ''}`));
   const out = [table([1900, TEXT_WIDTH - 1900], null, [[verdictCell, { anchor: 'center', paras: about }]])];
   if (c.fixes.length) {
     out.push(h2('고친 곳'));

@@ -8,11 +8,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { writeAtomic } from '../../store.mjs';
 import { buildDocx } from './docx.mjs';
-import { buildModel, checkLine, kstText, scopeText } from './model.mjs';
+import { buildModel, checkEffortText, checkLine, kstText, scopeText } from './model.mjs';
 import { cleanText } from './ooxml.mjs';
 import { buildPptx, usableTemplate } from './pptx.mjs';
 import { readTemplateFile } from './template.mjs';
-import { CHECK_MODEL, DEFAULT_MODEL, MODELS, ReportError, errorText, explainError, hasProfile, modelName, research as defaultResearch, trimUrl, urlKey } from './research.mjs';
+import { APPLY_EFFORT, CHECK_EFFORT, CHECK_MODEL, DEFAULT_MODEL, MODELS, ReportError, errorText, explainError, hasProfile, modelName, research as defaultResearch, trimUrl, urlKey } from './research.mjs';
 
 const QUEUE_MAX = 5;
 const KEEP_FINISHED = 10; // 화면에 남겨 둘 끝난 일감
@@ -67,6 +67,29 @@ const alertSnapshot = (a) => ({
   matched: Array.isArray(a.matched) ? a.matched.slice(0, 6) : [],
   others: Array.isArray(a.others) ? a.others.slice(-40).map((o) => ({ outlet: String(o.outlet || ''), url: String(o.url || ''), title: String(o.title || '') })) : [],
 });
+
+/** 걸린 시간 글: '45초', '3분 5초', '1시간 2분' */
+export function durationText(ms) {
+  const s = Math.max(0, Math.round((Number(ms) || 0) / 1000));
+  if (s < 60) return `${s}초`;
+  const m = Math.floor(s / 60);
+  if (m < 60) return `${m}분${s % 60 ? ` ${s % 60}초` : ''}`;
+  return `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}`;
+}
+
+const STAGE_KO = { related: '관련 보도', research: '조사', write: '작성', verify: '사실 확인', apply: '점검 반영' };
+
+/** 단계별 걸린 시간 한 줄(research.mjs 의 stats.stages): '관련 보도 4초 · 조사 3분 12초 · …'. 기록이 없으면 '' */
+export function stagesText(stages, keys = Object.keys(STAGE_KO)) {
+  const st = stages && typeof stages === 'object' ? stages : {};
+  return keys.filter((k) => Number.isFinite(st[k]?.ms)).map((k) => `${STAGE_KO[k]} ${durationText(st[k].ms)}`).join(' · ');
+}
+
+// 단계별 걸린 시간 + 모두 걸린 시간(기록이 없으면 '')
+function timingText(stats) {
+  const t = stagesText(stats?.stages);
+  return t && Number.isFinite(stats.ms) ? `${t} · 모두 ${durationText(stats.ms)}` : t;
+}
 
 // 교차 점검 모델 이름(일부를 다른 모델이 대신 답했으면 함께 적는다)
 function checkModelName(s) {
@@ -190,6 +213,7 @@ export function createReportJobs({
       `- 출발 기사: ${a.title} (${a.outlet || '-'}) ${a.url}`,
       `- 만든 때: ${kstText(m.meta.createdAt)} (한국 시각) · 모델: ${m.meta.modelName}`,
       `- 조사 범위: ${scopeText(m)} · 대략 비용 $${out.stats.costUsd.toFixed(2)}`,
+      ...(timingText(out.stats) ? [`- 걸린 시간: ${timingText(out.stats)}`] : []),
       ...(out.unverified.length ? [`- 받은 자료에서 확인하지 못해 보고서에서 뺀 출처 번호: ${out.unverified.map((n) => `[${n}]`).join(' ')}`] : []),
       ...(m.check.status !== 'none' ? [`- 교차 점검: ${checkLine(m)}${out.checkMemo ? ` (기록은 ${CHECK_MEMO_FILE})` : ''}`] : []),
       '- 이 메모는 Claude 가 웹 검색으로 모은 자료입니다. 보고서의 출처 번호는 다시 매겨져 이 메모의 번호와 다를 수 있습니다.',
@@ -209,7 +233,8 @@ export function createReportJobs({
     const head = [
       `# 교차 점검 메모 — ${m.title}`,
       '',
-      `- 점검: ${m.meta.checkModelName || 'Claude Sonnet 5.5'} · 생각 수준 최대 · 웹 검색 ${Number(s.searches) || 0}회 · 읽은 웹 페이지 ${Number(s.fetches) || 0}개 · 대략 비용 $${(Number(s.costUsd) || 0).toFixed(2)}`,
+      `- 점검: ${m.meta.checkModelName || 'Claude Sonnet 5.5'} · ${checkEffortText(m.meta, ' · ')} · 웹 검색 ${Number(s.searches) || 0}회 · 읽은 웹 페이지 ${Number(s.fetches) || 0}개 · 대략 비용 $${(Number(s.costUsd) || 0).toFixed(2)}`,
+      ...(stagesText(out.stats.stages, ['verify', 'apply']) ? [`- 걸린 시간: ${stagesText(out.stats.stages, ['verify', 'apply'])}`] : []),
       `- 결과: ${checkLine(m)}`,
       '- 작성 단계의 보고서를 출처 원문과 따로 맞춰 본 기록입니다. 보고서의 출처 번호는 다시 매겨져 이 메모의 번호와 다를 수 있습니다.',
       '- 확인한 출처가 아닌 주소는 눌러도 열리지 않게 바꿔 두었습니다(hxxps://…, file[:]…). 그런 주소는 열지 마세요.',
@@ -264,6 +289,8 @@ export function createReportJobs({
       costUsd: out.stats.costUsd,
       author: settings.report?.author || '',
       checkModelName: checkModelName(out.stats.check),
+      checkEffort: out.stats.check?.effort || '',
+      applyEffort: out.stats.check?.applyEffort || '',
     };
     const m = buildModel(out.report, { sources: out.sources, meta, check: out.check });
     const base = `${kstText(createdAt).slice(0, 10)} ${safeFileName(m.title)}`;
@@ -337,6 +364,7 @@ export function createReportJobs({
       }
       Object.assign(job, { status: 'done', reportId: entry.id, costUsd: entry.costUsd });
       log(`보고서를 만들었습니다: ${join(root, entry.id)}`);
+      if (timingText(out.stats)) log(`  걸린 시간: ${timingText(out.stats)}`);
     } catch (err) {
       const e = ctrl.signal.aborted ? new ReportError('취소했습니다', 'canceled') : explainError(err, sdk);
       Object.assign(job, { status: e.code === 'canceled' ? 'canceled' : 'error', error: e.code === 'canceled' ? '' : errorText(e), errorCode: e.code });
@@ -443,6 +471,7 @@ export function createReportJobs({
         total: reports.length,
         dir: root,
         checkModelName: modelName(CHECK_MODEL),
+        checkMode: checkEffortText({ checkEffort: CHECK_EFFORT, applyEffort: APPLY_EFFORT }),
         template: templateInfo(),
       };
     },

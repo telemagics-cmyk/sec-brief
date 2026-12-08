@@ -82,7 +82,21 @@ const waitFor = async (cond, ms = 5000) => {
   }
 };
 
-function setup({ research, env = {}, profile = false, alerts = [alert('a1')], settingsOver = {}, log = () => {} } = {}) {
+/** 시험용 그림: 실제 브라우저 대신 받은 HTML 을 기록하고 작은 PNG 모양 바이트를 돌려준다(fail 이면 그리기 실패) */
+const FAKE_PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.from('fake-infographic')]);
+function fakeDraw({ fail = null, gate = null } = {}) {
+  const d = { htmls: [], fail, gate };
+  d.fn = async (html, o) => {
+    d.htmls.push(html);
+    if (d.gate) await d.gate(o?.signal);
+    if (o?.signal?.aborted) throw new ReportError('취소했습니다', 'canceled');
+    if (d.fail) throw d.fail;
+    return FAKE_PNG;
+  };
+  return d;
+}
+
+function setup({ research, env = {}, profile = false, alerts = [alert('a1')], settingsOver = {}, log = () => {}, draw = fakeDraw() } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'sb-rep-'));
   const keystore = keyStore(dir, { crypto: fakeCrypto });
   const settings = validateSettings({ ...structuredClone(DEFAULT_SETTINGS), report: { model: 'claude-sonnet-5-5', org: '우리 조직: XYZ 제조', author: '정보보호팀' }, ...settingsOver });
@@ -105,8 +119,10 @@ function setup({ research, env = {}, profile = false, alerts = [alert('a1')], se
     open: (target, opts = {}) => (opened.push([target, Boolean(opts.select)]), true),
     log,
     throttleMs: 5,
+    drawPng: draw.fn,
+    logo: () => null,
   });
-  return { dir, keystore, jobs, opened, clients, settings, alerts };
+  return { dir, keystore, jobs, opened, clients, settings, alerts, draw };
 }
 
 test('키 보관: 키 모양 검사, 파일에는 암호화된 값과 끝 4자리만, 풀기·지우기', async () => {
@@ -272,7 +288,10 @@ test('보고서 일감: 키가 없으면 시작 안 함, 만들면 Word·PowerPo
     assert.match(r.modelName, /일부 Claude Opus 4\.8/, '대신 답한 모델을 밝힌다');
     const folder = join(t.jobs.root, r.id);
     const files = readdirSync(folder).sort();
-    assert.deepEqual(files, [r.docx, r.pptx, 'report.json', '조사메모.txt'].sort());
+    const png = r.docx.replace(/\.docx$/, ' 인포그래픽.png');
+    assert.deepEqual(files, [r.docx, r.pptx, png, 'report.json', '조사메모.txt'].sort());
+    assert.ok(readFileSync(join(folder, png)).equals(FAKE_PNG), '인포그래픽 그림을 함께 저장');
+    assert.equal(r.image, true);
     assert.ok(!/[<>:"/\\|?*]/.test(r.docx), `파일 이름에 쓸 수 없는 글자 없음: ${r.docx}`);
     const memo = readFileSync(join(folder, '조사메모.txt'), 'utf8');
     assert.match(memo, /확인하지 못해 보고서에서 뺀 출처 번호: \[4\]/);
@@ -287,12 +306,14 @@ test('보고서 일감: 키가 없으면 시작 안 함, 만들면 Word·PowerPo
     assert.ok(!JSON.stringify(saved).includes(KEY));
     assert.equal(JSON.parse(readFileSync(join(t.jobs.root, 'index.json'), 'utf8')).reports[0].id, r.id);
     // 열기
-    assert.equal(t.jobs.open(r.id, 'docx'), true);
-    assert.equal(t.jobs.open(r.id, 'folder'), true);
-    assert.deepEqual(t.opened, [[join(folder, r.docx), false], [join(folder, r.docx), true]]);
-    assert.throws(() => t.jobs.open(r.id, 'exe'), (e) => e.code === 'kind');
-    assert.throws(() => t.jobs.open('..', 'docx'), (e) => e.code === 'not-found');
-    assert.throws(() => t.jobs.open(`${r.id}/../..`, 'docx'), (e) => e.code === 'not-found');
+    assert.equal(await t.jobs.open(r.id, 'docx'), true);
+    assert.equal(await t.jobs.open(r.id, 'folder'), true);
+    assert.equal(await t.jobs.open(r.id, 'png'), true);
+    assert.deepEqual(t.opened, [[join(folder, r.docx), false], [join(folder, r.docx), true], [join(folder, png), false]]);
+    assert.equal(t.draw.htmls.length, 1, '있는 그림은 다시 그리지 않고 연다');
+    await assert.rejects(t.jobs.open(r.id, 'exe'), (e) => e.code === 'kind');
+    await assert.rejects(t.jobs.open('..', 'docx'), (e) => e.code === 'not-found');
+    await assert.rejects(t.jobs.open(`${r.id}/../..`, 'png'), (e) => e.code === 'not-found');
     for (const [target] of t.opened) assert.ok(resolve(target).startsWith(resolve(t.jobs.root) + sep));
     // 다시 켜도(새 일감 관리자) 목록이 남아 있다
     const again = createReportJobs({ dir: t.dir, getSettings: () => t.settings, findAlert: () => null, keystore: t.keystore, env: {}, profileExists: () => false, research: research.fn, log: () => {} });
@@ -341,13 +362,13 @@ test('보고서 일감: 단계별 걸린 시간을 남기고(교차 점검 없�
     const r = t.jobs.view().reports[0];
     assert.equal(r.check, undefined, '목록에 교차 점검 판정 칸은 없다');
     const folder = join(t.jobs.root, r.id);
-    assert.deepEqual(readdirSync(folder).sort(), [r.docx, r.pptx, 'report.json', '조사메모.txt'].sort(), '교차점검메모.txt 는 만들지 않는다');
+    assert.deepEqual(readdirSync(folder).sort(), [r.docx, r.pptx, r.docx.replace(/\.docx$/, ' 인포그래픽.png'), 'report.json', '조사메모.txt'].sort(), '교차점검메모.txt 는 만들지 않는다');
     const notes = readFileSync(join(folder, '조사메모.txt'), 'utf8');
     assert.ok(notes.includes('- 걸린 시간: 관련 보도 4초 · 조사 3분 12초 · 작성 1분 5초 · 모두 4분 21초\n'), notes.slice(0, 600));
     assert.ok(!notes.includes('교차 점검'));
     assert.ok(logs.includes('  걸린 시간: 관련 보도 4초 · 조사 3분 12초 · 작성 1분 5초 · 모두 4분 21초'), logs.join('\n'));
     const saved = JSON.parse(readFileSync(join(folder, 'report.json'), 'utf8'));
-    assert.equal(saved.version, 3);
+    assert.equal(saved.version, 4);
     assert.deepEqual(saved.report, RAW);
     assert.ok(!('draft' in saved) && !('check' in saved), '교차 점검 초안·결과 칸은 없다');
     assert.equal(saved.stats.stages.write.output, 6000, '단계별 시간·토큰은 report.json 에 남는다');
@@ -426,6 +447,71 @@ test('보고서 일감: 한 번에 하나씩·같은 알림은 하나만·최대
     assert.equal(t2.jobs.view().reports.length, 0);
   } finally {
     rmSync(t2.dir, { recursive: true, force: true });
+  }
+});
+
+test('인포그래픽: 그리지 못해도 보고서는 남고, [인포그래픽]을 누르면 저장한 내용으로 다시 그림(옛 보고서도, 같은 것은 한 번만), 취소하면 그림만 건너뜀', async () => {
+  const logs = [];
+  const draw = fakeDraw({ fail: new ReportError('인포그래픽을 그릴 브라우저(Microsoft Edge 또는 Chrome)를 찾지 못했습니다', 'no-browser', 'Edge 가 설치된 PC 에서 다시 만들어 보세요') });
+  const t = setup({ research: fakeResearch(), alerts: [alert('a1'), alert('a2')], log: (s) => logs.push(s), draw });
+  try {
+    await t.keystore.save(KEY);
+    t.jobs.start('a1');
+    await waitFor(() => t.jobs.view().jobs[0]?.status === 'done');
+    let v = t.jobs.view();
+    const r = v.reports[0];
+    assert.match(v.jobs[0].imageError, /브라우저.*찾지 못했습니다\. Edge 가 설치된 PC/);
+    assert.equal(r.image, false);
+    const folder = join(t.jobs.root, r.id);
+    const png = join(folder, r.docx.replace(/\.docx$/, ' 인포그래픽.png'));
+    assert.ok(!existsSync(png) && existsSync(join(folder, r.docx)), 'Word·PowerPoint 는 만들어짐');
+    assert.ok(logs.some((l) => l.startsWith('! 인포그래픽을 그리지 못했습니다(보고서는 만들었습니다)')), logs.join('\n'));
+    assert.match(draw.htmls[0], /<h1 class="clamp3">가나다전지 랜섬웨어: &lt;대응&gt; &amp; &quot;점검&quot;<\/h1>/, '보고서 제목(이스케이프)으로 그림');
+    assert.ok(draw.htmls[0].includes('정보보호팀'), '설정의 작성자');
+
+    // 다시 그리기: 실패하면 오류, 고쳐지면 그림을 저장하고 연다. 동시에 두 번 눌러도 한 번만 그린다
+    await assert.rejects(t.jobs.open(r.id, 'png'), (e) => e.code === 'no-browser');
+    draw.fail = null;
+    let release;
+    draw.gate = () => new Promise((res) => (release = res));
+    const p1 = t.jobs.open(r.id, 'png');
+    const p2 = t.jobs.open(r.id, 'png');
+    await waitFor(() => release);
+    assert.equal(t.jobs.view().reports[0].drawing, true, '화면에 그리는 중 표시');
+    release();
+    assert.deepEqual(await Promise.all([p1, p2]), [true, true]);
+    assert.equal(draw.htmls.length, 3, '실패 2번 + 다시 그리기 1번(동시에 누른 두 번은 하나로)');
+    draw.gate = null;
+    assert.ok(readFileSync(png).equals(FAKE_PNG));
+    assert.deepEqual(t.opened.slice(-2), [[png, false], [png, false]]);
+    v = t.jobs.view();
+    assert.equal(v.reports[0].image, true);
+    assert.equal(v.reports[0].drawing, false);
+
+    // 옛 보고서(1.2.0 의 report.json — 그림용 글이 없음)도 본문에서 줄여 그린다
+    rmSync(png);
+    const saved = JSON.parse(readFileSync(join(folder, 'report.json'), 'utf8'));
+    writeFileSync(join(folder, 'report.json'), JSON.stringify({ ...saved, version: 3, report: { ...RAW, infographic: undefined } }));
+    assert.equal(await t.jobs.open(r.id, 'png'), true);
+    assert.ok(existsSync(png));
+    assert.ok(draw.htmls.at(-1).includes('가나다전지</p>'), '사건 개요는 보고서 본문(overview)에서');
+    // report.json 이 없으면 그릴 수 없다는 문구
+    rmSync(png);
+    rmSync(join(folder, 'report.json'));
+    await assert.rejects(t.jobs.open(r.id, 'png'), (e) => e.code === 'missing' && /report\.json/.test(e.message));
+
+    // 그리는 중에 취소하면 보고서는 끝내고(목록에 남김) 그림만 건너뛴다
+    draw.gate = (signal) => new Promise((res) => signal.addEventListener('abort', res));
+    const { id } = t.jobs.start('a2');
+    await waitFor(() => t.jobs.view().jobs.find((j) => j.id === id)?.stage === 'image');
+    assert.equal(t.jobs.cancel(id), true);
+    await waitFor(() => t.jobs.view().jobs.find((j) => j.id === id).status !== 'running');
+    const j2 = t.jobs.view().jobs.find((j) => j.id === id);
+    assert.equal(j2.status, 'done');
+    assert.equal(j2.imageError, '취소해 그리지 않았습니다');
+    assert.equal(t.jobs.view().reports.length, 2);
+  } finally {
+    rmSync(t.dir, { recursive: true, force: true });
   }
 });
 

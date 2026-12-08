@@ -3,13 +3,14 @@
 // 열쇠는 이 PC 의 이 사용자만 읽을 수 있는 local/monitor/ui-token 에 있고, 모니터를 켤 때 화면 주소(?k=)로 넘긴다 —
 // 다른 웹사이트도, 같은 PC 의 다른 Windows 계정도 열쇠를 모르므로 알림·설정·API 키·보고서(비용)를 건드리지 못한다.
 import { randomBytes, timingSafeEqual } from 'node:crypto';
-import { readFileSync, statSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { briefUrl } from '../brief.mjs';
 import { writeAtomic } from '../store.mjs';
 import { kstDate } from '../util.mjs';
+import { brandLogo } from './brand.mjs';
 import { LEVEL_KO, saveSettings, validateSettings } from './rules.mjs';
 import { BUILTIN_SOUNDS, listSounds, playSound } from './sound.mjs';
 
@@ -24,28 +25,8 @@ for (const f of FONT_FILES) STATIC[`/fonts/${f}`] = [join('fonts', f), 'font/wof
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 export const APP_ID = 'sec-brief-monitor';
 
-const LOGO_MAX = 1024 * 1024;
-const PNG_SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-
-/**
- * 화면 왼쪽 위 로고: 모니터 저장 폴더의 brand/logo.png(이 PC 에만 두고 저장소에는 넣지 않는다 — 배포판에는 담긴다).
- * 쓸 수 있는 PNG(1MB 안, 가로세로 4096 안)면 {data, width, height}, 아니면 null
- */
-export function brandLogo(dir) {
-  try {
-    const path = join(dir, 'brand', 'logo.png');
-    const st = statSync(path);
-    if (!st.isFile() || st.size < 33 || st.size > LOGO_MAX) return null;
-    const data = readFileSync(path);
-    if (!data.subarray(0, 8).equals(PNG_SIG) || data.toString('latin1', 12, 16) !== 'IHDR') return null;
-    const width = data.readUInt32BE(16);
-    const height = data.readUInt32BE(20);
-    if (!width || !height || width > 4096 || height > 4096) return null;
-    return { data, width, height };
-  } catch {
-    return null;
-  }
-}
+// 화면 왼쪽 위 로고: 모니터 저장 폴더의 brand/logo.png(brand.mjs — 보고서 인포그래픽과 같이 쓴다)
+export { brandLogo };
 
 function send(res, status, body, type = 'application/json; charset=utf-8', extra = {}) {
   res.writeHead(status, {
@@ -238,7 +219,8 @@ export function startServer({ monitor, dir, cfg, getSettings, setSettings, sched
       if (reports && path === '/api/report-cancel') return send(res, 200, { ok: reports.cancel(String(x.jobId || '')) });
       if (reports && path === '/api/report-open') {
         try {
-          return send(res, 200, { ok: reports.open(String(x.id || ''), String(x.kind || '')) });
+          // 인포그래픽(png)이 없으면 저장한 보고서 내용으로 그린 뒤 연다(몇 초 걸림)
+          return send(res, 200, { ok: await reports.open(String(x.id || ''), String(x.kind || '')) });
         } catch (err) {
           return fail(res, err);
         }

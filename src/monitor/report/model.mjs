@@ -136,6 +136,7 @@ export function buildModel(raw, { sources = [], meta = {} } = {}) {
     actions,
     checklist: Ls(r.checklist, 10, 130),
     unknowns: Ls(r.unknowns, 5, 200),
+    infographic: infographicOf(r.infographic),
     sources: order.map((n) => {
       const s = byNo.get(n);
       return { n: renum.get(n), title: line(s.title, 160) || '(제목 없음)', outlet: line(s.outlet, 40), date: line(s.date, 20), url: linkUrl(s.url) };
@@ -143,6 +144,33 @@ export function buildModel(raw, { sources = [], meta = {} } = {}) {
     meta: normalizeMeta(meta),
   };
   return out;
+}
+
+// 그림용 글에는 출처 번호를 싣지 않는다(그림에는 출처 목록이 없음)
+const noRefs = (v) => String(v ?? '').replace(/\s*\[\d{1,3}(?:\s*[,~–-]\s*\d{1,3})*\]/g, '');
+
+/**
+ * 인포그래픽(한 장 그림)에 쓸 짧은 글. 지시문의 길이보다 넉넉히 자르고(그림이 글자 크기를 줄여 맞춤),
+ * 수치는 숫자가 든 것만 남긴다. 옛 보고서(이 칸 없음)는 빈 값 — 그림을 만들 때 본문에서 줄여 채운다(infographic.mjs)
+ */
+export function infographicOf(raw) {
+  const g = obj(raw);
+  const arr = (v) => (Array.isArray(v) ? v : []);
+  const t = (v, max) => line(noRefs(v), max);
+  const facts = obj(g.facts);
+  return {
+    figures: arr(g.figures)
+      .map((f) => ({ value: t(obj(f).value, 16), label: t(obj(f).label, 24) }))
+      .filter((f) => f.value && f.label && /\d/.test(f.value))
+      .slice(0, 4),
+    facts: Object.fromEntries(['who', 'when', 'where', 'what', 'how', 'why'].map((k) => [k, t(facts[k], 40)])),
+    flow: arr(g.flow)
+      .map((s) => ({ date: t(obj(s).date, 16), text: t(obj(s).text, 44) }))
+      .filter((s) => s.text)
+      .slice(0, 5),
+    impact: lines(arr(g.impact).map(noRefs), 3, 70),
+    open: lines(arr(g.open).map(noRefs), 2, 60),
+  };
 }
 
 function normalizeMeta(m) {

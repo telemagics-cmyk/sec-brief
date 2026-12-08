@@ -271,7 +271,13 @@ export const WRITE_SYSTEM = `당신은 기업 정보보호팀의 보고서 작�
 - relevance: level(높음/중간/낮음)과 까닭 2~4개
 - actions: 4~8개
 - checklist: 4~8개
-- unknowns: 아직 확인되지 않은 중요한 점 0~4개`;
+- unknowns: 아직 확인되지 않은 중요한 점 0~4개
+- infographic: 이 보고서를 한 장짜리 그림(인포그래픽)으로 보여 줄 짧은 글입니다. 위 칸에 쓴 내용만 짧게 줄여 쓰고 새 사실은 더하지 않으며, 출처 번호는 붙이지 않습니다.
+  - figures: 크게 보여 줄 핵심 수치 0~4개. value 는 숫자와 단위(10자 이내, 예: '606만 명', '160건', '9.8점'), label 은 무엇의 수치인지(14자 이내, 예: '유출된 회원 정보'). 확인한 출처에 있는 수치만 쓰고, 알맞은 수치가 없으면 빈 배열
+  - facts: 누가·언제·어디서·무엇을·어떻게·왜를 각각 20자 이내 명사형으로(예: '외부 공격자(미확인)', '악성코드 설치'). 모르면 빈 문자열
+  - flow: 사건 흐름 3~5단계(날짜 순). date 는 'MM-DD' 또는 'MM-DD HH:MM', text 는 22자 이내 명사형
+  - impact: 우리 조직에 미치는 영향 2~3개, 각 36자 이내
+  - open: 아직 확인되지 않은 중요한 점 0~2개, 각 30자 이내`;
 
 // 구조화 출력: 모든 칸 필수·모르는 칸 금지(개수·길이 제한은 지원되지 않아 지시문과 buildModel 이 맡는다)
 const S = { type: 'string' };
@@ -291,6 +297,14 @@ export const REPORT_SCHEMA = obj({
   actions: arr(obj({ term: { type: 'string', enum: TERMS }, title: S, detail: S, owner: S })),
   checklist: STRS,
   unknowns: STRS,
+  // 한 장 인포그래픽용 짧은 글(맨 뒤 — 본문을 다 쓴 뒤 줄여 쓰게)
+  infographic: obj({
+    figures: arr(obj({ value: S, label: S })),
+    facts: obj({ who: S, when: S, where: S, what: S, how: S, why: S }),
+    flow: arr(obj({ date: S, text: S })),
+    impact: STRS,
+    open: STRS,
+  }),
 });
 
 const RESEARCH_TOOLS = [

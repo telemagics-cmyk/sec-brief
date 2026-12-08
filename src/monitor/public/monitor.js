@@ -304,6 +304,7 @@
     ['research', '자료 조사 중'],
     ['write', '보고서 쓰는 중'],
     ['files', '파일 만드는 중'],
+    ['image', '인포그래픽 그리는 중'],
   ];
   const STAGE_KO = Object.fromEntries(STAGES);
   const JOB_KO = { queued: '기다리는 중', running: '만드는 중', done: '완료', error: '실패', canceled: '취소함' };
@@ -325,10 +326,29 @@
     }
   }
 
+  // 인포그래픽: 있으면 열고, 없으면(옛 보고서·그리기 실패) 저장한 보고서 내용으로 그린 뒤 연다 — Claude 비용 없음, 몇 초
+  async function openImage(btn, r) {
+    if (!r.image) {
+      btn.disabled = true;
+      btn.textContent = '그리는 중…';
+    }
+    await openReport(r.id, 'png');
+    load();
+  }
+
   function reportButtons(r) {
+    const image = el('button', {
+      type: 'button',
+      class: 'btn small',
+      text: r.drawing ? '그리는 중…' : '인포그래픽',
+      title: r.image ? '한 장짜리 인포그래픽(PNG 그림)을 엽니다' : '한 장짜리 인포그래픽(PNG 그림)을 그려서 엽니다. 저장한 보고서 내용으로 그려 비용이 들지 않습니다',
+    });
+    image.disabled = Boolean(r.drawing);
+    image.onclick = () => openImage(image, r);
     return [
       el('button', { type: 'button', class: 'btn small', text: 'Word', title: 'Word 보고서를 엽니다', onclick: () => openReport(r.id, 'docx') }),
       el('button', { type: 'button', class: 'btn small', text: 'PowerPoint', title: 'PowerPoint 보고서를 엽니다', onclick: () => openReport(r.id, 'pptx') }),
+      image,
       el('button', { type: 'button', class: 'btn small quiet', text: '폴더', title: '보고서 폴더를 탐색기로 엽니다', onclick: () => openReport(r.id, 'folder') }),
     ];
   }
@@ -427,6 +447,7 @@
       parts.push(`비용 ${money(j.costUsd)}`);
       if (r) parts.push(`위험 ${r.risk}`, `출처 ${r.sources}건`);
       if (r) btns.append(...reportButtons(r));
+      if (j.imageError) extra = el('span', { class: 'job-detail', text: `인포그래픽을 그리지 못했습니다: ${j.imageError} [인포그래픽]을 누르면 다시 그립니다.` });
     } else {
       parts.push(j.status === 'error' ? j.error || '알 수 없는 오류' : '취소했습니다.');
       if (['no-key', 'auth', 'credit'].includes(j.errorCode)) btns.append(el('button', { type: 'button', class: 'btn small', text: '키 설정 열기', onclick: () => openSettings('report') }));

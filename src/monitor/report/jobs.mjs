@@ -1,13 +1,17 @@
 // 보고서 만들기 일감: 한 번에 하나씩(기다리는 것 포함 최대 5건), 취소할 수 있고 진행 상황을 화면에 알린다.
-// 결과는 local/monitor/reports/<YYYY-MM-DD_HHMM>_<번호>/ 에 Word·PowerPoint·조사 메모·내용(JSON)으로 남기고
+// 결과는 local/monitor/reports/<YYYY-MM-DD_HHMM>_<번호>/ 에 Word·PowerPoint·한 장 인포그래픽(PNG)·조사 메모·내용(JSON)으로 남기고
 // reports/index.json 에 목록(최근 200건)을 둔다. 파일 열기는 이 목록에 있는 보고서만 받는다.
 // PowerPoint 는 local/monitor/brand/report-template.pptx(tools/set-report-template.mjs 로 등록한 회사 양식 정리본)가 있으면 그 양식으로 만든다.
+// 인포그래픽은 이 PC 의 Edge 로 그린다(infographic.mjs). 그리지 못해도 보고서는 남기고, 목록의 [인포그래픽]을 누르면 다시 그린다
+// (그림이 없는 옛 보고서도 같은 방법으로 — 저장해 둔 report.json 으로 그리므로 Claude 비용이 들지 않는다).
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve, sep } from 'node:path';
 import { writeAtomic } from '../../store.mjs';
+import { brandLogo } from '../brand.mjs';
 import { buildDocx } from './docx.mjs';
+import { infographicHtml, screenshot } from './infographic.mjs';
 import { buildModel, kstText, scopeText } from './model.mjs';
 import { cleanText } from './ooxml.mjs';
 import { buildPptx, usableTemplate } from './pptx.mjs';
@@ -21,6 +25,9 @@ const ID_RE = /^\d{4}-\d{2}-\d{2}_\d{4}_[0-9a-f]{8}$/;
 const FILE_RE = /^[^\\/:*?"<>|\u0000-\u001f]{1,120}\.(?:docx|pptx)$/;
 const MEMO_FILE = '조사메모.txt';
 export const TEMPLATE_FILE = ['brand', 'report-template.pptx']; // 모니터 저장 폴더 안 위치
+
+/** 인포그래픽 파일 이름: Word 파일 이름에서 '날짜 제목 인포그래픽.png'(옛 보고서도 같은 규칙으로 찾는다) */
+export const imageName = (e) => String(e.docx).replace(/\.docx$/i, ' 인포그래픽.png');
 
 /** 파일 이름: 글자·숫자·공백·._()·- 만, 40자 안, Windows 예약 이름 피함 */
 export function safeFileName(s, max = 40) {
@@ -138,6 +145,8 @@ export function createReportJobs({
   throttleMs = 1500,
   templateFile = join(dir, ...TEMPLATE_FILE),
   readTemplate = readTemplateFile,
+  drawPng = screenshot,
+  logo = () => brandLogo(dir),
 }) {
   const root = join(dir, 'reports');
   const indexPath = join(root, 'index.json');
@@ -244,25 +253,32 @@ export function createReportJobs({
     return { name: typeof info.name === 'string' ? cleanText(info.name).slice(0, 120) : '', registeredAt: Number.isFinite(info.registeredAt) ? info.registeredAt : 0 };
   }
 
+  // 보고서 머리 정보(출발 기사·규칙·모델·조사량·비용). 저장한 report.json 으로 그림을 다시 그릴 때도 같은 모양으로
+  function metaOf(alert, stats, createdAt, settings) {
+    const st = stats && typeof stats === 'object' ? stats : {};
+    const served = st.servedBy && st.servedBy !== st.model ? modelName(st.servedBy) : '';
+    const name = st.modelName || modelName(st.model);
+    return {
+      createdAt,
+      article: { title: alert.title, outlet: alert.outlet, url: alert.url, published: alert.published },
+      rule: alert.ruleName,
+      level: alert.level,
+      matched: alert.matched,
+      model: st.model,
+      modelName: served ? `${name}(일부 ${served})` : name,
+      related: st.related,
+      searches: st.searches,
+      fetches: st.fetches,
+      costUsd: st.costUsd,
+      author: settings?.report?.author || '',
+    };
+  }
+
   function writeReport(job, out, settings) {
     const createdAt = now();
     const stamp = kstText(createdAt).replace(' ', '_').replace(':', '');
     const id = `${stamp}_${randomBytes(4).toString('hex')}`;
-    const served = out.stats.servedBy && out.stats.servedBy !== out.stats.model ? modelName(out.stats.servedBy) : '';
-    const meta = {
-      createdAt,
-      article: { title: job.alert.title, outlet: job.alert.outlet, url: job.alert.url, published: job.alert.published },
-      rule: job.alert.ruleName,
-      level: job.alert.level,
-      matched: job.alert.matched,
-      model: out.stats.model,
-      modelName: served ? `${out.stats.modelName}(일부 ${served})` : out.stats.modelName,
-      related: out.stats.related,
-      searches: out.stats.searches,
-      fetches: out.stats.fetches,
-      costUsd: out.stats.costUsd,
-      author: settings.report?.author || '',
-    };
+    const meta = metaOf(job.alert, out.stats, createdAt, settings);
     const m = buildModel(out.report, { sources: out.sources, meta });
     const base = `${kstText(createdAt).slice(0, 10)} ${safeFileName(m.title)}`;
     const folder = join(root, id);
@@ -270,10 +286,11 @@ export function createReportJobs({
     writeFileSync(join(folder, `${base}.docx`), buildDocx(m, { now: createdAt }));
     writeFileSync(join(folder, `${base}.pptx`), buildPptx(m, { now: createdAt, frame: reportFrame() }));
     writeFileSync(join(folder, MEMO_FILE), notesFile(job, out, m), 'utf8');
-    // 내용(JSON). version 1: 1.0.0, 2: 1.1.x(교차 점검 초안·결과 포함), 3: 1.2.0~(교차 점검 없음, stats.stages 에 단계별 시간)
-    const saved = { version: 3, createdAt, alert: job.alert, stats: out.stats, sources: out.sources, unverified: out.unverified, report: out.report };
+    // 내용(JSON). version 1: 1.0.0, 2: 1.1.x(교차 점검 초안·결과 포함), 3: 1.2.0(교차 점검 없음, stats.stages 에 단계별 시간),
+    // 4: 1.3.0~(report.infographic 에 인포그래픽용 짧은 글)
+    const saved = { version: 4, createdAt, alert: job.alert, stats: out.stats, sources: out.sources, unverified: out.unverified, report: out.report };
     writeFileSync(join(folder, 'report.json'), `${JSON.stringify(saved, null, 2)}\n`, 'utf8');
-    return {
+    const entry = {
       id,
       alertId: job.alertId,
       title: m.title,
@@ -291,6 +308,45 @@ export function createReportJobs({
       docx: `${base}.docx`,
       pptx: `${base}.pptx`,
     };
+    return { entry, m, folder };
+  }
+
+  // ---- 인포그래픽: 브라우저는 한 번에 하나만 띄우고, 같은 보고서를 두 번 그리지 않는다
+  const drawing = new Map(); // 보고서 번호 → 그리는 중인 Promise
+  const imageCtrls = new Set(); // 목록에서 눌러 그리는 중인 것(모니터를 끌 때 멈춤)
+  let lane = Promise.resolve();
+
+  function drawImage(id, folder, file, m, signal) {
+    if (drawing.has(id)) return drawing.get(id);
+    const task = lane.then(async () => {
+      const html = infographicHtml(m, { logo: logo(), company: Boolean(reportFrame()) });
+      const png = await drawPng(html, { signal });
+      writeAtomic(join(folder, file), png);
+    });
+    lane = task.catch(() => {});
+    const done = task.finally(() => drawing.delete(id));
+    drawing.set(id, done);
+    return done;
+  }
+
+  // 저장해 둔 report.json 으로 그림만 다시 그린다(옛 보고서·그리기 실패한 보고서)
+  async function redrawImage(e, folder, file) {
+    let saved;
+    try {
+      saved = JSON.parse(readFileSync(join(folder, 'report.json'), 'utf8'));
+    } catch {
+      throw new ReportError('보고서 내용 파일(report.json)을 읽지 못해 인포그래픽을 그릴 수 없습니다', 'missing');
+    }
+    if (!saved?.report || !saved.alert) throw new ReportError('보고서 내용 파일(report.json)이 비어 있어 인포그래픽을 그릴 수 없습니다', 'missing');
+    const createdAt = Number(saved.createdAt) || e.createdAt;
+    const m = buildModel(saved.report, { sources: Array.isArray(saved.sources) ? saved.sources : [], meta: metaOf(saved.alert, saved.stats, createdAt, getSettings()) });
+    const ctrl = new AbortController();
+    imageCtrls.add(ctrl);
+    try {
+      await drawImage(e.id, folder, file, m, ctrl.signal);
+    } finally {
+      imageCtrls.delete(ctrl);
+    }
   }
 
   async function run(job) {
@@ -322,7 +378,17 @@ export function createReportJobs({
       job.stage = 'files';
       job.detail = '';
       emit(true);
-      const entry = writeReport(job, out, settings);
+      const { entry, m, folder } = writeReport(job, out, settings);
+      // 한 장 인포그래픽(PNG). 그리지 못해도 보고서는 남긴다(목록의 [인포그래픽]으로 다시 그림)
+      job.stage = 'image';
+      emit(true);
+      try {
+        await drawImage(entry.id, folder, imageName(entry), m, ctrl.signal);
+      } catch (err) {
+        const e = err instanceof ReportError ? err : new ReportError(err.message || String(err), 'image-failed');
+        job.imageError = e.code === 'canceled' ? '취소해 그리지 않았습니다' : errorText(e);
+        log(`! 인포그래픽을 그리지 못했습니다(보고서는 만들었습니다): ${job.imageError}`);
+      }
       const before = reports;
       reports = [entry, ...reports.filter((r) => r.id !== entry.id)].slice(0, INDEX_MAX);
       try {
@@ -377,6 +443,7 @@ export function createReportJobs({
     error: j.error || '',
     errorCode: j.errorCode || '',
     reportId: j.reportId || '',
+    imageError: j.imageError || '',
     costUsd: j.costUsd || 0,
     position: j.status === 'queued' ? active().filter((x) => x.status === 'queued').indexOf(j) + 1 : 0,
   });
@@ -386,7 +453,7 @@ export function createReportJobs({
     if (!e) throw new ReportError('보고서를 찾지 못했습니다', 'not-found');
     const folder = resolve(root, e.id);
     if (!folder.startsWith(resolve(root) + sep)) throw new ReportError('보고서 위치가 이상합니다', 'path');
-    const file = kind === 'pptx' ? e.pptx : e.docx;
+    const file = kind === 'pptx' ? e.pptx : kind === 'png' ? imageName(e) : e.docx;
     const target = resolve(folder, file);
     if (!target.startsWith(folder + sep)) throw new ReportError('보고서 위치가 이상합니다', 'path');
     return { e, folder, target };
@@ -436,16 +503,30 @@ export function createReportJobs({
         models: MODELS,
         model: MODELS.some((x) => x.id === s.report?.model) ? s.report.model : DEFAULT_MODEL,
         jobs: jobs.map(view),
-        reports: reports.slice(0, 30),
+        // image: 인포그래픽 파일이 있는지(없으면 화면 단추가 '만들어 엽니다'로), drawing: 지금 그리는 중인지
+        reports: reports.slice(0, 30).map((r) => ({ ...r, image: existsSync(join(root, r.id, imageName(r))), drawing: drawing.has(r.id) })),
         total: reports.length,
         dir: root,
         template: templateInfo(),
       };
     },
-    /** 보고서 파일·폴더 열기: kind = docx | pptx | folder */
-    open(id, kind) {
-      if (!['docx', 'pptx', 'folder'].includes(kind)) throw new ReportError('열 수 없는 종류입니다', 'kind');
-      const { target, folder } = entryPath(String(id || ''), kind === 'folder' ? 'docx' : kind);
+    /** 보고서 파일·폴더 열기: kind = docx | pptx | png(인포그래픽 — 없으면 저장한 내용으로 그린 뒤) | folder */
+    async open(id, kind) {
+      if (!['docx', 'pptx', 'png', 'folder'].includes(kind)) throw new ReportError('열 수 없는 종류입니다', 'kind');
+      const { e, target, folder } = entryPath(String(id || ''), kind === 'folder' ? 'docx' : kind);
+      if (kind === 'png') {
+        if (!existsSync(folder)) throw new ReportError('보고서 폴더가 없습니다(옮기거나 지웠을 수 있음)', 'missing');
+        if (!existsSync(target)) {
+          const p = redrawImage(e, folder, imageName(e));
+          emit(true); // 화면에 '그리는 중' 표시(drawing)
+          try {
+            await p;
+          } finally {
+            emit(true);
+          }
+        }
+        return open(target);
+      }
       if (!existsSync(kind === 'folder' ? folder : target)) throw new ReportError('파일이 없습니다(옮기거나 지웠을 수 있음)', 'missing');
       return kind === 'folder' ? open(existsSync(target) ? target : folder, { select: existsSync(target) }) : open(target);
     },
@@ -455,6 +536,7 @@ export function createReportJobs({
         if (j.status === 'queued') Object.assign(j, { status: 'canceled', endedAt: now() });
         if (j.status === 'running') j.ctrl?.abort();
       }
+      for (const c of imageCtrls) c.abort();
     },
   };
 }

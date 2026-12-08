@@ -308,10 +308,11 @@
   const STAGE_KO = Object.fromEntries(STAGES);
   const JOB_KO = { queued: '기다리는 중', running: '만드는 중', done: '완료', error: '실패', canceled: '취소함' };
   const MODEL_NOTE = { 'claude-opus-5-5': '가장 꼼꼼함, 기본', 'claude-sonnet-5-5': '더 빠르고 저렴함' };
-  // 보고서 1건의 대략 비용·시간(조사 + 작성, 추정). 비용은 실제 실행의 조사·작성 몫(1.0.0 $0.77, 1.1.0 $0.82, 모두 Opus)과 맞는 값,
-  // 시간은 1.1.0 실제 실행 21분에서 교차 점검 몫을 뺀 어림값 — 실제 단계별 시간은 보고서 폴더의 조사메모.txt 머리에 남는다
+  // 보고서 1건의 대략 비용·시간(조사 + 작성, 추정). 실제 실행의 조사·작성 몫(모두 Opus): 비용 1.0.0 $0.77 · 1.1.0 $0.82 ·
+  // 1.1.1 $0.84·$0.75, 시간(관련 보도·조사·작성) 1.1.1 2분 57초·2분 48초 — 기사마다 검색·읽기 양이 달라 넉넉히 잡은 값.
+  // 실제 단계별 시간은 보고서 폴더의 조사메모.txt 머리에 남는다
   const COST_HINT = { 'claude-opus-5-5': '약 $0.5~1.5', 'claude-sonnet-5-5': '약 $0.3~0.8' };
-  const TIME_HINT = '6~12분쯤';
+  const TIME_HINT = '3~5분쯤';
   const RISK_CLASS = { 긴급: 'urgent', 높음: 'high', 보통: 'mid', 낮음: 'low' };
   const isActive = (j) => j.status === 'queued' || j.status === 'running';
   const money = (v) => `약 $${Number(v || 0).toFixed(2)}`;

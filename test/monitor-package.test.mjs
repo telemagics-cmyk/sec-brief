@@ -161,7 +161,7 @@ test('배포판 만들기: 설정·키를 담고 기록·접속 열쇠·암호�
     assert.deepEqual([...readme.subarray(0, 3)], [0xef, 0xbb, 0xbf]);
     assert.ok(readme.toString('utf8').includes(`끝 ${KEY.slice(-4)}`));
     assert.ok(readme.toString('utf8').includes('회사 로고') && readme.toString('utf8').includes('회사 양식'));
-    assert.ok(readme.toString('utf8').includes('6~12분쯤') && readme.toString('utf8').includes('교차 점검 단계는 없습니다') && readme.toString('utf8').includes('사이렌'));
+    assert.ok(readme.toString('utf8').includes('3~5분쯤') && readme.toString('utf8').includes('교차 점검 단계는 없습니다') && readme.toString('utf8').includes('사이렌'));
     assert.ok(!readme.toString('utf8').includes('교차점검메모'), '1.2.0: 교차 점검 메모 안내는 없다');
     const pkg = JSON.parse(z[`${top}package.json`].toString('utf8'));
     assert.deepEqual(Object.keys(pkg.dependencies), ['@anthropic-ai/sdk']);

@@ -13,7 +13,7 @@ import { createMonitor } from './watch.mjs';
 export const MONITOR_DIR = join(ROOT, 'local', 'monitor');
 export const MONITOR_PORT = 4840;
 /** 모니터 배포판 버전(tools/package-monitor.mjs 가 묶음 이름에 쓴다) */
-export const MONITOR_VERSION = '1.3.0';
+export const MONITOR_VERSION = '1.4.0';
 
 /**
  * 명령줄 → runMonitor 옵션. 쓸 수 있는 것: --port 번호(--port=번호), --no-open

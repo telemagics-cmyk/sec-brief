@@ -45,6 +45,13 @@ test('작성 형식: 그림용 짧은 글 칸(infographic)이 맨 뒤에 있고,
   assert.deepEqual(Object.keys(REPORT_SCHEMA.properties.infographic.properties.facts.properties), ['who', 'when', 'where', 'what', 'how', 'why']);
   assert.match(WRITE_SYSTEM, /infographic: .*새 사실은 더하지 않으며, 출처 번호는 붙이지 않습니다/);
   assert.match(WRITE_SYSTEM, /figures: .*확인한 출처에 있는 수치만/);
+  assert.match(WRITE_SYSTEM, /보고서 글에 작성 방법이나 도구\(AI·Claude·모델 이름/, '보고서 글에 작성 도구를 적지 않게(1.4.0)');
+});
+
+test('그림에 작성 도구(Claude·모델 이름)를 적지 않는다(1.4.0) — 머리 정보에 모델 이름이 있어도', () => {
+  const html = infographicHtml(model(), { fonts: false });
+  assert.ok(!/Claude|Opus|조사·작성/.test(html), html.match(/<footer>[\s\S]*?<\/footer>/)?.[0]);
+  assert.ok(html.includes('근거와 출처 번호는 함께 만든 Word·PowerPoint·HTML 보고서에 있습니다.'));
 });
 
 test('그림용 글 정리: 출처 번호·한자 제거, 수치는 숫자가 든 것만 4개까지, 흐름 5단계·영향 3개·확인 안 된 점 2개', () => {

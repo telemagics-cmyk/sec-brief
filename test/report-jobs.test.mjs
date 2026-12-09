@@ -289,7 +289,10 @@ test('보고서 일감: 키가 없으면 시작 안 함, 만들면 Word·PowerPo
     const folder = join(t.jobs.root, r.id);
     const files = readdirSync(folder).sort();
     const png = r.docx.replace(/\.docx$/, ' 인포그래픽.png');
-    assert.deepEqual(files, [r.docx, r.pptx, png, 'report.json', '조사메모.txt'].sort());
+    const html = r.docx.replace(/\.docx$/, '.html');
+    assert.deepEqual(files, [r.docx, r.pptx, html, png, 'report.json', '조사메모.txt'].sort());
+    assert.equal(r.html, true);
+    assert.match(readFileSync(join(folder, html), 'utf8'), /^<!doctype html>[\s\S]*<h1>가나다전지 랜섬웨어: &lt;대응&gt; &amp; &quot;점검&quot;<\/h1>/, 'HTML 보고서(이스케이프한 제목)');
     assert.ok(readFileSync(join(folder, png)).equals(FAKE_PNG), '인포그래픽 그림을 함께 저장');
     assert.equal(r.image, true);
     assert.ok(!/[<>:"/\\|?*]/.test(r.docx), `파일 이름에 쓸 수 없는 글자 없음: ${r.docx}`);
@@ -309,7 +312,8 @@ test('보고서 일감: 키가 없으면 시작 안 함, 만들면 Word·PowerPo
     assert.equal(await t.jobs.open(r.id, 'docx'), true);
     assert.equal(await t.jobs.open(r.id, 'folder'), true);
     assert.equal(await t.jobs.open(r.id, 'png'), true);
-    assert.deepEqual(t.opened, [[join(folder, r.docx), false], [join(folder, r.docx), true], [join(folder, png), false]]);
+    assert.equal(await t.jobs.open(r.id, 'html'), true);
+    assert.deepEqual(t.opened, [[join(folder, r.docx), false], [join(folder, r.docx), true], [join(folder, png), false], [join(folder, html), false]]);
     assert.equal(t.draw.htmls.length, 1, '있는 그림은 다시 그리지 않고 연다');
     await assert.rejects(t.jobs.open(r.id, 'exe'), (e) => e.code === 'kind');
     await assert.rejects(t.jobs.open('..', 'docx'), (e) => e.code === 'not-found');
@@ -362,7 +366,7 @@ test('보고서 일감: 단계별 걸린 시간을 남기고(교차 점검 없�
     const r = t.jobs.view().reports[0];
     assert.equal(r.check, undefined, '목록에 교차 점검 판정 칸은 없다');
     const folder = join(t.jobs.root, r.id);
-    assert.deepEqual(readdirSync(folder).sort(), [r.docx, r.pptx, r.docx.replace(/\.docx$/, ' 인포그래픽.png'), 'report.json', '조사메모.txt'].sort(), '교차점검메모.txt 는 만들지 않는다');
+    assert.deepEqual(readdirSync(folder).sort(), [r.docx, r.pptx, r.docx.replace(/\.docx$/, '.html'), r.docx.replace(/\.docx$/, ' 인포그래픽.png'), 'report.json', '조사메모.txt'].sort(), '교차점검메모.txt 는 만들지 않는다');
     const notes = readFileSync(join(folder, '조사메모.txt'), 'utf8');
     assert.ok(notes.includes('- 걸린 시간: 관련 보도 4초 · 조사 3분 12초 · 작성 1분 5초 · 모두 4분 21초\n'), notes.slice(0, 600));
     assert.ok(!notes.includes('교차 점검'));
@@ -375,12 +379,19 @@ test('보고서 일감: 단계별 걸린 시간을 남기고(교차 점검 없�
     const v = t.jobs.view();
     assert.ok(!('checkMode' in v) && !('checkModelName' in v), '화면 상태에 점검 방식 칸은 없다');
     const docx = unzip(readFileSync(join(folder, r.docx)))['word/document.xml'].toString('utf8');
-    assert.ok(docx.includes('Claude Opus 5.5(일부 Claude Opus 4.8) 조사·작성'), 'Word 머리 표의 작성 줄');
+    // 1.4.0: 보고서 파일·메모에 작성 도구(Claude·모델 이름)를 적지 않는다 — 모델은 화면 목록과 report.json 에만
+    const tool = /Claude|Opus|Sonnet|조사·작성/;
+    assert.ok(!tool.test(docx), 'Word 에 작성 도구 이름 없음');
+    assert.ok(!tool.test(notes), `조사 메모에 작성 도구 이름 없음: ${notes.slice(0, 400)}`);
+    assert.ok(!tool.test(readFileSync(join(folder, r.docx.replace(/\.docx$/, '.html')), 'utf8')), 'HTML 에 작성 도구 이름 없음');
+    assert.ok(!tool.test(t.draw.htmls.at(-1)), '인포그래픽에 작성 도구 이름 없음');
+    assert.match(r.modelName, /Claude Opus 5\.5/, '화면 목록에는 모델 이름');
     assert.ok(!docx.includes('교차 점검') && !docx.includes('작성·검증'));
     const pptx = unzip(readFileSync(join(folder, r.pptx)));
     const slide2 = pptx['ppt/slides/slide2.xml'].toString('utf8');
     assert.ok(titleShape(slide2).includes('typeface="+mj-ea"') && !titleShape(slide2).includes('<a:solidFill>'), '양식 모양: 본문 제목은 양식의 제목 글꼴·글자색');
     assert.ok(!Object.keys(pptx).some((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n) && pptx[n].toString('utf8').includes('교차 점검')), 'PowerPoint 에 교차 점검 슬라이드·줄은 없다');
+    assert.ok(!Object.keys(pptx).some((n) => /\.xml$/.test(n) && tool.test(pptx[n].toString('utf8'))), 'PowerPoint(슬라이드·속성)에 작성 도구 이름 없음');
     assert.deepEqual(logs.filter((l) => l.startsWith('!')), []);
 
     // 양식 파일이 망가지면 기록을 남기고 기본 모양으로 만든다(보고서는 만든다)
@@ -495,10 +506,22 @@ test('인포그래픽: 그리지 못해도 보고서는 남고, [인포그래픽
     assert.equal(await t.jobs.open(r.id, 'png'), true);
     assert.ok(existsSync(png));
     assert.ok(draw.htmls.at(-1).includes('가나다전지</p>'), '사건 개요는 보고서 본문(overview)에서');
-    // report.json 이 없으면 그릴 수 없다는 문구
+    // 옛 보고서(1.3.0 까지)에는 HTML 이 없다 → [HTML]을 누르면 report.json 으로 만들어 연다(Claude·그리기 없음)
+    const html = join(folder, r.docx.replace(/\.docx$/, '.html'));
+    rmSync(html);
+    assert.equal(t.jobs.view().reports[0].html, false);
+    const drawn = draw.htmls.length;
+    assert.equal(await t.jobs.open(r.id, 'html'), true);
+    assert.ok(readFileSync(html, 'utf8').includes('<h2 id="s1">1. 한눈에 보기</h2>'), 'HTML 을 만들었다');
+    assert.deepEqual(t.opened.at(-1), [html, false]);
+    assert.equal(t.jobs.view().reports[0].html, true);
+    assert.equal(draw.htmls.length, drawn, 'HTML 은 브라우저로 그리지 않는다');
+    // report.json 이 없으면 그릴 수 없다는 문구(HTML 도 같음)
     rmSync(png);
+    rmSync(html);
     rmSync(join(folder, 'report.json'));
     await assert.rejects(t.jobs.open(r.id, 'png'), (e) => e.code === 'missing' && /report\.json/.test(e.message));
+    await assert.rejects(t.jobs.open(r.id, 'html'), (e) => e.code === 'missing' && /HTML 보고서를 만들 수 없습니다/.test(e.message));
 
     // 그리는 중에 취소하면 보고서는 끝내고(목록에 남김) 그림만 건너뛴다
     draw.gate = (signal) => new Promise((res) => signal.addEventListener('abort', res));

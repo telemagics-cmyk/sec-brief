@@ -1,9 +1,11 @@
 // 보고서 만들기 일감: 한 번에 하나씩(기다리는 것 포함 최대 5건), 취소할 수 있고 진행 상황을 화면에 알린다.
-// 결과는 local/monitor/reports/<YYYY-MM-DD_HHMM>_<번호>/ 에 Word·PowerPoint·한 장 인포그래픽(PNG)·조사 메모·내용(JSON)으로 남기고
+// 결과는 local/monitor/reports/<YYYY-MM-DD_HHMM>_<번호>/ 에 Word·PowerPoint·HTML·한 장 인포그래픽(PNG)·조사 메모·내용(JSON)으로 남기고
 // reports/index.json 에 목록(최근 200건)을 둔다. 파일 열기는 이 목록에 있는 보고서만 받는다.
 // PowerPoint 는 local/monitor/brand/report-template.pptx(tools/set-report-template.mjs 로 등록한 회사 양식 정리본)가 있으면 그 양식으로 만든다.
 // 인포그래픽은 이 PC 의 Edge 로 그린다(infographic.mjs). 그리지 못해도 보고서는 남기고, 목록의 [인포그래픽]을 누르면 다시 그린다
 // (그림이 없는 옛 보고서도 같은 방법으로 — 저장해 둔 report.json 으로 그리므로 Claude 비용이 들지 않는다).
+// HTML 보고서가 없는 옛 보고서(1.3.0 까지)도 [HTML]을 누르면 report.json 으로 만들어 연다.
+// 보고서 파일·조사 메모에는 작성에 쓴 도구(Claude·모델 이름)를 적지 않는다(모델·비용은 화면 목록과 report.json 에만).
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -11,6 +13,7 @@ import { join, resolve, sep } from 'node:path';
 import { writeAtomic } from '../../store.mjs';
 import { brandLogo } from '../brand.mjs';
 import { buildDocx } from './docx.mjs';
+import { buildHtml } from './html.mjs';
 import { infographicHtml, screenshot } from './infographic.mjs';
 import { buildModel, kstText, scopeText } from './model.mjs';
 import { cleanText } from './ooxml.mjs';
@@ -28,6 +31,8 @@ export const TEMPLATE_FILE = ['brand', 'report-template.pptx']; // 모니터 저
 
 /** 인포그래픽 파일 이름: Word 파일 이름에서 '날짜 제목 인포그래픽.png'(옛 보고서도 같은 규칙으로 찾는다) */
 export const imageName = (e) => String(e.docx).replace(/\.docx$/i, ' 인포그래픽.png');
+/** HTML 보고서 파일 이름: Word 파일 이름의 확장자만 바꾼 것(옛 보고서도 같은 규칙) */
+export const htmlName = (e) => String(e.docx).replace(/\.docx$/i, '.html');
 
 /** 파일 이름: 글자·숫자·공백·._()·- 만, 40자 안, Windows 예약 이름 피함 */
 export function safeFileName(s, max = 40) {
@@ -212,11 +217,11 @@ export function createReportJobs({
       `# 조사 메모 — ${m.meta.article.title || a.title}`,
       '',
       `- 출발 기사: ${a.title} (${a.outlet || '-'}) ${a.url}`,
-      `- 만든 때: ${kstText(m.meta.createdAt)} (한국 시각) · 모델: ${m.meta.modelName}`,
+      `- 만든 때: ${kstText(m.meta.createdAt)} (한국 시각)`,
       `- 조사 범위: ${scopeText(m)} · 대략 비용 $${out.stats.costUsd.toFixed(2)}`,
       ...(timingText(out.stats) ? [`- 걸린 시간: ${timingText(out.stats)}`] : []),
       ...(out.unverified.length ? [`- 받은 자료에서 확인하지 못해 보고서에서 뺀 출처 번호: ${out.unverified.map((n) => `[${n}]`).join(' ')}`] : []),
-      '- 이 메모는 Claude 가 웹 검색으로 모은 자료입니다. 보고서의 출처 번호는 다시 매겨져 이 메모의 번호와 다를 수 있습니다.',
+      '- 이 메모는 웹 검색으로 모은 조사 자료입니다. 보고서의 출처 번호는 다시 매겨져 이 메모의 번호와 다를 수 있습니다.',
       '- 확인한 출처가 아닌 주소는 눌러도 열리지 않게 바꿔 두었습니다(hxxps://…, file[:]…). 그런 주소는 열지 마세요.',
       '',
       '---',
@@ -285,6 +290,7 @@ export function createReportJobs({
     mkdirSync(folder, { recursive: true });
     writeFileSync(join(folder, `${base}.docx`), buildDocx(m, { now: createdAt }));
     writeFileSync(join(folder, `${base}.pptx`), buildPptx(m, { now: createdAt, frame: reportFrame() }));
+    writeFileSync(join(folder, `${base}.html`), buildHtml(m), 'utf8');
     writeFileSync(join(folder, MEMO_FILE), notesFile(job, out, m), 'utf8');
     // 내용(JSON). version 1: 1.0.0, 2: 1.1.x(교차 점검 초안·결과 포함), 3: 1.2.0(교차 점검 없음, stats.stages 에 단계별 시간),
     // 4: 1.3.0~(report.infographic 에 인포그래픽용 짧은 글)
@@ -329,17 +335,22 @@ export function createReportJobs({
     return done;
   }
 
-  // 저장해 둔 report.json 으로 그림만 다시 그린다(옛 보고서·그리기 실패한 보고서)
-  async function redrawImage(e, folder, file) {
+  // 저장해 둔 report.json 으로 보고서 내용을 다시 만든다(옛 보고서의 인포그래픽·HTML, 그리기 실패한 보고서). what: 오류 문구에 넣을 것
+  function savedModel(e, folder, what) {
     let saved;
     try {
       saved = JSON.parse(readFileSync(join(folder, 'report.json'), 'utf8'));
     } catch {
-      throw new ReportError('보고서 내용 파일(report.json)을 읽지 못해 인포그래픽을 그릴 수 없습니다', 'missing');
+      throw new ReportError(`보고서 내용 파일(report.json)을 읽지 못해 ${what}`, 'missing');
     }
-    if (!saved?.report || !saved.alert) throw new ReportError('보고서 내용 파일(report.json)이 비어 있어 인포그래픽을 그릴 수 없습니다', 'missing');
+    if (!saved?.report || !saved.alert) throw new ReportError(`보고서 내용 파일(report.json)이 비어 있어 ${what}`, 'missing');
     const createdAt = Number(saved.createdAt) || e.createdAt;
-    const m = buildModel(saved.report, { sources: Array.isArray(saved.sources) ? saved.sources : [], meta: metaOf(saved.alert, saved.stats, createdAt, getSettings()) });
+    return buildModel(saved.report, { sources: Array.isArray(saved.sources) ? saved.sources : [], meta: metaOf(saved.alert, saved.stats, createdAt, getSettings()) });
+  }
+
+  // 저장해 둔 report.json 으로 그림만 다시 그린다(옛 보고서·그리기 실패한 보고서)
+  async function redrawImage(e, folder, file) {
+    const m = savedModel(e, folder, '인포그래픽을 그릴 수 없습니다');
     const ctrl = new AbortController();
     imageCtrls.add(ctrl);
     try {
@@ -453,7 +464,7 @@ export function createReportJobs({
     if (!e) throw new ReportError('보고서를 찾지 못했습니다', 'not-found');
     const folder = resolve(root, e.id);
     if (!folder.startsWith(resolve(root) + sep)) throw new ReportError('보고서 위치가 이상합니다', 'path');
-    const file = kind === 'pptx' ? e.pptx : kind === 'png' ? imageName(e) : e.docx;
+    const file = kind === 'pptx' ? e.pptx : kind === 'png' ? imageName(e) : kind === 'html' ? htmlName(e) : e.docx;
     const target = resolve(folder, file);
     if (!target.startsWith(folder + sep)) throw new ReportError('보고서 위치가 이상합니다', 'path');
     return { e, folder, target };
@@ -503,16 +514,16 @@ export function createReportJobs({
         models: MODELS,
         model: MODELS.some((x) => x.id === s.report?.model) ? s.report.model : DEFAULT_MODEL,
         jobs: jobs.map(view),
-        // image: 인포그래픽 파일이 있는지(없으면 화면 단추가 '만들어 엽니다'로), drawing: 지금 그리는 중인지
-        reports: reports.slice(0, 30).map((r) => ({ ...r, image: existsSync(join(root, r.id, imageName(r))), drawing: drawing.has(r.id) })),
+        // image·html: 인포그래픽·HTML 파일이 있는지(없으면 화면 단추가 '만들어 엽니다'로), drawing: 지금 그리는 중인지
+        reports: reports.slice(0, 30).map((r) => ({ ...r, image: existsSync(join(root, r.id, imageName(r))), html: existsSync(join(root, r.id, htmlName(r))), drawing: drawing.has(r.id) })),
         total: reports.length,
         dir: root,
         template: templateInfo(),
       };
     },
-    /** 보고서 파일·폴더 열기: kind = docx | pptx | png(인포그래픽 — 없으면 저장한 내용으로 그린 뒤) | folder */
+    /** 보고서 파일·폴더 열기: kind = docx | pptx | html | png(HTML·인포그래픽은 없으면 저장한 내용으로 만든 뒤) | folder */
     async open(id, kind) {
-      if (!['docx', 'pptx', 'png', 'folder'].includes(kind)) throw new ReportError('열 수 없는 종류입니다', 'kind');
+      if (!['docx', 'pptx', 'html', 'png', 'folder'].includes(kind)) throw new ReportError('열 수 없는 종류입니다', 'kind');
       const { e, target, folder } = entryPath(String(id || ''), kind === 'folder' ? 'docx' : kind);
       if (kind === 'png') {
         if (!existsSync(folder)) throw new ReportError('보고서 폴더가 없습니다(옮기거나 지웠을 수 있음)', 'missing');
@@ -526,6 +537,10 @@ export function createReportJobs({
           }
         }
         return open(target);
+      }
+      if (kind === 'html' && existsSync(folder) && !existsSync(target)) {
+        writeAtomic(target, buildHtml(savedModel(e, folder, 'HTML 보고서를 만들 수 없습니다')));
+        emit(true);
       }
       if (!existsSync(kind === 'folder' ? folder : target)) throw new ReportError('파일이 없습니다(옮기거나 지웠을 수 있음)', 'missing');
       return kind === 'folder' ? open(existsSync(target) ? target : folder, { select: existsSync(target) }) : open(target);

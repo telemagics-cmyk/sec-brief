@@ -237,9 +237,7 @@ export function infographicHtml(m, { logo = null, company = false, fonts = true 
     .join('')}</div></section>`;
   const source = [meta.article?.outlet, published].filter(Boolean).join(', ');
   const scope = [`참고 자료 ${m.sources?.length || 0}건`, `웹 검색 ${meta.searches || 0}회`, `읽은 웹 페이지 ${meta.fetches || 0}개`].join(' · ');
-  const footer = `<footer><p class="clamp2"><b>출발 기사</b> ${h(meta.article?.title || '')}${source ? ` (${h(source)})` : ''}</p><p>${h(scope)} · ${h(meta.modelName || 'Claude')} 조사·작성${
-    meta.author ? ` · 작성 ${h(meta.author)}` : ''
-  } · 근거와 출처 번호는 함께 만든 Word·PowerPoint 보고서에 있습니다.</p></footer>`;
+  const footer = `<footer><p class="clamp2"><b>출발 기사</b> ${h(meta.article?.title || '')}${source ? ` (${h(source)})` : ''}</p><p>${h(scope)}${meta.author ? ` · 작성 ${h(meta.author)}` : ''} · 근거와 출처 번호는 함께 만든 Word·PowerPoint·HTML 보고서에 있습니다.</p></footer>`;
   const csp = `default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:; script-src 'sha256-${FIT_HASH}'; base-uri 'none'; form-action 'none'`;
   const logoTag = logo?.data ? `<img src="data:image/png;base64,${logo.data.toString('base64')}" alt="">` : '';
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><title>${h(title)}</title>

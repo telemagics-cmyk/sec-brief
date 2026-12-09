@@ -7,7 +7,7 @@
 // 글 높이를 계산해 직접 쪽을 나눈다. 한글 낱말 가운데서 줄이 바뀌지 않게 문단마다 eaLnBrk="0" 을 쓴다.
 import { XML_HEAD, REL, xmlEsc, cleanText, relsXml, COLOR, RISK_COLOR, RELEVANCE_COLOR, TERM_COLOR } from './ooxml.mjs';
 import { packagePptx, PML_NS as NS } from './pptx-package.mjs';
-import { kstText, scopeText, refText, processText, TERMS, TERM_HINT } from './model.mjs';
+import { kstText, scopeText, refText, TERMS, TERM_HINT } from './model.mjs';
 
 const PML = 'application/vnd.openxmlformats-officedocument.presentationml';
 const SLIDE_W = 780;
@@ -662,7 +662,7 @@ function sourcesSlides(deck, m, title) {
       ]),
     });
   } else sec.text([muted('참고 자료가 없습니다.')]);
-  sec.text([muted(`조사 범위: ${scopeText(m)} · ${processText(m)}`, 8.5)]);
+  sec.text([muted(`조사 범위: ${scopeText(m)}`, 8.5)]);
   sec.finish();
 }
 

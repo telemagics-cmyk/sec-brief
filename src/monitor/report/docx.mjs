@@ -5,7 +5,7 @@
 // 맑은 고딕 '1줄' 간격은 글자 크기의 약 1.7배(표 칸은 고정 줄 높이), 한글·숫자 자동 간격(autoSpaceDN)은 끔.
 import { zipToBuffer } from './zip.mjs';
 import { XML_HEAD, REL, xmlEsc, cleanText, relsXml, contentTypesXml, corePropsXml, appPropsXml, CORE_TYPE, APP_TYPE, COLOR, RISK_COLOR, RELEVANCE_COLOR, TERM_COLOR } from './ooxml.mjs';
-import { kstText, scopeText, processText, LEVEL_KO, TERM_HINT } from './model.mjs';
+import { kstText, scopeText, LEVEL_KO, TERM_HINT } from './model.mjs';
 
 const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
 const FONT = 'Malgun Gothic';
@@ -111,7 +111,6 @@ function headBlock(m, links) {
     ['출발 기사', [cellPara(webLink(links, a.url, a.title || '(제목 없음)', { sz: 18 })), ...(articleLine ? [small(articleLine)] : [])]],
     ['감지 조건', [plain(`${LEVEL_KO[m.meta.level] || ''} 알림 · ${m.meta.rule || '-'}${m.meta.matched.length ? ` (맞은 말: ${m.meta.matched.join(', ')})` : ''}`)]],
     ['조사 범위', [plain(scopeText(m))]],
-    ['작성', [plain(processText(m))]],
   ];
   return [
     para(run('보안 이슈 보고서', { b: true, sz: 18, color: COLOR.goldText }), { after: 40 }),

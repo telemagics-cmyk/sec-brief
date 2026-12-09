@@ -1,4 +1,5 @@
-// 보고서 내용 정리: Claude 가 쓴 JSON 을 Word·PowerPoint 가 같이 쓰는 모양으로 바꾼다.
+// 보고서 내용 정리: Claude 가 쓴 JSON 을 Word·PowerPoint·HTML·인포그래픽이 같이 쓰는 모양으로 바꾼다.
+// 보고서 파일에는 작성에 쓴 도구(Claude·모델 이름)를 적지 않는다(1.4.0 사용자 요청) — meta.model·modelName 은 화면·기록용.
 // 길이·개수를 제한하고(쪽이 넘치지 않게), 한자는 지우고(보고서에 한자를 쓰지 않는다),
 // 출처 번호는 실제로 확인한 출처 목록에 있는 것만 남긴 뒤 쓰인 차례대로 1번부터 다시 붙인다(글 속 [n] 표시도 함께).
 import { safeUrl } from '../../util.mjs';
@@ -189,11 +190,6 @@ function normalizeMeta(m) {
     costUsd: Number(m.costUsd) || 0,
     author: line(m.author, 40),
   };
-}
-
-/** 작성 한 줄: 'Claude Opus 5.5 조사·작성' */
-export function processText(m) {
-  return `${m.meta.modelName || 'Claude'} 조사·작성`;
 }
 
 /** 출처 번호 표시: [1][3] */

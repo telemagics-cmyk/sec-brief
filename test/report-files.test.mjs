@@ -1,10 +1,11 @@
-// 보고서 파일(Word·PowerPoint): 까다로운 글(XML 기호·제어 문자·한자·방향 바꿈 문자·위험한 주소·아주 긴 글)로 만들어도
+// 보고서 파일(Word·PowerPoint·HTML): 까다로운 글(XML 기호·제어 문자·한자·방향 바꿈 문자·위험한 주소·아주 긴 글)로 만들어도
 // 묶음 안 XML 이 올바르고, 연결·관계가 맞고, 보이지 않는 글자·한자·위험한 주소가 들어가지 않는지 본다.
 // (실제 Word·PowerPoint 로 여는 확인은 개발 PC 에서 따로 했다 — 이 시험은 파일 구조만)
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildDocx } from '../src/monitor/report/docx.mjs';
-import { buildModel, processText, scopeText } from '../src/monitor/report/model.mjs';
+import { buildHtml, HTML_CSP } from '../src/monitor/report/html.mjs';
+import { buildModel, scopeText } from '../src/monitor/report/model.mjs';
 import { buildPptx, measure, usableTemplate } from '../src/monitor/report/pptx.mjs';
 import { exportTemplate, parseTemplate } from '../src/monitor/report/template.mjs';
 import { crc32, unzip, zipToBuffer } from '../src/monitor/report/zip.mjs';
@@ -246,18 +247,21 @@ const boxesOf = (xml) => [...xml.matchAll(/<p:cNvPr id="(\d+)" name="([^"]*)"\/>
   .filter((x) => x[1] !== '1')
   .map((x) => [x[2], Number(x[4]) / 12700, (Number(x[4]) + Number(x[6])) / 12700]);
 
-test('작성 줄·구성(1.2.0): 교차 점검 쪽·줄 없이 작성 한 줄, 참고 자료가 마지막 장, 예전 안내 문구(AI 초안)는 없다', () => {
+// 보고서 파일에 작성 도구(Claude·모델 이름)를 적지 않는다(1.4.0) — 머리 정보에 모델 이름이 있어도
+const TOOL = /Claude|Opus|Sonnet|조사·작성/;
+
+test('구성(1.2.0~)·작성 도구 이름 없음(1.4.0): 교차 점검 쪽·줄 없음, 참고 자료가 마지막 장, 예전 안내 문구(AI 초안)·Claude·모델 이름 없음', () => {
   const m = buildModel(rawReport(1), { sources: sources(6), meta: META });
-  assert.equal(processText(m), 'Claude Opus 5.5 조사·작성');
   assert.equal(m.check, undefined, '보고서 내용에 교차 점검 칸은 없다');
   // 1.1.x 의 머리 정보·점검 결과를 넘겨도 쓰지 않는다
   const old = buildModel(rawReport(1), { sources: sources(6), meta: { ...META, checkModelName: 'Claude Sonnet 5.5', checkEffort: 'max', applyEffort: 'medium' }, check: { status: 'done', verdict: '크게 고침' } });
-  assert.equal(processText(old), 'Claude Opus 5.5 조사·작성');
   assert.ok(old.check === undefined && !('checkModelName' in old.meta) && !('checkEffort' in old.meta));
 
-  const docx = visible(checkPackage('docx', buildDocx(m, { now: META.createdAt }))['word/document.xml'].toString('utf8'));
+  const docxFiles = checkPackage('docx', buildDocx(m, { now: META.createdAt }));
+  const docx = visible(docxFiles['word/document.xml'].toString('utf8'));
   assert.ok(!OLD_NOTICE.test(docx), 'Word: 예전 안내 문구 없음');
-  assert.ok(docx.includes('\n작성\nClaude Opus 5.5 조사·작성\n'), 'Word: 머리 표에 작성 줄');
+  assert.ok(docx.includes('\n조사 범위\n') && !docx.includes('\n작성\n'), 'Word: 머리 표에 작성(도구) 줄 없음');
+  for (const [n, b] of Object.entries(docxFiles)) if (/\.xml$/.test(n)) assert.ok(!TOOL.test(b.toString('utf8')), `Word ${n}: 작성 도구 이름 없음`);
   assert.ok(!docx.includes('교차 점검') && !docx.includes('작성·검증'), 'Word: 교차 점검 글 없음');
   assert.ok(docx.includes('9. 참고 자료') && !docx.includes('10. '), 'Word: 확인되지 않은 내용(8) 다음 참고 자료(9)가 마지막 장');
 
@@ -269,7 +273,42 @@ test('작성 줄·구성(1.2.0): 교차 점검 쪽·줄 없이 작성 한 줄, �
   const titles = slides.map((s) => titleOf(s.xml));
   assert.ok(titles[titles.length - 1].startsWith('8. 참고 자료'), `참고 자료가 마지막: ${titles.join(' | ')}`);
   assert.ok(!titles.some((x) => x.startsWith('9.')), '9번 장은 없다');
-  assert.ok(slides.some((s) => s.text.includes(`조사 범위: ${scopeText(m)} · Claude Opus 5.5 조사·작성`)), '참고 자료의 조사 범위·작성 줄');
+  assert.ok(slides.some((s) => s.text.includes(`조사 범위: ${scopeText(m)}`) && !s.text.includes(`${scopeText(m)} ·`)), '참고 자료의 조사 범위 줄(작성 도구 없이)');
+  const pptxFiles = unzip(buildPptx(m, { now: META.createdAt }));
+  for (const [n, b] of Object.entries(pptxFiles)) if (/\.xml$/.test(n)) assert.ok(!TOOL.test(b.toString('utf8')), `PowerPoint ${n}: 작성 도구 이름 없음`);
+  const html = buildHtml(m);
+  assert.ok(!TOOL.test(html) && !OLD_NOTICE.test(html), 'HTML: 작성 도구 이름·예전 안내 문구 없음');
+});
+
+test('HTML 보고서: Word 와 같은 차례, 스크립트·바깥 불러오기 없음, 글은 이스케이프, 연결은 확인한 http(s) 주소만, 출처 번호는 참고 자료로', () => {
+  const m = buildModel(rawReport(2), { sources: sources(6), meta: META });
+  const html = buildHtml(m);
+  assert.ok(html.startsWith('<!doctype html>\n<html lang="ko">'));
+  assert.ok(html.includes(`<meta http-equiv="Content-Security-Policy" content="${HTML_CSP}">`));
+  assert.match(HTML_CSP, /default-src 'none'/);
+  assert.ok(!/script-src/.test(HTML_CSP), '스크립트는 하나도 허용하지 않는다');
+  // 태그 안의 글(속성 포함)에 날 것의 < > 가 없다 — NAUGHTY 의 <b> 는 &lt;b&gt; 로
+  assert.ok(!/<script|<iframe|<object|<embed|<form|<img|<link|\son\w+=|javascript:/i.test(html), '실행·불러오기 요소 없음');
+  assert.ok(html.includes('&lt;b&gt;&amp;amp;&quot;&apos;&lt;/b&gt;'), '글의 기호는 이스케이프');
+  assert.ok(!HANJA.test(html) && !INVISIBLE.test(html), '한자·보이지 않는 글자 없음');
+  // 바깥 연결: http(s) 만, 새 창·리퍼러 없음
+  const hrefs = [...html.matchAll(/href="([^"]*)"/g)].map((x) => x[1]);
+  for (const h of hrefs) assert.ok(/^#(s\d+|src-\d+)$/.test(h) || /^https?:\/\//.test(h), `연결 주소: ${h}`);
+  for (const a of html.matchAll(/<a href="https?:[^>]*>/g)) assert.ok(a[0].includes('target="_blank" rel="noopener noreferrer"'), a[0]);
+  assert.ok(!hrefs.some((h) => h.includes('long.example.com')), '아주 긴 주소는 연결하지 않는다(Word 와 같음)');
+  // 출처 번호 연결은 참고 자료에 있는 번호로만
+  const ids = new Set([...html.matchAll(/<li id="src-(\d+)">/g)].map((x) => x[1]));
+  assert.equal(ids.size, m.sources.length);
+  for (const x of html.matchAll(/href="#src-(\d+)"/g)) assert.ok(ids.has(x[1]), `없는 출처로 가는 연결: [${x[1]}]`);
+  // 차례: Word 와 같은 장(확인되지 않은 내용이 있으면 8, 참고 자료 9)
+  const heads = [...html.matchAll(/<h2 id="s\d+">([^<]*)<\/h2>/g)].map((x) => x[1]);
+  assert.deepEqual(heads, ['1. 한눈에 보기', '2. 사건 개요', '3. 경과', '4. 분석', '5. 우리와의 관련성', '6. 대응방안', '7. 점검 목록', '8. 확인되지 않은 내용', '9. 참고 자료']);
+  assert.equal([...html.matchAll(/<a href="#s\d+">/g)].length, heads.length, '차례 연결');
+  assert.ok(html.includes('(확인 안 됨)'), '확인되지 않은 분석 표시');
+  assert.ok(html.includes('@media print') && html.includes('size:A4'), '인쇄는 A4');
+  // 빈 보고서도 만들 수 있다(안내 문구)
+  const empty = buildHtml(buildModel({}, { sources: [], meta: { createdAt: META.createdAt } }));
+  assert.ok(empty.includes('참고 자료가 없습니다.') && empty.includes('대응방안을 만들지 못했습니다.') && !empty.includes('확인되지 않은 내용'));
 });
 
 test('회사 양식(정리본) PowerPoint: 양식의 마스터·레이아웃·그림을 쓰고, 글은 양식의 본문 구역 안, 맺음 레이아웃이 있으면 맺음 슬라이드', () => {

@@ -348,6 +348,13 @@
     return [
       el('button', { type: 'button', class: 'btn small', text: 'Word', title: 'Word 보고서를 엽니다', onclick: () => openReport(r.id, 'docx') }),
       el('button', { type: 'button', class: 'btn small', text: 'PowerPoint', title: 'PowerPoint 보고서를 엽니다', onclick: () => openReport(r.id, 'pptx') }),
+      el('button', {
+        type: 'button',
+        class: 'btn small',
+        text: 'HTML',
+        title: r.html ? 'HTML 보고서를 브라우저로 엽니다' : 'HTML 보고서를 만들어 브라우저로 엽니다. 저장한 보고서 내용으로 만들어 비용이 들지 않습니다',
+        onclick: () => openReport(r.id, 'html').then(load),
+      }),
       image,
       el('button', { type: 'button', class: 'btn small quiet', text: '폴더', title: '보고서 폴더를 탐색기로 엽니다', onclick: () => openReport(r.id, 'folder') }),
     ];

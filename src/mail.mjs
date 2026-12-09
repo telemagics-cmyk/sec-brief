@@ -58,7 +58,7 @@ export function mailSubject(b, title = '일일 보안 브리핑') {
 
 // ------------------------------------------------------------------ HTML 본문 (메일 프로그램용)
 // 디자인(2026-11-19 사용자가 준 두 번째 시안): 미색 바탕·흰 본문·남색 글자·금색 강조.
-// 구성: 머리(이름 | 조직, 큰 제목, 오른쪽 날짜) → (경보) → 건수 4칸 → 오늘의 뉴스 요약(미색 상자, 있는 날) → 오늘의 우선 점검(남색 상자) → 웹에서 보기(구역 링크)
+// 구성: 머리(이름 | 조직, 큰 제목, 오른쪽 날짜) → (경보) → 건수 4칸 → 오늘의 뉴스 요약(남색 상자, 있는 날) → 오늘의 우선 점검(남색 상자) → 웹에서 보기(구역 링크)
 //       → 주요 보안 뉴스(국내|해외, 국내 언론 기사가 많은 날은 통합) → KISA 보안 업데이트 권고 → 실제 악용 확인 취약점(있는 날)
 //       → 신규 고위험 취약점(제품·주요 영향·CVSS 표) → 관심 회사 소식(Secret 이 있을 때) → 꼬리(이름·링크·수집 상태).
 // Outlook(Windows) 은 Word 로 그려 div 의 폭·여백을 무시하므로 뼈대는 표로 짜고 배경색은 bgcolor 로도 준다.
@@ -79,7 +79,7 @@ const C = {
   panelHead: '#FAF8F2', num: '#E9C48A', key: '#FFFFFF', desc: '#EDF1F0', panelRule: '#50616A',
   navRule: '#D4D7D3', navLabel: '#53616A', link: '#3B5260',
   colTitle: '#263D4B', gold: '#A88442', count: '#74551D',
-  story: '#253B49', meta: '#53636B', summary: '#354952', check: '#384C56', checkLabel: '#79571F', rule: '#DADBD4', digestRule: '#E3DDCF',
+  story: '#253B49', meta: '#53636B', summary: '#354952', check: '#384C56', checkLabel: '#79571F', rule: '#DADBD4',
   mark: '#906C2F', kisa: '#2C434E', scope: '#4F5E64', th: '#F4F2EB', thRule: '#D3D5CE', thText: '#42535B',
   product: '#253C49', impact: '#3C505A',
   corp: '#F2F5EF', corpBar: '#55705F', corpLabel: '#415F51', corpHead: '#263F37', corpText: '#425A50',
@@ -253,12 +253,15 @@ function todayChecks(b) {
   return { title: '오늘의 요약', pairs: false, items: lines.map((s, i) => ({ title: s, strong: i === 0 })) };
 }
 
-/** 남색 상자: 금색 번호 01·02·03, 굵은 흰 제목 | 설명(좁으면 위아래) */
+/**
+ * 남색 상자: 금색 번호 01·02·03, 굵은 흰 제목 | 설명(좁으면 위아래). 오늘의 뉴스 요약·오늘의 우선 점검이 같은 상자를 쓴다
+ * (2026-12-09 사용자 요청 — 두 상자의 배치·색·번호를 똑같이). 제목에 url 이 있으면 그 원문 기사로 연결(같은 흰 글자, 밑줄 없음)
+ */
 function priorityPanel(checks) {
   const rows = checks.items.map((x, i) => {
     const rule = i ? `border-top:1px solid ${C.panelRule};` : '';
     const body = checks.pairs
-      ? `<table ${TBL}><tr><td class="pkey" width="224" valign="top" style="width:224px;padding:0 12px 0 0;font-size:16px;line-height:25px;font-weight:bold;color:${C.key};">${h(x.title)}</td><td class="pdesc" valign="top" style="padding:0;font-size:15px;line-height:25px;color:${C.desc};">${h(x.detail)}</td></tr></table>`
+      ? `<table ${TBL}><tr><td class="pkey" width="224" valign="top" style="width:224px;padding:0 12px 0 0;font-size:16px;line-height:25px;font-weight:bold;color:${C.key};">${a(x.url, h(x.title), C.key)}</td><td class="pdesc" valign="top" style="padding:0;font-size:15px;line-height:25px;color:${C.desc};">${h(x.detail)}</td></tr></table>`
       : `<p style="margin:0;font-size:15px;line-height:25px;${x.strong ? `font-weight:bold;color:${C.key};` : `color:${C.desc};`}">${h(x.title)}</p>`;
     return `<tr><td class="serif" width="41" valign="top" style="width:41px;padding:8px 4px 8px 0;font-family:${SERIF};font-size:20px;line-height:25px;color:${C.num};${rule}">${pad2(i + 1)}</td><td valign="top" style="padding:8px 0;${rule}">${body}</td></tr>`;
   });
@@ -281,16 +284,9 @@ function digestItems(b) {
     .map((x) => ({ title: x.title, detail: x.detail || '', url: (Array.isArray(x.ids) ? x.ids : []).map((id) => byId.get(id)?.url).find(Boolean) || '' }));
 }
 
-/** 미색 상자(금색 윗줄): 금색 점, 굵은 제목(→ 원문 기사)에 핵심 사실을 이어 쓴다(좁으면 그대로 줄바꿈) */
+/** 오늘의 우선 점검과 같은 남색 상자(번호 01·02·03, 굵은 흰 제목(→ 원문 기사) | 핵심 사실) */
 function digestPanel(items) {
-  const rows = items.map((x, i) => {
-    const rule = i ? `border-top:1px solid ${C.digestRule};` : '';
-    return `<tr><td width="18" valign="top" style="width:18px;padding:8px 0;${rule}font-family:Arial,sans-serif;font-size:17px;line-height:25px;color:${C.mark};">•</td><td valign="top" style="padding:8px 0;${rule}"><p style="margin:0;font-size:15px;line-height:25px;color:${C.summary};"><strong style="color:${C.ink};">${a(x.url, h(x.title), C.ink)}</strong>${x.detail ? `&nbsp; ${h(x.detail)}` : ''}</p></td></tr>`;
-  });
-  return `<table ${TBL} bgcolor="${C.mast}" style="background:${C.mast};"><tr><td class="panel" style="padding:20px 24px 14px;border-top:2px solid ${C.gold};">
-<h2 class="panel-title" style="margin:0 0 6px;font-size:23px;line-height:33px;font-weight:bold;letter-spacing:-0.9px;color:${C.ink};">오늘의 뉴스 요약</h2>
-<table ${TBL}>${rows.join('\n')}</table>
-</td></tr></table>`;
+  return priorityPanel({ title: '오늘의 뉴스 요약', pairs: true, items });
 }
 
 /** 웹에서 보기: 웹 페이지의 같은 구역으로(메일 안 이동 링크는 메일 앱마다 달라 쓰지 않는다) */

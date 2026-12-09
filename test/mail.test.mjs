@@ -291,7 +291,7 @@ test('메일 첫 화면: 머리(이름·큰 제목·날짜), 건수 4칸, 오늘
   assert.equal(metricsOf(renderEmailHtml(many, {}))[1][3], 'Fortinet · Git 외 2');
 });
 
-test('메일 오늘의 뉴스 요약: 건수 칸과 우선 점검 사이 미색 상자, 굵은 제목(→ 원문 기사)·핵심 사실 3개, 없는 날은 칸 없음', () => {
+test('메일 오늘의 뉴스 요약: 건수 칸과 우선 점검 사이, 우선 점검과 똑같은 남색 상자(번호·색·배치), 굵은 제목(→ 원문 기사) | 핵심 사실 3개, 없는 날은 칸 없음', () => {
   const b = sampleBrief();
   b.actions = [{ title: 'Plex Media Server 패치 확인', detail: 'CISA 기한 11.10 전 업데이트 여부 점검' }];
   b.digest = [
@@ -304,18 +304,26 @@ test('메일 오늘의 뉴스 요약: 건수 칸과 우선 점검 사이 미색 
   const at = (s) => html.indexOf(s);
   assert.ok(at('class="metric-label"') < at('>오늘의 뉴스 요약<') && at('>오늘의 뉴스 요약<') < at('>오늘의 우선 점검<'), '건수 → 뉴스 요약 → 우선 점검');
   assert.equal(html.split('>오늘의 뉴스 요약<').length - 1, 1);
-  // 미색 상자, 금색 윗줄(남색 우선 점검 상자와 같은 제목 크기 — 휴대폰 줄임 규칙 .panel·.panel-title 도 같이)
-  assert.match(html, /bgcolor="#F8F5ED" style="background:#F8F5ED;"><tr><td class="panel" style="padding:20px 24px 14px;border-top:2px solid #A88442;">\n<h2 class="panel-title" [^>]*color:#203645;">오늘의 뉴스 요약<\/h2>/);
-  const box = html.slice(at('>오늘의 뉴스 요약<'), at('>오늘의 우선 점검<'));
-  const items = [...box.matchAll(/<strong style="color:#203645;">(?:<a href="([^"]+)"[^>]*>)?([^<]+)(?:<\/a>)?<\/strong>(?:&nbsp; ([^<]+))?<\/p>/g)].map((m) => [m[1] || '', m[2], m[3] || '']);
+  // 두 상자의 겉모양(남색 바탕·여백·제목 글자·번호·줄·제목|설명 칸)이 글자 하나까지 같다: 글·주소·번호를 지우고 비교
+  const boxes = [...html.matchAll(/<table [^>]*bgcolor="#223947"[\s\S]*?<\/td><\/tr><\/table>\n<\/td><\/tr><\/table>/g)].map((m) => m[0]);
+  assert.equal(boxes.length, 2, '남색 상자 둘(뉴스 요약·우선 점검)');
+  const shape = (box) => box.replace(/<a href="[^"]*" style="([^"]*)">/g, '').replace(/<\/a>/g, '').replace(/>[^<]+</g, '><');
+  const digestBox = boxes.find((x) => x.includes('>오늘의 뉴스 요약<'));
+  const checkBox = boxes.find((x) => x.includes('>오늘의 우선 점검<'));
+  const one = (box) => box.match(/<tr><td class="serif"[\s\S]*?<\/table><\/td><\/tr>/)[0];
+  assert.equal(shape(one(digestBox)), shape(one(checkBox)), '항목 한 줄의 모양이 같다');
+  assert.equal(shape(digestBox.replace(/<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="serif"[\s\S]*$/, '')), shape(checkBox.replace(/<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="serif"[\s\S]*$/, '')), '상자 머리(바탕·여백·제목)가 같다');
+  assert.match(digestBox, /^<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#223947" style="background:#223947;"><tr><td class="panel" style="padding:20px 24px 14px;">\n<h2 class="panel-title" [^>]*color:#FAF8F2;">오늘의 뉴스 요약<\/h2>/);
+  assert.deepEqual([...digestBox.matchAll(/<td class="serif" width="41"[^>]*color:#E9C48A;[^>]*>(\d\d)<\/td>/g)].map((m) => m[1]), ['01', '02', '03'], '금색 번호');
+  assert.equal([...digestBox.matchAll(/border-top:1px solid #50616A;/g)].length, 2 * 2, '둘째 항목부터 위에 가는 줄(번호·글 두 칸) — 우선 점검과 같은 색');
+  const items = [...digestBox.matchAll(/<td class="pkey"[^>]*color:#FFFFFF;">(?:<a href="([^"]+)" style="color:#FFFFFF;text-decoration:none;">)?([^<]+)(?:<\/a>)?<\/td><td class="pdesc"[^>]*color:#EDF1F0;">([^<]*)<\/td>/g)].map((m) => [m[1] || '', m[2], m[3]]);
   assert.deepEqual(items, [
     ['https://news.example/1', '놀유니버스 임직원 정보 유출', '시스템 취약점으로 비정상 접근, 접근 차단 조치'],
     ['https://news.example/2', '&lt;b&gt;VeloCloud&lt;/b&gt; 제로데이 악용', 'SQL 삽입 취약점이 실제 공격에 쓰임'],
     ['', '근거 기사를 못 찾은 항목', ''],
-  ], '제목은 실린 첫 근거 기사로, 글은 이스케이프, 3개까지');
+  ], '제목(흰 굵은 글자)은 실린 첫 근거 기사로, 글은 이스케이프, 3개까지');
   assert.ok(!html.includes('넷째는 싣지 않음'));
-  assert.equal([...box.matchAll(/color:#906C2F;">•<\/td>/g)].length, 3, '금색 점');
-  assert.equal([...box.matchAll(/border-top:1px solid #E3DDCF;/g)].length, 2 * 2, '둘째 항목부터 위에 가는 줄(점·글 두 칸)');
+  assert.ok(!html.includes('#F8F5ED;"><tr><td class="panel"') && !html.includes('>•</td><td valign="top" style="padding:8px 0;'), '예전 미색 상자·금색 점 없음');
   // 없거나 빈 날(규칙 기반·예전 브리핑)은 칸도 없음
   assert.ok(!renderEmailHtml(sampleBrief(), {}).includes('오늘의 뉴스 요약'));
   assert.ok(!renderEmailHtml(sampleBrief({ digest: [] }), {}).includes('오늘의 뉴스 요약'));

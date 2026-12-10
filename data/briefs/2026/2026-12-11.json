@@ -1,0 +1,2943 @@
+{
+  "version": 2,
+  "date": "2026-12-11",
+  "generated_at": "2026-12-11T07:00:59+09:00",
+  "window": {
+    "hours": 30,
+    "from": "2026-12-09T16:00:59.056Z",
+    "to": "2026-12-10T22:00:59.056Z",
+    "since_brief": "2026-12-10",
+    "since_at": "2026-12-09T22:00:58.689Z"
+  },
+  "engine": "claude-haiku-5-5",
+  "overview": "롯데온(714만 명)과 코웨이(7만 8천 명) 등 국내 대규모 개인정보 유출이 이어졌습니다. 가장 시급한 조치는 실제 악용이 확인된 Fortinet FortiManager·FortiAnalyzer 인증 취약점(CISA KEV, 조치 기한 12월 13일)과 TeamCity, PAN-OS, IIS 취약점의 자산 버전과 노출 여부 점검입니다. 국내외 랜섬웨어와 해킹 피해도 계속되고 있습니다.",
+  "actions": [
+    {
+      "title": "KEV 악용 취약점 자산 점검",
+      "detail": "Fortinet·JetBrains·PAN-OS·IIS 버전과 외부 노출 확인"
+    },
+    {
+      "title": "관리 콘솔 접속 로그 확인",
+      "detail": "FortiManager·FortiAnalyzer 비인가 명령 이력 우선 검토"
+    },
+    {
+      "title": "MS 12월 보안 패치 적용",
+      "detail": "KISA 권고 1,329개 취약점 중 긴급 등급부터 적용"
+    }
+  ],
+  "digest": [
+    {
+      "title": "롯데온·코웨이 고객정보 유출",
+      "detail": "롯데온 714만·코웨이 7만 8천 명 개인정보 유출, 환불계좌·주소 포함",
+      "ids": [
+        "n-61394979",
+        "n-27c7ea35"
+      ]
+    },
+    {
+      "title": "LG엔솔 랜섬웨어 가동 중단",
+      "detail": "공장 87시간 멈춘 뒤 재가동, 제조 현장 랜섬웨어 피해 확인",
+      "ids": [
+        "n-602929eb"
+      ]
+    },
+    {
+      "title": "금융권 해킹 피해 잇따라",
+      "detail": "전자금융·온투업 해킹 47건 60억 원 탈취, 산업은행 216명 정보 유출",
+      "ids": [
+        "n-0473f298",
+        "n-7e65b93c"
+      ]
+    }
+  ],
+  "cvss_min": 9,
+  "critical_total": 95,
+  "failed": {
+    "kev": false,
+    "nvd": false,
+    "kisa": false,
+    "news": false
+  },
+  "exploited": [
+    {
+      "id": "CVE-2026-147577",
+      "section": "exploited",
+      "vendor": "Fortinet",
+      "product": "FortiAnalyzer and FortiManager",
+      "name": "Fortinet FortiAnalyzer and FortiManager Improper Authentication Vulnerability",
+      "dateAdded": "2026-12-10",
+      "due": "2026-12-13",
+      "ransomware": false,
+      "description": "Fortinet FortiAnalyzer and FortiManager contain an improper authentication vulnerability that allows an unauthenticated attacker to execute administrative commands on the affected device via crafted HTTP or HTTPS requests.",
+      "cwes": [
+        "CWE-287"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.00991,
+      "epssPct": 0.64033,
+      "published": "2026-12-09T22:17:53.057",
+      "links": [
+        "https://www.fortiguard.com/psirt/FG-IR-26-290",
+        "https://fortiguard.fortinet.com/psirt/#9222",
+        "https://fortiguard.fortinet.com/psirt/FG-IR-26-290"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-147577",
+      "affected": [
+        {
+          "vendor": "fortinet",
+          "product": "fortianalyzer",
+          "ranges": [
+            {
+              "si": "8.0.1",
+              "ee": "8.0.3"
+            },
+            {
+              "exact": "7.6.8"
+            }
+          ]
+        },
+        {
+          "vendor": "fortinet",
+          "product": "fortianalyzer cloud",
+          "ranges": [
+            {
+              "si": "8.0.1",
+              "ee": "8.0.3"
+            },
+            {
+              "exact": "7.6.8"
+            }
+          ]
+        },
+        {
+          "vendor": "fortinet",
+          "product": "fortimanager",
+          "ranges": [
+            {
+              "si": "8.0.1",
+              "ee": "8.0.3"
+            },
+            {
+              "exact": "7.6.8"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "FortiAnalyzer·FortiManager 인증 우회 취약점",
+        "target": "FortiAnalyzer·FortiManager, 영향 버전은 벤더 공지 확인 필요",
+        "impact": "미인증 공격자가 조작된 HTTP(S) 요청으로 관리 명령 실행 가능, CVSS 9.8, KEV 등재",
+        "action": "버전 확인 후 벤더 패치 즉시 적용, 관리 인터페이스 외부 차단"
+      }
+    },
+    {
+      "id": "CVE-2026-136858",
+      "section": "exploited",
+      "vendor": "JetBrains",
+      "product": "TeamCity",
+      "name": "JetBrains TeamCity Authorization Bypass Through User-Controlled Key Vulnerability",
+      "dateAdded": "2026-12-10",
+      "due": "2026-12-13",
+      "ransomware": false,
+      "description": "JetBrains TeamCity On-Premises contains an authorization bypass through user-controlled key vulnerability in build-agent registration that allows an unauthenticated remote attacker to impersonate and take over an authorized build agent. Successful exploitation may allow an attacker to intercept builds, access build secrets, and tamper with build results and artifacts.",
+      "cwes": [
+        "CWE-639"
+      ],
+      "cvss": {
+        "score": 9.1,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.01662,
+      "epssPct": 0.77767,
+      "published": "2026-12-02T22:18:30.427",
+      "links": [
+        "https://blog.jetbrains.com/teamcity/2026/12/cve-2026-136858",
+        "https://www.jetbrains.com/privacy-security/issues-fixed/",
+        "https://watchtowr.com/intelligence/jetbrains-teamcity-authentication-bypass-cve-2026-136858/"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-136858",
+      "affected": [
+        {
+          "vendor": "jetbrains",
+          "product": "teamcity",
+          "ranges": [
+            {
+              "ee": "2026.1.7"
+            },
+            {
+              "si": "2026.2",
+              "ee": "2026.2.3"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "JetBrains TeamCity 빌드 에이전트 인증 우회",
+        "target": "TeamCity On-Premises, 영향 버전은 벤더 공지 확인 필요",
+        "impact": "미인증 원격 공격자가 빌드 에이전트를 가장해 빌드 가로채기·비밀정보 접근 가능, CVSS 9.1, KEV 등재",
+        "action": "TeamCity 버전 확인 후 벤더 패치 적용, 빌드 비밀값 교체 검토"
+      }
+    },
+    {
+      "id": "CVE-2026-0342",
+      "section": "exploited",
+      "vendor": "Palo Alto Networks",
+      "product": "PAN-OS",
+      "name": "Palo Alto PAN-OS Improper Verification of Cryptographic Signature Vulnerability",
+      "dateAdded": "2026-12-10",
+      "due": "2026-12-24",
+      "ransomware": false,
+      "description": "Palo Alto Networks PAN-OS contains an improper verification of cryptographic signature vulnerability in SAML authentication that allows an unauthenticated attacker to cause a denial of service or cause the affected firewall to make unauthorized requests to internal services.",
+      "cwes": [
+        "CWE-347"
+      ],
+      "cvss": {
+        "score": 8.3,
+        "version": "4.0",
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:N/VA:H/SC:N/SI:N/SA:N/E:A/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:N/R:U/V:D/RE:M/U:Red"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "no",
+        "technicalImpact": "partial"
+      },
+      "epss": 0.00426,
+      "epssPct": 0.38758,
+      "published": "2026-12-09T23:17:06.500",
+      "links": [
+        "https://security.paloaltonetworks.com/CVE-2026-0342",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-0342"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-0342",
+      "affected": [
+        {
+          "vendor": "paloaltonetworks",
+          "product": "prisma access",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "paloaltonetworks",
+          "product": "pan-os",
+          "ranges": [
+            {
+              "si": "10.2.0",
+              "ee": "10.2.7"
+            },
+            {
+              "exact": "10.2.7"
+            },
+            {
+              "exact": "10.2.7h1"
+            },
+            {
+              "exact": "10.2.7h12"
+            },
+            {
+              "exact": "10.2.7h16"
+            },
+            {
+              "exact": "10.2.7h18"
+            },
+            {
+              "exact": "10.2.7h19"
+            },
+            {
+              "exact": "10.2.7h21"
+            },
+            {
+              "exact": "10.2.7h24"
+            },
+            {
+              "exact": "10.2.7h3"
+            },
+            {
+              "exact": "10.2.7h32"
+            },
+            {
+              "exact": "10.2.7h34"
+            },
+            {
+              "exact": "10.2.7h35"
+            },
+            {
+              "exact": "10.2.7h36"
+            },
+            {
+              "exact": "10.2.7h37"
+            },
+            {
+              "exact": "10.2.7h38"
+            },
+            {
+              "exact": "10.2.7h39"
+            },
+            {
+              "exact": "10.2.7h40"
+            },
+            {
+              "exact": "10.2.7h41"
+            },
+            {
+              "exact": "10.2.7h6"
+            },
+            {
+              "exact": "10.2.7h8"
+            },
+            {
+              "exact": "10.2.8"
+            },
+            {
+              "exact": "10.2.9"
+            },
+            {
+              "exact": "10.2.10"
+            },
+            {
+              "exact": "10.2.10h10"
+            },
+            {
+              "exact": "10.2.10h12"
+            },
+            {
+              "exact": "10.2.10h14"
+            },
+            {
+              "exact": "10.2.10h17"
+            },
+            {
+              "exact": "10.2.10h18"
+            },
+            {
+              "exact": "10.2.10h2"
+            },
+            {
+              "exact": "10.2.10h21"
+            },
+            {
+              "exact": "10.2.10h27"
+            },
+            {
+              "exact": "10.2.10h3"
+            },
+            {
+              "exact": "10.2.10h30"
+            },
+            {
+              "exact": "10.2.10h31"
+            },
+            {
+              "exact": "10.2.10h36"
+            },
+            {
+              "exact": "10.2.10h37"
+            },
+            {
+              "exact": "10.2.10h39"
+            },
+            {
+              "exact": "10.2.10h4"
+            },
+            {
+              "exact": "10.2.10h40"
+            },
+            {
+              "exact": "10.2.10h41"
+            },
+            {
+              "exact": "10.2.10h42"
+            },
+            {
+              "exact": "10.2.10h43"
+            },
+            {
+              "exact": "10.2.10h45"
+            },
+            {
+              "exact": "10.2.10h5"
+            },
+            {
+              "exact": "10.2.10h7"
+            },
+            {
+              "exact": "10.2.10h9"
+            },
+            {
+              "exact": "10.2.11"
+            },
+            {
+              "exact": "10.2.12"
+            },
+            {
+              "exact": "10.2.13"
+            },
+            {
+              "exact": "10.2.13h1"
+            },
+            {
+              "exact": "10.2.13h10"
+            },
+            {
+              "exact": "10.2.13h15"
+            },
+            {
+              "exact": "10.2.13h16"
+            },
+            {
+              "exact": "10.2.13h18"
+            },
+            {
+              "exact": "10.2.13h2"
+            },
+            {
+              "exact": "10.2.13h21"
+            },
+            {
+              "exact": "10.2.13h22"
+            },
+            {
+              "exact": "10.2.13h23"
+            },
+            {
+              "exact": "10.2.13h24"
+            },
+            {
+              "exact": "10.2.13h26"
+            },
+            {
+              "exact": "10.2.13h27"
+            },
+            {
+              "exact": "10.2.13h28"
+            },
+            {
+              "exact": "10.2.13h29"
+            },
+            {
+              "exact": "10.2.13h3"
+            },
+            {
+              "exact": "10.2.13h4"
+            },
+            {
+              "exact": "10.2.13h5"
+            },
+            {
+              "exact": "10.2.13h7"
+            },
+            {
+              "exact": "10.2.14"
+            },
+            {
+              "exact": "10.2.15"
+            },
+            {
+              "exact": "10.2.16"
+            },
+            {
+              "exact": "10.2.16h1"
+            },
+            {
+              "exact": "10.2.16h10"
+            },
+            {
+              "exact": "10.2.16h11"
+            },
+            {
+              "exact": "10.2.16h12"
+            },
+            {
+              "exact": "10.2.16h13"
+            },
+            {
+              "exact": "10.2.16h14"
+            },
+            {
+              "exact": "10.2.16h4"
+            },
+            {
+              "exact": "10.2.16h6"
+            },
+            {
+              "exact": "10.2.16h7"
+            },
+            {
+              "exact": "10.2.16h8"
+            },
+            {
+              "exact": "10.2.16h9"
+            },
+            {
+              "exact": "10.2.17"
+            },
+            {
+              "exact": "10.2.18"
+            },
+            {
+              "exact": "10.2.18h1"
+            },
+            {
+              "exact": "10.2.18h10"
+            },
+            {
+              "exact": "10.2.18h12"
+            },
+            {
+              "exact": "10.2.18h13"
+            },
+            {
+              "exact": "10.2.18h14"
+            },
+            {
+              "exact": "10.2.18h15"
+            },
+            {
+              "exact": "10.2.18h5"
+            },
+            {
+              "exact": "10.2.18h6"
+            },
+            {
+              "exact": "10.2.18h7"
+            },
+            {
+              "exact": "10.2.18h8"
+            },
+            {
+              "exact": "10.2.18h9"
+            },
+            {
+              "exact": "11.1.0"
+            },
+            {
+              "exact": "11.1.1"
+            },
+            {
+              "exact": "11.1.2"
+            },
+            {
+              "exact": "11.1.3"
+            },
+            {
+              "exact": "11.1.4"
+            },
+            {
+              "exact": "11.1.4h1"
+            },
+            {
+              "exact": "11.1.4h13"
+            },
+            {
+              "exact": "11.1.4h15"
+            },
+            {
+              "exact": "11.1.4h16"
+            },
+            {
+              "exact": "11.1.4h17"
+            },
+            {
+              "exact": "11.1.4h18"
+            },
+            {
+              "exact": "11.1.4h25"
+            },
+            {
+              "exact": "11.1.4h27"
+            },
+            {
+              "exact": "11.1.4h32"
+            },
+            {
+              "exact": "11.1.4h33"
+            },
+            {
+              "exact": "11.1.4h34"
+            },
+            {
+              "exact": "11.1.4h35"
+            },
+            {
+              "exact": "11.1.4h36"
+            },
+            {
+              "exact": "11.1.4h37"
+            },
+            {
+              "exact": "11.1.4h38"
+            },
+            {
+              "exact": "11.1.4h39"
+            },
+            {
+              "exact": "11.1.4h4"
+            },
+            {
+              "exact": "11.1.4h40"
+            },
+            {
+              "exact": "11.1.4h7"
+            },
+            {
+              "exact": "11.1.4h9"
+            },
+            {
+              "exact": "11.1.5"
+            },
+            {
+              "exact": "11.1.6"
+            },
+            {
+              "exact": "11.1.6h1"
+            },
+            {
+              "exact": "11.1.6h10"
+            },
+            {
+              "exact": "11.1.6h14"
+            },
+            {
+              "exact": "11.1.6h17"
+            },
+            {
+              "exact": "11.1.6h19"
+            },
+            {
+              "exact": "11.1.6h20"
+            },
+            {
+              "exact": "11.1.6h21"
+            },
+            {
+              "exact": "11.1.6h22"
+            },
+            {
+              "exact": "11.1.6h23"
+            },
+            {
+              "exact": "11.1.6h25"
+            },
+            {
+              "exact": "11.1.6h29"
+            },
+            {
+              "exact": "11.1.6h3"
+            },
+            {
+              "exact": "11.1.6h32"
+            },
+            {
+              "exact": "11.1.6h33"
+            },
+            {
+              "exact": "11.1.6h34"
+            },
+            {
+              "exact": "11.1.6h35"
+            },
+            {
+              "exact": "11.1.6h36"
+            },
+            {
+              "exact": "11.1.6h38"
+            },
+            {
+              "exact": "11.1.6h39"
+            },
+            {
+              "exact": "11.1.6h4"
+            },
+            {
+              "exact": "11.1.6h40"
+            },
+            {
+              "exact": "11.1.6h41"
+            },
+            {
+              "exact": "11.1.6h5"
+            },
+            {
+              "exact": "11.1.6h6"
+            },
+            {
+              "exact": "11.1.6h7"
+            },
+            {
+              "exact": "11.1.7"
+            },
+            {
+              "exact": "11.1.7h1"
+            },
+            {
+              "exact": "11.1.7h10"
+            },
+            {
+              "exact": "11.1.7h11"
+            },
+            {
+              "exact": "11.1.7h12"
+            },
+            {
+              "exact": "11.1.7h13"
+            },
+            {
+              "exact": "11.1.7h14"
+            },
+            {
+              "exact": "11.1.7h2"
+            },
+            {
+              "exact": "11.1.7h4"
+            },
+            {
+              "exact": "11.1.7h6"
+            },
+            {
+              "exact": "11.1.7h8"
+            },
+            {
+              "exact": "11.1.8"
+            },
+            {
+              "exact": "11.1.9"
+            },
+            {
+              "exact": "11.1.10"
+            },
+            {
+              "exact": "11.1.10h1"
+            },
+            {
+              "exact": "11.1.10h10"
+            },
+            {
+              "exact": "11.1.10h12"
+            },
+            {
+              "exact": "11.1.10h21"
+            },
+            {
+              "exact": "11.1.10h25"
+            },
+            {
+              "exact": "11.1.10h26"
+            },
+            {
+              "exact": "11.1.10h27"
+            },
+            {
+              "exact": "11.1.10h28"
+            },
+            {
+              "exact": "11.1.10h30"
+            },
+            {
+              "exact": "11.1.10h32"
+            },
+            {
+              "exact": "11.1.10h33"
+            },
+            {
+              "exact": "11.1.10h35"
+            },
+            {
+              "exact": "11.1.10h36"
+            },
+            {
+              "exact": "11.1.10h37"
+            },
+            {
+              "exact": "11.1.10h38"
+            },
+            {
+              "exact": "11.1.10h4"
+            },
+            {
+              "exact": "11.1.10h5"
+            },
+            {
+              "exact": "11.1.10h7"
+            },
+            {
+              "exact": "11.1.10h9"
+            },
+            {
+              "exact": "11.1.11"
+            },
+            {
+              "exact": "11.1.12"
+            },
+            {
+              "exact": "11.1.13"
+            },
+            {
+              "exact": "11.1.13h1"
+            },
+            {
+              "exact": "11.1.13h10"
+            },
+            {
+              "exact": "11.1.13h11"
+            },
+            {
+              "exact": "11.1.13h12"
+            },
+            {
+              "exact": "11.1.13h15"
+            },
+            {
+              "exact": "11.1.13h16"
+            },
+            {
+              "exact": "11.1.13h17"
+            },
+            {
+              "exact": "11.1.13h18"
+            },
+            {
+              "exact": "11.1.13h2"
+            },
+            {
+              "exact": "11.1.13h3"
+            },
+            {
+              "exact": "11.1.13h5"
+            },
+            {
+              "exact": "11.1.13h6"
+            },
+            {
+              "exact": "11.1.13h7"
+            },
+            {
+              "exact": "11.1.13h8"
+            },
+            {
+              "exact": "11.1.13h9"
+            },
+            {
+              "exact": "11.1.14"
+            },
+            {
+              "exact": "11.1.15"
+            }
+          ],
+          "truncated": true
+        }
+      ],
+      "ko": {
+        "title": "PAN-OS SAML 서명 검증 취약점",
+        "target": "SAML 인증을 사용하는 PAN-OS 방화벽, 버전은 벤더 공지 확인 필요",
+        "impact": "미인증 공격자가 서비스 거부 또는 방화벽의 내부 서비스 비인가 요청 유발, CVSS 8.3, KEV 등재",
+        "action": "SAML 인증 사용 여부 확인 후 벤더 수정 적용, 기한 12월 24일"
+      }
+    },
+    {
+      "id": "CVE-2026-105519",
+      "section": "exploited",
+      "vendor": "Microsoft",
+      "product": "Windows",
+      "name": "Microsoft Windows Improper Resolution of Path Equivalence Vulnerability",
+      "dateAdded": "2026-12-10",
+      "due": "2026-12-13",
+      "ransomware": false,
+      "description": "Microsoft Windows Internet Information Services (IIS) contains an improper resolution of path equivalence vulnerability that allows an unauthenticated attacker to execute code over a network. Successful exploitation requires an affected application to use ASP.NET Forms authentication and configuration-based access restrictions on a protected endpoint.",
+      "cwes": [
+        "CWE-41"
+      ],
+      "cvss": {
+        "score": 8.1,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "no",
+        "technicalImpact": "total"
+      },
+      "epss": null,
+      "epssPct": null,
+      "published": "2026-12-10T20:17:48.760",
+      "links": [
+        "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519",
+        "https://www.microsoft.com/en-us/msrc/blog/2026/12/customer-guidance-for-the-out-of-band-iis-security-update-cve-2026-105519",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-105519"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-105519",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 10 Version 1607",
+          "ranges": [
+            {
+              "si": "10.0.14393.0",
+              "ee": "10.0.14393.9784"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 10 Version 1809",
+          "ranges": [
+            {
+              "si": "10.0.17763.0",
+              "ee": "10.0.17763.9625"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 10 Version 21H2",
+          "ranges": [
+            {
+              "si": "10.0.19044.0",
+              "ee": "10.0.19044.7943"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 10 Version 22H2",
+          "ranges": [
+            {
+              "si": "10.0.19045.0",
+              "ee": "10.0.19045.7943"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 Version 24H2",
+          "ranges": [
+            {
+              "si": "10.0.26100.0",
+              "ee": "10.0.26100.10251"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 Version 25H2",
+          "ranges": [
+            {
+              "si": "10.0.26200.0",
+              "ee": "10.0.26200.10251"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 version 26H1",
+          "ranges": [
+            {
+              "si": "10.0.28000.0",
+              "ee": "10.0.28000.3782"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 Version 26H2",
+          "ranges": [
+            {
+              "si": "10.0.26300.0",
+              "ee": "10.0.26300.10251"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2016",
+          "ranges": [
+            {
+              "si": "10.0.14393.0",
+              "ee": "10.0.14393.9784"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2016 (Server Core installation)",
+          "ranges": [
+            {
+              "si": "10.0.14393.0",
+              "ee": "10.0.14393.9784"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2019",
+          "ranges": [
+            {
+              "si": "10.0.17763.0",
+              "ee": "10.0.17763.9625"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2019 (Server Core installation)",
+          "ranges": [
+            {
+              "si": "10.0.17763.0",
+              "ee": "10.0.17763.9625"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2022",
+          "ranges": [
+            {
+              "si": "10.0.20348.0",
+              "ee": "10.0.20348.6019"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2025",
+          "ranges": [
+            {
+              "si": "10.0.26100.0",
+              "ee": "10.0.26100.34034"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2025 (Server Core installation)",
+          "ranges": [
+            {
+              "si": "10.0.26100.0",
+              "ee": "10.0.26100.34034"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "Windows IIS 경로 동등성 취약점 악용",
+        "target": "Windows IIS, ASP.NET Forms 인증과 접근 제한을 쓰는 애플리케이션",
+        "impact": "조건 충족 시 미인증 공격자가 네트워크로 코드 실행 가능, 공격 복잡도 높음, CVSS 8.1, KEV 등재",
+        "action": "IIS 인증·접근 제한 설정 확인, 최신 보안 업데이트 적용"
+      }
+    }
+  ],
+  "exploited_more": [],
+  "critical": [
+    {
+      "id": "CVE-2026-142383",
+      "ids": [
+        "CVE-2026-142383",
+        "CVE-2026-149137",
+        "CVE-2026-149136",
+        "CVE-2026-149138"
+      ],
+      "section": "critical",
+      "label": "Fortinet FortiWeb",
+      "vendor": "Fortinet",
+      "cna": "psirt@fortinet.com",
+      "status": "Awaiting Analysis",
+      "published": "2026-12-09T22:17:45.913",
+      "description": "An improper limitation of a pathname to a restricted directory ('path traversal') vulnerability in Fortinet FortiWeb 8.0.2 through 8.0.5, FortiWeb 7.6.5 through 7.6.9, FortiWeb 7.4.10 through 7.4.12, FortiWeb 7.2.12 may allow a remote unauthenticated attacker to bypass the authentication and execute any requests as an administrator.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-142383",
+          "text": "An improper limitation of a pathname to a restricted directory ('path traversal') vulnerability in Fortinet FortiWeb 8.0.2 through 8.0.5, FortiWeb 7.6.5 through 7.6.9, FortiWeb 7.4.10 through 7.4.12, FortiWeb 7.2.12 may allow a remote unauthenticated attacker to bypass the authentication and execut…"
+        },
+        {
+          "id": "CVE-2026-149137",
+          "text": "An improper limitation of a pathname to a restricted directory ('path traversal') vulnerability in Fortinet FortiAnalyzer 8.0.0 through 8.0.1, FortiAnalyzer 7.6.0 through 7.6.7, FortiAnalyzer 7.4.0 through 7.4.11, FortiAnalyzer 7.2.0 through 7.2.12, FortiAnalyzer Cloud 8.0.1, FortiAnalyzer Cloud 7.…"
+        },
+        {
+          "id": "CVE-2026-149136",
+          "text": "An improper authentication vulnerability in Fortinet FortiAnalyzer 8.0.0, FortiAnalyzer 7.6.0 through 7.6.7, FortiAnalyzer 7.4.0 through 7.4.11, FortiAnalyzer 7.2.0 through 7.2.12, FortiManager 8.0.0, FortiManager 7.6.0 through 7.6.7, FortiManager 7.4.0 through 7.4.11, FortiManager 7.2.0 may allow…"
+        },
+        {
+          "id": "CVE-2026-149138",
+          "text": "A weak password recovery mechanism for forgotten password vulnerability in Fortinet FortiAuthenticator 8.0.0 through 8.0.4, FortiAuthenticator 6.6.0 through 6.6.11 may allow an unauthenticated attacker to gain unauthorized access to user accounts."
+        }
+      ],
+      "cwes": [
+        "CWE-22",
+        "CWE-287",
+        "CWE-640"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "none",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.0166,
+      "links": [
+        "https://fortiguard.fortinet.com/psirt/#7607",
+        "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73310"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-142383",
+      "affected": [
+        {
+          "vendor": "Fortinet",
+          "product": "FortiWeb",
+          "ranges": [
+            {
+              "si": "8.0.2",
+              "ei": "8.0.5"
+            },
+            {
+              "si": "7.6.5",
+              "ei": "7.6.9"
+            },
+            {
+              "si": "7.4.10",
+              "ei": "7.4.12"
+            },
+            {
+              "exact": "7.2.12"
+            }
+          ]
+        },
+        {
+          "vendor": "Fortinet",
+          "product": "FortiAnalyzer",
+          "ranges": [
+            {
+              "si": "8.0.0",
+              "ei": "8.0.1"
+            },
+            {
+              "si": "7.6.0",
+              "ei": "7.6.7"
+            },
+            {
+              "si": "7.4.0",
+              "ei": "7.4.11"
+            },
+            {
+              "si": "7.2.0",
+              "ei": "7.2.12"
+            },
+            {
+              "exact": "8.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Fortinet",
+          "product": "FortiAnalyzer Cloud",
+          "ranges": [
+            {
+              "exact": "8.0.1"
+            },
+            {
+              "si": "7.6.0",
+              "ei": "7.6.7"
+            },
+            {
+              "si": "7.4.1",
+              "ei": "7.4.11"
+            },
+            {
+              "si": "7.2.1",
+              "ei": "7.2.12"
+            }
+          ]
+        },
+        {
+          "vendor": "Fortinet",
+          "product": "FortiManager",
+          "ranges": [
+            {
+              "si": "8.0.0",
+              "ei": "8.0.1"
+            },
+            {
+              "si": "7.6.0",
+              "ei": "7.6.7"
+            },
+            {
+              "si": "7.4.0",
+              "ei": "7.4.11"
+            },
+            {
+              "si": "7.2.0",
+              "ei": "7.2.12"
+            },
+            {
+              "exact": "8.0.0"
+            },
+            {
+              "exact": "7.2.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Fortinet",
+          "product": "FortiManager Cloud",
+          "ranges": [
+            {
+              "exact": "8.0.1"
+            },
+            {
+              "si": "7.6.0",
+              "ei": "7.6.7"
+            },
+            {
+              "si": "7.4.1",
+              "ei": "7.4.11"
+            },
+            {
+              "si": "7.2.1",
+              "ei": "7.2.12"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "Fortinet",
+        "kisa": "Fortinet 제품 보안 업데이트 권고",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 15.48,
+      "ko": {
+        "title": "FortiWeb·FortiAnalyzer 경로 탐색 취약점 4건",
+        "target": "FortiWeb 7.2.12~8.0.5, FortiAnalyzer 7.2~8.0 등 관련 제품 다수",
+        "impact": "원격 미인증 공격자가 경로 탐색으로 인증 우회 후 명령 실행 우려, CVSS 9.8, 악용 미확인",
+        "action": "FortiWeb·FortiAnalyzer 버전 확인 후 벤더 업데이트 적용"
+      }
+    },
+    {
+      "id": "CVE-2026-130807",
+      "ids": [
+        "CVE-2026-130807",
+        "CVE-2026-137827"
+      ],
+      "section": "critical",
+      "label": "Apache",
+      "vendor": "Apache",
+      "cna": "security@apache.org",
+      "status": "Received",
+      "published": "2026-12-10T13:17:44.637",
+      "description": "Use after free in mod_ssl in Apache Software Foundation Apache HTTP Server 2.4.17 through 2.4.71 on all platforms allows an unauthenticated client to crash a child process or possibly execute arbitrary code via a TLS protocol error sent on an HTTP/2 connection while requests are in progress.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-130807",
+          "text": "Use after free in mod_ssl in Apache Software Foundation Apache HTTP Server 2.4.17 through 2.4.71 on all platforms allows an unauthenticated client to crash a child process or possibly execute arbitrary code via a TLS protocol error sent on an HTTP/2 connection while requests are in progress."
+        },
+        {
+          "id": "CVE-2026-137827",
+          "text": "Missing synchronization in mod_http2 in Apache HTTP Server 2.4.17 through 2.4.71 allows a remote attacker to corrupt heap memory and crash a child process, possibly leading to remote code execution, via concurrent HTTP/2 requests to a resource that requires a reverse DNS lookup of the client addres…"
+        }
+      ],
+      "cwes": [
+        "CWE-416",
+        "CWE-820"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "none",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": null,
+      "links": [
+        "https://httpd.apache.org/security/vulnerabilities_24.html"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-130807",
+      "affected": [
+        {
+          "vendor": "Apache Software Foundation",
+          "product": "Apache HTTP Server",
+          "ranges": [
+            {
+              "si": "2.4.17",
+              "ei": "2.4.71"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "Apache",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 13,
+      "ko": {
+        "title": "Apache HTTP Server mod_ssl·mod_http2 메모리 손상",
+        "target": "Apache HTTP Server 2.4.17~2.4.71 (전 플랫폼)",
+        "impact": "HTTP/2 연결 조작으로 자식 프로세스 충돌, 원격 코드 실행 가능성, CVSS 9.8, 악용 미확인",
+        "action": "Apache 버전 확인 후 벤더 최신 버전으로 업데이트"
+      }
+    },
+    {
+      "id": "CVE-2026-148955",
+      "ids": [
+        "CVE-2026-148955"
+      ],
+      "section": "critical",
+      "label": "D-Link DIR-2150",
+      "vendor": "",
+      "cna": "cna@vuldb.com",
+      "status": "Deferred",
+      "published": "2026-12-10T01:17:37.587",
+      "description": "A security flaw has been discovered in D-Link DIR-2150 1.06B01. This affects the function wfaStaCliCommand of the file /sbin/wfa_dut. Performing a manipulation results in os command injection. The attack may be initiated remotely. The exploit has been released to the public and may be used for attacks.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-148955",
+          "text": "A security flaw has been discovered in D-Link DIR-2150 1.06B01. This affects the function wfaStaCliCommand of the file /sbin/wfa_dut. Performing a manipulation results in os command injection. The attack may be initiated remotely. The exploit has been released to the public and may be used for atta…"
+        }
+      ],
+      "cwes": [
+        "CWE-77",
+        "CWE-78"
+      ],
+      "cvss": {
+        "score": 10,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "poc",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.02466,
+      "links": [
+        "https://github.com/OrangeYYC/cve-report/tree/main/DLink/DIR-2150-v1.06b01/vuln01",
+        "https://vuldb.com/cve/CVE-2026-148955",
+        "https://vuldb.com/submit/1102239"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-148955",
+      "affected": [
+        {
+          "vendor": "D-Link",
+          "product": "DIR-2150",
+          "ranges": [
+            {
+              "exact": "1.06B01"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 12.12,
+      "ko": {
+        "title": "D-Link DIR-2150 OS 명령 주입 취약점",
+        "target": "D-Link DIR-2150 1.06B01 (wfa_dut 기능)",
+        "impact": "원격에서 OS 명령 주입 가능, 공개 PoC 존재, CVSS 10.0, 악용 가능성 높음",
+        "action": "해당 공유기 사용 여부 확인 후 격리 또는 벤더 펌웨어 업데이트"
+      }
+    }
+  ],
+  "critical_more": [
+    {
+      "id": "CVE-2026-55868",
+      "ids": [
+        "CVE-2026-55868",
+        "CVE-2026-55869"
+      ],
+      "label": "Secure Reliable Transport",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "Secure Reliable Transport 데이터 진위 검증 부족 등 2건",
+      "affected": [
+        {
+          "vendor": "Haivision",
+          "product": "srt",
+          "ranges": [
+            {
+              "ee": "1.5.6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-86048",
+      "ids": [
+        "CVE-2026-86048"
+      ],
+      "label": "Dango",
+      "vendor": "",
+      "cvss": 9.5,
+      "title": "Dango 데이터 진위 검증 부족",
+      "affected": [
+        {
+          "vendor": "left-curve",
+          "product": "left-curve",
+          "ranges": [
+            {
+              "si": "0.20.0",
+              "ee": "0.28.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-94302",
+      "ids": [
+        "CVE-2026-94302",
+        "CVE-2026-94303"
+      ],
+      "label": "CVE-2026-94302",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-94302 중요 기능 인증 누락 등 2건",
+      "affected": [
+        {
+          "vendor": "Janitza electronics",
+          "product": "UMG 509-PRO",
+          "ranges": [
+            {
+              "exact": "0.0.0"
+            },
+            {
+              "exact": "5.029"
+            }
+          ]
+        },
+        {
+          "vendor": "Janitza electronics",
+          "product": "UMG 512-PRO",
+          "ranges": [
+            {
+              "exact": "0.0.0"
+            },
+            {
+              "exact": "5.029"
+            }
+          ]
+        },
+        {
+          "vendor": "Janitza electronics",
+          "product": "UMG 604-PRO",
+          "ranges": [
+            {
+              "exact": "0.0.0"
+            },
+            {
+              "exact": "5.029"
+            }
+          ]
+        },
+        {
+          "vendor": "Janitza electronics",
+          "product": "UMG 605-PRO",
+          "ranges": [
+            {
+              "exact": "0.0.0"
+            },
+            {
+              "exact": "5.029"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-148952",
+      "ids": [
+        "CVE-2026-148952"
+      ],
+      "label": "D-Link DIR-685",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "D-Link DIR-685 메모리 경계 오류",
+      "affected": [
+        {
+          "vendor": "D-Link",
+          "product": "DIR-685",
+          "ranges": [
+            {
+              "exact": "1.01"
+            },
+            {
+              "exact": "2.02b02"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-149491",
+      "ids": [
+        "CVE-2026-149491"
+      ],
+      "label": "CVE-2026-149491",
+      "vendor": "",
+      "cvss": 9.4,
+      "title": "CVE-2026-149491 크로스사이트 스크립팅(XSS)",
+      "affected": [
+        {
+          "vendor": "openremote",
+          "product": "core",
+          "ranges": [
+            {
+              "ee": "1.35.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-149139",
+      "ids": [
+        "CVE-2026-149139"
+      ],
+      "label": "AlchemyCMS",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "AlchemyCMS 크로스사이트 스크립팅(XSS)",
+      "affected": [
+        {
+          "vendor": "AlchemyCMS",
+          "product": "alchemy_cms",
+          "ranges": [
+            {
+              "si": "8.4.0",
+              "ee": "8.4.8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-148958",
+      "ids": [
+        "CVE-2026-148958"
+      ],
+      "label": "Drupal Persistent Visitor Parameters",
+      "vendor": "Drupal",
+      "cvss": 9.8,
+      "title": "Drupal Persistent Visitor Parameters 신뢰할 수 없는 데이터 역직렬화",
+      "affected": [
+        {
+          "vendor": "Drupal",
+          "product": "Persistent Visitor Parameters",
+          "ranges": [
+            {
+              "si": "0.0.0",
+              "ee": "2.0.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-135497",
+      "ids": [
+        "CVE-2026-135497"
+      ],
+      "label": "Xiaomi Mi Router",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "Xiaomi Mi Router 경로 조작",
+      "affected": [
+        {
+          "vendor": "Xiaomi Technology Co., Ltd.",
+          "product": "Mi Router 3 (R3)",
+          "ranges": [
+            {
+              "ee": "2.26.41"
+            },
+            {
+              "exact": "2.27.120"
+            }
+          ]
+        },
+        {
+          "vendor": "Xiaomi Technology Co., Ltd.",
+          "product": "Mi Router Pro (R3P)",
+          "ranges": [
+            {
+              "ee": "2.16.31"
+            }
+          ]
+        },
+        {
+          "vendor": "Xiaomi Technology Co., Ltd.",
+          "product": "Mi Router HD (R3D)",
+          "ranges": [
+            {
+              "ei": "2.29.5"
+            }
+          ]
+        },
+        {
+          "vendor": "Xiaomi Technology Co., Ltd.",
+          "product": "Mi Router 3C (R3L)",
+          "ranges": [
+            {
+              "ei": "2.14.46"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-149483",
+      "ids": [
+        "CVE-2026-149483"
+      ],
+      "label": "LdapAuthenticator.authenticate",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "LdapAuthenticator.authenticate 인증 부적절",
+      "affected": [
+        {
+          "vendor": "dzikoysk",
+          "product": "Reposilite",
+          "ranges": [
+            {
+              "si": "3.0.0",
+              "ee": "3.6.7"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-149667",
+      "ids": [
+        "CVE-2026-149667"
+      ],
+      "label": "Wiki.upload_attachments",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "Wiki.upload_attachments 링크 추적",
+      "affected": [
+        {
+          "vendor": "redimp",
+          "product": "otterwiki",
+          "ranges": [
+            {
+              "si": "2.2.0",
+              "ee": "2.27.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-126961",
+      "ids": [
+        "CVE-2026-126961"
+      ],
+      "label": "CVE-2026-126961",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-126961 신뢰할 수 없는 데이터 역직렬화",
+      "affected": [
+        {
+          "vendor": "Devman",
+          "product": "OpenCart Google Marketing Tools",
+          "ranges": [
+            {
+              "exact": "12.0.6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-94182",
+      "ids": [
+        "CVE-2026-94182",
+        "CVE-2026-85099",
+        "CVE-2026-6894"
+      ],
+      "label": "CVE-2026-94182",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-94182 오류 메시지 정보 노출 등 3건",
+      "affected": [
+        {
+          "vendor": "PaperCut",
+          "product": "PaperCut NG/MF",
+          "ranges": [
+            {
+              "si": "26.0.0",
+              "ee": "26.0.7"
+            },
+            {
+              "ee": "25.0.14"
+            },
+            {
+              "si": "26.0.0",
+              "ee": "26.0.5"
+            },
+            {
+              "si": "25.0.0",
+              "ee": "25.0.13"
+            },
+            {
+              "ee": "24.1.10"
+            }
+          ]
+        },
+        {
+          "vendor": "PaperCut",
+          "product": "Print Deploy",
+          "ranges": [
+            {
+              "ee": "1.10.4437"
+            }
+          ]
+        },
+        {
+          "vendor": "PaperCut",
+          "product": "Print Deploy Client",
+          "ranges": [
+            {
+              "ee": "3104"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-149408",
+      "ids": [
+        "CVE-2026-149408"
+      ],
+      "label": "Dockhand",
+      "vendor": "",
+      "cvss": 9,
+      "title": "Dockhand 권한 검사 오류",
+      "affected": [
+        {
+          "vendor": "Finsys",
+          "product": "dockhand",
+          "ranges": [
+            {
+              "ei": "1.0.58"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-95856",
+      "ids": [
+        "CVE-2026-95856",
+        "CVE-2026-95855",
+        "CVE-2026-95858"
+      ],
+      "label": "CVE-2026-95856",
+      "vendor": "",
+      "cvss": 9.5,
+      "title": "CVE-2026-95856 OS 명령 삽입 등 3건",
+      "affected": [
+        {
+          "vendor": "CircleCI-Public",
+          "product": "mcp-server-circleci",
+          "ranges": [
+            {
+              "ee": "0.16.1"
+            },
+            {
+              "ee": "0.17.0"
+            },
+            {
+              "si": "0.16.1",
+              "ee": "0.19.2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-133995",
+      "ids": [
+        "CVE-2026-133995"
+      ],
+      "label": "CVE-2026-133995",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-133995 코드 삽입",
+      "affected": [
+        {
+          "vendor": "LM Studio",
+          "product": "LM Studio",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-129842",
+      "ids": [
+        "CVE-2026-129842"
+      ],
+      "label": "CVE-2026-129842",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-129842 SQL 삽입",
+      "affected": [
+        {
+          "vendor": "Signum Teknoloji Tanıtım ve Eğitim",
+          "product": "windesk.fm",
+          "ranges": [
+            {
+              "si": "2026-02-27",
+              "ei": "2026-12-01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-28333",
+      "ids": [
+        "CVE-2026-28333",
+        "CVE-2026-127238",
+        "CVE-2026-28334"
+      ],
+      "label": "CVE-2026-28333",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "CVE-2026-28333 위험한 메서드 노출 등 3건",
+      "affected": [
+        {
+          "vendor": "SolarWinds",
+          "product": "Web Help Desk",
+          "ranges": [
+            {
+              "ei": "2026.2.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-149466",
+      "ids": [
+        "CVE-2026-149466"
+      ],
+      "label": "Grav",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "Grav 권한 검사 오류",
+      "affected": [
+        {
+          "vendor": "getgrav",
+          "product": "grav",
+          "ranges": [
+            {
+              "si": "2.0.0",
+              "ee": "2.2.35"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-100284",
+      "ids": [
+        "CVE-2026-100284"
+      ],
+      "label": "CVE-2026-100284",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-100284 OS 명령 삽입",
+      "affected": [
+        {
+          "vendor": "Western Digital",
+          "product": "My Cloud OS 3",
+          "ranges": [
+            {
+              "ei": "2.42.115"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-149771",
+      "ids": [
+        "CVE-2026-149771"
+      ],
+      "label": "CVE-2026-149771",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-149771 중요 기능 인증 누락",
+      "affected": [
+        {
+          "vendor": "The OpenNMS Group",
+          "product": "Meridian",
+          "ranges": [
+            {
+              "si": "2024.1.0",
+              "ee": "2024.3.16"
+            },
+            {
+              "si": "2025.0.0",
+              "ee": "2025.0.13"
+            },
+            {
+              "si": "2026.0.0",
+              "ee": "2026.0.3"
+            }
+          ]
+        },
+        {
+          "vendor": "The OpenNMS Group",
+          "product": "Horizon",
+          "ranges": [
+            {
+              "si": "36.0.0",
+              "ee": "37.0.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-144879",
+      "ids": [
+        "CVE-2026-144879",
+        "CVE-2026-144878"
+      ],
+      "label": "Administration Console",
+      "vendor": "",
+      "cvss": 9.6,
+      "title": "Administration Console 표현 언어 삽입 등 2건",
+      "affected": [
+        {
+          "vendor": "Azul Payara",
+          "product": "Payara Server",
+          "ranges": [
+            {
+              "si": "7.0.0",
+              "ee": "7.5.0"
+            },
+            {
+              "si": "7.2024.1.Alpha1",
+              "ee": "7.2026.12"
+            },
+            {
+              "si": "6.0.0",
+              "ee": "6.43.0"
+            },
+            {
+              "si": "6.2022.1",
+              "ei": "6.2025.11"
+            },
+            {
+              "si": "5.20.0",
+              "ee": "5.92.0"
+            },
+            {
+              "si": "5.181",
+              "ei": "5.201.2"
+            },
+            {
+              "si": "5.2020.2",
+              "ei": "5.2022.5"
+            },
+            {
+              "si": "4.1.2.191",
+              "ee": "4.1.2.191.60"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-141957",
+      "ids": [
+        "CVE-2026-141957",
+        "CVE-2026-141960"
+      ],
+      "label": "Joomla",
+      "vendor": "Joomla",
+      "cvss": 9.5,
+      "title": "Joomla 위험한 형식 파일 업로드 등 2건",
+      "affected": [
+        {
+          "vendor": "extensionsforjoomla.com",
+          "product": "VikAppointments extension for Joomla",
+          "ranges": [
+            {
+              "exact": "1.0.0-1.7.11"
+            },
+            {
+              "exact": "1.0.0-1.7.9"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-129519",
+      "ids": [
+        "CVE-2026-129519",
+        "CVE-2026-133559",
+        "CVE-2026-133567"
+      ],
+      "label": "Malcolm",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "Malcolm 인증서 검증 부적절 등 3건",
+      "affected": [
+        {
+          "vendor": "CISA",
+          "product": "Malcolm",
+          "ranges": [
+            {
+              "ei": "26.10.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-148954",
+      "ids": [
+        "CVE-2026-148954"
+      ],
+      "label": "D-Link DIR-816",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "D-Link DIR-816 데이터 진위 검증 부족",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-86004",
+      "ids": [
+        "CVE-2026-86004"
+      ],
+      "label": "ILDIS",
+      "vendor": "",
+      "cvss": 9.6,
+      "title": "ILDIS 크로스사이트 스크립팅(XSS)",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-136772",
+      "ids": [
+        "CVE-2026-136772"
+      ],
+      "label": "Joomla",
+      "vendor": "Joomla",
+      "cvss": 9.5,
+      "title": "Joomla 위험한 형식 파일 업로드",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-149307",
+      "ids": [
+        "CVE-2026-149307"
+      ],
+      "label": "D-Link DIR-868L",
+      "vendor": "",
+      "cvss": 10,
+      "title": "D-Link DIR-868L 명령 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-149308",
+      "ids": [
+        "CVE-2026-149308"
+      ],
+      "label": "D-Link DIR-868L",
+      "vendor": "",
+      "cvss": 10,
+      "title": "D-Link DIR-868L 명령 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-149309",
+      "ids": [
+        "CVE-2026-149309"
+      ],
+      "label": "D-Link DIR-868L",
+      "vendor": "",
+      "cvss": 10,
+      "title": "D-Link DIR-868L 명령 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-96785",
+      "ids": [
+        "CVE-2026-96785"
+      ],
+      "label": "MaxKey",
+      "vendor": "",
+      "cvss": 10,
+      "title": "MaxKey 인증 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-149431",
+      "ids": [
+        "CVE-2026-149431",
+        "CVE-2026-149437",
+        "CVE-2026-149438"
+      ],
+      "label": "SiYuan",
+      "vendor": "",
+      "cvss": 9.6,
+      "title": "SiYuan 동적 코드 삽입 등 3건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-141126",
+      "ids": [
+        "CVE-2026-141126"
+      ],
+      "label": "In Eclipse Hono",
+      "vendor": "",
+      "cvss": 9.5,
+      "title": "In Eclipse Hono 중요 기능 인증 누락",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-141110",
+      "ids": [
+        "CVE-2026-141110",
+        "CVE-2026-141111",
+        "CVE-2026-141112",
+        "CVE-2026-141113"
+      ],
+      "label": "CVE-2026-141110",
+      "vendor": "",
+      "cvss": 9.4,
+      "title": "CVE-2026-141110 인증 부적절 등 4건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-55756",
+      "ids": [
+        "CVE-2026-55756",
+        "CVE-2026-57482"
+      ],
+      "label": "Aerospike Database Server",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "Aerospike Database Server 코드 삽입 등 2건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-149132",
+      "ids": [
+        "CVE-2026-149132"
+      ],
+      "label": "OmniRoute",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "OmniRoute OS 명령 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-63631",
+      "ids": [
+        "CVE-2026-63631"
+      ],
+      "label": "CVE-2026-63631",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "CVE-2026-63631 잘못된 영역에 자원 노출",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-93415",
+      "ids": [
+        "CVE-2026-93415"
+      ],
+      "label": "HAProxy OpenManager",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "HAProxy OpenManager OS 명령 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-145783",
+      "ids": [
+        "CVE-2026-145783"
+      ],
+      "label": "CVE-2026-145783",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-145783 인증 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-142369",
+      "ids": [
+        "CVE-2026-142369"
+      ],
+      "label": "CVE-2026-142369",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "CVE-2026-142369 신뢰할 수 없는 데이터 역직렬화",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-149213",
+      "ids": [
+        "CVE-2026-149213"
+      ],
+      "label": "Webmin",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "Webmin 취약점",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-137800",
+      "ids": [
+        "CVE-2026-137800"
+      ],
+      "label": "CVE-2026-137800",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "CVE-2026-137800 중요 정보 평문 전송",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-142347",
+      "ids": [
+        "CVE-2026-142347"
+      ],
+      "label": "InHand Networks IR302",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "InHand Networks IR302 OS 명령 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-149676",
+      "ids": [
+        "CVE-2026-149676"
+      ],
+      "label": "dnsmasq",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "dnsmasq 코드 실행",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-149710",
+      "ids": [
+        "CVE-2026-149710"
+      ],
+      "label": "Panels.EditTranslations",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "Panels.EditTranslations 동적 코드 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-10728",
+      "ids": [
+        "CVE-2026-10728"
+      ],
+      "label": "CVE-2026-10728",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "CVE-2026-10728 인증서 검증 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-141122",
+      "ids": [
+        "CVE-2026-141122",
+        "CVE-2026-141123"
+      ],
+      "label": "CVE-2026-141122",
+      "vendor": "",
+      "cvss": 9.4,
+      "title": "CVE-2026-141122 메모리 경계 오류 등 2건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-133994",
+      "ids": [
+        "CVE-2026-133994"
+      ],
+      "label": "CVE-2026-133994",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "CVE-2026-133994 경로 조작",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-149411",
+      "ids": [
+        "CVE-2026-149411"
+      ],
+      "label": "WWBN AVideo",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "WWBN AVideo 인증 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-141215",
+      "ids": [
+        "CVE-2026-141215"
+      ],
+      "label": "Joomla",
+      "vendor": "Joomla",
+      "cvss": 9,
+      "title": "Joomla 위험한 형식 파일 업로드",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-116625",
+      "ids": [
+        "CVE-2026-116625"
+      ],
+      "label": "CVE-2026-116625",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-116625 위험한 형식 파일 업로드",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-130636",
+      "ids": [
+        "CVE-2026-130636"
+      ],
+      "label": "CVE-2026-130636",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-130636 위험한 형식 파일 업로드",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-131840",
+      "ids": [
+        "CVE-2026-131840"
+      ],
+      "label": "CVE-2026-131840",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "CVE-2026-131840 권한 검사 누락",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-142540",
+      "ids": [
+        "CVE-2026-142540"
+      ],
+      "label": "CVE-2026-142540",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "CVE-2026-142540 권한 검사 오류",
+      "affected": []
+    }
+  ],
+  "advisories": [
+    {
+      "id": "a-844433ad",
+      "source": "KISA 보안공지",
+      "title": "Node.js 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73317",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "a-6cfcd8d2",
+      "source": "KISA 보안공지",
+      "title": "Adobe 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73316",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "a-083e3f69",
+      "source": "KISA 보안공지",
+      "title": "MongoDB 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73315",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "a-56b0529b",
+      "source": "KISA 보안공지",
+      "title": "Linux 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73314",
+      "date": "2026-12-10"
+    },
+    {
+      "id": "a-f5b123ec",
+      "source": "KISA 보안공지",
+      "title": "Fortinet 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73310",
+      "date": "2026-12-10"
+    }
+  ],
+  "news": {
+    "domestic": [
+      {
+        "id": "n-61394979",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "롯데온 해킹, 회원 714만 명 개인정보 유출…환불계좌·공동현관 비밀번호까지",
+        "url": "https://www.dailysecu.com/news/articleView.html?idxno=210157",
+        "source": "데일리시큐",
+        "published": "2026-12-10T07:38:47.000Z",
+        "snippet": "롯데쇼핑의 이커머스 플랫폼 롯데온(LOTTE ON)이 해킹 공격을 받아 개인회원 약 714만 명의 개인정보가 유출됐다. 유출 가능 항목에는 이름과 휴대전화번호 등 기본적인 개인정보뿐 아니라 환불계좌, 배송지 주소, 공동현관 비밀번호까지 포함돼 금전적 피해와 주거 안전에 대한 우려가 커지고 있다. 롯데온은 10일 개인정보 유출 안내 및 사과문을 통해 지난 5일 오전 10시경 외부 공격자가 비…",
+        "outlets": [
+          "데일리시큐",
+          "지이코노미",
+          "MBC 뉴스",
+          "스트레이트뉴스",
+          "지디넷코리아",
+          "뉴스핌",
+          "KBS 뉴스",
+          "연합뉴스TV",
+          "연합뉴스"
+        ],
+        "related": [
+          {
+            "title": "롯데온, 714만명 개인정보 유출…집 주소·공동현관 비밀번호까지 노출 우려",
+            "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE9IcU5VRHp1d3FSejRMN2M0aTNyaUtHVThFRTZGT0p4NTYtQW5NWTBuSW0wWGJiYV93VGRXR19nZWoxcE5oRHpDcmdGZG1vNDlCY3VIcW1IaHlxeXRVajNUNjBWcGk?oc=5",
+            "source": "지이코노미"
+          },
+          {
+            "title": "롯데온, 회원 714만 명 개인정보 유출‥플랫폼 보안 부실 잇따라",
+            "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE1zVzVaMTNydTFiYXJ6S2Z3NVA3cXFqWFB5ejh6VTg0Z3JVQ2ttYnJLaU05TF9HbnZNeDN5NUxUd0x3akhqUERWdHU4b2JSaHlzcnRQVWt6bDNweXpYcGtqNVdYRVkxV2I4bkdXRnNReURUX0pDVi1IY9IBeEFVX3lxTFBUMF9fTlBDN0hlUE80RWNQbXlmNXl6THAybWM4UDZubjJoTWt5QllmcEY2SnoxbHBrV0JuZ0djVDd5Ql9fZnF0QlJSTmQ1X2dVUUh1LWR6V3JJOXhYWkRITElpOVBtc1JGTlJfZ2otVHRFUVNhZXd0MQ?oc=5",
+            "source": "MBC 뉴스"
+          },
+          {
+            "title": "롯데온, 고객정보 유출에 긴급 대응…시스템 보완 총력",
+            "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE5YNHNRRE94UWZXSG1acWZsM2ZfNUR3UmVIdElXS0hIcExIbDVwLU91OEZIVjNrOUFwazJEUGxKdWM1TDhaM3ZuTFhlcTZGbG5lTkxxX1dsemRHWVRDRWxYT3RDaG1sdUhsXzZtMzR4VHJLNDTSAXdBVV95cUxNdF92NmNwUHYwQ3h1dlNYRTVwS3RtVWEzLWRkdEcyTzI0bEU5VTVqUmxyRGF1dG1ZUDhzdVljUlp3a1Bub0JNR2FGRVZOeVpCTjc2UldPN0JTZHBmMEJwMjQ1cnBXNGRhTnlUVmN0dEhKS2o5RjJtWQ?oc=5",
+            "source": "스트레이트뉴스"
+          },
+          {
+            "title": "롯데온, 714만 명 개인정보 유출…통관부호·환불계좌 등 포함",
+            "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE5nYTN6eUJZR2ZEM3Uxd0tIU09tRkpMTmRUdlBPX3dXOWVFYXZzbFFVZEdRbTJGRFBhbFhIZ256TVZKWTJNWHZUaml2UFpUYW12NFQ0OUVR?oc=5",
+            "source": "지디넷코리아"
+          },
+          {
+            "title": "롯데온, 고객 714만명 개인정보 유출…불법 로그인 발생",
+            "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5KM2p1Y1puNXpLNXIxTWIzU1VEeUp1Y0dlSjdZN09zU05lZ0JjbDhBX29SVGlPSWZRcW1uaHJGOUNBaHppc2NrLVVHbE1NV3ZWSkJzcmFLZ3RPM0Q2?oc=5",
+            "source": "뉴스핌"
+          }
+        ],
+        "cves": [],
+        "score": 20.1,
+        "title_ko": "롯데온 해킹, 회원 714만 명 개인정보 유출",
+        "summary_ko": "롯데쇼핑 롯데온이 해킹으로 회원 약 714만 명의 개인정보를 유출했다. 환불계좌, 배송지, 공동현관 비밀번호까지 노출 우려가 있다.",
+        "check_ko": "비정상 시스템 호출·불법 로그인 이력 점검"
+      },
+      {
+        "id": "n-27c7ea35",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "코웨이 해킹으로 고객 7만 8,000명 개인정보 유출…모바일 주문 시스템 인증 취약점 악용",
+        "url": "https://www.dailysecu.com/news/articleView.html?idxno=210158",
+        "source": "데일리시큐",
+        "published": "2026-12-10T07:43:46.000Z",
+        "snippet": "코웨이가 외부 해킹 공격을 받아 고객 약 7만 8,000명의 개인정보가 유출됐다. 공격자는 판매인(코디)이 사용하는 모바일 주문 시스템의 인증 취약점을 악용해 고객정보에 접근한 것으로 파악됐다. 코웨이는 10일 개인정보 유출 사실을 안내하고 서장원 대표이사 명의의 사과문을 발표했다.■ 판매인 모바일 주문 시스템 침해…렌탈 계약정보 유출공격은 지난 8일 오전 2시 13분부터 9일 오전 0시…",
+        "outlets": [
+          "데일리시큐",
+          "이코노미톡뉴스",
+          "대전일보",
+          "MBC 뉴스",
+          "연합뉴스TV",
+          "KBS 뉴스",
+          "전자신문",
+          "연합뉴스"
+        ],
+        "related": [
+          {
+            "title": "코웨이, 고객 정보 유출에 고개 숙여… 전사 보안 모니터링 실효성 도마",
+            "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE4zaU9xSmhFWHAtcktacUNNQkVhalZIZFM3c3IwWUlFTXV4blZQZjFRU3Nwb0lQSjZsWUttbXl1VVVEbV9xVEZfTVNWcUxLb2E0cXBCZHhDNVRrWVY5a1JPWF9vdmFXeEhwcHhqZEpB?oc=5",
+            "source": "이코노미톡뉴스"
+          },
+          {
+            "title": "코웨이, 고객 7만 8000명 개인정보 유출…판매인 모바일 시스템 해킹",
+            "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE9SMlRhd0h5V1dxaG40VVBzQWJZOVhTalFGM0RHWkFZM0xMVEV2SW01SjVlNDVQajJFbGczaUt3a3BDVUFvUkp1eWJNX0NTUlRRUWdXT2NuMTFDNkJpRHVGU3I5TEpzYlB4a2xSdjRLQnE1eVnSAXNBVV95cUxPUjJUYXdIeVdXcWhuNFVQc0FiWTlYU2pRRjNER1pBWTNMTFRFdkltNUo1ZTQ1UGoyRWxnM2lLd2twQ1VBb1JKdXliTV9DU1JUUVFnV09jbjExQzZCaUR1RlNyOUxKc2JQeGtsUnY0S0JxNXlZ?oc=5",
+            "source": "대전일보"
+          },
+          {
+            "title": "코웨이 \"해킹 공격으로 고객 약 7만 8천 명 개인정보 유출\"",
+            "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE84RVlpWjRjdmtBQjJDMmhaVFE5a3ZCQkFVYU5RNS14S0pMOERsVXE0Z3M3a2dGbU82Yjl6WFhuTl9jLUp4NFpvNHNqWHpILUo5eUpHaDA2ZkZZMVg2WUZaMFlRZ0FMdE1NaTBEVkNSM2lPR0hr0gF0QVVfeXFMUElydk5LSFBkbXBCYVZ4Z0dqOFBfbzFTVndSQ0hJZjI1NVg4NkQ1SzZnVHcwNzFkb01TSzRZWFpxVFBJRGNhWEZEalRLWE9pOEVJOFBoakZ1Y2d4MGpja19TaHAzWmdBQ09JV2llWkpDaGpDXzk?oc=5",
+            "source": "MBC 뉴스"
+          },
+          {
+            "title": "코웨이 판매인용 모바일 시스템 해킹…고객 7만여명 정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1pMFBORU9pQ0hhTXJmR0ZvcEw3Y2NjV2tKYm0wakVWQVowb05RNXNjcnFoakUyR2RQalNGTjZpS0RjSmMzdUZ0VXBnT1BFcmE4NEFkYUc1MEp2ZnhtakZ1bjdveWJUdkE?oc=5",
+            "source": "연합뉴스TV"
+          },
+          {
+            "title": "코웨이 고객 7만8천명 정보 유출…“경로 즉각 차단”",
+            "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE42RzJZWWQzX3Z1MmpxYUJRVTJubWNjMUVlczBXY3N4dFlGdVlBM2gxUF83R1dEM3FneElPdjhjeXhIeThDY0ZaUmdncVF2bGtmRlpQanJyVTRmclE?oc=5",
+            "source": "KBS 뉴스"
+          }
+        ],
+        "cves": [],
+        "score": 18.6,
+        "title_ko": "코웨이 해킹, 고객 7만 8천 명 개인정보 유출",
+        "summary_ko": "판매인용 모바일 주문 시스템의 인증 취약점이 악용돼 고객 약 7만 8천 명의 렌탈 계약정보가 유출됐다. 공격은 8일 발생했다.",
+        "check_ko": "판매인 모바일 주문 시스템 인증 절차 점검"
+      },
+      {
+        "id": "n-602929eb",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "LG엔솔, 87시간 셧다운 끝…랜섬웨어로 뚫린 `보안 자부심`",
+        "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE5OSU5wcFZQNG9CaV84THZCaVZ4eEoyZzBjYS16NG1PNmpvcmh6YmtPMzNDbS1obUR1MUk1QnlrYlZ1ZDRRWnI2NHVLQ0kyTm1aMlFPamRadEhCSEdIT29ZZFF3?oc=5",
+        "source": "매일신문",
+        "published": "2026-12-10T06:07:36.000Z",
+        "snippet": "",
+        "outlets": [
+          "매일신문",
+          "비즈워치"
+        ],
+        "related": [
+          {
+            "title": "87시간 멈춘 LG엔솔 공장…'해킹 셧다운'이 남긴 경고",
+            "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE5YQlVWNjg4VkN1ZjE3Ul9VbkNDN1A3aVJHR3hZc1IwWFg4NDZsS2N2Q1hNNjBxVVE2aUZOdXdObnVVNGJNY3I5ZkFQZHlvYmcxSUZ0MHNUMWc1Z3YwUzY4b253Y1AyMl9RNW91WA?oc=5",
+            "source": "비즈워치"
+          }
+        ],
+        "cves": [],
+        "score": 9.2,
+        "title_ko": "LG엔솔 87시간 가동 중단…랜섬웨어 피해",
+        "summary_ko": "LG에너지솔루션이 랜섬웨어 공격으로 공장 가동을 87시간 멈췄다가 재가동했다. 제조 현장의 침해 피해가 장기화될 수 있음을 보여준다.",
+        "check_ko": "OT·공장망 분리 상태와 백업 복구 점검"
+      },
+      {
+        "id": "n-7e65b93c",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "산업은행, 해킹 인지한 날 밤 또 공격받아…금융위 보고는 이튿날",
+        "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBPWGFyOVNRanp1ajAwZDd3YnJvdVh3OVJuN0F2bVR3dGNrMU5BR2dUU21jQXM1ejN4aHV6Q0Y2SThEUVhrdGZ6Z0czblpfa29zY1hCOTdHMm5NTDg?oc=5",
+        "source": "KBS 뉴스",
+        "published": "2026-12-10T06:56:00.000Z",
+        "snippet": "",
+        "outlets": [
+          "KBS 뉴스",
+          "MBC 뉴스",
+          "산경투데이"
+        ],
+        "related": [
+          {
+            "title": "산업은행, '로그인 인증 절차 취약점'에 해킹‥인지 후에도 공격 계속",
+            "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTFBkUmJKUkp0RGx3VXBaWGt5RlBDVGQ1bGNNSzl5RjZVVG1pUUZaRWJTYWZyWFN2RXM5WllNLWNBdGhpZnNqWFBfWlE0anMzVUs0VFN4eUY2STVGM3FIekRpSlZtN3NBbnNEeVFrZjJ0cmJIMTI00gF0QVVfeXFMTm43b0ZuOFZCRGUxcUowMG5ELVVWN1dWVXAxUlBRU0pSQWJRWE8wVElIWTZDY1dpaC1lbmxWX0xURjh5djZpaTI0ck1LZEs1NTZCTlBzQV83RGZxSkpYamVLb21fZ01oc0pPVlg2N3ZFU3Nxcl8?oc=5",
+            "source": "MBC 뉴스"
+          },
+          {
+            "title": "산업은행 해킹에 17개국 IP 동원…고객 216명 민감정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5SYmtlcW5iT3QxTEducVFvZ0ROZXFyeE41NlNETkV2T0tQOUlfZWt4R3FjOHdjcFM5VHFSZVZxd19MdlFRbm1FTEdXT19JOXRkM1ZTQnQ1VkJmNWsweWQ1eEExbWIyeDdWb2dqc1hvMjfSAXRBVV95cUxOd2M2M3Y2b2pzVHROVzN3Ykl0U3NSdG8xWEZCdWI4NFhuVTBGbW1PRnJ5R3psVmlha0dfWFQxbFlHSkQwcmJuVkNoZGM4ZnZrTHlqbjVzbWJLVmgzN0FNVWZRamFNRnRNUlJDSXhyN2FZMGREbg?oc=5",
+            "source": "산경투데이"
+          }
+        ],
+        "cves": [],
+        "score": 14.1,
+        "title_ko": "산업은행, 로그인 인증 취약점으로 해킹 피해",
+        "summary_ko": "산업은행이 로그인 인증 절차의 취약점으로 해킹을 당했고 인지 후에도 추가 공격이 이어졌다. 고객 216명의 민감정보가 유출됐다.",
+        "check_ko": "로그인 인증 절차와 외부 접속 IP 차단 점검"
+      },
+      {
+        "id": "n-0473f298",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "해킹 취약한 전자금융·온투업, 정해진 IP만 접근 허용해 보안 강화(종합)",
+        "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE42MTBOU1dsOEV2R3lzWFhKX1RObVhnQTRqcVlJYWVHSWxaRjcydGVmV2xRUzVycjZ3THZFclNuOHV1cW9pRkZuZGZ5cGFONHo1QktDbWpjZ0plblo3OXJxOGdoYkdDR0tIREdCNjAtQUw?oc=5",
+        "source": "연합인포맥스",
+        "published": "2026-12-10T08:08:00.000Z",
+        "snippet": "",
+        "outlets": [
+          "연합인포맥스",
+          "조선일보",
+          "연합뉴스"
+        ],
+        "related": [
+          {
+            "title": "전자금융·온투업 해킹 47건, 60억원 탈취...금융당국, 경찰 신고 전 즉시 계좌 동결 추진",
+            "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxOVDRCZjAxTUFBZmZ4SnVNQllMUUt5WDRINE9Udjc5LWMwd19NYVgtS0c1MnFCcldMTnZWbkNMc0UzOGp0WWlNUXFBcmNNajRMUzVzWVlvTXhETnBYRWxMdjlQODdaaEtqMG4xSFJmMkxSemw3aWFIemRXQXdXSmhMV2dvVElvWjNSX0tqb2Jn?oc=5",
+            "source": "조선일보"
+          },
+          {
+            "title": "전자금융·온투업 해킹 47건에 60억 탈취…보안 강화",
+            "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5JdklzQjlza1NJeDRURjJXS29NSmpESFQ2Vldxa1Z2TTZsN3FNZDhZYVJ4ZU9lSG92aElKaExyNUZsUzZCOUNGaVltakFGOVZoNUpTbE9Mam1JY03SAWBBVV95cUxOY2xHcW04ZVgyNHZrWTVXM0QyaWF0Wi11VmtpTzJ6UVFlQ1o5TnRjU2RMOGpWN29tSTA4UEo1a0l6UmN3eW83NE9YRWZyX1ZEemNmMjlFVDZTMDVjQzJiTUk?oc=5",
+            "source": "연합뉴스"
+          }
+        ],
+        "cves": [],
+        "score": 14.1,
+        "title_ko": "전자금융·온투업 해킹 47건, 60억 원 탈취",
+        "summary_ko": "최근 석 달간 중소 전자금융·온투업체 해킹 47건으로 약 60억 원이 탈취됐다. 당국은 허용 IP만 접속하도록 보안을 강화한다.",
+        "check_ko": "허용 IP 외 접속 차단과 관리자 접근 점검"
+      },
+      {
+        "id": "n-0e85376a",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "점포라인 랜섬웨어 공격 추정, 회원·공인중개사 개인정보 유출 가능성",
+        "url": "https://www.dailysecu.com/news/articleView.html?idxno=210126",
+        "source": "데일리시큐",
+        "published": "2026-12-10T01:08:18.000Z",
+        "snippet": "상가·점포 매매 및 창업정보 플랫폼 점포라인이 외부 해킹 공격을 받아 데이터베이스가 암호화되는 피해를 입었다. 공격자가 시스템에 침입해 데이터를 암호화했다는 점에서 랜섬웨어 공격으로 추정된다. 일반 회원과 공인중개사의 개인정보 유출 가능성도 제기됐다. 점포라인은 12월 8일 공식 홈페이지를 통해 사이버 침해사고 및 개인정보 유출 가능성을 공지했다. 회사 측은 지난 4일 서버 장애 원인을 점…",
+        "outlets": [
+          "데일리시큐"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 9,
+        "title_ko": "점포라인 랜섬웨어 공격 추정, 개인정보 유출 우려",
+        "summary_ko": "상가·점포 매매 플랫폼 점포라인이 해킹으로 데이터베이스가 암호화되는 피해를 입었다. 회원과 공인중개사 개인정보 유출 가능성이 제기됐다.",
+        "check_ko": "DB 암호화 피해 범위와 백업 복구 상태 확인"
+      },
+      {
+        "id": "n-a6f9c251",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "미 사이버사령부도 해킹 피해..\"2개 내부망 적대세력이 공격\"",
+        "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOZnFDR3pVcWg2OG9wcUNBSjNKcDFfaDZGMEU4V05qOEhaRnptMnJoQVdjVVlpVmJ6LUwxRk5BM3lEbDc5NlhrdHdmdnlPSWxBcjZOWG9fR0hGdlpfdi04Tms3T2c2Sk9wTndBUG8wQnpJYkZ0b04zOVVkdWZWbGdKaQ?oc=5",
+        "source": "이데일리",
+        "published": "2026-12-10T21:18:59.000Z",
+        "snippet": "",
+        "outlets": [
+          "이데일리",
+          "디지털투데이",
+          "아시아경제",
+          "디지털데일리",
+          "news.sbs.co.kr",
+          "연합뉴스TV",
+          "연합뉴스",
+          "뉴스1"
+        ],
+        "related": [
+          {
+            "title": "美 사이버사령부 내부망 해킹 당해...\"외국 적대 세력 소행\"",
+            "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE5NSFE3MVp5M0xDV3VmOG1VOEoycnhkTG9qSWZCRXpCeHg4STk3SkhoaF8zNDRZVHhKZnNIam9zSUNSQ3BxTm5kbnhkU2QxbW16aVhVZzFuN0cxQVRkbDF5UzlHMXllS0NWTmJfTEU2V1g1SWs?oc=5",
+            "source": "디지털투데이"
+          },
+          {
+            "title": "美 사이버사령부 해킹당해…외국 적대세력 침입",
+            "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5GZFU3NjM4eGhPUUNNZ0dJcmppanROVEVhcHdhT3VHaV9YSnFLUWFyMGltdzhZYmtvVkFXTXFIVXFjTUlvOW02dUM2NWdrTDk3LWdJUzVPWmVPUWFfS3d4MQ?oc=5",
+            "source": "아시아경제"
+          },
+          {
+            "title": "美 사이버사령부, 외국 적대 세력에 내부 네트워크 2곳 해킹당해",
+            "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTFBydlNBYm8ySm9KMl9pUUp1QlZGRHVvaW1xdTdPM05IRmdiaVc3TXdaVWJDWmR1Q1JhcTR6VFNER3FZMHV1aWRHelNCV0xQcGtWdU00dFQ4T2hCcm5LcHcwaXBGQU0?oc=5",
+            "source": "디지털데일리"
+          },
+          {
+            "title": "미 사이버전 심장부 사이버사령부 해킹…외국 적대세력 침입",
+            "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQS2FNMFhwb2lGWWFWVDhFcFhRWDdxMXdCUHpSSnpGRWZUR01nMWdVSVk1eHJ2MnN1QnJQTXE2YUw3YXJjaktKUV80T3Zwb19oOGhKNWk3WmtKNF9rWjFfUE1PSUt1QmVDbTFrYnBSMDBjOHR0bWJLeEt1QjluRlRiajV0NVV6bDZUZVBPWEJ5RQ?oc=5",
+            "source": "news.sbs.co.kr"
+          },
+          {
+            "title": "미국 사이버전 심장부 사이버사령부 해킹…외국 적대세력 침입",
+            "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE1XM1AzWUVBV19UM3g5RVJzUmhlQlB3WVZEUlZvS1dTWk1Xdk9jUXlnMHpFRXpQN3lMcTd2WjJseHo0NXFfS1FkeGpGQnVKcUVxeDZvOHFQT0hJN0YwMTlpMXhBQ2g0NTg?oc=5",
+            "source": "연합뉴스TV"
+          }
+        ],
+        "cves": [],
+        "score": 18.1,
+        "title_ko": "미 사이버사령부 내부망 2곳 해킹 피해",
+        "summary_ko": "미국 사이버사령부 내부 네트워크 2곳이 외국 적대세력에 의해 해킹됐다. 국방부 소프트웨어에도 공격 시도가 있었던 것으로 전해졌다.",
+        "check_ko": "내부망 침입 흔적과 공급망 소프트웨어 점검"
+      }
+    ],
+    "international": [
+      {
+        "id": "n-07d2bfde",
+        "region": "international",
+        "lang": "en",
+        "title": "Critical ASP.NET NemesIIS Flaw Under Mass Exploitation, Impacting Over 2,200 Hosts",
+        "url": "https://thehackernews.com/2026/12/critical-aspnet-nemesiis-flaw-under.html",
+        "source": "The Hacker News",
+        "published": "2026-12-10T14:00:57.000Z",
+        "snippet": "A newly patched critical ASP. NET vulnerability codenamed NemesIIS is proving to be quite the cyber nemesis as it comes under widespread exploitation following public disclosure. The vulnerability, tracked as CVE-2026-1…",
+        "outlets": [
+          "The Hacker News",
+          "Dark Reading",
+          "BleepingComputer"
+        ],
+        "related": [
+          {
+            "title": "Critical Microsoft 'NemesIIS' Flaw Under Active Exploitation",
+            "url": "https://www.darkreading.com/vulnerabilities-threats/critical-microsoft-nemesiis-flaw-active-exploitation",
+            "source": "Dark Reading"
+          },
+          {
+            "title": "Critical NemesIIS Microsoft flaw now widely exploited in attacks",
+            "url": "https://www.bleepingcomputer.com/news/security/critical-nemesiis-microsoft-flaw-now-widely-exploited-in-attacks/",
+            "source": "BleepingComputer"
+          }
+        ],
+        "cves": [
+          "CVE-2026-142748"
+        ],
+        "score": 16.1,
+        "title_ko": "ASP.NET NemesIIS 결함 대량 악용, 2,200여 호스트 영향",
+        "summary_ko": "새로 패치된 ASP.NET 치명적 취약점 NemesIIS가 공개 후 광범위하게 악용되며 약 2,200개 호스트가 영향을 받는다.",
+        "check_ko": "IIS·ASP.NET 서버 패치 적용 여부 확인"
+      },
+      {
+        "id": "n-35c3cef3",
+        "region": "international",
+        "lang": "en",
+        "title": "Hackers Exploit Cisco Secure Email Gateway Flaw That Can Grant Full Root Access",
+        "url": "https://thehackernews.com/2026/12/hackers-exploit-cisco-secure-email.html",
+        "source": "The Hacker News",
+        "published": "2026-12-10T06:20:08.000Z",
+        "snippet": "Cisco has released security updates for a Critical-severity security flaw impacting Secure Email Gateway that has come under active exploitation in the wild. The vulnerability, tracked as CVE-2026-131530 (CVSS score: 6.…",
+        "outlets": [
+          "The Hacker News",
+          "SecurityWeek",
+          "BleepingComputer"
+        ],
+        "related": [
+          {
+            "title": "Cisco Warns of Another Exploited Secure Email Gateway Vulnerability",
+            "url": "https://www.securityweek.com/cisco-warns-of-another-exploited-secure-email-gateway-vulnerability/",
+            "source": "SecurityWeek"
+          },
+          {
+            "title": "Cisco warns of new Secure Email Gateway zero-day exploited in attacks",
+            "url": "https://www.bleepingcomputer.com/news/security/cisco-warns-of-new-secure-email-gateway-zero-day-exploited-in-attacks/",
+            "source": "BleepingComputer"
+          }
+        ],
+        "cves": [
+          "CVE-2026-131530"
+        ],
+        "score": 15.1,
+        "title_ko": "Cisco 이메일 게이트웨이 취약점 악용, root 권한 탈취 가능",
+        "summary_ko": "Secure Email Gateway의 치명적 결함이 실제 공격에 악용되고 있으며 완전한 root 권한 획득이 가능하다. Cisco가 보안 업데이트를 배포했다.",
+        "check_ko": "SEG 사용 여부와 보안 업데이트 적용 확인"
+      },
+      {
+        "id": "n-dfc768ae",
+        "region": "international",
+        "lang": "en",
+        "title": "F5 Warns of Two Actively Exploited Flaws, Including Critical BIG-IP RCE Vulnerability",
+        "url": "https://thehackernews.com/2026/12/f5-warns-of-two-actively-exploited.html",
+        "source": "The Hacker News",
+        "published": "2026-12-10T06:25:53.000Z",
+        "snippet": "Two security vulnerabilities impacting F5 BIG-IP Access Policy Manager (APM), AI Guardrails, and AI Red Team have come under active exploitation, F5 said Wednesday. The first of the two flaws is CVE-2026-144435 (CVSS v3…",
+        "outlets": [
+          "The Hacker News",
+          "SecurityWeek"
+        ],
+        "related": [
+          {
+            "title": "F5 Patches Exploited BIG-IP APM, AI Security Vulnerabilities",
+            "url": "https://www.securityweek.com/f5-patches-exploited-big-ip-apm-ai-security-vulnerabilities/",
+            "source": "SecurityWeek"
+          }
+        ],
+        "cves": [],
+        "score": 13.2,
+        "title_ko": "F5 BIG-IP 원격코드실행 등 실제 악용 취약점 2건",
+        "summary_ko": "F5 BIG-IP APM, AI Guardrails, AI Red Team의 취약점 2건이 실제 공격에 악용되고 있으며 그중 하나는 치명적 RCE 결함이다.",
+        "check_ko": "BIG-IP APM 사용 여부와 패치 적용 확인"
+      }
+    ],
+    "merged": true,
+    "order": [
+      "n-61394979",
+      "n-27c7ea35",
+      "n-07d2bfde",
+      "n-35c3cef3",
+      "n-602929eb",
+      "n-7e65b93c",
+      "n-0473f298",
+      "n-0e85376a",
+      "n-a6f9c251",
+      "n-dfc768ae"
+    ]
+  },
+  "sources": [
+    {
+      "id": "kev",
+      "name": "CISA KEV",
+      "ok": true,
+      "count": 10,
+      "ms": 248
+    },
+    {
+      "id": "zdnetkr",
+      "name": "지디넷코리아",
+      "ok": true,
+      "count": 30,
+      "ms": 453
+    },
+    {
+      "id": "bleepingcomputer",
+      "name": "BleepingComputer",
+      "ok": true,
+      "count": 15,
+      "ms": 473
+    },
+    {
+      "id": "securityweek",
+      "name": "SecurityWeek",
+      "ok": true,
+      "count": 10,
+      "ms": 473
+    },
+    {
+      "id": "thehackernews",
+      "name": "The Hacker News",
+      "ok": true,
+      "count": 50,
+      "ms": 528
+    },
+    {
+      "id": "therecord",
+      "name": "The Record",
+      "ok": true,
+      "count": 5,
+      "ms": 542
+    },
+    {
+      "id": "krebs",
+      "name": "Krebs on Security",
+      "ok": true,
+      "count": 10,
+      "ms": 676
+    },
+    {
+      "id": "gnews-kr",
+      "name": "Google 뉴스",
+      "ok": true,
+      "count": 99,
+      "ms": 714
+    },
+    {
+      "id": "darkreading",
+      "name": "Dark Reading",
+      "ok": true,
+      "count": 50,
+      "ms": 868
+    },
+    {
+      "id": "boannews",
+      "name": "보안뉴스",
+      "ok": true,
+      "count": 50,
+      "ms": 969
+    },
+    {
+      "id": "dailysecu",
+      "name": "데일리시큐",
+      "ok": true,
+      "count": 50,
+      "ms": 1232
+    },
+    {
+      "id": "nvd-kev",
+      "name": "NVD (KEV 상세)",
+      "ok": true,
+      "count": 9,
+      "ms": 1422
+    },
+    {
+      "id": "datanet",
+      "name": "데이터넷",
+      "ok": true,
+      "count": 50,
+      "ms": 1439
+    },
+    {
+      "id": "kisa-vuln",
+      "name": "KISA 취약점 정보",
+      "ok": true,
+      "count": 10,
+      "ms": 1482
+    },
+    {
+      "id": "kisa-notice",
+      "name": "KISA 보안공지",
+      "ok": true,
+      "count": 10,
+      "ms": 1559
+    },
+    {
+      "id": "kisa-alert",
+      "name": "KISA 경보단계",
+      "ok": true,
+      "count": 10,
+      "ms": 1684
+    },
+    {
+      "id": "nvd",
+      "name": "NVD (신규 CVE)",
+      "ok": true,
+      "count": 1247,
+      "ms": 3044
+    },
+    {
+      "id": "epss",
+      "name": "FIRST EPSS",
+      "ok": true,
+      "count": 56,
+      "ms": 253
+    }
+  ],
+  "summarizer": {
+    "engine": "claude-haiku-5-5",
+    "ok": true,
+    "ms": 50623,
+    "applied": {
+      "news": 10,
+      "vulns": 7,
+      "overview": true,
+      "actions": 3,
+      "digest": 3
+    },
+    "rejected": [],
+    "input_tokens": 14822,
+    "output_tokens": 12553
+  },
+  "stats": {
+    "news": {
+      "items": 419,
+      "fresh": 198,
+      "clusters": 133,
+      "eligible": 94
+    },
+    "nvd_published": 1247,
+    "kev_catalog": "2026.12.10",
+    "kev_recent": 10
+  }
+}

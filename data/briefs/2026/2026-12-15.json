@@ -1,0 +1,1371 @@
+{
+  "version": 2,
+  "date": "2026-12-15",
+  "generated_at": "2026-12-15T07:01:00+09:00",
+  "window": {
+    "hours": 30,
+    "from": "2026-12-13T16:01:00.211Z",
+    "to": "2026-12-14T22:01:00.211Z",
+    "since_brief": "2026-12-14",
+    "since_at": "2026-12-13T22:01:04.382Z"
+  },
+  "engine": "claude-haiku-5-5",
+  "overview": "가장 시급한 조치는 인증 없이 원격 공격이 가능한 TRENDnet 공유기와 Trellix HX Console 취약점의 외부 노출 여부 확인입니다. 국내에서는 법무부와 한미약품 등 개인정보 유출 사고가 잇따라 보고되었습니다. 해외에서는 Vite 취약점의 사전 악용과 Akira 랜섬웨어 인프라 차단 소식이 있었습니다.",
+  "actions": [
+    {
+      "title": "TRENDnet 공유기 노출 확인",
+      "detail": "TEW-635BRM 사용 및 외부 노출 여부 즉시 점검, PoC 공개됨"
+    },
+    {
+      "title": "Trellix HX 콘솔 접근 차단",
+      "detail": "HX Console 10.0.5 외부 노출 차단, 업로드 디렉터리 점검"
+    },
+    {
+      "title": "Apache CXF 업데이트 적용",
+      "detail": "CXF JMS 연동 여부 확인 후 벤더 보안 업데이트 적용"
+    }
+  ],
+  "digest": [
+    {
+      "title": "법무부 외국인 전자여행허가 정보 유출",
+      "detail": "외국인 약 1만2천명 신청정보 유출 추정, 해킹 경위 조사 필요",
+      "ids": [
+        "n-cb9ee3af"
+      ]
+    },
+    {
+      "title": "한미약품그룹 개인정보 유출",
+      "detail": "고객 개인정보 유출, 주주·임직원 정보 유출 보도로 확산",
+      "ids": [
+        "n-90ed80bb"
+      ]
+    },
+    {
+      "title": "NHN클라우드 침해로 고객사 피해 확산",
+      "detail": "NHN페이코 570만여명 개인정보 유출 보도, 협력사 확산 전망",
+      "ids": [
+        "n-bc917b0e"
+      ]
+    }
+  ],
+  "cvss_min": 9,
+  "critical_total": 36,
+  "failed": {
+    "kev": false,
+    "nvd": false,
+    "kisa": false,
+    "news": false
+  },
+  "exploited": [],
+  "exploited_more": [],
+  "critical": [
+    {
+      "id": "CVE-2026-135912",
+      "ids": [
+        "CVE-2026-135912"
+      ],
+      "section": "critical",
+      "label": "Apache",
+      "vendor": "Apache",
+      "cna": "security@apache.org",
+      "status": "Received",
+      "published": "2026-12-14T12:17:43.910",
+      "description": "Apache CXF’s JMS transport refuses inbound ObjectMessages unless allowObjectMessages is enabled, but it always read inbound StreamMessages with StreamMessage.readObject(). With JMS providers whose StreamMessage implementation can decode serialized Java objects, such as the RabbitMQ JMS client in its default configuration, an attacker who can publish messages to a destination consumed by a CXF JMS endpoint or client can trigger Java deserialization, even when allowObjectMessages is disabled. This happens before CXF’s security interceptors run. It may lead to remote code execution if a suitable gadget chain is on the classpath. Providers that limit StreamMessage to the primitive types the JMS specification allows are not affected. Users are recommended to upgrade to versions 4.2.5 or 4.1.10 or 3.6.14, which fix this issue.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-135912",
+          "text": "Apache CXF’s JMS transport refuses inbound ObjectMessages unless allowObjectMessages is enabled, but it always read inbound StreamMessages with StreamMessage.readObject(). With JMS providers whose StreamMessage implementation can decode serialized Java objects, such as the RabbitMQ JMS client in it…"
+        }
+      ],
+      "cwes": [
+        "CWE-502"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "none",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": null,
+      "links": [
+        "https://github.com/apache/cxf/commit/bfb81ca9f977f5ba8d63fdb94d3812730d257c4b",
+        "https://lists.apache.org/thread.html/5hv4h87ym0f9c3mx4gksk2obkpfob6m6",
+        "http://www.openwall.com/lists/oss-security/2026/12/11/21"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-135912",
+      "affected": [
+        {
+          "vendor": "Apache Software Foundation",
+          "product": "Apache CXF",
+          "ranges": [
+            {
+              "si": "4.2.0",
+              "ee": "4.2.5"
+            },
+            {
+              "si": "4.0.0",
+              "ee": "4.1.10"
+            },
+            {
+              "ee": "3.6.14"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "Apache",
+        "kisa": "Apache 제품 보안 업데이트 권고",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 14.8,
+      "ko": {
+        "title": "Apache CXF JMS 역직렬화 취약점(CWE-502)",
+        "target": "Apache CXF JMS 전송 기능, 정확한 버전은 벤더 공지 확인 필요",
+        "impact": "미인증 원격 공격으로 악성 객체 역직렬화 가능, 원격 코드 실행 우려(CVSS 9.8, 악용 미확인)",
+        "action": "Apache CXF 보안 업데이트 적용, JMS 연동 여부 확인"
+      }
+    },
+    {
+      "id": "CVE-2026-151116",
+      "ids": [
+        "CVE-2026-151116",
+        "CVE-2026-151118",
+        "CVE-2026-151115",
+        "CVE-2026-151117"
+      ],
+      "section": "critical",
+      "label": "TRENDnet TEW-635BRM",
+      "vendor": "",
+      "cna": "cna@vuldb.com",
+      "status": "Deferred",
+      "published": "2026-12-14T13:17:54.030",
+      "description": "A flaw has been found in TRENDnet TEW-635BRM up to 20261115. Affected by this vulnerability is an unknown functionality of the component mini_httpd. Executing a manipulation can lead to out-of-bounds write. It is possible to launch the attack remotely. The exploit has been published and may be used. The vendor was contacted early about this disclosure but did not respond in any way.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-151116",
+          "text": "A flaw has been found in TRENDnet TEW-635BRM up to 20261115. Affected by this vulnerability is an unknown functionality of the component mini_httpd. Executing a manipulation can lead to out-of-bounds write. It is possible to launch the attack remotely. The exploit has been published and may be used…"
+        },
+        {
+          "id": "CVE-2026-151118",
+          "text": "A vulnerability was found in TRENDnet TEW-635BRM up to 20261115. This affects the function addPortForward/delPortForward of the file /usr/sbin/upnpd. The manipulation of the argument NewInternalClient/NewProtocol/NewRemoteHost results in os command injection. The attack can be launched remotely. Th…"
+        },
+        {
+          "id": "CVE-2026-151115",
+          "text": "A vulnerability was detected in TRENDnet TEW-635BRM 1.00.1C. Affected is the function vi_save of the file setup.cgi. Performing a manipulation of the argument savetopath/outlog_Display results in file inclusion. It is possible to initiate the attack remotely. The exploit is now public and may be us…"
+        },
+        {
+          "id": "CVE-2026-151117",
+          "text": "A vulnerability has been found in TRENDnet TEW-635BRM up to 20261115. Affected by this issue is the function ping_test/vpn_connect/vpn_drop of the file /usr/sbin/setup.cgi. The manipulation of the argument c4_IPAddr/policy_name leads to os command injection. The attack can be initiated remotely. Th…"
+        }
+      ],
+      "cwes": [
+        "CWE-119",
+        "CWE-787",
+        "CWE-77",
+        "CWE-78",
+        "CWE-73"
+      ],
+      "cvss": {
+        "score": 10,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "poc",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": null,
+      "links": [
+        "https://github.com/ruanyi101/router-firmware-security-advisories/blob/main/tew-635brm/1.00.1c/TEW635BRM-F1/README.md",
+        "https://vuldb.com/cve/CVE-2026-151116",
+        "https://vuldb.com/submit/1097078"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-151116",
+      "affected": [
+        {
+          "vendor": "TRENDnet",
+          "product": "TEW-635BRM",
+          "ranges": [
+            {
+              "exact": "20261115"
+            },
+            {
+              "exact": "1.00.1C"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 12.6,
+      "ko": {
+        "title": "TRENDnet 공유기 원격 명령 주입·버퍼 쓰기 등 다수",
+        "target": "TRENDnet TEW-635BRM 20261115 이하 버전(벤더 확인 필요)",
+        "impact": "미인증 원격 공격으로 OS 명령 주입, 파일 포함, 범위 밖 쓰기 가능, PoC 공개(CVSS 10)",
+        "action": "외부 노출 차단, 사용 여부 확인 후 벤더 패치 또는 교체"
+      }
+    },
+    {
+      "id": "CVE-2026-13403",
+      "ids": [
+        "CVE-2026-13403",
+        "CVE-2026-107101",
+        "CVE-2026-107105"
+      ],
+      "section": "critical",
+      "label": "HX",
+      "vendor": "",
+      "cna": "trellixpsirt@trellix.com",
+      "status": "Received",
+      "published": "2026-12-14T20:18:34.073",
+      "description": "An unauthenticated user executes arbitrary commands on the Trellix HX Console 10.0.5, it exposes a PDF generation endpoint and that can be accessed without authentication by supplying an arbitrary code query parameter which causes the server side request forgery.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-13403",
+          "text": "An unauthenticated user executes arbitrary commands on the Trellix HX Console 10.0.5, it exposes a PDF generation endpoint and that can be accessed without authentication by supplying an arbitrary code query parameter which causes the server side request forgery."
+        },
+        {
+          "id": "CVE-2026-107101",
+          "text": "An authentication bypass via host header injection vulnerability, exists in HX version 10.0.5. It leads to the attacker gaining the protected information."
+        },
+        {
+          "id": "CVE-2026-107105",
+          "text": "An unauthenticated remote attacker with access to an HX Console 10.0.5, may send specially-crafted data to the HX console which bypasses all authorization controls across the application. This bypass enables uploading arbitrary files to the security content update directory with no restrictions."
+        }
+      ],
+      "cwes": [
+        "CWE-918",
+        "CWE-290",
+        "CWE-288"
+      ],
+      "cvss": {
+        "score": 10,
+        "version": "4.0",
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+      },
+      "ssvc": null,
+      "epss": null,
+      "links": [
+        "https://support.trellix.com/s/article/000015975"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-13403",
+      "affected": [
+        {
+          "vendor": "Trellix",
+          "product": "Trellix HX Console",
+          "ranges": [],
+          "truncated": true
+        }
+      ],
+      "flags": {
+        "watch": "",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 10.9,
+      "ko": {
+        "title": "Trellix HX Console 인증 우회·SSRF·임의 파일 업로드",
+        "target": "Trellix HX Console 10.0.5",
+        "impact": "미인증 원격에서 SSRF와 호스트 헤더 인증 우회 가능, 보안 업데이트 경로에 임의 파일 업로드 우려(CVSS 10)",
+        "action": "벤더 패치 확인, 콘솔 외부 접근 차단, 업로드 디렉터리 점검"
+      }
+    }
+  ],
+  "critical_more": [
+    {
+      "id": "CVE-2026-115487",
+      "ids": [
+        "CVE-2026-115487"
+      ],
+      "label": "Google",
+      "vendor": "Google",
+      "cvss": 9.5,
+      "title": "Google 중요 기능 인증 누락",
+      "affected": [
+        {
+          "vendor": "Google",
+          "product": "MCP Toolbox",
+          "ranges": [
+            {
+              "si": "0.26.0",
+              "ei": "1.14.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-151154",
+      "ids": [
+        "CVE-2026-151154"
+      ],
+      "label": "FusionPBX",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "FusionPBX OS 명령 삽입",
+      "affected": [
+        {
+          "vendor": "fusionpbx",
+          "product": "fusionpbx",
+          "ranges": [
+            {
+              "ei": "5.6.5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-151104",
+      "ids": [
+        "CVE-2026-151104",
+        "CVE-2026-151105",
+        "CVE-2026-151106"
+      ],
+      "label": "BlackVue K970X Plus",
+      "vendor": "",
+      "cvss": 10,
+      "title": "BlackVue K970X Plus 명령 삽입 등 3건",
+      "affected": [
+        {
+          "vendor": "Fanvil",
+          "product": "i16S",
+          "ranges": [
+            {
+              "exact": "2.12.0"
+            },
+            {
+              "exact": "2.12.1"
+            },
+            {
+              "exact": "2.12.2"
+            },
+            {
+              "exact": "2.12.3"
+            },
+            {
+              "exact": "2.12.4"
+            },
+            {
+              "exact": "2.12.5"
+            },
+            {
+              "exact": "2.12.6"
+            },
+            {
+              "exact": "2.12.7"
+            },
+            {
+              "exact": "2.12.8"
+            },
+            {
+              "exact": "2.12.9"
+            },
+            {
+              "exact": "2.12.10"
+            },
+            {
+              "exact": "2.12.11"
+            },
+            {
+              "exact": "2.12.12"
+            },
+            {
+              "exact": "2.12.13"
+            },
+            {
+              "exact": "2.12.14"
+            },
+            {
+              "exact": "2.12.15"
+            },
+            {
+              "exact": "2.12.16"
+            },
+            {
+              "exact": "2.12.17"
+            },
+            {
+              "exact": "2.12.18"
+            },
+            {
+              "exact": "2.12.19"
+            }
+          ]
+        },
+        {
+          "vendor": "Fanvil",
+          "product": "V64",
+          "ranges": [
+            {
+              "exact": "2.12.17.0"
+            },
+            {
+              "exact": "2.12.17.1"
+            },
+            {
+              "exact": "2.12.17.2"
+            },
+            {
+              "exact": "2.12.17.3"
+            },
+            {
+              "exact": "2.12.17.4"
+            },
+            {
+              "exact": "2.12.17.5"
+            },
+            {
+              "exact": "2.12.17.6"
+            },
+            {
+              "exact": "2.12.17.7"
+            },
+            {
+              "exact": "2.12.26.0"
+            },
+            {
+              "exact": "2.12.26.1"
+            }
+          ]
+        },
+        {
+          "vendor": "BlackVue",
+          "product": "K970X Plus",
+          "ranges": [
+            {
+              "exact": "1.003"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-151563",
+      "ids": [
+        "CVE-2026-151563"
+      ],
+      "label": "XWiki Pro Macros",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "XWiki Pro Macros 취약점",
+      "affected": [
+        {
+          "vendor": "xwiki",
+          "product": "XWiki Pro Macros",
+          "ranges": [
+            {
+              "si": "1.23.2",
+              "ee": "1.31.3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-151681",
+      "ids": [
+        "CVE-2026-151681",
+        "CVE-2026-151682"
+      ],
+      "label": "Red Hat",
+      "vendor": "Red Hat",
+      "cvss": 9.9,
+      "title": "Red Hat 권한 관리 부적절 등 2건",
+      "affected": [
+        {
+          "vendor": "Red Hat",
+          "product": "Self-service automation portal 2",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "Red Hat",
+          "product": "Ansible Automation Orchestrator 2026",
+          "ranges": [],
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-145514",
+      "ids": [
+        "CVE-2026-145514",
+        "CVE-2026-145515",
+        "CVE-2026-142142"
+      ],
+      "label": "Joomla",
+      "vendor": "Joomla",
+      "cvss": 9.2,
+      "title": "Joomla SQL 삽입 등 3건",
+      "affected": [
+        {
+          "vendor": "fabrikar.com",
+          "product": "Fabrik extension for Joomla",
+          "ranges": [
+            {
+              "exact": "1.0.0-4.7.9"
+            },
+            {
+              "exact": "5.0.0-5.5.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-133833",
+      "ids": [
+        "CVE-2026-133833"
+      ],
+      "label": "Progress",
+      "vendor": "Progress",
+      "cvss": 9.1,
+      "title": "Progress 인증 부적절",
+      "affected": [
+        {
+          "vendor": "Progress",
+          "product": "ShareFile Storage Zones Controller",
+          "ranges": [
+            {
+              "si": "6.0.0",
+              "ei": "6.0.3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-150795",
+      "ids": [
+        "CVE-2026-150795"
+      ],
+      "label": "TOTOLINK A950RG",
+      "vendor": "",
+      "cvss": 10,
+      "title": "TOTOLINK A950RG 메모리 경계 오류",
+      "affected": [
+        {
+          "vendor": "TOTOLINK",
+          "product": "A950RG",
+          "ranges": [
+            {
+              "exact": "4.1.2cu.5204_B20210112"
+            },
+            {
+              "exact": "4.1.2cu.5268_B20221104"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-151156",
+      "ids": [
+        "CVE-2026-151156"
+      ],
+      "label": "CVE-2026-151156",
+      "vendor": "",
+      "cvss": 10,
+      "title": "CVE-2026-151156 명령 삽입",
+      "affected": [
+        {
+          "vendor": "Ruijie",
+          "product": "ReyeeOS",
+          "ranges": [
+            {
+              "exact": "2.248"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-151641",
+      "ids": [
+        "CVE-2026-151641"
+      ],
+      "label": "ToolJet",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "ToolJet SQL 삽입",
+      "affected": [
+        {
+          "vendor": "ToolJet",
+          "product": "ToolJet",
+          "ranges": [
+            {
+              "ee": "4.0.11-lts"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-151181",
+      "ids": [
+        "CVE-2026-151181",
+        "CVE-2026-151184"
+      ],
+      "label": "YurunHttp",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "YurunHttp 인증서 검증 부적절 등 2건",
+      "affected": [
+        {
+          "vendor": "Yurunsoft",
+          "product": "YurunHttp",
+          "ranges": [
+            {
+              "ee": "5.2.0"
+            },
+            {
+              "ee": "5.1.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-151155",
+      "ids": [
+        "CVE-2026-151155"
+      ],
+      "label": "NASA SBN-Client",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "NASA SBN-Client 스택 버퍼 오버플로",
+      "affected": [
+        {
+          "vendor": "NASA",
+          "product": "SBN-Client",
+          "ranges": [
+            {
+              "ei": "v1.0_cfe_6.7"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-144899",
+      "ids": [
+        "CVE-2026-144899"
+      ],
+      "label": "CVE-2026-144899",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "CVE-2026-144899 로그 정보 노출",
+      "affected": [
+        {
+          "vendor": "NACEX",
+          "product": "NACEX module for PrestaShop",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-147453",
+      "ids": [
+        "CVE-2026-147453"
+      ],
+      "label": "In Eclipse Mojarra",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "In Eclipse Mojarra 표현 언어 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-150804",
+      "ids": [
+        "CVE-2026-150804"
+      ],
+      "label": "CVE-2026-150804",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "CVE-2026-150804 경로 조작",
+      "affected": [
+        {
+          "vendor": "open-gsd",
+          "product": "gsd-core",
+          "ranges": [
+            {
+              "exact": "1.0"
+            },
+            {
+              "exact": "1.1"
+            },
+            {
+              "exact": "1.2"
+            },
+            {
+              "exact": "1.3"
+            },
+            {
+              "exact": "1.4"
+            },
+            {
+              "exact": "1.5"
+            },
+            {
+              "exact": "1.6"
+            },
+            {
+              "exact": "1.7"
+            },
+            {
+              "exact": "1.8"
+            },
+            {
+              "exact": "1.9"
+            },
+            {
+              "exact": "1.10"
+            },
+            {
+              "exact": "1.11"
+            },
+            {
+              "exact": "1.12"
+            },
+            {
+              "exact": "1.13"
+            },
+            {
+              "exact": "1.14"
+            },
+            {
+              "exact": "1.15"
+            },
+            {
+              "exact": "1.16"
+            },
+            {
+              "exact": "1.17"
+            },
+            {
+              "exact": "1.18"
+            },
+            {
+              "exact": "1.19"
+            },
+            {
+              "exact": "1.20"
+            },
+            {
+              "exact": "1.21"
+            },
+            {
+              "exact": "1.22"
+            },
+            {
+              "exact": "1.23"
+            },
+            {
+              "exact": "1.24.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-151108",
+      "ids": [
+        "CVE-2026-151108"
+      ],
+      "label": "MSI Gaming App",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "MSI Gaming App 취약점",
+      "affected": [
+        {
+          "vendor": "MSI",
+          "product": "Gaming App",
+          "ranges": [
+            {
+              "exact": "6.2.0.98"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-121015",
+      "ids": [
+        "CVE-2026-121015"
+      ],
+      "label": "Shiptimize Shiptimize for WooCommerce",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "Shiptimize Shiptimize for WooCommerce SQL 삽입",
+      "affected": [
+        {
+          "vendor": "Shiptimize",
+          "product": "Shiptimize for WooCommerce",
+          "ranges": [
+            {
+              "ei": "3.1.86"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "advisories": [
+    {
+      "id": "a-ccb4a767",
+      "source": "KISA 보안공지",
+      "title": "SolarWinds 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73327",
+      "date": "2026-12-14"
+    },
+    {
+      "id": "a-239938b1",
+      "source": "KISA 보안공지",
+      "title": "Apache 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73326",
+      "date": "2026-12-14"
+    },
+    {
+      "id": "a-859297bb",
+      "source": "KISA 보안공지",
+      "title": "최근 침해사고 급증에 따른 기업 보안점검 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73325",
+      "date": "2026-12-14"
+    }
+  ],
+  "news": {
+    "domestic": [
+      {
+        "id": "n-cb9ee3af",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "법무부 \"외국인 1만2천명 전자여행허가 신청정보 유출\"",
+        "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5BTG5SbEo1QWItVkpyeTkzSHBfT3prYlNTeklqdnROVkplS3FZY20wVFNVdFFHbjRUeG51LWprWm5vLVVoVDZNcVU2SW1LZ0pvNWRnV0pCVDlGTmI5Y1FYVlg1LTF3cm8?oc=5",
+        "source": "연합뉴스TV",
+        "published": "2026-12-14T19:48:00.000Z",
+        "snippet": "",
+        "outlets": [
+          "연합뉴스TV",
+          "동아일보",
+          "아시아투데이",
+          "천지일보",
+          "디지털투데이",
+          "Chosunbiz",
+          "한국일보",
+          "머니투데이",
+          "한겨레",
+          "뉴스핌",
+          "미주중앙일보",
+          "아시아경제",
+          "아주경제",
+          "경향신문",
+          "MBC 뉴스",
+          "조선일보",
+          "이데일리",
+          "KBS 뉴스",
+          "뉴시스",
+          "연합뉴스"
+        ],
+        "related": [
+          {
+            "title": "법무부 해킹 당해 외국인 1만2000명 정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFBSNE50cVNnQUJnLUZUcEVFOXljVFdLOEdORUk5TC1BOGY1UFVweTk3ZlFqbHN5T3dTU09JeWZLMEpZRWZXZ1FBbnB2MmhESVZkWEJaaTY3Q1RUcnpESHlrT0duVTZ4YXVaSUpjV3hnVlhmNHdoLXfSAWZBVV95cUxNeXN6cmUwZTdReFBpTjVwcE5TbHd0SXZMN05lSmVEYklxc3NOSFROYkF2RWtDNmdjODhGNUFRMENoblJPS3BIc25yM3FPUVo3eEZER0ZIQXJwZ0ZUZVd3dFFJZGhUZkE?oc=5",
+            "source": "동아일보"
+          },
+          {
+            "title": "법무부 전자여행허가 홈페이지 해킹…외국인 1만2000명 개인정보 유출 추정",
+            "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE5Vd09zQUpncHh0cElFbW92bkw0NXFSOG9XZE5CbXA0VllFUkZYNllEdXUxZTZ0aUxPWGlGekJQRVduc2ZVY0dJa1BRNXI1aGdCb0ZNUTVLc3NMMDQ5YzRsR09VdjU2V0Q1aVVzdG5B?oc=5",
+            "source": "아시아투데이"
+          },
+          {
+            "title": "법무부 ‘K-ETA 해킹’에 외국인 1.2만명 개인정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTFA3UUNGbjI4c01vTGNpQ3lnNmhUNEY2aTd5UGFVX3pPR0ZEeGdqRk1UeUIyT21BcHg5b3RNYTZ6SG41ODZtNnpwaDJKN1lNdUhVS25oQWd1WmI1ZHJVcFlDV05Ta3NMb0N3SlE?oc=5",
+            "source": "천지일보"
+          },
+          {
+            "title": "법무부 전자여행허가 홈페이지 해킹...외국인 1만2000명 정보 유출 추정",
+            "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE11NnB0ZWdHR19ELUF0anIteHRiRk9xQ0JPMlVwOHVseFBTOHpZejNBdy1ILTVsV2NGNUVjSl80U29VVGdCdU9VbHNRZUJVNXhRdlJKTnpLR3pKc0NqdmFxem5SSzdYRVl2WFJKbm1ZcFY2TEE?oc=5",
+            "source": "디지털투데이"
+          },
+          {
+            "title": "법무부 ‘전자여행허가’ 신청 외국인 1.2만명 개인정보 유출… 유관 홈페이지도 공격 받아",
+            "url": "https://news.google.com/rss/articles/CBMigwFBVV95cUxPcU04Q3ctZmI3TmEyaHZtMkxyWGxSdm0tVHl4THJEcm0xcTRNZVN3c2dCRFI1dmx5S3JFMTV2WVFrbkNxZjVMQ0ZibmNSdFYxSkRUU1FsTU45TXozLU9yNWNzZE1oX3ZpZmZNNGVYRjNzc0QxNFNvLWtxWnVqQVE1SUtNd9IBlwFBVV95cUxPUExqalBTUXItUXZBclJveE5YYkNqODNNeWtxX3pIVzdJQXlWQTVaV2VwNmVzb0ZiYlFqWl9KbGNEbC1SbFo0V2lDaHV1NHJ0NkdQQXpJYzg5NG9QeDZTTEZjNE9BR0hRVGotQldRWWg3MnJmR1hicW9lM1lRNnFDQWxBOF9FSTREZ0lHV1Q3WkNiZ2xBalgw?oc=5",
+            "source": "Chosunbiz"
+          }
+        ],
+        "cves": [],
+        "score": 23,
+        "title_ko": "법무부 전자여행허가 시스템 해킹, 외국인 1.2만명 정보 유출",
+        "summary_ko": "법무부 K-ETA 홈페이지가 해킹돼 외국인 약 1만2천명의 전자여행허가 신청정보가 유출된 것으로 추정됨. 공공기관 대상 침해라 피해 규모와 경위 확인이 필요함.",
+        "check_ko": "공공 웹서비스 접속 로그와 외부 노출 점검"
+      },
+      {
+        "id": "n-90ed80bb",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "한미약품, 사이버 공격 받아 고객 개인정보 유출",
+        "url": "https://news.google.com/rss/articles/CBMiY0FVX3lxTE01X1M5amJiTG5teUIxMDZVVlYwWHNhZjUteWxHcGRFT05uX1JDYWlIWWZPa0x2SkdDNzVsWmtMeDl3SFRBQ0E5aTFhcnFuX1hka2dsazE3ck1nNFJlV3lTdmtvaw?oc=5",
+        "source": "데일리메디",
+        "published": "2026-12-14T20:45:00.000Z",
+        "snippet": "",
+        "outlets": [
+          "데일리메디",
+          "이데일리",
+          "비즈한국",
+          "파이낸셜뉴스",
+          "이투데이",
+          "연합뉴스TV",
+          "연합뉴스"
+        ],
+        "related": [
+          {
+            "title": "한미약품그룹, 해킹으로 고객·주주·임직원 개인정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxQSll6ekZYRUY4eVVSM0RJQjE1ODFqZ0ZUUHR3QXF5Q21JU0FsU3J5SGJHNVBpOWtZbkVXMjktRElkODJUanVzMU9GbFI2eXhtMFlOV1R0LW1ycU0xTnVTSW40cWlqbThDZkd5Y3RwMU9oVWxGdkh2cVhFWS1OSWpTbg?oc=5",
+            "source": "이데일리"
+          },
+          {
+            "title": "고객·직원 이어 주주까지 털렸나… 한미약품그룹 개인정보 유출 사태 파문",
+            "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE5DTmF2enpNR1poRlB6cHFaME5KLTAwZFIzaDZLaG1BQUZsX2h4LVhMMV85RXlyaHBHZ1lQSlpOckJfV3pQWmRWQlVuOEV2YUkycHRzejMxbGwtSkVBSG8xQjcxbXVSdElheTY3ZE1zVXFKT1hpd29V?oc=5",
+            "source": "비즈한국"
+          },
+          {
+            "title": "한미약품그룹 해킹으로 고객 개인정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1rODlEQjNHc0szSE5QMmZ6d3A0MUoybW5BU2h3dHFjSk8wc0pnTVAxa1BfZWxmVDYxaC1hNlNIWXl6b3ladldBV1k2dXp3ZzZrSGpwME9lRzhGdw?oc=5",
+            "source": "파이낸셜뉴스"
+          },
+          {
+            "title": "한미약품그룹, 해킹 피해로 고객·주주 개인정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1mbXFFamFNTk9OZVhRYlZPRmlRT0pLUk1GWVYtWW5IWWNNUXpoN0pNeWg2OUZfMFAwa05UZWxwOWFyU09Rb3h3dVBwcmdzRzZPaFp1VQ?oc=5",
+            "source": "이투데이"
+          },
+          {
+            "title": "한미약품그룹 해킹에 개인정보 유출…주주·임직원 정보도",
+            "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFBoQmc2cWt4U2NHVWhoVjJWWElvTmo4NDU4UlE2WDF2Y1VlWUFDcGdub0NjQlVkVlczcWMwamFXVTdJR3oyNVpzNmVIUnhtWDIyYWNRQnZIbWdya1BiYnBhbC14eG9CQ2s?oc=5",
+            "source": "연합뉴스TV"
+          }
+        ],
+        "cves": [],
+        "score": 19,
+        "title_ko": "한미약품, 사이버 공격으로 고객 개인정보 유출",
+        "summary_ko": "해킹으로 고객 개인정보가 유출됐고 주주·임직원 정보까지 유출됐다는 보도가 이어짐. 제약·바이오 업계 전반의 의료정보 위협으로 번지는 흐름임.",
+        "check_ko": "외부 연동 계정과 개인정보 접근 로그 검토"
+      },
+      {
+        "id": "n-7713c975",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "미 NASA·에너지부 등 300곳 해킹…MS 웹서버 취약점 `네메시스` 악용",
+        "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE5td3FLNlphS1J0bnprTG9XTjE3U2xqeFFaNW96QjNYZl9fOENod21XZTMyVUY0RUhvZDBWOWpSUU5jYW9VVkJ1WDVxempfMVNia3ZTeGU0ZnJibkJsYnJyVEhxcF8?oc=5",
+        "source": "디지털데일리",
+        "published": "2026-12-14T21:27:10.000Z",
+        "snippet": "",
+        "outlets": [
+          "디지털데일리",
+          "MBC 뉴스",
+          "m.news.sbs.co.kr",
+          "조세금융신문",
+          "연합뉴스",
+          "이데일리"
+        ],
+        "related": [
+          {
+            "title": "NASA·美에너지부 등 80여곳 무더기 AI해킹‥\"MS 취약점 악용\"",
+            "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTFB0S1gxMXJiVWtsbjBkb043NXU2SGxNNHNUU3JHZ0pzRzh0ZmZUUTItR2dWSUFmSGdtaVl2c1pkOUlPY2s3S0dyTDBRa2NJUFRrcGhxcmZxb0Q2LXM0eUp2dG9jZm9zTGJFdXV2cVdHWlBrYUNwT0HSAXZBVV95cUxNQVJ6eWVyQlNJWVV6LVFxeWVOZmVxOUpHdGc2bENHV0Myc2RZdkQzOVdzaGpYYzNsdnVMdGZMQjNPQnVxZ0U3TGZmSUt1LXI1YkFqQXBFcHFCTUFRVWpqUmR4dEJRbUdUNzlCc3R6QlNheDlmbTN3?oc=5",
+            "source": "MBC 뉴스"
+          },
+          {
+            "title": "NASA·미 에너지부 등 80여 곳 무더기 AI해킹…\"MS 취약점 악용\"",
+            "url": "https://news.google.com/rss/articles/CBMirgFBVV95cUxOOE9jV09KV0dackU5elNhQnB3a2tzMTlaUV9CSkhBREVyTHg5Q0d1bE1UbWVxQXRoczVvODRyejRjdGtISUUxQW9rMXhZNEhFRWh1dmZoUV9EUmtscG1LRnJuaF9na3dINWVzaGxRV29KUmhnSDNfU1JqR1d1cGlFMHlUaUJQWWMyd3c1MWdWc3lNcmotUjBFdlBIR244OEhGWGxfNHVEcTNlX3pUQUE?oc=5",
+            "source": "m.news.sbs.co.kr"
+          },
+          {
+            "title": "NASA·美에너지부 등 80여곳 무더기 AI해킹…\"MS 취약점 악용\"",
+            "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE1IcHNxbnZudmdVZ2Q1SEt1ZG5FMGc1bFM4TVZoVGFLczh1Y2REZXF4V3FXTUJzZVpSR3JJRUtpQXR4TC0yS19YVEhKY3RIemozQkRqUGs5VmJMQm5TUHpKaA?oc=5",
+            "source": "조세금융신문"
+          },
+          {
+            "title": "NASA·美에너지부 등 80여곳 무더기 AI해킹…\"MS 취약점 악용\"",
+            "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBKWmcycGtKQ254TU1xXzJvSmdwSmp4dkFodkdrc3hrZ3B4Qzd5emFsdnNHNTZRSWFqRXhuVkwzM0F1dllkVkkyQ25nYVVZSFdFQXQ3MFpCbDBBaknSAWBBVV95cUxORGZJVlBRM1ZSMGl2cHBqMTRfTnZLMUVvenlNdUFoeGk3MTVSdDg1ZmhkeWpPLS1aaXpveEVycldvdU1lZ2d5UmpKaW9rUXVWSWdlcURXbm9yM2hXNW4wR1I?oc=5",
+            "source": "연합뉴스"
+          },
+          {
+            "title": "NASA·에너지부까지 뚫렸다…MS 취약점 노린 'AI 해킹' 확산",
+            "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOY1BLQ283a0duUEh5azRRc01CRk5VeEpvRTBtVWJzZk41elRQSEhvUjJOR3l6RDZhTlpwNjhvX0JueHkxVHhnaXBxY3hYLXg3SlVsSk9jR045SHNmMXo0M09OS01OSU1TbFRKellqakRsdWYxWkk3VWozb3VhOGpxdA?oc=5",
+            "source": "이데일리"
+          }
+        ],
+        "cves": [],
+        "score": 18.3,
+        "title_ko": "미 NASA·에너지부 등 정부기관 대상 AI 해킹",
+        "summary_ko": "MS 웹서버 취약점 NemesIIS를 악용해 미 NASA·에너지부 등 정부기관 서버가 공격받음. 보도마다 피해 규모(80여 곳, 300곳)가 달라 추가 확인이 필요함.",
+        "check_ko": "MS 웹서버 패치 적용과 웹셸 흔적 점검"
+      },
+      {
+        "id": "n-28c3ca8e",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "\"우크라 국경 넘은 러시아 사이버 공격\"…영국, 6월 에너지망 해킹 배후 FSB 제재",
+        "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE15cERhNzBua0puV3FpMENuZWxRcW1la19wZ0VVRTJtQWtYblBkWTdVYWpmZ3RZZGlneEJlSUhkai1jekVKYnJQMkMwOTdkU2Q4c1ZHb19uVHVhQQ?oc=5",
+        "source": "파이낸셜뉴스",
+        "published": "2026-12-14T13:36:57.000Z",
+        "snippet": "",
+        "outlets": [
+          "파이낸셜뉴스",
+          "연합뉴스TV",
+          "연합뉴스",
+          "이데일리"
+        ],
+        "related": [
+          {
+            "title": "영국, 에너지 부문 사이버 공격 배후 러 지목…제재 발표",
+            "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTFB6R1puVXdINS0zZDgzTUpXaU03Smx3cG12amJUQ0d2SEIxNmJ5MHdCZDdMcFVNTnJLOW5QODVZR01ISmlFamZhNThSS3FUWHE2WmNXeXFydEVyQjVxQ2w0SG93R1k0ZWs?oc=5",
+            "source": "연합뉴스TV"
+          },
+          {
+            "title": "영국, 에너지 부문 사이버공격 배후 러 지목…FSB 제재",
+            "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE1FS0NoREFhcm0tM29zaXdIQWc2ekQtWmZILTRxendib2lPcjNfcGJYYzBIQmlwSzdVMHdJamJqUi1sajlvOFh6eGZ2T0tpdXFLTmhzczRxemZiaknSAWBBVV95cUxQdkFlRkZxUTVhbDlHTGd6MVBBbjJqQnZyNHBJdzlPQ1dNejhRVVlFc3dyZC1zdVNCMHpUS01mdHQyVGhrb3cydkUwVjNXaHF2M3dXR3RIT3BkTFNNNWhWWGk?oc=5",
+            "source": "연합뉴스"
+          },
+          {
+            "title": "英 \"러 FSB가 에너지망 해킹\" 제재 나선다",
+            "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxPODV3NTdMaFl3dHp2VXp0V0l4RkhKdVJmemgzWTgzODFsNDFuYUdReTJZUXR1MFd1SjdMQXdfUWx0Wjk3SjJrNG9wdU1kWXlaR2JRWkJfRWpUZThfWW5wT2doQmZjV1RqWnRmaFBRV3prTXREd3ZJUkhXNFhmLTdqeg?oc=5",
+            "source": "이데일리"
+          }
+        ],
+        "cves": [],
+        "score": 16.4,
+        "title_ko": "영국, 6월 에너지망 해킹 배후 러 FSB 제재",
+        "summary_ko": "영국 정부가 올해 6월 에너지 부문 사이버 공격의 배후로 러시아 FSB를 지목하고 제재를 발표함. 국가 배후 공격이 에너지망을 표적으로 삼은 사례임.",
+        "check_ko": "에너지·산업제어망 외부 접근 경로 점검"
+      },
+      {
+        "id": "n-74b3c7bf",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "LG CNS, 개인정보 유출 가능성... VM 관련 정보 유출 의심",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=147981",
+        "source": "보안뉴스",
+        "published": "2026-12-14T02:31:56.000Z",
+        "snippet": "LG CNS의 가상 데스크톱 인프라(VDI) 침해사고가 개인정보 유출로 이어졌을 가능성이 나왔다. LG CNS는 14일 공지사항을 통해 “최근 발생한 침해사고 조사 과정에서 내부 시스템에서 외부의 비인가 접근 정황이 확인됐다”면서, “이로 인해 해당 시스템에서 관리 중이던 일부 전·현직 구성원 및 협력사 직원의 개인정보가 유출되었을 가능성이 았다”고 밝혔다. 앞서 LG CNS는 7일 일부…",
+        "outlets": [
+          "보안뉴스",
+          "AI타임스"
+        ],
+        "related": [
+          {
+            "title": "LG CNS, 해킹 조사 중 임직원·협력사 개인정보 유출 가능성 확인",
+            "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBrYVdUU3J2bVo2ZW9XdEJaRy1pMWlzRG5aRGsxUU9JWFJId1NaV0lyUFVLOUZtWFVvckx5Z1djUXhsd3ZDaFZUY1Y4X1RBdDUzVVYwRVBJRFktTU83MGdDZFRpa3JaV19EcXc?oc=5",
+            "source": "AI타임스"
+          }
+        ],
+        "cves": [],
+        "score": 12.2,
+        "title_ko": "LG CNS, VDI 침해로 개인정보 유출 가능성",
+        "summary_ko": "LG CNS가 가상 데스크톱 인프라(VDI) 침해사고 조사 중 비인가 접근 정황을 확인함. 전·현직 구성원과 협력사 직원의 개인정보 유출 가능성을 공지함.",
+        "check_ko": "VDI 접속 계정과 협력사 접근 권한 점검"
+      },
+      {
+        "id": "n-345aeeae",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "‘본죽·본도시락’ 운영사 본아이에프, 랜섬웨어 공격 정황...주문·결제 시스템 장애",
+        "url": "https://www.dailysecu.com/news/articleView.html?idxno=210233",
+        "source": "데일리시큐",
+        "published": "2026-12-14T06:07:58.000Z",
+        "snippet": "본죽과 본도시락 등을 운영하는 외식 프랜차이즈 기업 본아이에프가 랜섬웨어 공격을 받아 자체 온라인 주문 서비스와 일부 가맹점의 주문·결제 시스템 운영에 차질을 빚고 있는 것으로 파악됐다. 본그룹은 지난 12월 12일 오후 11시경 외부로부터 랜섬웨어 공격을 받은 사실을 확인하고 추가 피해를 방지하기 위해 관련 서버를 전면 차단했다. 관계기관에 신고하고 공격 경위와 피해 범위를 조사 중이다.…",
+        "outlets": [
+          "데일리시큐"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 7.5,
+        "title_ko": "본아이에프(본죽), 랜섬웨어 공격으로 주문 시스템 장애",
+        "summary_ko": "본죽·본도시락 운영사 본아이에프가 12월 12일 랜섬웨어 공격을 받아 온라인 주문과 일부 가맹점 결제 시스템에 차질이 생김. 서버를 전면 차단하고 신고함.",
+        "check_ko": "랜섬웨어 대비 백업 복구와 서버 격리 점검"
+      },
+      {
+        "id": "n-bc917b0e",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "[NHN클라우드 해킹] 기아샵·티딜·NHN페이코 ‘해킹 도미노’... 12월14일 현황",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=147991",
+        "source": "보안뉴스",
+        "published": "2026-12-14T07:40:57.000Z",
+        "snippet": "NHN클라우드 광주 데이터센터에서 시작된 해킹 여파가 자동차, 통신 등 회사로 번지는 모양새다. NHN클라우드는 7일 엔비디아 그래픽 처리 장치(GPU) 취약점을 악용한 공격에 침해사고를 당했다. NHN클라우드는 수많은 협력사와 관련된 만큼 침해사고로 인한 피해 확산은 계속될 전망이다. NHN클라우드 침해가 고객사 NHN페이코의 570만여명 개인정보 유출 등 대형 유출사고로 이어졌으며, 기…",
+        "outlets": [
+          "보안뉴스"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 9,
+        "title_ko": "NHN클라우드 해킹 여파, 고객사로 피해 확산",
+        "summary_ko": "NHN클라우드 광주 데이터센터의 GPU 취약점 악용 침해가 기아샵·티딜·NHN페이코 등으로 번짐. NHN페이코 570만여명 개인정보 유출이 보도됨.",
+        "check_ko": "클라우드 연동 서비스와 협력사 사용 여부 확인"
+      }
+    ],
+    "international": [
+      {
+        "id": "n-9e750340",
+        "region": "international",
+        "lang": "en",
+        "title": "Critical Vite Vulnerability Exploited Before CVE Publication",
+        "url": "https://www.securityweek.com/critical-vite-vulnerability-exploited-before-cve-publication/",
+        "source": "SecurityWeek",
+        "published": "2026-12-14T13:30:05.000Z",
+        "snippet": "Tracked as CVE-2026-140097, the flaw allows unauthenticated attackers to achieve remote code execution. The post Critical Vite Vulnerability Exploited Before CVE Publication appeared first on SecurityWeek .",
+        "outlets": [
+          "SecurityWeek"
+        ],
+        "related": [],
+        "cves": [
+          "CVE-2026-140097"
+        ],
+        "score": 10,
+        "title_ko": "Vite 치명적 취약점, CVE 공개 전 악용",
+        "summary_ko": "CVE-2026-140097로 추적되는 Vite 결함은 인증 없이 원격 코드 실행이 가능하며 CVE 공개 전부터 악용이 확인됨. 개발 환경과 빌드 서버가 주요 노출 지점임.",
+        "check_ko": "Vite 사용 프로젝트 버전과 개발 서버 점검"
+      },
+      {
+        "id": "n-89f4fff0",
+        "region": "international",
+        "lang": "en",
+        "title": "Microsoft 365 Flaw Let Attackers Spoof Over 100 Brands and Bypass Email Authentication",
+        "url": "https://thehackernews.com/2026/12/microsoft-365-flaw-let-attackers-spoof.html",
+        "source": "The Hacker News",
+        "published": "2026-12-14T17:01:55.000Z",
+        "snippet": "Attackers impersonated over 100 trusted brands, including GitHub, Cisco, Accenture, Hilton, American Airlines, and UBS, in an active malicious campaign that abused Microsoft 365 to bypass email authentication checks and…",
+        "outlets": [
+          "The Hacker News",
+          "BleepingComputer"
+        ],
+        "related": [
+          {
+            "title": "Microsoft 365 flaw let hackers spoof 100+ brands in phishing emails",
+            "url": "https://www.bleepingcomputer.com/news/security/microsoft-365-flaw-let-hackers-spoof-100-plus-brands-in-phishing-emails/",
+            "source": "BleepingComputer"
+          }
+        ],
+        "cves": [],
+        "score": 13.2,
+        "title_ko": "Microsoft 365 결함으로 100개 이상 브랜드 사칭",
+        "summary_ko": "Microsoft 365 결함을 이용해 GitHub, Cisco, UBS 등 100개 넘는 브랜드를 사칭하고 이메일 인증을 우회하는 피싱 캠페인이 진행 중임.",
+        "check_ko": "인증 우회 발신 메일과 DMARC 정책 점검"
+      },
+      {
+        "id": "n-03ade0e1",
+        "region": "international",
+        "lang": "en",
+        "title": "Official Zotero MCP Server Release Hijacked to Deliver Malware for Windows and macOS",
+        "url": "https://thehackernews.com/2026/12/official-zotero-mcp-server-release.html",
+        "source": "The Hacker News",
+        "published": "2026-12-14T13:16:08.000Z",
+        "snippet": "Threat actors compromised \"zotero-mcp-server,\" a Python package used for connecting artificial intelligence (AI) assistants to Zotero, to deliver a malware loader targeting Windows and macOS systems. \"Zotero-mcp-server\"…",
+        "outlets": [
+          "The Hacker News",
+          "BleepingComputer"
+        ],
+        "related": [
+          {
+            "title": "Official Windows Mailbird installer compromised to push malware",
+            "url": "https://www.bleepingcomputer.com/news/security/official-windows-mailbird-installer-compromised-to-push-malware/",
+            "source": "BleepingComputer"
+          }
+        ],
+        "cves": [],
+        "score": 12.7,
+        "title_ko": "공식 Zotero MCP 서버 패키지 변조, 악성코드 배포",
+        "summary_ko": "AI 어시스턴트를 Zotero에 연결하는 Python 패키지 zotero-mcp-server가 공격자에게 탈취돼 Windows·macOS용 악성 로더를 배포함.",
+        "check_ko": "zotero-mcp-server 설치 이력 확인"
+      }
+    ],
+    "merged": true,
+    "order": [
+      "n-cb9ee3af",
+      "n-90ed80bb",
+      "n-7713c975",
+      "n-9e750340",
+      "n-28c3ca8e",
+      "n-74b3c7bf",
+      "n-345aeeae",
+      "n-bc917b0e",
+      "n-89f4fff0",
+      "n-03ade0e1"
+    ]
+  },
+  "sources": [
+    {
+      "id": "kev",
+      "name": "CISA KEV",
+      "ok": true,
+      "count": 0,
+      "ms": 239
+    },
+    {
+      "id": "bleepingcomputer",
+      "name": "BleepingComputer",
+      "ok": true,
+      "count": 15,
+      "ms": 416
+    },
+    {
+      "id": "therecord",
+      "name": "The Record",
+      "ok": true,
+      "count": 5,
+      "ms": 479
+    },
+    {
+      "id": "thehackernews",
+      "name": "The Hacker News",
+      "ok": true,
+      "count": 50,
+      "ms": 483
+    },
+    {
+      "id": "securityweek",
+      "name": "SecurityWeek",
+      "ok": true,
+      "count": 10,
+      "ms": 529
+    },
+    {
+      "id": "zdnetkr",
+      "name": "지디넷코리아",
+      "ok": true,
+      "count": 30,
+      "ms": 589
+    },
+    {
+      "id": "krebs",
+      "name": "Krebs on Security",
+      "ok": true,
+      "count": 10,
+      "ms": 625
+    },
+    {
+      "id": "gnews-kr",
+      "name": "Google 뉴스",
+      "ok": true,
+      "count": 100,
+      "ms": 861
+    },
+    {
+      "id": "darkreading",
+      "name": "Dark Reading",
+      "ok": true,
+      "count": 50,
+      "ms": 975
+    },
+    {
+      "id": "dailysecu",
+      "name": "데일리시큐",
+      "ok": true,
+      "count": 50,
+      "ms": 1071
+    },
+    {
+      "id": "nvd-kev",
+      "name": "NVD (KEV 상세)",
+      "ok": true,
+      "count": 0,
+      "ms": 1183
+    },
+    {
+      "id": "boannews",
+      "name": "보안뉴스",
+      "ok": true,
+      "count": 50,
+      "ms": 1324
+    },
+    {
+      "id": "kisa-notice",
+      "name": "KISA 보안공지",
+      "ok": true,
+      "count": 10,
+      "ms": 1625
+    },
+    {
+      "id": "kisa-vuln",
+      "name": "KISA 취약점 정보",
+      "ok": true,
+      "count": 10,
+      "ms": 1675
+    },
+    {
+      "id": "kisa-alert",
+      "name": "KISA 경보단계",
+      "ok": true,
+      "count": 10,
+      "ms": 1778
+    },
+    {
+      "id": "datanet",
+      "name": "데이터넷",
+      "ok": true,
+      "count": 50,
+      "ms": 2011
+    },
+    {
+      "id": "nvd",
+      "name": "NVD (신규 CVE)",
+      "ok": true,
+      "count": 452,
+      "ms": 516
+    },
+    {
+      "id": "epss",
+      "name": "FIRST EPSS",
+      "ok": true,
+      "count": 11,
+      "ms": 177
+    }
+  ],
+  "summarizer": {
+    "engine": "claude-haiku-5-5",
+    "ok": true,
+    "ms": 47997,
+    "applied": {
+      "news": 10,
+      "vulns": 3,
+      "overview": true,
+      "actions": 3,
+      "digest": 3
+    },
+    "rejected": [],
+    "input_tokens": 12221,
+    "output_tokens": 11359
+  },
+  "stats": {
+    "news": {
+      "items": 420,
+      "fresh": 179,
+      "clusters": 111,
+      "eligible": 78
+    },
+    "nvd_published": 452,
+    "kev_catalog": "2026.12.11",
+    "kev_recent": 0
+  }
+}

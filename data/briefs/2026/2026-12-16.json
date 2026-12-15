@@ -1,0 +1,1843 @@
+{
+  "version": 2,
+  "date": "2026-12-16",
+  "generated_at": "2026-12-16T07:01:00+09:00",
+  "window": {
+    "hours": 30,
+    "from": "2026-12-14T16:01:00.660Z",
+    "to": "2026-12-15T22:01:00.660Z",
+    "since_brief": "2026-12-15",
+    "since_at": "2026-12-14T22:01:00.211Z"
+  },
+  "engine": "claude-haiku-5-5",
+  "overview": "vCenter 인증 우회(CVE-2026-123903)와 ONLYOFFICE 원격 명령 실행(CVE-2026-142119)이 CISA KEV에 신규 등재되어 가장 시급합니다. 국내에서는 인천공항보안 랜섬웨어, 한미약품 개인정보 유출, 법무부 홈페이지 해킹이 이어졌고 사이버 위기경보가 '주의'로 상향됐습니다. 외부 노출 자산과 AI 악용 공격 대응을 함께 점검해야 합니다.",
+  "actions": [
+    {
+      "title": "vCenter 인증 우회 패치 확인",
+      "detail": "vmdir 접근 로그·신규 관리자 계정 점검, KEV 기한 12/18"
+    },
+    {
+      "title": "ONLYOFFICE 배포 여부 확인",
+      "detail": "Linux·Mono 환경 인스턴스 식별 후 벤더 패치 적용"
+    },
+    {
+      "title": "AI 악용 공격 대응 점검",
+      "detail": "사이버 위기경보 '주의' 단계 대응 조치 이행 여부 점검"
+    }
+  ],
+  "digest": [
+    {
+      "title": "인천공항보안 ERP 서버 랜섬웨어 감염",
+      "detail": "위탁 클라우드 ERP 감염, 전·현직 임직원 개인정보 유출 가능성",
+      "ids": [
+        "n-929a1bee"
+      ]
+    },
+    {
+      "title": "한미약품그룹 개인정보 유출",
+      "detail": "외부 비인가자 공격으로 고객·주주 정보 유출, 무단 시스템 호출 확인",
+      "ids": [
+        "n-1e762cc3"
+      ]
+    },
+    {
+      "title": "NemesIIS 웜 IIS 서버 감염 확산",
+      "detail": "ASP.NET 취약점 악용 자가전파, Trend Micro도 고객 정보 탈취 공개",
+      "ids": [
+        "n-69cb2fae",
+        "n-74a414bc"
+      ]
+    }
+  ],
+  "cvss_min": 9,
+  "critical_total": 74,
+  "failed": {
+    "kev": false,
+    "nvd": false,
+    "kisa": false,
+    "news": false
+  },
+  "exploited": [
+    {
+      "id": "CVE-2026-123903",
+      "section": "exploited",
+      "vendor": "Broadcom",
+      "product": "VMware vCenter Server",
+      "name": "Broadcom VMware vCenter Server Improper Authentication Vulnerability",
+      "dateAdded": "2026-12-15",
+      "due": "2026-12-18",
+      "ransomware": false,
+      "description": "Broadcom VMware vCenter Server contains an improper authentication vulnerability in VMware Directory Service (vmdir). An unauthenticated remote attacker with network access to the affected service can bypass authentication and perform unauthorized privileged directory operations, potentially allowing administrator account creation and access to sensitive vCenter SSO information.",
+      "cwes": [
+        "CWE-287"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.20709,
+      "epssPct": 0.97637,
+      "published": "2026-11-26T11:17:00.283",
+      "links": [
+        "https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39626",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-123903",
+        "https://www.hivepro.com/threat-advisory/ai-driven-actor-hijacks-vcenter-sso-via-cve-2026-123903"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-123903",
+      "affected": [
+        {
+          "vendor": "vmware",
+          "product": "cloud foundation",
+          "ranges": [
+            {
+              "si": "5.0",
+              "ee": "5.2.5"
+            }
+          ]
+        },
+        {
+          "vendor": "vmware",
+          "product": "telco cloud infrastructure",
+          "ranges": [
+            {
+              "exact": "3.0"
+            }
+          ]
+        },
+        {
+          "vendor": "vmware",
+          "product": "telco cloud platform",
+          "ranges": [
+            {
+              "si": "3.0",
+              "ei": "5.2"
+            }
+          ]
+        },
+        {
+          "vendor": "vmware",
+          "product": "vcenter server",
+          "ranges": [
+            {
+              "exact": "7.0"
+            },
+            {
+              "exact": "8.0"
+            },
+            {
+              "exact": "8.0a"
+            },
+            {
+              "exact": "8.0b"
+            },
+            {
+              "exact": "8.0c"
+            },
+            {
+              "exact": "8.0.1"
+            },
+            {
+              "exact": "8.0update1a"
+            },
+            {
+              "exact": "8.0update1b"
+            },
+            {
+              "exact": "8.0update1c"
+            },
+            {
+              "exact": "8.0update1d"
+            },
+            {
+              "exact": "8.0update1e"
+            },
+            {
+              "exact": "8.0.2"
+            },
+            {
+              "exact": "8.0update2a"
+            },
+            {
+              "exact": "8.0update2b"
+            },
+            {
+              "exact": "8.0update2c"
+            },
+            {
+              "exact": "8.0update2d"
+            },
+            {
+              "exact": "8.0update2e"
+            },
+            {
+              "exact": "8.0update2f"
+            },
+            {
+              "exact": "8.0.3"
+            },
+            {
+              "exact": "8.0update3a"
+            },
+            {
+              "exact": "8.0update3b"
+            },
+            {
+              "exact": "8.0update3c"
+            },
+            {
+              "exact": "8.0update3d"
+            },
+            {
+              "exact": "8.0update3e"
+            },
+            {
+              "exact": "8.0update3g"
+            },
+            {
+              "exact": "8.0update3h"
+            },
+            {
+              "exact": "8.0update3i"
+            },
+            {
+              "exact": "8.0update3j"
+            },
+            {
+              "exact": "8.0update3k"
+            },
+            {
+              "si": "9.0",
+              "ee": "9.0.2.0300"
+            },
+            {
+              "si": "9.1",
+              "ee": "9.1.2.0"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "vCenter Server vmdir 인증 우회 취약점",
+        "target": "Broadcom VMware vCenter Server, 영향 버전은 벤더 공지 확인 필요",
+        "impact": "비인증 원격 공격자가 vmdir 인증을 우회해 관리자 계정 생성·SSO 정보 접근 가능, KEV 등재",
+        "action": "벤더 패치 즉시 적용, vmdir 접근 로그와 신규 관리자 계정 점검"
+      }
+    },
+    {
+      "id": "CVE-2026-142119",
+      "section": "exploited",
+      "vendor": "ONLYOFFICE",
+      "product": "Workspace",
+      "name": "ONLYOFFICE Workspace Insufficient Verification of Data Authenticity Vulnerability",
+      "dateAdded": "2026-12-15",
+      "due": "2026-12-18",
+      "ransomware": false,
+      "description": "ONLYOFFICE Workspace contains an insufficient verification of data authenticity vulnerability in Linux deployments running on Mono. The affected authentication page does not validate the integrity of ViewState data, allowing an unauthenticated remote attacker to execute arbitrary commands with the privileges of the ONLYOFFICE service account.",
+      "cwes": [
+        "CWE-345",
+        "CWE-502"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.05861,
+      "epssPct": 0.93503,
+      "published": "2026-12-07T09:18:45.063",
+      "links": [
+        "https://www.onlyoffice.com/blog/2026/11/onlyoffice-workspace-12-9",
+        "https://barricadecyber.com/onlyoffice-community-server-viewstate-rce/",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-142119"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-142119",
+      "affected": [
+        {
+          "vendor": "onlyoffice",
+          "product": "onlyoffice",
+          "ranges": [
+            {
+              "ee": "12.9.0"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "ONLYOFFICE Workspace ViewState 무결성 미검증 취약점",
+        "target": "ONLYOFFICE Workspace Linux 배포(Mono 구동), 버전은 벤더 공지 확인 필요",
+        "impact": "인증 페이지 ViewState 무결성 미검증으로 비인증 원격 명령 실행 가능, KEV 등재",
+        "action": "Linux·Mono 배포 여부 확인 후 벤더 패치 적용, 서비스 계정 권한 점검"
+      }
+    }
+  ],
+  "exploited_more": [],
+  "critical": [
+    {
+      "id": "CVE-2026-132473",
+      "ids": [
+        "CVE-2026-132473",
+        "CVE-2026-145393"
+      ],
+      "section": "critical",
+      "label": "Apple",
+      "vendor": "Apple",
+      "cna": "product-security@apple.com",
+      "status": "Awaiting Analysis",
+      "published": "2026-12-14T22:18:33.180",
+      "description": "A path handling issue was addressed with improved validation. This issue is fixed in macOS Golden Gate 27.3. A remote attacker may be able to cause arbitrary code execution.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-132473",
+          "text": "A path handling issue was addressed with improved validation. This issue is fixed in macOS Golden Gate 27.3. A remote attacker may be able to cause arbitrary code execution."
+        },
+        {
+          "id": "CVE-2026-145393",
+          "text": "A validation issue was addressed with improved input sanitization. This issue is fixed in macOS Golden Gate 27.3, macOS Sequoia 15.8.4, macOS Tahoe 26.7.4. A remote user may cause an unexpected app termination or arbitrary code execution."
+        }
+      ],
+      "cwes": [
+        "CWE-22",
+        "CWE-20"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "none",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.00948,
+      "links": [
+        "https://support.apple.com/en-us/150143"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-132473",
+      "affected": [
+        {
+          "vendor": "Apple",
+          "product": "macOS",
+          "ranges": [
+            {
+              "ee": "27.3"
+            },
+            {
+              "ee": "15.8.4"
+            },
+            {
+              "ee": "26.7.4"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "Apple",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 13.05,
+      "ko": {
+        "title": "Apple macOS 경로 처리 검증 미흡 취약점",
+        "target": "macOS Golden Gate 27.3 미만 버전(CVE-2026-145393 포함)",
+        "impact": "원격 공격자가 임의 코드 실행 가능성, 악용 미확인",
+        "action": "macOS Golden Gate 27.3 이상 및 보안 업데이트 적용"
+      }
+    },
+    {
+      "id": "CVE-2026-151883",
+      "ids": [
+        "CVE-2026-151883",
+        "CVE-2026-151906",
+        "CVE-2026-151915",
+        "CVE-2026-151921",
+        "CVE-2026-151925",
+        "CVE-2026-151911"
+      ],
+      "section": "critical",
+      "label": "BaaRai ARTEX",
+      "vendor": "",
+      "cna": "disclosure@vulncheck.com",
+      "status": "Received",
+      "published": "2026-12-14T22:19:20.937",
+      "description": "BaaRai ARTEX before 0.7.2 contains a time-of-check time-of-use race condition in the workspace file API that allows untrusted agents to reach denied platform-internal directories by swapping a file for a symlink after the Lstat check. Attackers can toggle a workspace file between a regular file and an in-root symlink, or use hard links, to make the panel read or overwrite the MITM CA private key, captured traffic, and audit logs.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-151883",
+          "text": "BaaRai ARTEX before 0.7.2 contains a time-of-check time-of-use race condition in the workspace file API that allows untrusted agents to reach denied platform-internal directories by swapping a file for a symlink after the Lstat check. Attackers can toggle a workspace file between a regular file and…"
+        },
+        {
+          "id": "CVE-2026-151906",
+          "text": "BaaRai ARTEX before 0.7.2 fails to bind stored HTTP custom-tool secret headers and request bodies to a fixed canonical origin, allowing attackers to exfiltrate them via URL authority substitution or redirects. Attackers or prompt-injected agents can set a parameterized host to an attacker domain or…"
+        },
+        {
+          "id": "CVE-2026-151915",
+          "text": "BaaRai ARTEX before 0.7.1 contains a TOCTOU symlink-following vulnerability in wsWrite, wsMkdir, and wsUpload in server/workspace.go that allows agents to write files outside the workspace. Attackers can plant a symlink in the task directory after the containment check to overwrite keys, other task…"
+        },
+        {
+          "id": "CVE-2026-151921",
+          "text": "BaaRai ARTEX before 0.7.1 contains a validation bypass vulnerability in matchOne that causes asset interception block rules to fail open when written with non-canonical IP or domain spellings. Rules such as IPv4-mapped IPv6, upper-case or expanded IPv6, trailing-dot or Unicode IDN domains never mat…"
+        },
+        {
+          "id": "CVE-2026-151925",
+          "text": "BaaRai ARTEX before 0.7.1 contains an authorization bypass vulnerability that allows the planner agent to widen its own task scope by inserting company rows through add_task_scope. Attackers can use prompt injection to induce the planner into adding another company, exposing that company's assets i…"
+        }
+      ],
+      "cwes": [
+        "CWE-367",
+        "CWE-201",
+        "CWE-59",
+        "CWE-180",
+        "CWE-863",
+        "CWE-250"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "poc",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.00641,
+      "links": [
+        "https://github.com/BaaRai/ARTEX/security/advisories/GHSA-hcmg-76vw-8c4v",
+        "https://www.vulncheck.com/advisories/baarai-artex-before-0.7.2-toctou-symlink-race-in-workspace-file-api"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-151883",
+      "affected": [
+        {
+          "vendor": "BaaRai",
+          "product": "ARTEX",
+          "ranges": [
+            {
+              "ee": "0.7.2"
+            },
+            {
+              "ee": "0.7.1"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 12.93,
+      "ko": {
+        "title": "BaaRai ARTEX 워크스페이스 파일 API 경쟁 조건 취약점",
+        "target": "BaaRai ARTEX 0.7.2 미만 (관련 CVE 6건 포함)",
+        "impact": "에이전트가 심볼릭 링크로 차단 디렉터리 접근, PoC 존재, 데이터 유출·변조 우려",
+        "action": "ARTEX 0.7.2 이상 업데이트, 에이전트 작업 디렉터리 권한 점검"
+      }
+    },
+    {
+      "id": "CVE-2026-129701",
+      "ids": [
+        "CVE-2026-129701"
+      ],
+      "section": "critical",
+      "label": "Apache",
+      "vendor": "Apache",
+      "cna": "security@apache.org",
+      "status": "Received",
+      "published": "2026-12-15T12:19:46.407",
+      "description": "Improper Verification of Cryptographic Signature vulnerability in the encrypted JWT support of Apache Grails Spring Security REST from 7.0.0-M4 through 7.0.17, from 7.1.0 through 7.1.7, from 7.2.0 through 7.2.4, and from 8.0.0-M1 through 8.0.0 allows an unauthenticated remote attacker who has the application's RSA public key to authenticate as any user via a JWT encrypted to that key, which the plugin accepted without a signature when grails.plugin.springsecurity.rest.token.storage.jwt.useEncryptedJwt is enabled. The plugin also deserialized the principal claim of such a token, so an attacker can execute code where a class usable for that is on the application's classpath. Applications that use the default signed JWTs are not affected. This issue also affects org.grails.plugins:spring-security-rest from 1.5.0.M3 through 7.0.0-M3, released before Grails joined the ASF, for which no fix will be released. Users are recommended to upgrade to version 7.0.18, 7.1.8, 7.2.5 or 8.0.1, which fix this issue. Tokens issued before the upgrade are no longer accepted, so users have to log in again.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-129701",
+          "text": "Improper Verification of Cryptographic Signature vulnerability in the encrypted JWT support of Apache Grails Spring Security REST from 7.0.0-M4 through 7.0.17, from 7.1.0 through 7.1.7, from 7.2.0 through 7.2.4, and from 8.0.0-M1 through 8.0.0 allows an unauthenticated remote attacker who has the a…"
+        }
+      ],
+      "cwes": [
+        "CWE-347",
+        "CWE-502"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "none",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": null,
+      "links": [
+        "https://lists.apache.org/thread.html/zp06lyrqodptzl94x7gpo95x13yhhv40"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-129701",
+      "affected": [
+        {
+          "vendor": "Apache Software Foundation",
+          "product": "Apache Grails Spring Security REST",
+          "ranges": [
+            {
+              "si": "7.0.0-M4",
+              "ee": "7.0.18"
+            },
+            {
+              "si": "7.1.0",
+              "ee": "7.1.8"
+            },
+            {
+              "si": "7.2.0",
+              "ee": "7.2.5"
+            },
+            {
+              "si": "8.0.0-M1",
+              "ee": "8.0.1"
+            }
+          ]
+        },
+        {
+          "vendor": "Apache Software Foundation",
+          "product": "Grails Spring Security REST Plugin",
+          "ranges": [
+            {
+              "si": "1.5.0.M3",
+              "ei": "7.0.0-M3"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "Apache",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 12.8,
+      "ko": {
+        "title": "Apache Grails Spring Security REST 암호화 JWT 서명 검…",
+        "target": "Grails Spring Security REST 7.0.0-M4~7.0.17, 7.1.0~7.1.7, 7.2.0~7.2.4, 8.0.0-M1…",
+        "impact": "인증 없이 원격 공격 가능성(CVSS 9.8), 상세 공격 조건 원문 확인 필요",
+        "action": "영향 버전 사용 여부 확인, 벤더 수정 버전 공지 확인 후 적용"
+      }
+    }
+  ],
+  "critical_more": [
+    {
+      "id": "CVE-2026-151568",
+      "ids": [
+        "CVE-2026-151568",
+        "CVE-2026-151571",
+        "CVE-2026-151621",
+        "CVE-2026-151622",
+        "CVE-2026-151623",
+        "CVE-2026-151616",
+        "CVE-2026-151619"
+      ],
+      "label": "D-Link DIR-505L",
+      "vendor": "",
+      "cvss": 10,
+      "title": "D-Link DIR-505L 권한 검사 부적절 등 7건",
+      "affected": [
+        {
+          "vendor": "D-Link",
+          "product": "DIR-505L",
+          "ranges": [
+            {
+              "exact": "1.03.B07"
+            }
+          ]
+        },
+        {
+          "vendor": "D-Link",
+          "product": "DIR-651",
+          "ranges": [],
+          "truncated": true
+        },
+        {
+          "vendor": "Belkin",
+          "product": "F7D4301",
+          "ranges": [
+            {
+              "exact": "1.00.30"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-152158",
+      "ids": [
+        "CVE-2026-152158",
+        "CVE-2026-152159",
+        "CVE-2026-152160",
+        "CVE-2026-152161"
+      ],
+      "label": "Netis NC63",
+      "vendor": "",
+      "cvss": 10,
+      "title": "Netis NC63 인증 부적절 등 4건",
+      "affected": [
+        {
+          "vendor": "Netis",
+          "product": "NC63",
+          "ranges": [
+            {
+              "exact": "3.0.0.3327"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-151302",
+      "ids": [
+        "CVE-2026-151302"
+      ],
+      "label": "Tenda W18E",
+      "vendor": "",
+      "cvss": 10,
+      "title": "Tenda W18E 명령 삽입",
+      "affected": [
+        {
+          "vendor": "Tenda",
+          "product": "W18E",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-151937",
+      "ids": [
+        "CVE-2026-151937"
+      ],
+      "label": "DrayTek Vigor2962",
+      "vendor": "",
+      "cvss": 10,
+      "title": "DrayTek Vigor2962 메모리 경계 오류",
+      "affected": [
+        {
+          "vendor": "DrayTek",
+          "product": "Vigor2962",
+          "ranges": [
+            {
+              "exact": "4.4.6.0"
+            },
+            {
+              "exact": "4.4.6.1"
+            },
+            {
+              "exact": "4.4.6.2"
+            },
+            {
+              "exact": "4.4.6.3"
+            }
+          ]
+        },
+        {
+          "vendor": "DrayTek",
+          "product": "Vigor2962P",
+          "ranges": [
+            {
+              "exact": "4.4.6.0"
+            },
+            {
+              "exact": "4.4.6.1"
+            },
+            {
+              "exact": "4.4.6.2"
+            },
+            {
+              "exact": "4.4.6.3"
+            }
+          ]
+        },
+        {
+          "vendor": "DrayTek",
+          "product": "Vigor3910",
+          "ranges": [
+            {
+              "exact": "4.4.6.0"
+            },
+            {
+              "exact": "4.4.6.1"
+            },
+            {
+              "exact": "4.4.6.2"
+            },
+            {
+              "exact": "4.4.6.3"
+            }
+          ]
+        },
+        {
+          "vendor": "DrayTek",
+          "product": "Vigor3912",
+          "ranges": [
+            {
+              "exact": "4.4.6.0"
+            },
+            {
+              "exact": "4.4.6.1"
+            },
+            {
+              "exact": "4.4.6.2"
+            },
+            {
+              "exact": "4.4.6.3"
+            }
+          ]
+        },
+        {
+          "vendor": "DrayTek",
+          "product": "Vigor3912S",
+          "ranges": [
+            {
+              "exact": "4.4.6.0"
+            },
+            {
+              "exact": "4.4.6.1"
+            },
+            {
+              "exact": "4.4.6.2"
+            },
+            {
+              "exact": "4.4.6.3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-152163",
+      "ids": [
+        "CVE-2026-152163"
+      ],
+      "label": "D-Link DIR-629",
+      "vendor": "",
+      "cvss": 10,
+      "title": "D-Link DIR-629 명령 삽입",
+      "affected": [
+        {
+          "vendor": "D-Link",
+          "product": "DIR-629",
+          "ranges": [
+            {
+              "exact": "1.03.B01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-152638",
+      "ids": [
+        "CVE-2026-152638"
+      ],
+      "label": "CVE-2026-152638",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "CVE-2026-152638 경로 조작",
+      "affected": [
+        {
+          "vendor": "EDM115",
+          "product": "unzip-bot",
+          "ranges": [
+            {
+              "ee": "7.4.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-149353",
+      "ids": [
+        "CVE-2026-149353"
+      ],
+      "label": "CVE-2026-149353",
+      "vendor": "",
+      "cvss": 10,
+      "title": "CVE-2026-149353 인증 부적절",
+      "affected": [
+        {
+          "vendor": "secunet Security Networks AG",
+          "product": "secunet konnektor PTV6",
+          "ranges": [
+            {
+              "ee": "6.1.4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-151342",
+      "ids": [
+        "CVE-2026-151342",
+        "CVE-2026-151308"
+      ],
+      "label": "CVE-2026-151342",
+      "vendor": "",
+      "cvss": 9.6,
+      "title": "CVE-2026-151342 명령 삽입 등 2건",
+      "affected": [
+        {
+          "vendor": "D-Link",
+          "product": "DIR-600L",
+          "ranges": [
+            {
+              "exact": "2.17b02"
+            }
+          ]
+        },
+        {
+          "vendor": "D-Link",
+          "product": "DCS-6501LH",
+          "ranges": [
+            {
+              "exact": "3.03.02"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2025-33021",
+      "ids": [
+        "CVE-2025-33021"
+      ],
+      "label": "CVE-2025-33021",
+      "vendor": "",
+      "cvss": 10,
+      "title": "CVE-2025-33021 입력값 검증 부적절",
+      "affected": [
+        {
+          "vendor": "Nokia",
+          "product": "ZTS",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-77126",
+      "ids": [
+        "CVE-2026-77126"
+      ],
+      "label": "CVE-2026-77126",
+      "vendor": "",
+      "cvss": 10,
+      "title": "CVE-2026-77126 형식 문자열",
+      "affected": [
+        {
+          "vendor": "RTI",
+          "product": "Connext Professional",
+          "ranges": [
+            {
+              "si": "7.4.0",
+              "ee": "7.7.0.2"
+            },
+            {
+              "si": "7.3.0",
+              "ee": "7.3.1.8"
+            },
+            {
+              "si": "6.1.2.16",
+              "ee": "6.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-107109",
+      "ids": [
+        "CVE-2026-107109",
+        "CVE-2026-107111",
+        "CVE-2026-75788",
+        "CVE-2026-75789"
+      ],
+      "label": "CVE-2026-107109",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-107109 인증 부적절 등 4건",
+      "affected": [
+        {
+          "vendor": "Pandora FMS",
+          "product": "Pandora ITSM",
+          "ranges": [
+            {
+              "exact": "5.0.109-260603"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-133315",
+      "ids": [
+        "CVE-2026-133315"
+      ],
+      "label": "NVIDIA Cosmos for Linux",
+      "vendor": "NVIDIA",
+      "cvss": 9.8,
+      "title": "NVIDIA Cosmos for Linux 신뢰할 수 없는 데이터 역직렬화",
+      "affected": [
+        {
+          "vendor": "NVIDIA",
+          "product": "Cosmos Framework",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-138658",
+      "ids": [
+        "CVE-2026-138658",
+        "CVE-2026-138659"
+      ],
+      "label": "Zenitel VSFT",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "Zenitel VSFT 중요 기능 인증 누락 등 2건",
+      "affected": [
+        {
+          "vendor": "Zenitel",
+          "product": "VSFT",
+          "ranges": [
+            {
+              "ee": "9.6.3.2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-152679",
+      "ids": [
+        "CVE-2026-152679",
+        "CVE-2026-152762"
+      ],
+      "label": "XWiki Platform",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "XWiki Platform 코드 삽입 등 2건",
+      "affected": [
+        {
+          "vendor": "xwiki",
+          "product": "xwiki-platform",
+          "ranges": [
+            {
+              "si": "5.3-milestone-2",
+              "ee": "16.10.18"
+            },
+            {
+              "si": "17.0.0-rc-1",
+              "ee": "17.10.9"
+            },
+            {
+              "si": "18.0.0-rc-1",
+              "ee": "18.4.0"
+            },
+            {
+              "si": "16.10.6",
+              "ee": "17.0.0"
+            },
+            {
+              "si": "17.3.0",
+              "ee": "17.10.9"
+            },
+            {
+              "si": "18.0.0-rc-1",
+              "ee": "18.4.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-151973",
+      "ids": [
+        "CVE-2026-151973"
+      ],
+      "label": "CVE-2026-151973",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-151973 권한 검사 누락",
+      "affected": [
+        {
+          "vendor": "net-snmp",
+          "product": "net-snmp",
+          "ranges": [
+            {
+              "si": "5.10.pre2",
+              "ee": "5.10.rc2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-151668",
+      "ids": [
+        "CVE-2026-151668"
+      ],
+      "label": "XWiki Pro Macros",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "XWiki Pro Macros 취약점",
+      "affected": [
+        {
+          "vendor": "xwiki",
+          "product": "XWiki Pro Macros",
+          "ranges": [
+            {
+              "si": "1.31.0",
+              "ee": "1.31.3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-112349",
+      "ids": [
+        "CVE-2026-112349"
+      ],
+      "label": "CVE-2026-112349",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-112349 취약점",
+      "affected": [
+        {
+          "vendor": "Imperial College London",
+          "product": "WACC Reference Compiler",
+          "ranges": [
+            {
+              "ee": "2026-12-02"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-143980",
+      "ids": [
+        "CVE-2026-143980"
+      ],
+      "label": "MistServer",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "MistServer 서버 측 요청 위조(SSRF)",
+      "affected": [
+        {
+          "vendor": "DDVTECH",
+          "product": "mistserver",
+          "ranges": [
+            {
+              "ee": "3.13.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-152803",
+      "ids": [
+        "CVE-2026-152803"
+      ],
+      "label": "Media Resource Manager",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "Media Resource Manager 전자서명 검증 부적절",
+      "affected": [
+        {
+          "vendor": "AWS",
+          "product": "media-resource-manager",
+          "ranges": [
+            {
+              "ee": "1.0.4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-152634",
+      "ids": [
+        "CVE-2026-152634"
+      ],
+      "label": "Schmitech ORBIT",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "Schmitech ORBIT 스푸핑 인증 우회",
+      "affected": [
+        {
+          "vendor": "schmitech",
+          "product": "orbit",
+          "ranges": [
+            {
+              "ee": "2.23.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-150291",
+      "ids": [
+        "CVE-2026-150291",
+        "CVE-2026-150126"
+      ],
+      "label": "AWS Defect Detection Application",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "AWS Defect Detection Application 안전하지 않은 기본값 등 2건",
+      "affected": [
+        {
+          "vendor": "AWS",
+          "product": "DefectDetectionApplication",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-135702",
+      "ids": [
+        "CVE-2026-135702"
+      ],
+      "label": "CVE-2026-135702",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "CVE-2026-135702 취약점",
+      "affected": [
+        {
+          "vendor": "ueberauth",
+          "product": "ueberauth_apple",
+          "ranges": [
+            {
+              "si": "0.4.0",
+              "ee": "0.6.0"
+            },
+            {
+              "si": "0.6.1",
+              "ee": "0.8.0"
+            }
+          ],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-152697",
+      "ids": [
+        "CVE-2026-152697",
+        "CVE-2026-152749"
+      ],
+      "label": "Red Hat",
+      "vendor": "Red Hat",
+      "cvss": 9.9,
+      "title": "Red Hat 권한 관리 부적절 등 2건",
+      "affected": [
+        {
+          "vendor": "Red Hat",
+          "product": "Compliance Operator",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "Red Hat",
+          "product": "Security Profiles Operator",
+          "ranges": [],
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-152164",
+      "ids": [
+        "CVE-2026-152164"
+      ],
+      "label": "D-Link AQUILA PRO AI M60",
+      "vendor": "",
+      "cvss": 10,
+      "title": "D-Link AQUILA PRO AI M60 명령 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-102440",
+      "ids": [
+        "CVE-2026-102440"
+      ],
+      "label": "CVE-2026-102440",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "CVE-2026-102440 범위 밖 쓰기",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-149352",
+      "ids": [
+        "CVE-2026-149352"
+      ],
+      "label": "CVE-2026-149352",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "CVE-2026-149352 서버 측 요청 위조(SSRF)",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-151994",
+      "ids": [
+        "CVE-2026-151994"
+      ],
+      "label": "CVE-2026-151994",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-151994 명령 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-138254",
+      "ids": [
+        "CVE-2026-138254"
+      ],
+      "label": "CVE-2026-138254",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "CVE-2026-138254 시스템 정보 노출",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-129920",
+      "ids": [
+        "CVE-2026-129920"
+      ],
+      "label": "There",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "There 힙 버퍼 오버플로",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-149917",
+      "ids": [
+        "CVE-2026-149917"
+      ],
+      "label": "CVE-2026-149917",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "CVE-2026-149917 코드 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-5421",
+      "ids": [
+        "CVE-2026-5421"
+      ],
+      "label": "Nokia NPC SBI Service",
+      "vendor": "",
+      "cvss": 9.6,
+      "title": "Nokia NPC SBI Service 서버 측 요청 위조(SSRF)",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-127227",
+      "ids": [
+        "CVE-2026-127227"
+      ],
+      "label": "Red Hat Keycloak",
+      "vendor": "Red Hat",
+      "cvss": 9.6,
+      "title": "Red Hat Keycloak 취약점",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-152871",
+      "ids": [
+        "CVE-2026-152871"
+      ],
+      "label": "python3-saml",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "python3-saml 전자서명 검증 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-152162",
+      "ids": [
+        "CVE-2026-152162"
+      ],
+      "label": "Trendnet TEW-635BRM",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "Trendnet TEW-635BRM 명령 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-152603",
+      "ids": [
+        "CVE-2026-152603"
+      ],
+      "label": "CVE-2026-152603",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "CVE-2026-152603 명령 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-128787",
+      "ids": [
+        "CVE-2026-128787"
+      ],
+      "label": "Mitsubishi Electric GX Works3",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "Mitsubishi Electric GX Works3 대체 경로 인증 우회",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-133468",
+      "ids": [
+        "CVE-2026-133468"
+      ],
+      "label": "GLPI",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "GLPI 스푸핑 인증 우회",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-119789",
+      "ids": [
+        "CVE-2026-119789"
+      ],
+      "label": "Red Hat",
+      "vendor": "Red Hat",
+      "cvss": 9.1,
+      "title": "Red Hat 권한 우회(IDOR)",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-83529",
+      "ids": [
+        "CVE-2026-83529"
+      ],
+      "label": "CVE-2026-83529",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-83529 권한 관리 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-120523",
+      "ids": [
+        "CVE-2026-120523"
+      ],
+      "label": "CVE-2026-120523",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-120523 권한 관리 부적절",
+      "affected": []
+    }
+  ],
+  "advisories": [],
+  "news": {
+    "domestic": [
+      {
+        "id": "n-929a1bee",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "인천공항 자회사 잇단 해킹 피해…더존비즈온 클라우드 보안 도마 위",
+        "url": "https://www.dailysecu.com/news/articleView.html?idxno=210265",
+        "source": "데일리시큐",
+        "published": "2026-12-15T13:39:43.000Z",
+        "snippet": "인천국제공항공사의 자회사인 인천국제공항보안이 랜섬웨어 공격을 받아 전·현직 임직원의 개인정보가 유출됐을 가능성이 제기됐다.15일 확인된 사고 내용에 따르면 지난 10일 오후 10시경 더존비즈온 클라우드센터에서 위탁 운영 중인 인천국제공항보안의 전사적자원관리(ERP) 애플리케이션 서버가 랜섬웨어에 감염됐다. 유출 가능성이 있는 정보는 전·현직 임직원의 성명, 주민등록번호, 연락처, 주소, 인…",
+        "outlets": [
+          "데일리시큐",
+          "생생비즈플러스",
+          "제민일보",
+          "KBS 뉴스",
+          "아시아경제",
+          "월요신문",
+          "글로벌이코노믹",
+          "서울경제",
+          "MBC 뉴스",
+          "이데일리",
+          "서울신문",
+          "뉴스핌",
+          "공감신문",
+          "뉴스1",
+          "연합뉴스"
+        ],
+        "related": [
+          {
+            "title": "인천공항 보안 자회사 서버 '랜섬웨어' 감염…더존비즈온과 피해 파악중",
+            "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE1sU1h6X2FwS0ZUWWZMSHVzZDVCTEh6OUg3VWtxUlZIZ2JTZkJPSDV1ZnpOLXliWUVZaWdEaDJsc0ZZeDlXbXA5Smw5elltS3NTQ3YxX3NCbG96REp5RUExZ1BKMzZFSDJETXBCMQ?oc=5",
+            "source": "생생비즈플러스"
+          },
+          {
+            "title": "인천공항보안, 랜섬웨어 공격에 비상…전·현직 직원 개인정보 유출 우려",
+            "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5QcWdKaUVvNTlwX0lfMkxmTElvamU4OVhyOGdKSW9tZ1l2NU1uZWUtQmhtek5jRFlQMEJlZjBISHplREhCcXRJTDkwVWdZTUtEY1dxTnhFeXI5YmVZY3FUV1FQVDZhRDA?oc=5",
+            "source": "제민일보"
+          },
+          {
+            "title": "인천공항 자회사 랜섬웨어 감염…“임직원 개인정보 유출 가능성”",
+            "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9KdVVEX0dfb0I1Mk1pQWx5RmZYOUk1ZWo0RFBsaTVSNl80OHVGMUtHU1VDWkNra2FqVWxUZnhaaThZeFZVak83enRIN3BlSFh6TUZGV2NWUW55SjA?oc=5",
+            "source": "KBS 뉴스"
+          },
+          {
+            "title": "인천공항 자회사 서버 랜섬웨어 감염…임직원 개인정보 유출 우려",
+            "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTFBZNG9EaGVwbzdFTkl1bVJSTFUyUEx0X19MRVhzNXk5Y3kyS3p1WHRVYlZHRFpwVFplczZaZWlNYm1fZ2c1cnRlNVo1ZnUySUYwb0RydTUwTElZRFVuVDE4Xw?oc=5",
+            "source": "아시아경제"
+          },
+          {
+            "title": "'임직원 정보 유출 됐나'…인천공항보안 서버 랜섬웨어 감염",
+            "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE9SeUUtRUNnMW5oNmlGaVFNTEd4djE4aDQ3T0RuYjRsWmJvMGpwbDMxVG00NGVucXpfbFZnMTJZeHNkUnJ5Z1lSWk84VXFMNGR2RmxPdzZmUlNQNkxHRUtUSkxuamtQQW5jX0E?oc=5",
+            "source": "월요신문"
+          }
+        ],
+        "cves": [],
+        "score": 22,
+        "title_ko": "인천공항보안 ERP 서버 랜섬웨어 감염…임직원 정보 유출 우려",
+        "summary_ko": "인천공항공사 자회사 인천국제공항보안의 ERP 서버가 10일 랜섬웨어에 감염됨. 위탁 운영 중인 더존비즈온 클라우드센터가 관련되었고 전·현직 임직원 개인정보 유출 가능성이 제기됨.",
+        "check_ko": "자사 위탁 클라우드 서버 백업·접근 권한 확인"
+      },
+      {
+        "id": "n-8a30e47e",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "NASA·美에너지부 등 80여곳 무더기 AI해킹…“MS 취약점 악용”",
+        "url": "https://news.google.com/rss/articles/CBMimwNBVV95cUxQWlhlSnQ1NmF5cjMzOHJJUUkxYXpHcXNIWWJKOUNob2RQZUY1V2xoSlRxVFUyTjZyNXhoQnVSamZjSUVaLWxEQy1vOVBpNDdMVHYzYkxMX3FjUU51X3VkQmt4N08yZkxIeEc5WG1HTklKMUREQVNVRk41MHBFSDFWTEdKVUtCSWtKZmhqQVpKVE1RX1BqRVdXUXlHSUdWWGQ4U1ZFMWdzLXlUOFZWbEx5T3J3TTh4ZHRTbkJ3V3ViMHA5OFhMbV9FLTJCSURBOWVPYkFPdmlxN0daLTljSU8tdFNjS2NOU3lHa0hWSHpHc0d3YU1uQUJHbmktdkdidkRQMHIyTDlWYWdUdU4tZTdvdFpZYUd3cGhUN0Zmdk4zUkZ1UXpZc1JqbnJUSUFoVDh6T1ZoaGpQY3lOSXVSZnJ4WlFqSWRVc3B3Q1FQVzRnZUFPbnp2VEdkOFFVUDNKYW1vY2JtdFV4S05QT3ZDSlljUHViM3VaOUZJOXgxQmR3RGxuMlhQVDRrYWZmMlBxQ0cySnJmeVN5ME01RWc?oc=5",
+        "source": "시카고 한국일보",
+        "published": "2026-12-15T16:38:49.000Z",
+        "snippet": "",
+        "outlets": [
+          "시카고 한국일보",
+          "경향신문",
+          "엠에스투데이",
+          "연합뉴스 한민족센터",
+          "연합뉴스TV",
+          "한겨레"
+        ],
+        "related": [
+          {
+            "title": "NASA 까지…전 세계·전방위 해킹 “AI 퍼펙트 스톰”",
+            "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE16YW42NXpuV2hNajhlR0EwSC1HUnl1ZENILWFzUzJwUEVxWFhZU2hHY0ZvNkM4ZXQ2UGtFTXdWWnZnRWtIbkc1TldqQnlJRGQxUVlYVjdFb0xwd9IBX0FVX3lxTFBjbGozZGU5UHpSUnR6UXhid3k4NUtwcjRBQmJTMlBvVmRfU21qUFJBODFaUGQxQnJRelF6aGRUU1ZrekVrWXR5emdoZGNvT0M1dVRrcC1YenVKRkFWX2FV?oc=5",
+            "source": "경향신문"
+          },
+          {
+            "title": "NASA·美 에너지부까지…AI 해킹 위협 확산",
+            "url": "https://news.google.com/rss/articles/CBMibEFVX3lxTE9tLWg0MEtLRzZUMnNucjhDTmQyZVNVMmpSY2tIYUh1VldxNFhFYVdWdV9ZbVQ5YWNtNy1KclpNU21abm5sb0doV2J3TUNFY0FHclRrU25rMnJUMGVOODBJdHlzR29CdXlPNlVTYtIBcEFVX3lxTFB0Z0g0S252NWk0M2NLQUF2c3NKV09JZmpmQkI4VnJWUWpacW9TNjBPSFFoWkoxa1ViRGxFc3pvNnBDdk9YRFk2WGRPNWttRXI5NW52eEZPSVRPMHdNMC1LSXY4aFhmY1psTjNLT0J0Rlk?oc=5",
+            "source": "엠에스투데이"
+          },
+          {
+            "title": "'NASA도 뚫렸다'…美서도 무더기 AI 해킹",
+            "url": "https://news.google.com/rss/articles/CBMidEFVX3lxTE5hVHRlU3B2dWFNTG5HTkFSUkRGeTZqOHp5WS1qbU1LYi1GeTBaenRMZlM4NjBtZkswU1JHMW94ZzN6Uk05dGJwTzZyVEdUVTFKdHA4VGgxQ3NvUDVmYi1ldTdEdER3QTZ5UG9kOHVFUjd3QXVh?oc=5",
+            "source": "연합뉴스 한민족센터"
+          },
+          {
+            "title": "’NASA도 뚫렸다’…美서도 무더기 AI 해킹",
+            "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9yc0Y1cm9oZWtNOERVa0dSdFlrR3MtS0ItS3RhVmhQZ3MxOWhRTFkybmQ2ZW5mc0RfNUZObzRBaDI3Sk5ac2lxOVlxRVhMbWFuOVdwaWRDMjNzZTYwbVpCcEF4bHFYS0E?oc=5",
+            "source": "연합뉴스TV"
+          },
+          {
+            "title": "미 정부기관 80여곳 AI 해킹 ‘퍼펙트 스톰’…“60일 내 식량·물·전기 위기”",
+            "url": "https://news.google.com/rss/articles/CBMib0FVX3lxTE1TRWxrTE1MdERtTVIwWWhmZzU2MEJ1ODJXOW5xMi1uSTk5MUNOS3NPaFo4cWFQX2VTTW9vVjdDQXVwanFrSlZ0Ml93NmhjZ2t3RVZQNjRsZHk0QzhBeFFVbElEX2JNSW4wNkJySEw3UQ?oc=5",
+            "source": "한겨레"
+          }
+        ],
+        "cves": [],
+        "score": 19.3,
+        "title_ko": "NASA·미 에너지부 등 80여곳, MS 취약점 악용 AI 해킹 피해",
+        "summary_ko": "미국 NASA·에너지부 등 정부기관 80여곳이 MS 보안 취약점을 악용한 AI 기반 해킹 공격에 노출됨. 전 세계적으로 AI 해킹 위협이 확산 중임.",
+        "check_ko": "MS 제품 패치 현황과 외부 공격 탐지 점검"
+      },
+      {
+        "id": "n-143cc5ce",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "글로벌 AI 악용 해킹 공격에 사이버 위기경보 ‘관심’ → ‘주의’",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=148000",
+        "source": "보안뉴스",
+        "published": "2026-12-15T00:24:09.000Z",
+        "snippet": "전 세계에 걸쳐 인공지능(AI)을 악용한 해킹 공격이 계속되고 있는 가운데, 사이버 위협이 고조됨에 따라 사이버 위기 경보가 ‘관심’ 단계에서 ‘주의’ 단계로 상향 조정됐다. 국가사이버안보센터는 15일 사이버 위기경보를 ‘관심’에서 ‘주의’로 상향 조정한다고 밝혔다. 최근 전 세계적으로 AI 악용 해킹공격이 빈발하는 가운데, 해외 주요국 정부 기관이 사이버공격으로 업무가 마비되는 등 사이버…",
+        "outlets": [
+          "보안뉴스"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 9,
+        "title_ko": "AI 악용 해킹 확산에 사이버 위기경보 '관심'에서 '주의'로 상향",
+        "summary_ko": "국가사이버안보센터가 15일 사이버 위기경보를 '주의' 단계로 상향함. 해외 주요국 정부기관이 AI 악용 해킹 피해를 입고 있어 국내 기관도 대응이 필요함.",
+        "check_ko": "기관 위기경보 대응 절차와 비상연락 체계 점검"
+      },
+      {
+        "id": "n-1e762cc3",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "한미약품그룹, 해킹으로 고객·주주 개인정보 유출",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=148014",
+        "source": "보안뉴스",
+        "published": "2026-12-15T01:55:00.000Z",
+        "snippet": "한미약품그룹에서 해킹으로 인한 고객 및 주주 개인정보 유출 사고가 발생했다. 한미약품, 한미사이언스, 한미약품그룹 의약품 유통 계열사 온라인팜은 지난 11일 외부 비인가자의 사이버 공격으로 개인정보가 외부로 유출된 사실을 확인했다고 14일 각각 공지했다. 해킹은 지난 10일 오전 3시 외부 비인가자가 비정상적인 시스템 호출로 무단 접근해 개인정보가 담긴 문서를 외부로 유출하면서 발생했다.…",
+        "outlets": [
+          "보안뉴스",
+          "메디칼업저버",
+          "팜이데일리"
+        ],
+        "related": [
+          {
+            "title": "한미약품그룹 개인정보 유출···제약업계 보안관리 '빨간불'",
+            "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTE9BU1ZONnhPQ1RKLUdtR0Zpd2FoNzUxRnlETnVBNWVEejd2VVdDSTRvTk5FUG5FUmljN2JOR1ZIdDRxVDhUUWtjSVNjLVFnVlJodHVSb1ByMGw0UDVRU19BeFlLa2dhaHRCYXNv?oc=5",
+            "source": "메디칼업저버"
+          },
+          {
+            "title": "한미약품, 사이버 공격에 개인정보 유출…주주·환자정보도 털렸나",
+            "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE1pMG0yVHFSNWJ4YjcyVUJnZUs4LXpMeDJScFJrZzZRWXpORTJZb2hrOEk3MFVKOFVMVi1JMnJmNWRXLU50RXpQM1V3RmZ6d0dLSm81ZkozVTgxSGVyOHhXQUFmLWNYQkVTd2wyblln?oc=5",
+            "source": "팜이데일리"
+          }
+        ],
+        "cves": [],
+        "score": 14.1,
+        "title_ko": "한미약품그룹, 해킹으로 고객·주주 개인정보 유출",
+        "summary_ko": "한미약품·한미사이언스·온라인팜이 11일 외부 비인가자의 사이버 공격으로 개인정보가 유출됐다고 14일 공지함. 무단 시스템 호출로 접근한 것으로 알려짐.",
+        "check_ko": "외부 시스템 비정상 호출과 API 접근 로그 점검"
+      },
+      {
+        "id": "n-1573ea7d",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "LG전자, 랜섬웨어 감염…계열사 클라우드PC 타고 백업까지 피해",
+        "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1NaG81Ti1yLVh4SkNlOWM5Z2lRTm5FY2w0RkdTUXAyTWkxaTdGX21ldHp3RHBFc0VmYkt5bW1jQkRuRUhKbF9ueE9WV0pEVkZKTTVEZA?oc=5",
+        "source": "이투데이",
+        "published": "2026-12-15T20:00:00.000Z",
+        "snippet": "",
+        "outlets": [
+          "이투데이",
+          "디일렉"
+        ],
+        "related": [
+          {
+            "title": "삼성·LG·SK 계열사도 쓰는 엠로클라우드 해킹…고객사 정보 유출 정황",
+            "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE9wc3dmejdsVXUyREx4cC1oYWtZRUtBNWY4MW53U3MwZlBqV2pnbnRrUDBJM0pnS3JLa2Z1LU1pelpwRnhzSlo2OVkyWTlkSFZiV0tCWlRnSnlsdmRTbjhFUTJoMTZNQQ?oc=5",
+            "source": "디일렉"
+          }
+        ],
+        "cves": [],
+        "score": 13.2,
+        "title_ko": "LG전자 랜섬웨어 감염…계열사 클라우드PC 경유 백업까지 피해",
+        "summary_ko": "LG전자가 랜섬웨어에 감염됐으며 계열사 클라우드PC를 거쳐 백업 데이터까지 피해를 입음. 상세 피해 규모는 확인이 필요함.",
+        "check_ko": "클라우드PC 경유 백업 격리와 복구 절차 점검"
+      }
+    ],
+    "international": [
+      {
+        "id": "n-69cb2fae",
+        "region": "international",
+        "lang": "en",
+        "title": "Self-Spreading Worm Exploits Critical ASP.NET RCE Flaw to Infect Microsoft IIS Servers",
+        "url": "https://thehackernews.com/2026/12/self-spreading-worm-exploits-critical.html",
+        "source": "The Hacker News",
+        "published": "2026-12-15T09:27:30.000Z",
+        "snippet": "Cybersecurity researchers have disclosed details of a self-spreading worm that exploits the newly patched critical Microsoft ASP. NET flaw to breach vulnerable servers. The worm, according to ESET, exploits CVE-2026-142…",
+        "outlets": [
+          "The Hacker News",
+          "Dark Reading"
+        ],
+        "related": [
+          {
+            "title": "Self-Spreading NemesIIS Worm Targeting Vulnerable Servers",
+            "url": "https://www.darkreading.com/vulnerabilities-threats/self-spreading-nemesiis-worm-vulnerable-servers",
+            "source": "Dark Reading"
+          }
+        ],
+        "cves": [],
+        "score": 13.2,
+        "title_ko": "ASP.NET 취약점 노린 자가전파 웜, IIS 서버 감염",
+        "summary_ko": "ESET에 따르면 새로 패치된 ASP.NET 치명적 취약점을 악용해 취약 IIS 서버를 뚫고 스스로 퍼지는 웜이 공개됨.",
+        "check_ko": "IIS·ASP.NET 서버 패치 적용과 웜 감염 흔적 점검"
+      },
+      {
+        "id": "n-0523098e",
+        "region": "international",
+        "lang": "en",
+        "title": "Suspected AI Agent Exploits Critical Citrix NetScaler Flaw, Steals Configs in Six-Hour Attack",
+        "url": "https://thehackernews.com/2026/12/suspected-ai-agent-exploits-critical.html",
+        "source": "The Hacker News",
+        "published": "2026-12-15T12:35:00.000Z",
+        "snippet": "An agentic threat actor is exploiting a newly patched critical security flaw impacting Citrix NetScaler Service Virtual Machine (SVM), according to Defused Cyber. The vulnerability in question is CVE-2026-141110 (CVSS s…",
+        "outlets": [
+          "The Hacker News"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 10,
+        "title_ko": "AI 에이전트 추정 공격자, Citrix NetScaler 취약점 악용",
+        "summary_ko": "Defused Cyber에 따르면 agentic 위협 행위자가 새로 패치된 Citrix NetScaler SVM 치명적 취약점을 악용해 6시간 만에 설정 정보를 탈취함.",
+        "check_ko": "NetScaler SVM 사용 여부와 패치 적용 확인"
+      },
+      {
+        "id": "n-74a414bc",
+        "region": "international",
+        "lang": "en",
+        "title": "Trend Micro discloses data breach after NemesIIS attacks",
+        "url": "https://www.bleepingcomputer.com/news/security/trend-micro-discloses-data-breach-after-nemesiis-attacks/",
+        "source": "BleepingComputer",
+        "published": "2026-12-15T16:00:30.000Z",
+        "snippet": "Cybersecurity company Trend Micro warns it suffered a data breach after threat actors exploited the widely targeted Microsoft IIS NemesIIS vulnerability to steal customer information, including partner portal credential…",
+        "outlets": [
+          "BleepingComputer"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 10,
+        "title_ko": "Trend Micro, NemesIIS 공격 후 고객 정보 유출 사고 공개",
+        "summary_ko": "Trend Micro는 위협 행위자가 널리 노리는 Microsoft IIS NemesIIS 취약점을 악용해 고객 정보가 탈취되었다고 밝힘.",
+        "check_ko": "IIS 취약점 노출 여부와 보안 벤더 연계 정보 점검"
+      },
+      {
+        "id": "n-8c8f2f3f",
+        "region": "international",
+        "lang": "en",
+        "title": "Police Seize Over 300 Servers and Domains, €3 Million in Akira Ransomware Takedown",
+        "url": "https://thehackernews.com/2026/12/police-seize-over-300-servers-and.html",
+        "source": "The Hacker News",
+        "published": "2026-12-14T16:52:05.000Z",
+        "snippet": "An international law enforcement operation dubbed Dystopia has announced the takedown of infrastructure operated by Akira, a notorious ransomware group responsible for hundreds of victims globally and hundreds of millio…",
+        "outlets": [
+          "The Hacker News",
+          "SecurityWeek",
+          "BleepingComputer"
+        ],
+        "related": [
+          {
+            "title": "Akira Ransomware Disrupted, Bulletproof Hosting Provider Arrested",
+            "url": "https://www.securityweek.com/akira-ransomware-disrupted-bulletproof-hosting-provider-arrested/",
+            "source": "SecurityWeek"
+          },
+          {
+            "title": "Akira ransomware disrupted in global takedown of 300 servers, domains",
+            "url": "https://www.bleepingcomputer.com/news/security/akira-ransomware-disrupted-in-global-takedown-of-300-servers-domains/",
+            "source": "BleepingComputer"
+          }
+        ],
+        "cves": [],
+        "score": 12.1,
+        "title_ko": "아키라 랜섬웨어 인프라 300여곳 압수…호스팅 업체 운영자 체포",
+        "summary_ko": "국제 공조 작전 Dystopia로 Akira 랜섬웨어 서버·도메인 300개 이상이 차단됨. 관련 호스팅 업체 운영자가 체포된 것으로 보도됨.",
+        "check_ko": "Akira 관련 IP·도메인 차단 목록 반영"
+      },
+      {
+        "id": "n-1ba8d54c",
+        "region": "international",
+        "lang": "en",
+        "title": "AI-powered attack hijacked DEUTZ SerDia updates to push infostealer",
+        "url": "https://www.bleepingcomputer.com/news/security/ai-powered-attack-hijacked-deutz-serdia-updates-to-push-infostealer/",
+        "source": "BleepingComputer",
+        "published": "2026-12-15T20:00:03.000Z",
+        "snippet": "Hundreds of organizations have been affected by a supply-chain attack that compromised the update infrastructure for SerDia, software used to diagnose DEUTZ engines, and delivered information-stealing malware. [...]",
+        "outlets": [
+          "BleepingComputer"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 10,
+        "title_ko": "DEUTZ 엔진 진단 SW 업데이트 공급망 공격…정보 탈취 악성코드 배포",
+        "summary_ko": "엔진 진단용 SerDia 업데이트 인프라가 AI 기반 공격으로 침해되어 수백 개 기관에 인포스틸러가 전달됨.",
+        "check_ko": "엔진 진단 SW 설치 여부와 업데이트 출처 확인"
+      }
+    ],
+    "merged": false,
+    "order": [
+      "n-929a1bee",
+      "n-69cb2fae",
+      "n-8a30e47e",
+      "n-0523098e",
+      "n-143cc5ce",
+      "n-74a414bc",
+      "n-1e762cc3",
+      "n-8c8f2f3f",
+      "n-1ba8d54c",
+      "n-1573ea7d"
+    ]
+  },
+  "sources": [
+    {
+      "id": "kev",
+      "name": "CISA KEV",
+      "ok": true,
+      "count": 2,
+      "ms": 258
+    },
+    {
+      "id": "bleepingcomputer",
+      "name": "BleepingComputer",
+      "ok": true,
+      "count": 15,
+      "ms": 389
+    },
+    {
+      "id": "zdnetkr",
+      "name": "지디넷코리아",
+      "ok": true,
+      "count": 30,
+      "ms": 395
+    },
+    {
+      "id": "securityweek",
+      "name": "SecurityWeek",
+      "ok": true,
+      "count": 10,
+      "ms": 406
+    },
+    {
+      "id": "thehackernews",
+      "name": "The Hacker News",
+      "ok": true,
+      "count": 50,
+      "ms": 655
+    },
+    {
+      "id": "krebs",
+      "name": "Krebs on Security",
+      "ok": true,
+      "count": 10,
+      "ms": 662
+    },
+    {
+      "id": "dailysecu",
+      "name": "데일리시큐",
+      "ok": true,
+      "count": 50,
+      "ms": 836
+    },
+    {
+      "id": "datanet",
+      "name": "데이터넷",
+      "ok": true,
+      "count": 50,
+      "ms": 1075
+    },
+    {
+      "id": "boannews",
+      "name": "보안뉴스",
+      "ok": true,
+      "count": 50,
+      "ms": 1092
+    },
+    {
+      "id": "kisa-notice",
+      "name": "KISA 보안공지",
+      "ok": true,
+      "count": 10,
+      "ms": 1294
+    },
+    {
+      "id": "darkreading",
+      "name": "Dark Reading",
+      "ok": true,
+      "count": 50,
+      "ms": 1362
+    },
+    {
+      "id": "kisa-vuln",
+      "name": "KISA 취약점 정보",
+      "ok": true,
+      "count": 10,
+      "ms": 1511
+    },
+    {
+      "id": "kisa-alert",
+      "name": "KISA 경보단계",
+      "ok": true,
+      "count": 10,
+      "ms": 1595
+    },
+    {
+      "id": "therecord",
+      "name": "The Record",
+      "ok": true,
+      "count": 5,
+      "ms": 2865
+    },
+    {
+      "id": "gnews-kr",
+      "name": "Google 뉴스",
+      "ok": true,
+      "count": 100,
+      "ms": 3029
+    },
+    {
+      "id": "nvd-kev",
+      "name": "NVD (KEV 상세)",
+      "ok": true,
+      "count": 2,
+      "ms": 4603
+    },
+    {
+      "id": "nvd",
+      "name": "NVD (신규 CVE)",
+      "ok": true,
+      "count": 1120,
+      "ms": 4282
+    },
+    {
+      "id": "epss",
+      "name": "FIRST EPSS",
+      "ok": true,
+      "count": 44,
+      "ms": 439
+    }
+  ],
+  "summarizer": {
+    "engine": "claude-haiku-5-5",
+    "ok": true,
+    "ms": 52499,
+    "applied": {
+      "news": 10,
+      "vulns": 5,
+      "overview": true,
+      "actions": 3,
+      "digest": 3
+    },
+    "rejected": [],
+    "input_tokens": 14194,
+    "output_tokens": 13169
+  },
+  "stats": {
+    "news": {
+      "items": 420,
+      "fresh": 184,
+      "clusters": 123,
+      "eligible": 92
+    },
+    "nvd_published": 1120,
+    "kev_catalog": "2026.12.15",
+    "kev_recent": 2
+  }
+}

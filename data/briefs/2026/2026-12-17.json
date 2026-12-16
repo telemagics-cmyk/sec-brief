@@ -1,0 +1,4631 @@
+{
+  "version": 2,
+  "date": "2026-12-17",
+  "generated_at": "2026-12-17T07:01:09+09:00",
+  "window": {
+    "hours": 30,
+    "from": "2026-12-15T16:01:09.942Z",
+    "to": "2026-12-16T22:01:09.942Z",
+    "since_brief": "2026-12-16",
+    "since_at": "2026-12-15T22:01:00.660Z"
+  },
+  "engine": "claude-haiku-5-5",
+  "overview": "CISA KEV에 Cisco ASA·VMware vCenter·SAP NetWeaver 등 실제 악용 중인 취약점이 등재되어 기한 12/19 이전 패치가 가장 시급합니다. 국내에서는 스마일게이트, 인천공항보안, 핏클라우드 등 개인정보 유출과 랜섬웨어 피해가 잇따랐습니다. Oracle·Chrome 고위험 패치와 IIS 보안점검도 함께 필요합니다.",
+  "actions": [
+    {
+      "title": "KEV 등재 취약점 패치 확인",
+      "detail": "vCenter·ASA·SAP 등 KEV 자산 패치 여부, 기한 12/19"
+    },
+    {
+      "title": "Oracle·Chrome 고위험 패치 적용",
+      "detail": "Oracle DB·Chrome 고위험 패치 버전 적용 확인"
+    },
+    {
+      "title": "IIS 서버 취약점 점검",
+      "detail": "KISA 권고 IIS NET 보안점검과 외부 노출 여부 확인"
+    }
+  ],
+  "digest": [
+    {
+      "title": "스마일게이트 개인정보 6935건 유출",
+      "detail": "내부 시스템 비정상 접근으로 이메일·회원번호 유출, 주민번호·결제 정보 제외",
+      "ids": [
+        "n-689a821a"
+      ]
+    },
+    {
+      "title": "인천공항보안 ERP 서버 랜섬웨어",
+      "detail": "위탁 ERP 애플리케이션 서버 감염, 개인정보 유출 가능성 제기",
+      "ids": [
+        "n-1c7c63c5"
+      ]
+    },
+    {
+      "title": "솔트웨어 핏클라우드 고객사 AWS 접근",
+      "detail": "연동 인증정보 탈취로 일부 고객사 AWS 무단 접근, 담당자 정보 유출",
+      "ids": [
+        "n-61ec0768"
+      ]
+    }
+  ],
+  "cvss_min": 9,
+  "critical_total": 137,
+  "failed": {
+    "kev": false,
+    "nvd": false,
+    "kisa": false,
+    "news": false
+  },
+  "exploited": [
+    {
+      "id": "CVE-2025-46337",
+      "section": "exploited",
+      "vendor": "ADOdb",
+      "product": "ADOdb",
+      "name": "ADOdb SQL Injection Vulnerability",
+      "dateAdded": "2026-12-16",
+      "due": "2026-12-19",
+      "ransomware": false,
+      "description": "ADOdb contains an SQL injection vulnerability that could allow an attacker to execute arbitrary SQL statements when an application connects to a PostgreSQL database and passes user-supplied data to the affected pg_insert_id() method.",
+      "cwes": [
+        "CWE-89"
+      ],
+      "cvss": {
+        "score": 10,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:L"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.00771,
+      "epssPct": 0.57396,
+      "published": "2025-05-01T18:15:57.510",
+      "links": [
+        "https://github.com/ADOdb/ADOdb/security/advisories/GHSA-8x27-jwjr-8545",
+        "https://github.com/ADOdb/ADOdb/commit/11107d6d6e5160b62e05dff8a3a2678cf0e3a426",
+        "https://github.com/ADOdb/ADOdb/issues/1070"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-46337",
+      "affected": [
+        {
+          "vendor": "adodb_project",
+          "product": "adodb",
+          "ranges": [
+            {
+              "ee": "5.22.9"
+            }
+          ]
+        },
+        {
+          "vendor": "debian",
+          "product": "debian linux",
+          "ranges": [
+            {
+              "exact": "11.0"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "ADOdb pg_insert_id() SQL 인젝션 취약점",
+        "target": "ADOdb (PostgreSQL 연동 애플리케이션, 버전 정보 벤더 확인 필요)",
+        "impact": "사용자 입력이 pg_insert_id()에 전달되면 임의 SQL 실행 가능, CVSS 10.0, KEV 악용 확인",
+        "action": "벤더 패치 적용, 입력값 검증과 파라미터 바인딩 적용"
+      }
+    },
+    {
+      "id": "CVE-2026-120017",
+      "section": "exploited",
+      "vendor": "SAP",
+      "product": "NetWeaver AS ABAP and ABAP Platform",
+      "name": "SAP NetWeaver AS ABAP and ABAP Platform Improper Verification of Cryptographic Signature Vulnerability",
+      "dateAdded": "2026-12-16",
+      "due": "2026-12-19",
+      "ransomware": false,
+      "description": "SAP NetWeaver AS ABAP and ABAP Platform contain an improper verification of cryptographic signature vulnerability that, under certain configurations, could allow an unauthenticated attacker to bypass authentication and impersonate users, including privileged accounts. Successful exploitation could result in full system compromise, potentially affecting connected systems.",
+      "cwes": [
+        "CWE-347"
+      ],
+      "cvss": {
+        "score": 10,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.0044,
+      "epssPct": 0.39881,
+      "published": "2026-11-10T01:17:16.803",
+      "links": [
+        "https://me.sap.com/notes/3849308",
+        "https://url.sap/sapsecuritypatchday",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-120017"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-120017",
+      "affected": [
+        {
+          "vendor": "sap",
+          "product": "netweaver application server abap",
+          "ranges": [
+            {
+              "exact": "702"
+            },
+            {
+              "exact": "731"
+            },
+            {
+              "exact": "740"
+            },
+            {
+              "exact": "750"
+            },
+            {
+              "exact": "751"
+            },
+            {
+              "exact": "752"
+            },
+            {
+              "exact": "753"
+            },
+            {
+              "exact": "754"
+            },
+            {
+              "exact": "755"
+            },
+            {
+              "exact": "756"
+            },
+            {
+              "exact": "757"
+            },
+            {
+              "exact": "758"
+            },
+            {
+              "exact": "816"
+            },
+            {
+              "exact": "920"
+            },
+            {
+              "exact": "921"
+            },
+            {
+              "exact": "922"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "SAP NetWeaver 암호 서명 검증 미흡 인증 우회",
+        "target": "SAP NetWeaver AS ABAP, ABAP Platform (특정 설정 환경)",
+        "impact": "미인증 공격자가 인증 우회로 특권 계정을 사칭해 시스템 전체 장악 가능, CVSS 10.0",
+        "action": "SAP 보안 패치 적용, 특권 계정 접속 로그 확인"
+      }
+    },
+    {
+      "id": "CVE-2026-131524",
+      "section": "exploited",
+      "vendor": "Cisco",
+      "product": "Secure Firewall Adaptive Security Appliance (ASA) Software and Secure Firewall Threat Defense (FTD) Software",
+      "name": "Cisco Secure Firewall Adaptive Security Appliance (ASA) Software and Secure Firewall Threat Defense (FTD) Software Heap-based Buffer Overflow Vulnerability",
+      "dateAdded": "2026-12-16",
+      "due": "2026-12-19",
+      "ransomware": false,
+      "description": "Cisco Secure Firewall ASA Software and Secure Firewall FTD Software contain a heap-based buffer overflow vulnerability that could allow an unauthenticated, remote attacker to execute arbitrary code on an affected device.",
+      "cwes": [
+        "CWE-122"
+      ],
+      "cvss": {
+        "score": 10,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": null,
+      "epssPct": null,
+      "published": "2026-12-16T17:17:53.093",
+      "links": [
+        "https://sec.cloudapps.cisco.com/security/center/content/CiscoSecurityAdvisory/cisco-sa-asaftd-vpn-rce-r4rHZ4QV",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-131524"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-131524",
+      "affected": [
+        {
+          "vendor": "cisco",
+          "product": "adaptive security appliance software",
+          "ranges": [
+            {
+              "exact": "9.16.1"
+            },
+            {
+              "exact": "9.16.1.28"
+            },
+            {
+              "exact": "9.16.2"
+            },
+            {
+              "exact": "9.16.2.3"
+            },
+            {
+              "exact": "9.16.2.7"
+            },
+            {
+              "exact": "9.16.2.11"
+            },
+            {
+              "exact": "9.16.2.13"
+            },
+            {
+              "exact": "9.16.2.14"
+            },
+            {
+              "exact": "9.16.3"
+            },
+            {
+              "exact": "9.16.3.3"
+            },
+            {
+              "exact": "9.16.3.14"
+            },
+            {
+              "exact": "9.16.3.15"
+            },
+            {
+              "exact": "9.16.3.19"
+            },
+            {
+              "exact": "9.16.3.23"
+            },
+            {
+              "exact": "9.16.4"
+            },
+            {
+              "exact": "9.16.4.9"
+            },
+            {
+              "exact": "9.16.4.14"
+            },
+            {
+              "exact": "9.16.4.18"
+            },
+            {
+              "exact": "9.16.4.19"
+            },
+            {
+              "exact": "9.16.4.27"
+            },
+            {
+              "exact": "9.16.4.38"
+            },
+            {
+              "exact": "9.16.4.39"
+            },
+            {
+              "exact": "9.16.4.42"
+            },
+            {
+              "exact": "9.16.4.48"
+            },
+            {
+              "exact": "9.16.4.55"
+            },
+            {
+              "exact": "9.16.4.57"
+            },
+            {
+              "exact": "9.16.4.61"
+            },
+            {
+              "exact": "9.16.4.62"
+            },
+            {
+              "exact": "9.16.4.67"
+            },
+            {
+              "exact": "9.16.4.70"
+            },
+            {
+              "exact": "9.16.4.71"
+            },
+            {
+              "exact": "9.16.4.76"
+            },
+            {
+              "exact": "9.16.4.82"
+            },
+            {
+              "exact": "9.16.4.84"
+            },
+            {
+              "exact": "9.16.4.85"
+            },
+            {
+              "exact": "9.16.4.89"
+            },
+            {
+              "exact": "9.16.4.92"
+            },
+            {
+              "exact": "9.18.1"
+            },
+            {
+              "exact": "9.18.1.3"
+            },
+            {
+              "exact": "9.18.2"
+            },
+            {
+              "exact": "9.18.2.5"
+            },
+            {
+              "exact": "9.18.2.7"
+            },
+            {
+              "exact": "9.18.2.8"
+            },
+            {
+              "exact": "9.18.3"
+            },
+            {
+              "exact": "9.18.3.39"
+            },
+            {
+              "exact": "9.18.3.46"
+            },
+            {
+              "exact": "9.18.3.53"
+            },
+            {
+              "exact": "9.18.3.55"
+            },
+            {
+              "exact": "9.18.3.56"
+            },
+            {
+              "exact": "9.18.4"
+            },
+            {
+              "exact": "9.18.4.5"
+            },
+            {
+              "exact": "9.18.4.8"
+            },
+            {
+              "exact": "9.18.4.22"
+            },
+            {
+              "exact": "9.18.4.24"
+            },
+            {
+              "exact": "9.18.4.29"
+            },
+            {
+              "exact": "9.18.4.34"
+            },
+            {
+              "exact": "9.18.4.40"
+            },
+            {
+              "exact": "9.18.4.47"
+            },
+            {
+              "exact": "9.18.4.50"
+            },
+            {
+              "exact": "9.18.4.52"
+            },
+            {
+              "exact": "9.18.4.53"
+            },
+            {
+              "exact": "9.18.4.57"
+            },
+            {
+              "exact": "9.18.4.66"
+            },
+            {
+              "exact": "9.18.4.67"
+            },
+            {
+              "exact": "9.18.4.68"
+            },
+            {
+              "exact": "9.18.4.71"
+            },
+            {
+              "exact": "9.18.4.76"
+            },
+            {
+              "exact": "9.18.4.82"
+            },
+            {
+              "exact": "9.18.4.135"
+            },
+            {
+              "exact": "9.19.1"
+            },
+            {
+              "exact": "9.19.1.5"
+            },
+            {
+              "exact": "9.19.1.9"
+            },
+            {
+              "exact": "9.19.1.12"
+            },
+            {
+              "exact": "9.19.1.18"
+            },
+            {
+              "exact": "9.19.1.22"
+            },
+            {
+              "exact": "9.19.1.24"
+            },
+            {
+              "exact": "9.19.1.27"
+            },
+            {
+              "exact": "9.19.1.28"
+            },
+            {
+              "exact": "9.19.1.31"
+            },
+            {
+              "exact": "9.19.1.37"
+            },
+            {
+              "exact": "9.19.1.38"
+            },
+            {
+              "exact": "9.19.1.42"
+            },
+            {
+              "exact": "9.20.1"
+            },
+            {
+              "exact": "9.20.1.5"
+            },
+            {
+              "exact": "9.20.2"
+            },
+            {
+              "exact": "9.20.2.10"
+            },
+            {
+              "exact": "9.20.2.21"
+            },
+            {
+              "exact": "9.20.2.22"
+            },
+            {
+              "exact": "9.20.3"
+            },
+            {
+              "exact": "9.20.3.4"
+            },
+            {
+              "exact": "9.20.3.7"
+            },
+            {
+              "exact": "9.20.3.9"
+            },
+            {
+              "exact": "9.20.3.10"
+            },
+            {
+              "exact": "9.20.3.13"
+            },
+            {
+              "exact": "9.20.3.16"
+            },
+            {
+              "exact": "9.20.3.20"
+            },
+            {
+              "exact": "9.20.4"
+            },
+            {
+              "exact": "9.20.4.7"
+            },
+            {
+              "exact": "9.20.4.10"
+            },
+            {
+              "exact": "9.20.4.14"
+            },
+            {
+              "exact": "9.20.4.19"
+            },
+            {
+              "exact": "9.20.4.22"
+            },
+            {
+              "exact": "9.20.4.28"
+            },
+            {
+              "exact": "9.20.4.30"
+            },
+            {
+              "exact": "9.20.4.34"
+            },
+            {
+              "exact": "9.20.4.235"
+            },
+            {
+              "exact": "9.22.1.1"
+            },
+            {
+              "exact": "9.22.1.2"
+            },
+            {
+              "exact": "9.22.1.3"
+            },
+            {
+              "exact": "9.22.1.6"
+            },
+            {
+              "exact": "9.22.2"
+            },
+            {
+              "exact": "9.22.2.4"
+            },
+            {
+              "exact": "9.22.2.9"
+            },
+            {
+              "exact": "9.22.2.13"
+            },
+            {
+              "exact": "9.22.2.14"
+            },
+            {
+              "exact": "9.22.2.20"
+            },
+            {
+              "exact": "9.22.2.32"
+            },
+            {
+              "exact": "9.22.3"
+            },
+            {
+              "exact": "9.22.3.5"
+            },
+            {
+              "exact": "9.23.1"
+            },
+            {
+              "exact": "9.23.1.3"
+            },
+            {
+              "exact": "9.23.1.7"
+            },
+            {
+              "exact": "9.23.1.13"
+            },
+            {
+              "exact": "9.23.1.19"
+            },
+            {
+              "exact": "9.23.1.22"
+            },
+            {
+              "exact": "9.23.1.26"
+            },
+            {
+              "exact": "9.23.1.32"
+            },
+            {
+              "exact": "9.23.1.195"
+            },
+            {
+              "exact": "9.24.1"
+            },
+            {
+              "exact": "9.24.1.5"
+            },
+            {
+              "exact": "9.24.1.9"
+            },
+            {
+              "exact": "9.24.1.11"
+            },
+            {
+              "exact": "9.24.1.155"
+            }
+          ]
+        },
+        {
+          "vendor": "cisco",
+          "product": "secure firewall threat defense",
+          "ranges": [
+            {
+              "exact": "7.0.0"
+            },
+            {
+              "exact": "7.0.0.1"
+            },
+            {
+              "exact": "7.0.1"
+            },
+            {
+              "exact": "7.0.1.1"
+            },
+            {
+              "exact": "7.0.2"
+            },
+            {
+              "exact": "7.0.2.1"
+            },
+            {
+              "exact": "7.0.3"
+            },
+            {
+              "exact": "7.0.4"
+            },
+            {
+              "exact": "7.0.5"
+            },
+            {
+              "exact": "7.0.6"
+            },
+            {
+              "exact": "7.0.6.1"
+            },
+            {
+              "exact": "7.0.6.2"
+            },
+            {
+              "exact": "7.0.6.3"
+            },
+            {
+              "exact": "7.0.7"
+            },
+            {
+              "exact": "7.0.8"
+            },
+            {
+              "exact": "7.0.8.1"
+            },
+            {
+              "exact": "7.0.9"
+            },
+            {
+              "exact": "7.2.0"
+            },
+            {
+              "exact": "7.2.0.1"
+            },
+            {
+              "exact": "7.2.1"
+            },
+            {
+              "exact": "7.2.2"
+            },
+            {
+              "exact": "7.2.3"
+            },
+            {
+              "exact": "7.2.4"
+            },
+            {
+              "exact": "7.2.4.1"
+            },
+            {
+              "exact": "7.2.5"
+            },
+            {
+              "exact": "7.2.5.1"
+            },
+            {
+              "exact": "7.2.5.2"
+            },
+            {
+              "exact": "7.2.6"
+            },
+            {
+              "exact": "7.2.7"
+            },
+            {
+              "exact": "7.2.8"
+            },
+            {
+              "exact": "7.2.8.1"
+            },
+            {
+              "exact": "7.2.9"
+            },
+            {
+              "exact": "7.2.10"
+            },
+            {
+              "exact": "7.2.10.2"
+            },
+            {
+              "exact": "7.2.11"
+            },
+            {
+              "exact": "7.3.0"
+            },
+            {
+              "exact": "7.3.1"
+            },
+            {
+              "exact": "7.3.1.1"
+            },
+            {
+              "exact": "7.3.1.2"
+            },
+            {
+              "exact": "7.4.0"
+            },
+            {
+              "exact": "7.4.1"
+            },
+            {
+              "exact": "7.4.1.1"
+            },
+            {
+              "exact": "7.4.2"
+            },
+            {
+              "exact": "7.4.2.1"
+            },
+            {
+              "exact": "7.4.2.2"
+            },
+            {
+              "exact": "7.4.2.3"
+            },
+            {
+              "exact": "7.4.2.4"
+            },
+            {
+              "exact": "7.4.3"
+            },
+            {
+              "exact": "7.4.4"
+            },
+            {
+              "exact": "7.4.7"
+            },
+            {
+              "exact": "7.6.0"
+            },
+            {
+              "exact": "7.6.1"
+            },
+            {
+              "exact": "7.6.2"
+            },
+            {
+              "exact": "7.6.2.1"
+            },
+            {
+              "exact": "7.6.4"
+            },
+            {
+              "exact": "7.7.0"
+            },
+            {
+              "exact": "7.7.10"
+            },
+            {
+              "exact": "7.7.10.1"
+            },
+            {
+              "exact": "7.7.11"
+            },
+            {
+              "exact": "10.0.0"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "Cisco ASA·FTD 힙 버퍼 오버플로 원격 코드 실행",
+        "target": "Cisco Secure Firewall ASA·FTD 소프트웨어 (영향 버전 벤더 공지 확인)",
+        "impact": "미인증 원격 공격자가 장비에서 임의 코드 실행 가능, 실제 악용 확인, CVSS 10.0",
+        "action": "Cisco 패치 적용, 관리 인터페이스 외부 노출 차단"
+      }
+    },
+    {
+      "id": "CVE-2026-58072",
+      "section": "exploited",
+      "vendor": "Veeam",
+      "product": "Service Provider Console",
+      "name": "Veeam Service Provider Console Path Traversal Vulnerability",
+      "dateAdded": "2026-12-16",
+      "due": "2026-12-19",
+      "ransomware": false,
+      "description": "Veeam Service Provider Console contains a path traversal vulnerability that could allow an attacker to write arbitrary files to the management server, potentially resulting in remote code execution.",
+      "cwes": [
+        "CWE-22"
+      ],
+      "cvss": {
+        "score": 9.9,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "no",
+        "technicalImpact": "total"
+      },
+      "epss": 0.00474,
+      "epssPct": 0.42537,
+      "published": "2026-08-04T17:16:56.633",
+      "links": [
+        "https://www.veeam.com/kb4893",
+        "https://csirt.regione.toscana.it/impiego-di-agenti-di-ia-in-campagne-di-compromissione-automatizzate-bl01-261123-csirt-ita/",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-58072"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-58072",
+      "affected": [
+        {
+          "vendor": "veeam",
+          "product": "veeam service provider console",
+          "ranges": [
+            {
+              "si": "9.0.0.29555",
+              "ee": "9.3.0.35057"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "Veeam Service Provider Console 경로 순회 취약점",
+        "target": "Veeam Service Provider Console (버전 벤더 공지 확인)",
+        "impact": "임의 파일 쓰기로 관리 서버에서 원격 코드 실행 가능, 인증 필요, CVSS 9.9",
+        "action": "벤더 패치 적용, 관리 서버 접근 계정 점검"
+      }
+    },
+    {
+      "id": "CVE-2022-0342",
+      "section": "exploited",
+      "vendor": "Zyxel",
+      "product": "Multiple Firewalls",
+      "name": "Zyxel Multiple Firewalls Improper Authentication Vulnerability",
+      "dateAdded": "2026-12-16",
+      "due": "2026-12-19",
+      "ransomware": false,
+      "description": "Zyxel USG/ZyWALL, USG FLEX, ATP, VPN, and NSG series firewalls contain an improper authentication vulnerability in the CGI program due to a lack of a proper access control mechanism. An unauthenticated remote attacker could exploit this vulnerability to bypass web authentication and obtain administrative access to an affected device.",
+      "cwes": [
+        "CWE-287"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.94874,
+      "epssPct": 0.99861,
+      "published": "2022-03-28T13:15:07.747",
+      "links": [
+        "https://www.zyxel.com/support/Zyxel-security-advisory-for-authentication-bypass-vulnerability-of-firewalls.shtml",
+        "https://www.acn.gov.it/portale/w/impiego-di-agenti-di-ia-in-campagne-di-compromissione-automatizzate",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2022-0342"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2022-0342",
+      "affected": [
+        {
+          "vendor": "zyxel",
+          "product": "usg40 firmware",
+          "ranges": [
+            {
+              "si": "4.20",
+              "ee": "4.71"
+            }
+          ]
+        },
+        {
+          "vendor": "zyxel",
+          "product": "usg40w firmware",
+          "ranges": [
+            {
+              "si": "4.20",
+              "ee": "4.71"
+            }
+          ]
+        },
+        {
+          "vendor": "zyxel",
+          "product": "usg60 firmware",
+          "ranges": [
+            {
+              "si": "4.20",
+              "ee": "4.71"
+            }
+          ]
+        },
+        {
+          "vendor": "zyxel",
+          "product": "usg60w firmware",
+          "ranges": [
+            {
+              "si": "4.20",
+              "ee": "4.71"
+            }
+          ]
+        },
+        {
+          "vendor": "zyxel",
+          "product": "zywall 110 firmware",
+          "ranges": [
+            {
+              "si": "4.20",
+              "ee": "4.71"
+            }
+          ]
+        },
+        {
+          "vendor": "zyxel",
+          "product": "zywall 310 firmware",
+          "ranges": [
+            {
+              "si": "4.20",
+              "ee": "4.71"
+            }
+          ]
+        },
+        {
+          "vendor": "zyxel",
+          "product": "zywall 1100 firmware",
+          "ranges": [
+            {
+              "si": "4.20",
+              "ee": "4.71"
+            }
+          ]
+        },
+        {
+          "vendor": "zyxel",
+          "product": "usg flex 100 firmware",
+          "ranges": [
+            {
+              "si": "4.50",
+              "ei": "5.20"
+            }
+          ]
+        },
+        {
+          "vendor": "zyxel",
+          "product": "usg flex 200 firmware",
+          "ranges": [
+            {
+              "si": "4.50",
+              "ei": "5.20"
+            }
+          ]
+        },
+        {
+          "vendor": "zyxel",
+          "product": "usg flex 500 firmware",
+          "ranges": [
+            {
+              "si": "4.50",
+              "ei": "5.20"
+            }
+          ]
+        },
+        {
+          "vendor": "zyxel",
+          "product": "usg flex 100w firmware",
+          "ranges": [
+            {
+              "si": "4.50",
+              "ei": "5.20"
+            }
+          ]
+        },
+        {
+          "vendor": "zyxel",
+          "product": "usg flex 700 firmware",
+          "ranges": [
+            {
+              "si": "4.50",
+              "ei": "5.20"
+            }
+          ]
+        },
+        {
+          "vendor": "zyxel",
+          "product": "atp100 firmware",
+          "ranges": [
+            {
+              "si": "4.32",
+              "ei": "5.20"
+            }
+          ]
+        },
+        {
+          "vendor": "zyxel",
+          "product": "atp100w firmware",
+          "ranges": [
+            {
+              "si": "4.32",
+              "ei": "5.20"
+            }
+          ]
+        },
+        {
+          "vendor": "zyxel",
+          "product": "atp200 firmware",
+          "ranges": [
+            {
+              "si": "4.32",
+              "ei": "5.20"
+            }
+          ]
+        },
+        {
+          "vendor": "zyxel",
+          "product": "atp500 firmware",
+          "ranges": [
+            {
+              "si": "4.32",
+              "ei": "5.20"
+            }
+          ]
+        },
+        {
+          "vendor": "zyxel",
+          "product": "atp700 firmware",
+          "ranges": [
+            {
+              "si": "4.32",
+              "ei": "5.20"
+            }
+          ]
+        },
+        {
+          "vendor": "zyxel",
+          "product": "atp800 firmware",
+          "ranges": [
+            {
+              "si": "4.32",
+              "ei": "5.20"
+            }
+          ]
+        },
+        {
+          "vendor": "zyxel",
+          "product": "vpn50 firmware",
+          "ranges": [
+            {
+              "si": "4.30",
+              "ee": "5.21"
+            }
+          ]
+        },
+        {
+          "vendor": "zyxel",
+          "product": "vpn100 firmware",
+          "ranges": [
+            {
+              "si": "4.30",
+              "ee": "5.21"
+            }
+          ],
+          "truncated": true
+        }
+      ],
+      "ko": {
+        "title": "Zyxel 방화벽 CGI 인증 미흡으로 인증 우회",
+        "target": "Zyxel USG/ZyWALL, USG FLEX, ATP, VPN, NSG 시리즈 방화벽",
+        "impact": "미인증 원격 공격자가 웹 인증을 우회해 관리자 권한 획득, EPSS 약 0.95로 악용 가능성 높음",
+        "action": "펌웨어 최신화, 관리 페이지 외부 노출 차단"
+      }
+    },
+    {
+      "id": "CVE-2024-38474",
+      "section": "exploited",
+      "vendor": "Apache",
+      "product": "HTTP Server",
+      "name": "Apache HTTP Server Improper Encoding or Escaping of Output Vulnerability",
+      "dateAdded": "2026-12-16",
+      "due": "2026-12-19",
+      "ransomware": false,
+      "description": "Apache HTTP Server contains an improper encoding or escaping of output vulnerability in mod_rewrite that could allow an attacker to execute scripts in directories permitted by the server configuration but not directly reachable by a URL, or disclose the source of scripts intended to execute as CGI. Exploitability depends on the server’s rewrite rules and configuration.",
+      "cwes": [
+        "CWE-116"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "no",
+        "technicalImpact": "total"
+      },
+      "epss": 0.02456,
+      "epssPct": 0.85204,
+      "published": "2024-07-01T19:15:04.760",
+      "links": [
+        "https://httpd.apache.org/security/vulnerabilities_24.html",
+        "https://security.netapp.com/advisory/ntap-20240712-0001/",
+        "http://www.openwall.com/lists/oss-security/2024/07/01/7"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2024-38474",
+      "affected": [
+        {
+          "vendor": "apache",
+          "product": "http server",
+          "ranges": [
+            {
+              "si": "2.4.0",
+              "ee": "2.4.60"
+            }
+          ]
+        },
+        {
+          "vendor": "netapp",
+          "product": "clustered data ontap",
+          "ranges": [
+            {
+              "exact": "9.0"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "Apache HTTP Server mod_rewrite 출력 인코딩 오류",
+        "target": "Apache HTTP Server (mod_rewrite 사용 구성)",
+        "impact": "rewrite 규칙과 설정에 따라 스크립트 실행 또는 CGI 소스 노출 가능, CVSS 9.8",
+        "action": "mod_rewrite 규칙 점검, 최신 버전 업데이트"
+      }
+    },
+    {
+      "id": "CVE-2026-142383",
+      "section": "exploited",
+      "vendor": "Fortinet",
+      "product": "FortiWeb",
+      "name": "Fortinet FortiWeb Path Traversal Vulnerability",
+      "dateAdded": "2026-12-16",
+      "due": "2026-12-19",
+      "ransomware": false,
+      "description": "Fortinet FortiWeb contains a path traversal vulnerability in the GUI that may allow an unauthenticated remote attacker to bypass authentication and execute requests as an administrator.",
+      "cwes": [
+        "CWE-22"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.02469,
+      "epssPct": 0.85287,
+      "published": "2026-12-09T22:17:45.913",
+      "links": [
+        "https://www.fortiguard.com/psirt/FG-IR-26-280",
+        "https://fortiguard.fortinet.com/psirt/#7607",
+        "https://lava.security/blog/fortiweb-cve-2026-142383-exploited-in-the-wild"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-142383",
+      "affected": [
+        {
+          "vendor": "fortinet",
+          "product": "fortiweb",
+          "ranges": [
+            {
+              "si": "7.4.10",
+              "ee": "7.4.14"
+            },
+            {
+              "si": "7.6.5",
+              "ee": "7.6.10"
+            },
+            {
+              "si": "8.0.2",
+              "ee": "8.0.6"
+            },
+            {
+              "exact": "7.2.12"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "FortiWeb GUI 경로 순회로 인증 우회",
+        "target": "Fortinet FortiWeb (영향 버전 벤더 공지 확인)",
+        "impact": "미인증 공격자가 관리자 권한 요청 실행, 관리자 계정 생성과 TLS키 탈취 확인, CVSS 9.8",
+        "action": "FortiWeb 패치 적용, 관리자 계정 목록과 로그 점검"
+      }
+    },
+    {
+      "id": "CVE-2026-58073",
+      "section": "exploited",
+      "vendor": "Veeam",
+      "product": "Service Provider Console",
+      "name": "Veeam Service Provider Console Authentication Bypass Using an Alternate Path or Channel Vulnerability",
+      "dateAdded": "2026-12-16",
+      "due": "2026-12-19",
+      "ransomware": false,
+      "description": "Veeam Service Provider Console contains an authentication bypass using an alternate path or channel vulnerability that could allow an unauthenticated attacker to impersonate a managed agent and obtain that agent’s credentials.",
+      "cwes": [
+        "CWE-288"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "no",
+        "technicalImpact": "total"
+      },
+      "epss": 0.00317,
+      "epssPct": 0.26279,
+      "published": "2026-08-04T17:16:56.930",
+      "links": [
+        "https://www.veeam.com/kb4893",
+        "https://csirt.regione.toscana.it/impiego-di-agenti-di-ia-in-campagne-di-compromissione-automatizzate-bl01-261123-csirt-ita/",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-58073"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-58073",
+      "affected": [
+        {
+          "vendor": "veeam",
+          "product": "veeam service provider console",
+          "ranges": [
+            {
+              "si": "9.0.0.29555",
+              "ee": "9.3.0.35057"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "Veeam SPC 대체 경로 인증 우회",
+        "target": "Veeam Service Provider Console (버전 벤더 공지 확인)",
+        "impact": "미인증 공격자가 관리 에이전트를 사칭해 에이전트 자격증명 획득 가능, CVSS 9.8",
+        "action": "Veeam 패치 적용, 에이전트 자격증명 재발급"
+      }
+    },
+    {
+      "id": "CVE-2024-3157",
+      "section": "exploited",
+      "vendor": "Google",
+      "product": "Chromium",
+      "name": "Google Chromium Out-of-Bounds Write Vulnerability",
+      "dateAdded": "2026-12-16",
+      "due": "2026-12-30",
+      "ransomware": false,
+      "description": "Google Chromium contains an out-of-bounds write vulnerability in the Compositing component that may allow a remote attacker who has compromised the GPU process to potentially perform a sandbox escape via specific UI gestures. This vulnerability could affect multiple web browsers that utilize Chromium, including, but not limited to, Google Chrome, Microsoft Edge, and Opera.",
+      "cwes": [
+        "CWE-787"
+      ],
+      "cvss": {
+        "score": 9.6,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "no",
+        "technicalImpact": "total"
+      },
+      "epss": 0.00857,
+      "epssPct": 0.60125,
+      "published": "2024-04-10T19:15:49.623",
+      "links": [
+        "https://chromereleases.googleblog.com/2024/04/stable-channel-update-for-desktop_10.html",
+        "https://issues.chromium.org/issues/331237485",
+        "https://lists.fedoraproject.org/archives/list/package-announce@lists.fedoraproject.org/message/5EW66LXDACTB5FCHLUPZOGD2KA2J62Q2/"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2024-3157",
+      "affected": [
+        {
+          "vendor": "google",
+          "product": "chrome",
+          "ranges": [
+            {
+              "ee": "123.0.6312.122"
+            }
+          ]
+        },
+        {
+          "vendor": "fedoraproject",
+          "product": "fedora",
+          "ranges": [
+            {
+              "exact": "38"
+            },
+            {
+              "exact": "39"
+            },
+            {
+              "exact": "40"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "Chromium Compositing 범위 외 쓰기 취약점",
+        "target": "Chromium 기반 브라우저 (Chrome, Edge, Opera 등)",
+        "impact": "GPU 프로세스 장악 후 특정 UI 동작으로 샌드박스 탈출 가능, CVSS 9.6, KEV 등재",
+        "action": "브라우저 최신 버전 업데이트 적용"
+      }
+    },
+    {
+      "id": "CVE-2025-29927",
+      "section": "exploited",
+      "vendor": "Vercel",
+      "product": "Next.js",
+      "name": "Vercel Next.js Improper Authorization Vulnerability",
+      "dateAdded": "2026-12-16",
+      "due": "2026-12-19",
+      "ransomware": false,
+      "description": "\"Vercel Next.js contains an improper authorization vulnerability that could allow an attacker to bypass authorization checks when an application relies on Next.js middleware to enforce them. This could allow unauthorized access to protected application resources.",
+      "cwes": [
+        "CWE-285"
+      ],
+      "cvss": {
+        "score": 9.1,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.99225,
+      "epssPct": 0.99937,
+      "published": "2025-03-21T15:15:42.660",
+      "links": [
+        "https://github.com/vercel/next.js/security/advisories/GHSA-f82v-jwr5-mffw",
+        "https://github.com/vercel/next.js/commit/52a078da3884efe6501613c7834a3d02a91676d2",
+        "https://github.com/vercel/next.js/commit/5fd3ae8f8542677c6294f32d18022731eab6fe48"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2025-29927",
+      "affected": [
+        {
+          "vendor": "vercel",
+          "product": "next.js",
+          "ranges": [
+            {
+              "si": "11.1.4",
+              "ee": "12.3.5"
+            },
+            {
+              "si": "13.0.0",
+              "ee": "13.5.9"
+            },
+            {
+              "si": "14.0.0",
+              "ee": "14.2.25"
+            },
+            {
+              "si": "15.0.0",
+              "ee": "15.2.3"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "Next.js 미들웨어 인가 우회 취약점",
+        "target": "Vercel Next.js (미들웨어로 인가를 구현한 애플리케이션)",
+        "impact": "미들웨어 인가 검사 우회로 보호 리소스 무단 접근 가능, EPSS 0.99로 악용 가능성 매우 높음, CVSS 9.1",
+        "action": "Next.js 패치 버전 적용, 미들웨어 외 이중 인가 검증"
+      }
+    }
+  ],
+  "exploited_more": [
+    {
+      "id": "CVE-2026-41225",
+      "title": "F5 BIG-IP 보안 취약점",
+      "vendor": "F5",
+      "product": "BIG-IP",
+      "due": "2026-12-19",
+      "affected": [
+        {
+          "vendor": "f5",
+          "product": "big-ip access policy manager",
+          "ranges": [
+            {
+              "si": "17.1.0",
+              "ei": "17.1.3"
+            },
+            {
+              "si": "17.5.0",
+              "ei": "17.5.1"
+            },
+            {
+              "si": "16.1.0",
+              "ei": "16.1.6"
+            },
+            {
+              "exact": "21.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "f5",
+          "product": "big-ip advanced firewall manager",
+          "ranges": [
+            {
+              "si": "17.1.0",
+              "ei": "17.1.3"
+            },
+            {
+              "si": "17.5.0",
+              "ei": "17.5.1"
+            },
+            {
+              "si": "16.1.0",
+              "ei": "16.1.6"
+            },
+            {
+              "exact": "21.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "f5",
+          "product": "big-ip advanced web application firewall",
+          "ranges": [
+            {
+              "si": "17.1.0",
+              "ei": "17.1.3"
+            },
+            {
+              "si": "17.5.0",
+              "ei": "17.5.1"
+            },
+            {
+              "si": "16.1.0",
+              "ei": "16.1.6"
+            },
+            {
+              "exact": "21.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "f5",
+          "product": "big-ip analytics",
+          "ranges": [
+            {
+              "si": "17.1.0",
+              "ei": "17.1.3"
+            },
+            {
+              "si": "17.5.0",
+              "ei": "17.5.1"
+            },
+            {
+              "si": "16.1.0",
+              "ei": "16.1.6"
+            },
+            {
+              "exact": "21.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "f5",
+          "product": "big-ip application acceleration manager",
+          "ranges": [
+            {
+              "si": "17.1.0",
+              "ei": "17.1.3"
+            },
+            {
+              "si": "17.5.0",
+              "ei": "17.5.1"
+            },
+            {
+              "si": "16.1.0",
+              "ei": "16.1.6"
+            },
+            {
+              "exact": "21.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "f5",
+          "product": "big-ip application security manager",
+          "ranges": [
+            {
+              "si": "17.1.0",
+              "ei": "17.1.3"
+            },
+            {
+              "si": "17.5.0",
+              "ei": "17.5.1"
+            },
+            {
+              "si": "16.1.0",
+              "ei": "16.1.6"
+            },
+            {
+              "exact": "21.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "f5",
+          "product": "big-ip application visibility and reporting",
+          "ranges": [
+            {
+              "si": "17.1.0",
+              "ei": "17.1.3"
+            },
+            {
+              "si": "17.5.0",
+              "ei": "17.5.1"
+            },
+            {
+              "si": "16.1.0",
+              "ei": "16.1.6"
+            },
+            {
+              "exact": "21.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "f5",
+          "product": "big-ip automation toolchain",
+          "ranges": [
+            {
+              "si": "17.1.0",
+              "ei": "17.1.3"
+            },
+            {
+              "si": "17.5.0",
+              "ei": "17.5.1"
+            },
+            {
+              "si": "16.1.0",
+              "ei": "16.1.6"
+            },
+            {
+              "exact": "21.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "f5",
+          "product": "big-ip carrier-grade nat",
+          "ranges": [
+            {
+              "si": "17.1.0",
+              "ei": "17.1.3"
+            },
+            {
+              "si": "17.5.0",
+              "ei": "17.5.1"
+            },
+            {
+              "si": "16.1.0",
+              "ei": "16.1.6"
+            },
+            {
+              "exact": "21.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "f5",
+          "product": "big-ip container ingress services",
+          "ranges": [
+            {
+              "si": "17.1.0",
+              "ei": "17.1.3"
+            },
+            {
+              "si": "17.5.0",
+              "ei": "17.5.1"
+            },
+            {
+              "si": "16.1.0",
+              "ei": "16.1.6"
+            },
+            {
+              "exact": "21.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "f5",
+          "product": "big-ip ddos hybrid defender",
+          "ranges": [
+            {
+              "si": "17.1.0",
+              "ei": "17.1.3"
+            },
+            {
+              "si": "17.5.0",
+              "ei": "17.5.1"
+            },
+            {
+              "si": "16.1.0",
+              "ei": "16.1.6"
+            },
+            {
+              "exact": "21.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "f5",
+          "product": "big-ip domain name system",
+          "ranges": [
+            {
+              "si": "17.1.0",
+              "ei": "17.1.3"
+            },
+            {
+              "si": "17.5.0",
+              "ei": "17.5.1"
+            },
+            {
+              "si": "16.1.0",
+              "ei": "16.1.6"
+            },
+            {
+              "exact": "21.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "f5",
+          "product": "big-ip edge gateway",
+          "ranges": [
+            {
+              "si": "17.1.0",
+              "ei": "17.1.3"
+            },
+            {
+              "si": "17.5.0",
+              "ei": "17.5.1"
+            },
+            {
+              "si": "16.1.0",
+              "ei": "16.1.6"
+            },
+            {
+              "exact": "21.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "f5",
+          "product": "big-ip fraud protection service",
+          "ranges": [
+            {
+              "si": "17.1.0",
+              "ei": "17.1.3"
+            },
+            {
+              "si": "17.5.0",
+              "ei": "17.5.1"
+            },
+            {
+              "si": "16.1.0",
+              "ei": "16.1.6"
+            },
+            {
+              "exact": "21.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "f5",
+          "product": "big-ip global traffic manager",
+          "ranges": [
+            {
+              "si": "17.1.0",
+              "ei": "17.1.3"
+            },
+            {
+              "si": "17.5.0",
+              "ei": "17.5.1"
+            },
+            {
+              "si": "16.1.0",
+              "ei": "16.1.6"
+            },
+            {
+              "exact": "21.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "f5",
+          "product": "big-ip link controller",
+          "ranges": [
+            {
+              "si": "17.1.0",
+              "ei": "17.1.3"
+            },
+            {
+              "si": "17.5.0",
+              "ei": "17.5.1"
+            },
+            {
+              "si": "16.1.0",
+              "ei": "16.1.6"
+            },
+            {
+              "exact": "21.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "f5",
+          "product": "big-ip local traffic manager",
+          "ranges": [
+            {
+              "si": "17.1.0",
+              "ei": "17.1.3"
+            },
+            {
+              "si": "17.5.0",
+              "ei": "17.5.1"
+            },
+            {
+              "si": "16.1.0",
+              "ei": "16.1.6"
+            },
+            {
+              "exact": "21.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "f5",
+          "product": "big-ip policy enforcement manager",
+          "ranges": [
+            {
+              "si": "17.1.0",
+              "ei": "17.1.3"
+            },
+            {
+              "si": "17.5.0",
+              "ei": "17.5.1"
+            },
+            {
+              "si": "16.1.0",
+              "ei": "16.1.6"
+            },
+            {
+              "exact": "21.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "f5",
+          "product": "big-ip ssl orchestrator",
+          "ranges": [
+            {
+              "si": "17.1.0",
+              "ei": "17.1.3"
+            },
+            {
+              "si": "17.5.0",
+              "ei": "17.5.1"
+            },
+            {
+              "si": "16.1.0",
+              "ei": "16.1.6"
+            },
+            {
+              "exact": "21.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "f5",
+          "product": "big-ip webaccelerator",
+          "ranges": [
+            {
+              "si": "17.1.0",
+              "ei": "17.1.3"
+            },
+            {
+              "si": "17.5.0",
+              "ei": "17.5.1"
+            },
+            {
+              "si": "16.1.0",
+              "ei": "16.1.6"
+            },
+            {
+              "exact": "21.0.0"
+            }
+          ],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-86934",
+      "title": "Claris FileMaker Server 보호 기능 실패 취약점",
+      "vendor": "Claris",
+      "product": "FileMaker Server",
+      "due": "2026-12-19",
+      "affected": [
+        {
+          "vendor": "claris",
+          "product": "filemaker server",
+          "ranges": [
+            {
+              "ee": "26.0.3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2022-26771",
+      "title": "Apple Multiple Products 범위 밖 쓰기 취약점",
+      "vendor": "Apple",
+      "product": "Multiple Products",
+      "due": "2026-12-19",
+      "affected": [
+        {
+          "vendor": "apple",
+          "product": "ipados",
+          "ranges": [
+            {
+              "ee": "15.5"
+            }
+          ]
+        },
+        {
+          "vendor": "apple",
+          "product": "iphone os",
+          "ranges": [
+            {
+              "ee": "15.5"
+            }
+          ]
+        },
+        {
+          "vendor": "apple",
+          "product": "tvos",
+          "ranges": [
+            {
+              "ee": "15.5"
+            }
+          ]
+        },
+        {
+          "vendor": "apple",
+          "product": "watchos",
+          "ranges": [
+            {
+              "ee": "8.6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2025-4123",
+      "title": "Grafana 크로스사이트 스크립팅(XSS) and 오픈 리다이렉트 취약점",
+      "vendor": "Grafana",
+      "product": "Grafana",
+      "due": "2026-12-30",
+      "affected": [
+        {
+          "vendor": "grafana",
+          "product": "grafana",
+          "ranges": [
+            {
+              "ee": "10.4.18"
+            },
+            {
+              "si": "11.2.0",
+              "ee": "11.2.9"
+            },
+            {
+              "si": "11.3.0",
+              "ee": "11.3.6"
+            },
+            {
+              "si": "11.4.0",
+              "ee": "11.4.4"
+            },
+            {
+              "si": "11.5.0",
+              "ee": "11.5.4"
+            },
+            {
+              "si": "11.6.0",
+              "ee": "11.6.1"
+            },
+            {
+              "exact": "10.4.18"
+            },
+            {
+              "exact": "11.2.9"
+            },
+            {
+              "exact": "11.3.6"
+            },
+            {
+              "exact": "11.4.4"
+            },
+            {
+              "exact": "11.5.4"
+            },
+            {
+              "exact": "11.6.1"
+            },
+            {
+              "exact": "12.0.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2022-32793",
+      "title": "Apple Multiple Products 범위 밖 쓰기 취약점",
+      "vendor": "Apple",
+      "product": "Multiple Products",
+      "due": "2026-12-19",
+      "affected": [
+        {
+          "vendor": "apple",
+          "product": "ipados",
+          "ranges": [
+            {
+              "ee": "15.6"
+            }
+          ]
+        },
+        {
+          "vendor": "apple",
+          "product": "iphone os",
+          "ranges": [
+            {
+              "ee": "15.6"
+            }
+          ]
+        },
+        {
+          "vendor": "apple",
+          "product": "macos",
+          "ranges": [
+            {
+              "si": "12.0",
+              "ee": "12.5"
+            }
+          ]
+        },
+        {
+          "vendor": "apple",
+          "product": "tvos",
+          "ranges": [
+            {
+              "ee": "15.6"
+            }
+          ]
+        },
+        {
+          "vendor": "apple",
+          "product": "watchos",
+          "ranges": [
+            {
+              "ee": "8.7"
+            }
+          ]
+        },
+        {
+          "vendor": "fedoraproject",
+          "product": "fedora",
+          "ranges": [
+            {
+              "exact": "35"
+            },
+            {
+              "exact": "36"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2024-37152",
+      "title": "Argo CD 부적절한 인증 취약점",
+      "vendor": "Argo Project",
+      "product": "Argo CD",
+      "due": "2026-12-19",
+      "affected": [
+        {
+          "vendor": "argoproj",
+          "product": "argo cd",
+          "ranges": [
+            {
+              "si": "2.9.3",
+              "ee": "2.9.17"
+            },
+            {
+              "si": "2.10.0",
+              "ee": "2.10.12"
+            },
+            {
+              "si": "2.11.0",
+              "ee": "2.11.3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2025-4388",
+      "title": "Liferay Portal and DXP 크로스사이트 스크립팅(XSS) 취약점",
+      "vendor": "Liferay",
+      "product": "Portal and DXP",
+      "due": "2026-12-19",
+      "affected": [
+        {
+          "vendor": "liferay",
+          "product": "digital experience platform",
+          "ranges": [
+            {
+              "si": "2024.Q1.1",
+              "ee": "2024.Q1.13"
+            },
+            {
+              "si": "2024.q2.0",
+              "ee": "2024.q4.6"
+            },
+            {
+              "exact": "7.4"
+            }
+          ]
+        },
+        {
+          "vendor": "liferay",
+          "product": "liferay portal",
+          "ranges": [
+            {
+              "si": "7.4.0",
+              "ee": "7.4.3.132"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2025-4576",
+      "title": "Liferay Portal and DXP 크로스사이트 스크립팅(XSS) 취약점",
+      "vendor": "Liferay",
+      "product": "Portal and DXP",
+      "due": "2026-12-19",
+      "affected": [
+        {
+          "vendor": "liferay",
+          "product": "digital experience platform",
+          "ranges": [
+            {
+              "si": "2024.q1.1",
+              "ei": "2024.q1.15"
+            },
+            {
+              "si": "2024.q2.0",
+              "ei": "2024.q2.13"
+            },
+            {
+              "si": "2024.q3.1",
+              "ei": "2024.q3.13"
+            },
+            {
+              "si": "2024.q4.0",
+              "ei": "2024.q4.7"
+            },
+            {
+              "si": "2025.q1.0",
+              "ei": "2025.q1.4"
+            },
+            {
+              "exact": "7.4"
+            },
+            {
+              "exact": "7.4.1"
+            },
+            {
+              "exact": "7.4.10"
+            },
+            {
+              "exact": "7.4.11"
+            },
+            {
+              "exact": "7.4.12"
+            },
+            {
+              "exact": "7.4.13"
+            },
+            {
+              "exact": "7.4.14"
+            },
+            {
+              "exact": "7.4.15"
+            },
+            {
+              "exact": "7.4.16"
+            },
+            {
+              "exact": "7.4.17"
+            },
+            {
+              "exact": "7.4.18"
+            },
+            {
+              "exact": "7.4.19"
+            },
+            {
+              "exact": "7.4.2"
+            },
+            {
+              "exact": "7.4.20"
+            },
+            {
+              "exact": "7.4.21"
+            },
+            {
+              "exact": "7.4.22"
+            },
+            {
+              "exact": "7.4.23"
+            },
+            {
+              "exact": "7.4.24"
+            },
+            {
+              "exact": "7.4.25"
+            },
+            {
+              "exact": "7.4.26"
+            },
+            {
+              "exact": "7.4.27"
+            },
+            {
+              "exact": "7.4.28"
+            },
+            {
+              "exact": "7.4.29"
+            },
+            {
+              "exact": "7.4.3"
+            },
+            {
+              "exact": "7.4.30"
+            },
+            {
+              "exact": "7.4.31"
+            },
+            {
+              "exact": "7.4.32"
+            },
+            {
+              "exact": "7.4.33"
+            },
+            {
+              "exact": "7.4.34"
+            },
+            {
+              "exact": "7.4.35"
+            },
+            {
+              "exact": "7.4.36"
+            },
+            {
+              "exact": "7.4.37"
+            },
+            {
+              "exact": "7.4.38"
+            },
+            {
+              "exact": "7.4.39"
+            },
+            {
+              "exact": "7.4.4"
+            },
+            {
+              "exact": "7.4.40"
+            },
+            {
+              "exact": "7.4.41"
+            },
+            {
+              "exact": "7.4.42"
+            },
+            {
+              "exact": "7.4.43"
+            },
+            {
+              "exact": "7.4.44"
+            },
+            {
+              "exact": "7.4.45"
+            },
+            {
+              "exact": "7.4.46"
+            },
+            {
+              "exact": "7.4.47"
+            },
+            {
+              "exact": "7.4.48"
+            },
+            {
+              "exact": "7.4.49"
+            },
+            {
+              "exact": "7.4.5"
+            },
+            {
+              "exact": "7.4.50"
+            },
+            {
+              "exact": "7.4.51"
+            },
+            {
+              "exact": "7.4.52"
+            },
+            {
+              "exact": "7.4.53"
+            },
+            {
+              "exact": "7.4.54"
+            },
+            {
+              "exact": "7.4.55"
+            },
+            {
+              "exact": "7.4.56"
+            },
+            {
+              "exact": "7.4.57"
+            },
+            {
+              "exact": "7.4.58"
+            },
+            {
+              "exact": "7.4.59"
+            },
+            {
+              "exact": "7.4.6"
+            },
+            {
+              "exact": "7.4.60"
+            },
+            {
+              "exact": "7.4.61"
+            },
+            {
+              "exact": "7.4.62"
+            },
+            {
+              "exact": "7.4.63"
+            },
+            {
+              "exact": "7.4.64"
+            },
+            {
+              "exact": "7.4.65"
+            },
+            {
+              "exact": "7.4.66"
+            },
+            {
+              "exact": "7.4.67"
+            },
+            {
+              "exact": "7.4.68"
+            },
+            {
+              "exact": "7.4.69"
+            },
+            {
+              "exact": "7.4.7"
+            },
+            {
+              "exact": "7.4.70"
+            },
+            {
+              "exact": "7.4.71"
+            },
+            {
+              "exact": "7.4.72"
+            },
+            {
+              "exact": "7.4.73"
+            },
+            {
+              "exact": "7.4.74"
+            },
+            {
+              "exact": "7.4.75"
+            },
+            {
+              "exact": "7.4.76"
+            },
+            {
+              "exact": "7.4.77"
+            },
+            {
+              "exact": "7.4.78"
+            },
+            {
+              "exact": "7.4.79"
+            },
+            {
+              "exact": "7.4.8"
+            },
+            {
+              "exact": "7.4.80"
+            },
+            {
+              "exact": "7.4.81"
+            },
+            {
+              "exact": "7.4.82"
+            },
+            {
+              "exact": "7.4.83"
+            },
+            {
+              "exact": "7.4.84"
+            },
+            {
+              "exact": "7.4.85"
+            },
+            {
+              "exact": "7.4.86"
+            },
+            {
+              "exact": "7.4.87"
+            },
+            {
+              "exact": "7.4.88"
+            },
+            {
+              "exact": "7.4.89"
+            },
+            {
+              "exact": "7.4.9"
+            },
+            {
+              "exact": "7.4.90"
+            },
+            {
+              "exact": "7.4.91"
+            },
+            {
+              "exact": "7.4.92"
+            }
+          ]
+        },
+        {
+          "vendor": "liferay",
+          "product": "liferay portal",
+          "ranges": [
+            {
+              "si": "7.4.0",
+              "ei": "7.4.3.133"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2025-54249",
+      "title": "Adobe Experience Manager 서버 측 요청 위조(SSRF) 취약점",
+      "vendor": "Adobe",
+      "product": "Experience Manager",
+      "due": "2026-12-30",
+      "affected": [
+        {
+          "vendor": "adobe",
+          "product": "experience manager",
+          "ranges": [
+            {
+              "ei": "6.5.23.0"
+            },
+            {
+              "ei": "2025.8.0"
+            },
+            {
+              "exact": "6.5"
+            },
+            {
+              "exact": "6.5sp1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2024-25608",
+      "title": "Liferay Portal and DXP 오픈 리다이렉트 취약점",
+      "vendor": "Liferay",
+      "product": "Portal and DXP",
+      "due": "2026-12-30",
+      "affected": [
+        {
+          "vendor": "liferay",
+          "product": "digital experience platform",
+          "ranges": [
+            {
+              "ee": "7.2"
+            },
+            {
+              "exact": "7.2"
+            },
+            {
+              "exact": "7.2fix_pack_1"
+            },
+            {
+              "exact": "7.2fix_pack_10"
+            },
+            {
+              "exact": "7.2fix_pack_11"
+            },
+            {
+              "exact": "7.2fix_pack_12"
+            },
+            {
+              "exact": "7.2fix_pack_13"
+            },
+            {
+              "exact": "7.2fix_pack_14"
+            },
+            {
+              "exact": "7.2fix_pack_15"
+            },
+            {
+              "exact": "7.2fix_pack_16"
+            },
+            {
+              "exact": "7.2fix_pack_17"
+            },
+            {
+              "exact": "7.2fix_pack_18"
+            },
+            {
+              "exact": "7.2fix_pack_2"
+            },
+            {
+              "exact": "7.2fix_pack_3"
+            },
+            {
+              "exact": "7.2fix_pack_4"
+            },
+            {
+              "exact": "7.2fix_pack_5"
+            },
+            {
+              "exact": "7.2fix_pack_6"
+            },
+            {
+              "exact": "7.2fix_pack_7"
+            },
+            {
+              "exact": "7.2fix_pack_8"
+            },
+            {
+              "exact": "7.2fix_pack_9"
+            },
+            {
+              "exact": "7.2service_pack_1"
+            },
+            {
+              "exact": "7.2service_pack_2"
+            },
+            {
+              "exact": "7.2service_pack_3"
+            },
+            {
+              "exact": "7.2service_pack_4"
+            },
+            {
+              "exact": "7.2service_pack_5"
+            },
+            {
+              "exact": "7.2service_pack_6"
+            },
+            {
+              "exact": "7.3"
+            },
+            {
+              "exact": "7.3fix_pack_1"
+            },
+            {
+              "exact": "7.3fix_pack_2"
+            },
+            {
+              "exact": "7.3service_pack_1"
+            },
+            {
+              "exact": "7.3service_pack_3"
+            },
+            {
+              "exact": "7.4"
+            },
+            {
+              "exact": "7.4.1"
+            },
+            {
+              "exact": "7.4.10"
+            },
+            {
+              "exact": "7.4.11"
+            },
+            {
+              "exact": "7.4.12"
+            },
+            {
+              "exact": "7.4.13"
+            },
+            {
+              "exact": "7.4.14"
+            },
+            {
+              "exact": "7.4.15"
+            },
+            {
+              "exact": "7.4.16"
+            },
+            {
+              "exact": "7.4.17"
+            },
+            {
+              "exact": "7.4.18"
+            },
+            {
+              "exact": "7.4.2"
+            },
+            {
+              "exact": "7.4.3"
+            },
+            {
+              "exact": "7.4.4"
+            },
+            {
+              "exact": "7.4.5"
+            },
+            {
+              "exact": "7.4.6"
+            },
+            {
+              "exact": "7.4.7"
+            },
+            {
+              "exact": "7.4.8"
+            },
+            {
+              "exact": "7.4.9"
+            }
+          ]
+        },
+        {
+          "vendor": "liferay",
+          "product": "liferay portal",
+          "ranges": [
+            {
+              "ee": "7.4.3.19"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2023-45648",
+      "title": "Apache Tomcat 입력값 검증 부적절 취약점",
+      "vendor": "Apache",
+      "product": "Tomcat",
+      "due": "2026-12-19",
+      "affected": [
+        {
+          "vendor": "netapp",
+          "product": "brocade san navigator",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "netapp",
+          "product": "ontap tools",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "netapp",
+          "product": "bootstrap os",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "apache",
+          "product": "tomcat",
+          "ranges": [
+            {
+              "si": "8.5.0",
+              "ee": "8.5.94"
+            },
+            {
+              "si": "9.0.1",
+              "ee": "9.0.81"
+            },
+            {
+              "si": "10.1.1",
+              "ee": "10.1.14"
+            },
+            {
+              "exact": "9.0.0-m1"
+            },
+            {
+              "exact": "9.0.0-m10"
+            },
+            {
+              "exact": "9.0.0-m11"
+            },
+            {
+              "exact": "9.0.0-m12"
+            },
+            {
+              "exact": "9.0.0-m13"
+            },
+            {
+              "exact": "9.0.0-m14"
+            },
+            {
+              "exact": "9.0.0-m15"
+            },
+            {
+              "exact": "9.0.0-m16"
+            },
+            {
+              "exact": "9.0.0-m17"
+            },
+            {
+              "exact": "9.0.0-m18"
+            },
+            {
+              "exact": "9.0.0-m19"
+            },
+            {
+              "exact": "9.0.0-m2"
+            },
+            {
+              "exact": "9.0.0-m20"
+            },
+            {
+              "exact": "9.0.0-m21"
+            },
+            {
+              "exact": "9.0.0-m22"
+            },
+            {
+              "exact": "9.0.0-m23"
+            },
+            {
+              "exact": "9.0.0-m24"
+            },
+            {
+              "exact": "9.0.0-m25"
+            },
+            {
+              "exact": "9.0.0-m26"
+            },
+            {
+              "exact": "9.0.0-m27"
+            },
+            {
+              "exact": "9.0.0-m3"
+            },
+            {
+              "exact": "9.0.0-m4"
+            },
+            {
+              "exact": "9.0.0-m5"
+            },
+            {
+              "exact": "9.0.0-m6"
+            },
+            {
+              "exact": "9.0.0-m7"
+            },
+            {
+              "exact": "9.0.0-m8"
+            },
+            {
+              "exact": "9.0.0-m9"
+            },
+            {
+              "exact": "10.1.0-m1"
+            },
+            {
+              "exact": "10.1.0-m10"
+            },
+            {
+              "exact": "10.1.0-m11"
+            },
+            {
+              "exact": "10.1.0-m12"
+            },
+            {
+              "exact": "10.1.0-m13"
+            },
+            {
+              "exact": "10.1.0-m14"
+            },
+            {
+              "exact": "10.1.0-m15"
+            },
+            {
+              "exact": "10.1.0-m16"
+            },
+            {
+              "exact": "10.1.0-m17"
+            },
+            {
+              "exact": "10.1.0-m18"
+            },
+            {
+              "exact": "10.1.0-m19"
+            },
+            {
+              "exact": "10.1.0-m2"
+            },
+            {
+              "exact": "10.1.0-m20"
+            },
+            {
+              "exact": "10.1.0-m3"
+            },
+            {
+              "exact": "10.1.0-m4"
+            },
+            {
+              "exact": "10.1.0-m5"
+            },
+            {
+              "exact": "10.1.0-m6"
+            },
+            {
+              "exact": "10.1.0-m7"
+            },
+            {
+              "exact": "10.1.0-m8"
+            },
+            {
+              "exact": "10.1.0-m9"
+            },
+            {
+              "exact": "11.0.0-m1"
+            },
+            {
+              "exact": "11.0.0-m10"
+            },
+            {
+              "exact": "11.0.0-m11"
+            },
+            {
+              "exact": "11.0.0-m2"
+            },
+            {
+              "exact": "11.0.0-m3"
+            },
+            {
+              "exact": "11.0.0-m4"
+            },
+            {
+              "exact": "11.0.0-m5"
+            },
+            {
+              "exact": "11.0.0-m6"
+            },
+            {
+              "exact": "11.0.0-m7"
+            },
+            {
+              "exact": "11.0.0-m8"
+            },
+            {
+              "exact": "11.0.0-m9"
+            }
+          ]
+        },
+        {
+          "vendor": "debian",
+          "product": "debian linux",
+          "ranges": [
+            {
+              "exact": "10.0"
+            },
+            {
+              "exact": "11.0"
+            },
+            {
+              "exact": "12.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-145705",
+      "title": "Microsoft Windows 범위 밖 읽기 취약점",
+      "vendor": "Microsoft",
+      "product": "Windows",
+      "due": "2026-12-19",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 10 Version 1809",
+          "ranges": [
+            {
+              "si": "10.0.17763.0",
+              "ee": "10.0.17763.9623"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 10 Version 21H2",
+          "ranges": [
+            {
+              "si": "10.0.19044.0",
+              "ee": "10.0.19044.7940"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 10 Version 22H2",
+          "ranges": [
+            {
+              "si": "10.0.19045.0",
+              "ee": "10.0.19045.7940"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 Version 24H2",
+          "ranges": [
+            {
+              "si": "10.0.26100.0",
+              "ee": "10.0.26100.10248"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 Version 25H2",
+          "ranges": [
+            {
+              "si": "10.0.26200.0",
+              "ee": "10.0.26200.10248"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 version 26H1",
+          "ranges": [
+            {
+              "si": "10.0.28000.0",
+              "ee": "10.0.28000.3779"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows 11 Version 26H2",
+          "ranges": [
+            {
+              "si": "10.0.26300.0",
+              "ee": "10.0.26300.10248"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2019",
+          "ranges": [
+            {
+              "si": "10.0.17763.0",
+              "ee": "10.0.17763.9623"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2019 (Server Core installation)",
+          "ranges": [
+            {
+              "si": "10.0.17763.0",
+              "ee": "10.0.17763.9623"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2022",
+          "ranges": [
+            {
+              "si": "10.0.20348.0",
+              "ee": "10.0.20348.6016"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2025",
+          "ranges": [
+            {
+              "si": "10.0.26100.0",
+              "ee": "10.0.26100.34029"
+            }
+          ]
+        },
+        {
+          "vendor": "Microsoft",
+          "product": "Windows Server 2025 (Server Core installation)",
+          "ranges": [
+            {
+              "si": "10.0.26100.0",
+              "ee": "10.0.26100.34029"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "critical": [
+    {
+      "id": "CVE-2026-127430",
+      "ids": [
+        "CVE-2026-127430",
+        "CVE-2026-127470",
+        "CVE-2026-127506",
+        "CVE-2026-127583",
+        "CVE-2026-127438",
+        "CVE-2026-127448",
+        "CVE-2026-127451",
+        "CVE-2026-127454",
+        "CVE-2026-127463",
+        "CVE-2026-127468",
+        "CVE-2026-127507",
+        "CVE-2026-127434",
+        "CVE-2026-127457",
+        "CVE-2026-127505",
+        "CVE-2026-127566",
+        "CVE-2026-127436",
+        "CVE-2026-127581"
+      ],
+      "section": "critical",
+      "label": "Oracle",
+      "vendor": "Oracle",
+      "cna": "secalert_us@oracle.com",
+      "status": "Received",
+      "published": "2026-12-15T22:19:13.520",
+      "description": "Vulnerability in the Service Delivery Platform product of Oracle Fusion Middleware (component: Messaging Enabler). Supported versions that are affected are 12.2.1.4.0 and 14.1.2.0.0. Easily exploitable vulnerability allows low privileged attacker with network access via T3, IIOP to compromise Service Delivery Platform. While the vulnerability is in Service Delivery Platform, attacks may significantly impact additional products (scope change). Successful attacks of this vulnerability can result in takeover of Service Delivery Platform. CVSS 3.1 Base Score 9.9 (Confidentiality, Integrity and Availability impacts). CVSS Vector: (CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H).",
+      "descriptions": [
+        {
+          "id": "CVE-2026-127430",
+          "text": "Vulnerability in the Service Delivery Platform product of Oracle Fusion Middleware (component: Messaging Enabler). Supported versions that are affected are 12.2.1.4.0 and 14.1.2.0.0. Easily exploitable vulnerability allows low privileged attacker with network access via T3, IIOP to compromise Servi…"
+        },
+        {
+          "id": "CVE-2026-127470",
+          "text": "Vulnerability in the Oracle Forms product of Oracle Fusion Middleware (component: Forms Services, C/S, Charmode). Supported versions that are affected are 12.2.1.19.0 and 14.1.2.0.0. Easily exploitable vulnerability allows low privileged attacker with network access via HTTP to compromise Oracle Fo…"
+        },
+        {
+          "id": "CVE-2026-127506",
+          "text": "Vulnerability in the Oracle Text component of Oracle Database Server. Supported versions that are affected are 19.3-19.33, 21.3-21.24 and 23.4.0-23.26.4. Easily exploitable vulnerability allows low privileged attacker having Create Session privilege with network access via Oracle Net to compromise…"
+        },
+        {
+          "id": "CVE-2026-127583",
+          "text": "Vulnerability in the Oracle Hyperion Calculation Manager product of Oracle Hyperion (component: Rules). The supported version that is affected is 11.2.26. Easily exploitable vulnerability allows low privileged attacker with network access via HTTP to compromise Oracle Hyperion Calculation Manager.…"
+        },
+        {
+          "id": "CVE-2026-127438",
+          "text": "Vulnerability in the Oracle Managed File Transfer product of Oracle Fusion Middleware (component: MFT Runtime Server). Supported versions that are affected are 12.2.1.4.0 and 14.1.2.0.0. Easily exploitable vulnerability allows unauthenticated attacker with network access via SOAP to compromise Orac…"
+        }
+      ],
+      "cwes": [
+        "CWE-306",
+        "CWE-284"
+      ],
+      "cvss": {
+        "score": 9.9,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "none",
+        "automatable": "no",
+        "technicalImpact": "total"
+      },
+      "epss": 0.00923,
+      "links": [
+        "https://www.oracle.com/security-alerts/cspudec2026.html",
+        "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73329"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-127430",
+      "affected": [
+        {
+          "vendor": "Oracle Corporation",
+          "product": "Service Delivery Platform",
+          "ranges": [
+            {
+              "exact": "12.2.1.4.0"
+            },
+            {
+              "exact": "14.1.2.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Oracle Corporation",
+          "product": "Oracle Forms",
+          "ranges": [
+            {
+              "exact": "12.2.1.19.0"
+            },
+            {
+              "exact": "14.1.2.0.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Oracle Corporation",
+          "product": "Oracle Text",
+          "ranges": [
+            {
+              "si": "19.3",
+              "ei": "19.33"
+            },
+            {
+              "si": "21.3",
+              "ei": "21.24"
+            },
+            {
+              "si": "23.4.0",
+              "ei": "23.26.4"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "Oracle",
+        "kisa": "Oracle 제품 보안 업데이트 권고",
+        "news": true,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": false
+      },
+      "score": 16.55,
+      "ko": {
+        "title": "Oracle Service Delivery Platform 권한 취약점",
+        "target": "Oracle Fusion Middleware Service Delivery Platform 12.2.1.4.0, 14.1.2.0.0 (Mess…",
+        "impact": "낮은 권한 공격자가 T3·IIOP 네트워크 접근으로 제품 장악 가능, CVSS 9.9, 악용은 미확인",
+        "action": "Oracle 보안 패치 일괄 적용(관련 17건), T3·IIOP 외부 노출 차단"
+      }
+    },
+    {
+      "id": "CVE-2026-152979",
+      "ids": [
+        "CVE-2026-152979",
+        "CVE-2026-152952"
+      ],
+      "section": "critical",
+      "label": "mcp-atlassian",
+      "vendor": "",
+      "cna": "disclosure@vulncheck.com",
+      "status": "Awaiting Analysis",
+      "published": "2026-12-15T22:20:17.220",
+      "description": "mcp-atlassian from 0.22.0 before 0.23.1 contains an authentication bypass vulnerability that allows unauthenticated attackers to execute tools because UserTokenMiddleware never matches the /sse and /messages paths under SSE transport. With ALLOW_GLOBAL_CRED_FALLBACK enabled, attackers can call tools like jira_search over SSE sessions to read, create, and delete Jira and Confluence content using the operator's credentials.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-152979",
+          "text": "mcp-atlassian from 0.22.0 before 0.23.1 contains an authentication bypass vulnerability that allows unauthenticated attackers to execute tools because UserTokenMiddleware never matches the /sse and /messages paths under SSE transport. With ALLOW_GLOBAL_CRED_FALLBACK enabled, attackers can call tool…"
+        },
+        {
+          "id": "CVE-2026-152952",
+          "text": "mcp-atlassian before 0.24.1 contains a path injection and SSRF vulnerability that allows tool callers to make authenticated requests by supplying an unvalidated attachment_id to confluence_download_attachment. Attackers can use ../ sequences to read arbitrary Confluence REST paths bypassing READ_ON…"
+        }
+      ],
+      "cwes": [
+        "CWE-288",
+        "CWE-74"
+      ],
+      "cvss": {
+        "score": 10,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "poc",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.0068,
+      "links": [
+        "https://github.com/sooperset/mcp-atlassian/security/advisories/GHSA-5j8j-256g-vvp5",
+        "https://www.vulncheck.com/advisories/mcp-atlassian-0.22.0-before-0.23.1-authentication-bypass-via-sse-transport"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-152979",
+      "affected": [
+        {
+          "vendor": "sooperset",
+          "product": "mcp-atlassian",
+          "ranges": [
+            {
+              "si": "0.22.0",
+              "ee": "0.23.1"
+            },
+            {
+              "ee": "0.24.1"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "Atlassian",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 14.73,
+      "ko": {
+        "title": "mcp-atlassian SSE 경로 인증 우회",
+        "target": "mcp-atlassian 0.22.0 이상 0.23.1 미만",
+        "impact": "미인증 공격자가 SSE 경로로 도구를 실행, 전역 자격증명 대체 설정 시 인증 정보 활용 가능, CVSS 10.0",
+        "action": "0.24.1 이상 업그레이드, ALLOW_GLOBAL_CRED_FALLBACK 비활성화"
+      }
+    },
+    {
+      "id": "CVE-2026-153100",
+      "ids": [
+        "CVE-2026-153100",
+        "CVE-2026-153102",
+        "CVE-2026-153105",
+        "CVE-2026-153107",
+        "CVE-2026-153115",
+        "CVE-2026-153117",
+        "CVE-2026-153119",
+        "CVE-2026-153120",
+        "CVE-2026-153126",
+        "CVE-2026-153128",
+        "CVE-2026-153134",
+        "CVE-2026-153140",
+        "CVE-2026-153143",
+        "CVE-2026-153152",
+        "CVE-2026-153153",
+        "CVE-2026-153154",
+        "CVE-2026-153158",
+        "CVE-2026-153171",
+        "CVE-2026-153172",
+        "CVE-2026-153175",
+        "CVE-2026-153191",
+        "CVE-2026-153193",
+        "CVE-2026-153207",
+        "CVE-2026-153216",
+        "CVE-2026-153220",
+        "CVE-2026-153221",
+        "CVE-2026-153225",
+        "CVE-2026-153226",
+        "CVE-2026-153227",
+        "CVE-2026-153228",
+        "CVE-2026-153229",
+        "CVE-2026-153232",
+        "CVE-2026-153236",
+        "CVE-2026-153241",
+        "CVE-2026-153243",
+        "CVE-2026-153245",
+        "CVE-2026-153255",
+        "CVE-2026-153256",
+        "CVE-2026-153260",
+        "CVE-2026-153268",
+        "CVE-2026-153271",
+        "CVE-2026-153274",
+        "CVE-2026-153279",
+        "CVE-2026-153280",
+        "CVE-2026-153281",
+        "CVE-2026-153283",
+        "CVE-2026-153284",
+        "CVE-2026-153285",
+        "CVE-2026-153287",
+        "CVE-2026-153291",
+        "CVE-2026-153297",
+        "CVE-2026-153299",
+        "CVE-2026-153316",
+        "CVE-2026-153318",
+        "CVE-2026-153321",
+        "CVE-2026-153326",
+        "CVE-2026-153328",
+        "CVE-2026-153263"
+      ],
+      "section": "critical",
+      "label": "Google Chrome",
+      "vendor": "Google",
+      "cna": "chrome-cve-admin@google.com",
+      "status": "Analyzed",
+      "published": "2026-12-16T00:23:32.767",
+      "description": "Use after free in BFCache in Google Chrome prior to 159.0.8154.107 allowed a remote attacker to potentially execute arbitrary code outside the sandbox via a crafted HTML page. (Chromium security severity: Critical)",
+      "descriptions": [
+        {
+          "id": "CVE-2026-153100",
+          "text": "Use after free in BFCache in Google Chrome prior to 159.0.8154.107 allowed a remote attacker to potentially execute arbitrary code outside the sandbox via a crafted HTML page. (Chromium security severity: Critical)"
+        },
+        {
+          "id": "CVE-2026-153102",
+          "text": "Use after free in Contextual Tasks in Google Chrome prior to 159.0.8154.107 allowed a remote attacker to potentially execute arbitrary code outside the sandbox via a crafted HTML page. (Chromium security severity: Critical)"
+        },
+        {
+          "id": "CVE-2026-153105",
+          "text": "Use after free in Views in Google Chrome prior to 159.0.8154.107 allowed a remote attacker leveraging social engineering to potentially execute arbitrary code outside the sandbox via a crafted HTML page. (Chromium security severity: High)"
+        },
+        {
+          "id": "CVE-2026-153107",
+          "text": "Use after free in ServiceWorker in Google Chrome prior to 159.0.8154.107 allowed a remote attacker leveraging social engineering to execute arbitrary code outside the sandbox via a crafted Chrome extension. (Chromium security severity: High)"
+        },
+        {
+          "id": "CVE-2026-153115",
+          "text": "Use after free in Views in Google Chrome prior to 159.0.8154.107 allowed a remote attacker to potentially execute arbitrary code outside the sandbox via a crafted HTML page. (Chromium security severity: Critical)"
+        }
+      ],
+      "cwes": [
+        "CWE-416",
+        "CWE-787",
+        "CWE-121",
+        "CWE-825",
+        "CWE-122",
+        "CWE-706"
+      ],
+      "cvss": {
+        "score": 9.6,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "none",
+        "automatable": "no",
+        "technicalImpact": "total"
+      },
+      "epss": 0.00517,
+      "links": [
+        "https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html",
+        "https://issues.chromium.org/issues/590071824"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-153100",
+      "affected": [
+        {
+          "vendor": "google",
+          "product": "chrome",
+          "ranges": [
+            {
+              "ee": "159.0.8154.107"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "Chrome",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 12.73,
+      "ko": {
+        "title": "Chrome BFCache 해제 후 사용 취약점",
+        "target": "Google Chrome 159.0.8154.107 미만 (관련 CVE 다수 포함)",
+        "impact": "악성 HTML 페이지 방문 시 샌드박스 밖에서 임의 코드 실행 가능, CVSS 9.6",
+        "action": "Chrome 159.0.8154.107 이상 업데이트 적용"
+      }
+    }
+  ],
+  "critical_more": [
+    {
+      "id": "CVE-2026-153349",
+      "ids": [
+        "CVE-2026-153349",
+        "CVE-2026-153405",
+        "CVE-2026-153406",
+        "CVE-2026-154140",
+        "CVE-2026-154139"
+      ],
+      "label": "Tenda AC18",
+      "vendor": "",
+      "cvss": 10,
+      "title": "Tenda AC18 명령 삽입 등 5건",
+      "affected": [
+        {
+          "vendor": "Tenda",
+          "product": "AC6",
+          "ranges": [
+            {
+              "exact": "15.03.05.16"
+            }
+          ]
+        },
+        {
+          "vendor": "Tenda",
+          "product": "AC18",
+          "ranges": [
+            {
+              "exact": "15.03.05.19"
+            }
+          ]
+        },
+        {
+          "vendor": "TOTOLINK",
+          "product": "EX200",
+          "ranges": [
+            {
+              "exact": "5.2.3c.7200_B20190524"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-137554",
+      "ids": [
+        "CVE-2026-137554"
+      ],
+      "label": "Red Hat",
+      "vendor": "Red Hat",
+      "cvss": 9.8,
+      "title": "Red Hat 권한 검사 누락",
+      "affected": [
+        {
+          "vendor": "Red Hat",
+          "product": "Red Hat Enterprise Linux 10",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "Red Hat",
+          "product": "Red Hat Enterprise Linux 10.2 Extended Update Support",
+          "ranges": [],
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-121878",
+      "ids": [
+        "CVE-2026-121878"
+      ],
+      "label": "Siemens",
+      "vendor": "Siemens",
+      "cvss": 9.8,
+      "title": "Siemens 하드코딩 인증정보",
+      "affected": [
+        {
+          "vendor": "Siemens",
+          "product": "SICAM FSI Manager",
+          "ranges": [
+            {
+              "ee": "V1.5.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-145683",
+      "ids": [
+        "CVE-2026-145683",
+        "CVE-2026-145679",
+        "CVE-2026-145680",
+        "CVE-2026-145678"
+      ],
+      "label": "In PgBouncer",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "In PgBouncer 해제 후 사용(UAF) 등 4건",
+      "affected": [
+        {
+          "vendor": "n/a",
+          "product": "PgBouncer",
+          "ranges": [
+            {
+              "ee": "1.26.2"
+            },
+            {
+              "si": "1.25.0",
+              "ee": "1.26.2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-122002",
+      "ids": [
+        "CVE-2026-122002",
+        "CVE-2026-122034"
+      ],
+      "label": "CVE-2026-122002",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-122002 권한 검사 누락 등 2건",
+      "affected": [
+        {
+          "vendor": "Kong Inc.",
+          "product": "Kong Mesh",
+          "ranges": [
+            {
+              "si": "2.14.0",
+              "ee": "2.14.7"
+            },
+            {
+              "si": "2.13.0",
+              "ee": "2.13.12"
+            },
+            {
+              "si": "2.11.0",
+              "ee": "2.11.20"
+            },
+            {
+              "si": "3.0.0",
+              "ee": "3.0.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-154162",
+      "ids": [
+        "CVE-2026-154162"
+      ],
+      "label": "aprsc",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "aprsc 범위 밖 쓰기",
+      "affected": [
+        {
+          "vendor": "hessu",
+          "product": "aprsc",
+          "ranges": [
+            {
+              "si": "2.0.20",
+              "ee": "3.0.2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-95505",
+      "ids": [
+        "CVE-2026-95505"
+      ],
+      "label": "CVE-2026-95505",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-95505 하드코딩 인증정보",
+      "affected": [
+        {
+          "vendor": "ABB",
+          "product": "WelcomeIP (China)",
+          "ranges": [
+            {
+              "exact": "1.0"
+            },
+            {
+              "exact": "1.08"
+            },
+            {
+              "exact": "2.14"
+            },
+            {
+              "exact": "2.2+"
+            },
+            {
+              "exact": "2.3+"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-152186",
+      "ids": [
+        "CVE-2026-152186"
+      ],
+      "label": "CVE-2026-152186",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-152186 하드코딩 암호 키",
+      "affected": [
+        {
+          "vendor": "oban-bg",
+          "product": "oban_web",
+          "ranges": [
+            {
+              "si": "2.11.8",
+              "ee": "2.13.4"
+            }
+          ],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-149818",
+      "ids": [
+        "CVE-2026-149818"
+      ],
+      "label": "Google",
+      "vendor": "Google",
+      "cvss": 9.2,
+      "title": "Google 해제 후 사용(UAF)",
+      "affected": [
+        {
+          "vendor": "Google",
+          "product": "gRPC Python (grpcio)",
+          "ranges": [
+            {
+              "si": "1.84.0",
+              "ee": "1.84.5"
+            },
+            {
+              "si": "1.85.0",
+              "ee": "1.85.5"
+            },
+            {
+              "si": "1.86.0",
+              "ee": "1.86.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-151754",
+      "ids": [
+        "CVE-2026-151754"
+      ],
+      "label": "CVE-2026-151754",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "CVE-2026-151754 OS 명령 삽입",
+      "affected": [
+        {
+          "vendor": "Barracuda Networks",
+          "product": "Email Security Gateway (ESG)",
+          "ranges": [
+            {
+              "ee": "9.4.0.033"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-149931",
+      "ids": [
+        "CVE-2026-149931"
+      ],
+      "label": "Kiro Crew",
+      "vendor": "",
+      "cvss": 9.6,
+      "title": "Kiro Crew 취약점",
+      "affected": [
+        {
+          "vendor": "Amazon",
+          "product": "KiroCrew",
+          "ranges": [
+            {
+              "ee": "0.8.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-152981",
+      "ids": [
+        "CVE-2026-152981",
+        "CVE-2026-152982"
+      ],
+      "label": "libEtPan",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "libEtPan 인증서 검증 부적절 등 2건",
+      "affected": [
+        {
+          "vendor": "dinhvh",
+          "product": "libetpan",
+          "ranges": [
+            {
+              "ei": "2.0.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-73689",
+      "ids": [
+        "CVE-2026-73689"
+      ],
+      "label": "ICTBroadcast",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "ICTBroadcast SQL 삽입",
+      "affected": [
+        {
+          "vendor": "ICT Innovations",
+          "product": "ICTBroadcast",
+          "ranges": [
+            {
+              "ee": "7.3.01"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-86568",
+      "ids": [
+        "CVE-2026-86568"
+      ],
+      "label": "CVE-2026-86568",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-86568 스택 버퍼 오버플로",
+      "affected": [
+        {
+          "vendor": "Microchip",
+          "product": "eCos",
+          "ranges": [
+            {
+              "ei": "3.66"
+            }
+          ],
+          "all": true
+        },
+        {
+          "vendor": "Microchip",
+          "product": "VSC6810 CEServices",
+          "ranges": [
+            {
+              "ee": "2026.09"
+            }
+          ]
+        },
+        {
+          "vendor": "Microchip",
+          "product": "VSC6812 WebStaX",
+          "ranges": [
+            {
+              "ee": "2026.09"
+            }
+          ]
+        },
+        {
+          "vendor": "Microchip",
+          "product": "VSC6813 SMBStaX",
+          "ranges": [
+            {
+              "ee": "2026.09"
+            }
+          ]
+        },
+        {
+          "vendor": "Microchip",
+          "product": "VSC6815 IStaX",
+          "ranges": [
+            {
+              "ee": "2026.09"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-151314",
+      "ids": [
+        "CVE-2026-151314"
+      ],
+      "label": "CVE-2026-151314",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-151314 접근 통제 부적절",
+      "affected": [
+        {
+          "vendor": "Wikimedia Foundation",
+          "product": "MediaWiki - ExternalData Extension",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-153354",
+      "ids": [
+        "CVE-2026-153354"
+      ],
+      "label": "CVE-2026-153354",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-153354 코드 삽입",
+      "affected": [
+        {
+          "vendor": "Wikimedia Foundation",
+          "product": "MediaWiki - ExternalData Extension",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-149647",
+      "ids": [
+        "CVE-2026-149647"
+      ],
+      "label": "CVE-2026-149647",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "CVE-2026-149647 취약점",
+      "affected": [
+        {
+          "vendor": "Symfony",
+          "product": "symfony/psr-http-message-bridge",
+          "ranges": [
+            {
+              "ee": "6.4.53"
+            },
+            {
+              "si": "7.0.0",
+              "ee": "7.4.27"
+            },
+            {
+              "si": "8.0.0",
+              "ee": "8.1.15"
+            },
+            {
+              "si": "8.2.0",
+              "ee": "8.2.2"
+            }
+          ]
+        },
+        {
+          "vendor": "Symfony",
+          "product": "symfony/symfony",
+          "ranges": [
+            {
+              "si": "6.4.0",
+              "ee": "6.4.53"
+            },
+            {
+              "si": "7.0.0",
+              "ee": "7.4.27"
+            },
+            {
+              "si": "8.0.0",
+              "ee": "8.1.15"
+            },
+            {
+              "si": "8.2.0",
+              "ee": "8.2.2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-154161",
+      "ids": [
+        "CVE-2026-154161"
+      ],
+      "label": "Valve Source SDK",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "Valve Source SDK 권한 검사 오류",
+      "affected": [
+        {
+          "vendor": "Valve",
+          "product": "Source SDK 2013",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-140986",
+      "ids": [
+        "CVE-2026-140986"
+      ],
+      "label": "In Eclipse Grizzly",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "In Eclipse Grizzly HTTP 요청 스머글링",
+      "affected": [
+        {
+          "vendor": "Eclipse Foundation",
+          "product": "Eclipse GlassFish",
+          "ranges": [
+            {
+              "ee": "5.0.4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-88821",
+      "ids": [
+        "CVE-2026-88821"
+      ],
+      "label": "In Eclipse Grizzly Memcached",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "In Eclipse Grizzly Memcached 신뢰할 수 없는 데이터 역직렬화",
+      "affected": [
+        {
+          "vendor": "Eclipse Foundation",
+          "product": "Eclipse GlassFish",
+          "ranges": [
+            {
+              "ee": "1.4.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-154143",
+      "ids": [
+        "CVE-2026-154143",
+        "CVE-2026-154146"
+      ],
+      "label": "HestiaCP",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "HestiaCP 명령 삽입 등 2건",
+      "affected": [
+        {
+          "vendor": "n/a",
+          "product": "HestiaCP",
+          "ranges": [
+            {
+              "exact": "1.10.0"
+            },
+            {
+              "exact": "1.10.1"
+            },
+            {
+              "exact": "1.10.2"
+            },
+            {
+              "exact": "1.10.3"
+            },
+            {
+              "exact": "1.10.4"
+            },
+            {
+              "exact": "1.10.5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-142108",
+      "ids": [
+        "CVE-2026-142108"
+      ],
+      "label": "CVE-2026-142108",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "CVE-2026-142108 인증서 검증 부적절",
+      "affected": [
+        {
+          "vendor": "M-Files Corporation",
+          "product": "M-Files Server",
+          "ranges": [
+            {
+              "ee": "26.12.18044.8"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-124849",
+      "ids": [
+        "CVE-2026-124849"
+      ],
+      "label": "Trusted Firmware-M",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "Trusted Firmware-M 접근 통제 부적절",
+      "affected": [
+        {
+          "vendor": "trustedfirmware.org",
+          "product": "TrustedFirmware-M",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-140311",
+      "ids": [
+        "CVE-2026-140311"
+      ],
+      "label": "CVE-2026-140311",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "CVE-2026-140311 크로스사이트 스크립팅(XSS)",
+      "affected": [
+        {
+          "vendor": "CISA",
+          "product": "Malcolm",
+          "ranges": [
+            {
+              "ei": "26.09.0"
+            }
+          ],
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-28706",
+      "ids": [
+        "CVE-2026-28706"
+      ],
+      "label": "CVE-2026-28706",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "CVE-2026-28706 취약점",
+      "affected": [
+        {
+          "vendor": "econolite",
+          "product": "Econolite",
+          "ranges": [
+            {
+              "exact": "03.02.20"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-141463",
+      "ids": [
+        "CVE-2026-141463"
+      ],
+      "label": "CVE-2026-141463",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-141463 위험한 형식 파일 업로드",
+      "affected": [
+        {
+          "vendor": "browsefyi",
+          "product": "LocalFonts",
+          "ranges": [
+            {
+              "ei": "2.0.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-125284",
+      "ids": [
+        "CVE-2026-125284"
+      ],
+      "label": "CVE-2026-125284",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-125284 위험한 형식 파일 업로드",
+      "affected": [
+        {
+          "vendor": "e4jvikwp",
+          "product": "VikAppointments Services Booking Calendar",
+          "ranges": [
+            {
+              "ei": "1.2.23"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-135648",
+      "ids": [
+        "CVE-2026-135648"
+      ],
+      "label": "CVE-2026-135648",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-135648 권한 관리 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-145201",
+      "ids": [
+        "CVE-2026-145201"
+      ],
+      "label": "CVE-2026-145201",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-145201 위험한 형식 파일 업로드",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-121566",
+      "ids": [
+        "CVE-2026-121566"
+      ],
+      "label": "CVE-2026-121566",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-121566 위험한 형식 파일 업로드",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-133427",
+      "ids": [
+        "CVE-2026-133427"
+      ],
+      "label": "CVE-2026-133427",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-133427 인증 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-150559",
+      "ids": [
+        "CVE-2026-150559"
+      ],
+      "label": "CVE-2026-150559",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "CVE-2026-150559 위험한 형식 파일 업로드",
+      "affected": []
+    },
+    {
+      "id": "CVE-2023-54427",
+      "ids": [
+        "CVE-2023-54427"
+      ],
+      "label": "One-api",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "One-api 취약점",
+      "affected": []
+    }
+  ],
+  "advisories": [
+    {
+      "id": "a-edda9d42",
+      "source": "KISA 보안공지",
+      "title": "Oracle 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73329",
+      "date": "2026-12-16"
+    },
+    {
+      "id": "a-3efabdea",
+      "source": "KISA 보안공지",
+      "title": "IIS NET 취약점 보안점검 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73328",
+      "date": "2026-12-16"
+    }
+  ],
+  "news": {
+    "domestic": [
+      {
+        "id": "n-689a821a",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "스마일게이트,이용자 개인정보 6935건 유출... 내부 시스템 비정상 접근",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=148047",
+        "source": "보안뉴스",
+        "published": "2026-12-16T06:46:26.000Z",
+        "snippet": "‘로스트아크’ 등 게임을 운영하는 게임사 스마일게이트에서 개인정보 유출 사고가 발생했다. 스마일게이트는 지난 13일 외부의 내부 시스템에 대한 비정상적인 접근으로 일부 이용자의 개인정보를 조회한 사실을 확인했다고 16일 밝혔다. 유출 항목은 이메일, 회원번호 등으로, 총 6935건이 유출된 것으로 파악됐다. 회사는 유출 사실 인지 직후 공격에 쓰인 IP를 차단하고 시스템에 대한 외부 접근을…",
+        "outlets": [
+          "보안뉴스",
+          "데일리시큐",
+          "디일렉",
+          "KBS 뉴스",
+          "뉴스핌",
+          "연합뉴스"
+        ],
+        "related": [
+          {
+            "title": "스마일게이트 내부 시스템 해킹…이용자 이메일·회원번호 유출 확인",
+            "url": "https://www.dailysecu.com/news/articleView.html?idxno=210283",
+            "source": "데일리시큐"
+          },
+          {
+            "title": "스마일게이트 해킹…개인정보 6953건 유출",
+            "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTE1rNFRUbjZ3SHpJWDNLSE1yZXdqaFNOLWtJZHZLZkg0Q2lRX3hHQmMwNGh6bG96cmRWU2o0TDYtTkV4MmUtZ0l2cUMtRzJWN01JRWpRSVlJNm1pc0I3Qi1qZzFzWFhQZw?oc=5",
+            "source": "디일렉"
+          },
+          {
+            "title": "스마일게이트 개인정보 7천 건 유출…주민번호·결제 정보 불포함",
+            "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE02QndFTG1VZG1ILVNkYmZNTXJvQnNRYk0xS252NWtBNEpaQmc3RTJSOWVaWHVYa01UdTl6dmZPdVFxT0o5MkNfNXZGYmxnY3pTM2dQdnc2RUVzbjA?oc=5",
+            "source": "KBS 뉴스"
+          },
+          {
+            "title": "스마일게이트, 개인정보 유출 사고…이메일 주소 등 6935건",
+            "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE5HNTJuOV9zZmVyajR3dHVyVW00SGdKSG1vZ1N4UC1IekZmWmlPUk8tN1hXOE1Ranc0d0lqLW1qdVJzZXotSkNPSVBwWUliWHVub0dPdVlPYWNwQUx6?oc=5",
+            "source": "뉴스핌"
+          },
+          {
+            "title": "스마일게이트, 이용자 개인정보 유출…이메일·회원번호",
+            "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9vZmRCdm5KRmhZdUVHMEk3QUdObFREdWwycmtfSnhjWGxERjIxZWRyYll5YjBsN3Njb3pDYllQcHktZXRQVHcwYXlFOTV4YjNkaExqZDFjVGJQTmvSAWBBVV95cUxNZXh4NjdNRlRRQWNQRUFjaXM0NUlaanQ4V293ZUdDcUE2dFpPU3VWS1JiZkhBZkpHbk56cnNIZWNrZ3VscnMwblMxaHVnZFlrRjFDWndzM0o5My1fb0hhLW8?oc=5",
+            "source": "연합뉴스"
+          }
+        ],
+        "cves": [],
+        "score": 17.3,
+        "title_ko": "스마일게이트 개인정보 6935건 유출",
+        "summary_ko": "지난 13일 외부 공격자가 내부 시스템에 비정상 접근해 이메일·회원번호 등 6935건이 조회·유출됨. 주민번호와 결제 정보는 포함되지 않은 것으로 알려짐.",
+        "check_ko": "내부 시스템 접속 로그와 비정상 조회 이력 확인"
+      },
+      {
+        "id": "n-21ca133e",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "보안 기업 트렌드마이크로 해킹 피해... 日 협력사 포털 이름·이메일·비밀번호 유출",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=148025",
+        "source": "보안뉴스",
+        "published": "2026-12-16T00:30:00.000Z",
+        "snippet": "보안 기업 트렌드마이크로(Trend Micro)가 해킹을 당해 협력사 직원들이 쓰는 웹사이트의 로그인 비밀번호까지 유출됐다. 마이크로소프트 웹 서버의 결함을 노린 공격이 세계 곳곳에서 벌어지는 가운데 보안 기업도 피해를 봤다. 트렌드마이크로는 15일 일본어 홈페이지에 고객 정보 유출 공지를 올렸다. 협력사 전용 웹사이트 ‘파트너 포털’에서 이름과 회사명, 이메일 주소, 아이디, 로그인 비밀…",
+        "outlets": [
+          "보안뉴스",
+          "데일리시큐",
+          "데이터넷"
+        ],
+        "related": [
+          {
+            "title": "일본 트렌드마이크로, IIS 서버 침해로 파트너 포털 비밀번호 유출",
+            "url": "https://www.dailysecu.com/news/articleView.html?idxno=210269",
+            "source": "데일리시큐"
+          },
+          {
+            "title": "트렌드마이크로, IIS 취약점 공격에 파트너 정보 유출",
+            "url": "https://www.datanet.co.kr/news/articleView.html?idxno=301285",
+            "source": "데이터넷"
+          }
+        ],
+        "cves": [
+          "CVE-2026-142748"
+        ],
+        "score": 15.1,
+        "title_ko": "트렌드마이크로 해킹, 협력사 포털 정보 유출",
+        "summary_ko": "IIS 서버 결함을 노린 공격으로 트렌드마이크로 협력사 포털의 이름·회사명·이메일·비밀번호가 유출됨. 보안기업도 피해를 입음.",
+        "check_ko": "IIS 서버 침해 흔적과 파트너 계정 비밀번호 재설정"
+      },
+      {
+        "id": "n-1c7c63c5",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "인천국제공항보안, ERP 애플리케이션 서버 랜섬웨어에 개인정보 유출 의심",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=148035",
+        "source": "보안뉴스",
+        "published": "2026-12-16T01:48:25.000Z",
+        "snippet": "인천국제공항공사 자회사 인천국제공항보안이 위탁해 사용하고 있는 기업 자원 관리(ERP)의 애플리케이션(AP) 서버가 랜섬웨어 공격을 받아 개인정보가 유출됐을 가능성이 제기됐다. 인천국제공항보안은 16일 공지사항을 통해 “지난 10일 오후 10시경 더존비즈온 더존 D-Cloud 센터에서 위탁 운영되고 있는 당사 ERP AP서버가 랜섬웨어에 감염됐다”며 “개인정보가 저장된 ERP 데이터베이스…",
+        "outlets": [
+          "보안뉴스"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 9,
+        "title_ko": "인천공항보안 ERP 서버 랜섬웨어 감염",
+        "summary_ko": "인천국제공항공사 자회사 인천국제공항보안이 위탁 운영하는 ERP 애플리케이션 서버가 지난 10일 랜섬웨어에 감염되어 개인정보 유출 가능성이 제기됨.",
+        "check_ko": "위탁 ERP 서버 백업과 개인정보 유출 범위 확인"
+      },
+      {
+        "id": "n-61ec0768",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "솔트웨어 핏클라우드 해킹…고객사 AWS 계정 무단 접근·개인정보 유출 확인",
+        "url": "https://www.dailysecu.com/news/articleView.html?idxno=210267",
+        "source": "데일리시큐",
+        "published": "2026-12-15T23:21:32.000Z",
+        "snippet": "클라우드 관리서비스 전문기업 솔트웨어의 핏클라우드(FitCloud)가 해킹 공격을 받아 일부 고객사의 아마존웹서비스 계정에 비인가 접근이 발생하고 고객사 담당자의 개인정보가 유출된 것으로 확인됐다. 솔트웨어는 지난 10일 공식 홈페이지에 ‘보안 사고 및 개인정보 유출 안내’ 공지를 게시하고 자사 연동용 인증정보가 탈취돼 일부 고객 계정에 비인가 접근이 발생했으며, 핏클라우드 빌링 포털을 이…",
+        "outlets": [
+          "데일리시큐",
+          "MTN 머니투데이방송"
+        ],
+        "related": [
+          {
+            "title": "NHN 일본 클라우드 법인도 해킹…고객사 34곳 데이터 유출",
+            "url": "https://news.google.com/rss/articles/CBMiX0FVX3lxTE5seWNJWjBjZi1XZlpSUER5dHpUVGpCX0JVTlhDSFQ0NjJaQk00QnJ5UG5yMXBKTkFUZFZ5bnh3a2pIVkI0cm05UXp3VDJDT1FId01XRjY4aG8zM090NTlr?oc=5",
+            "source": "MTN 머니투데이방송"
+          }
+        ],
+        "cves": [],
+        "score": 12.2,
+        "title_ko": "솔트웨어 핏클라우드 해킹, 고객사 AWS 무단 접근",
+        "summary_ko": "클라우드 관리서비스 솔트웨어 핏클라우드가 해킹되어 연동 인증정보가 탈취됨. 일부 고객사 AWS 계정에 비인가 접근이 발생하고 담당자 개인정보가 유출됨.",
+        "check_ko": "연동 인증정보 교체와 AWS 접근 로그 확인"
+      },
+      {
+        "id": "n-948fb62d",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "본그룹 \"랜섬웨어 공격…개인정보 유출 가능성\"",
+        "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9JbEJBdEgxaWhwZDdpTjNsbnJJdkhWaExSMmVTdzZMbGVLZ05ZU000MUxFd01rWm9aMkxZa3lNSFBzcERKSWxMQ1JfRlllWXEtWFhFb3RVVmd4eXR4clh6NDhiVG0wTmc?oc=5",
+        "source": "연합뉴스TV",
+        "published": "2026-12-16T05:31:00.000Z",
+        "snippet": "",
+        "outlets": [
+          "연합뉴스TV",
+          "KBS 뉴스"
+        ],
+        "related": [
+          {
+            "title": "본그룹 “랜섬웨어 공격으로 고객·임직원 개인정보 유출 가능성”",
+            "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBSSW1RbHZpN0JWWkJ5aWpCel9idmpjSGU5Y1RUbXV5M2xFZFFLU2NuWEQwRE5IU3AxeHQ4cE5KQl90WkFmclpESW5OMkFsTWtUejVoWTNsUC1KVmM?oc=5",
+            "source": "KBS 뉴스"
+          }
+        ],
+        "cves": [],
+        "score": 12.2,
+        "title_ko": "본그룹 랜섬웨어 공격, 개인정보 유출 우려",
+        "summary_ko": "본그룹이 랜섬웨어 공격을 받아 고객과 임직원의 개인정보가 유출됐을 가능성을 밝힘. 세부 피해 범위와 복구 상황은 확인되지 않음.",
+        "check_ko": "랜섬웨어 감염 경로와 백업 상태 확인"
+      }
+    ],
+    "international": [
+      {
+        "id": "n-60487b18",
+        "region": "international",
+        "lang": "en",
+        "title": "CISA Flags Critical VMware vCenter and ONLYOFFICE Flaws Exploited in Real-World Attacks",
+        "url": "https://thehackernews.com/2026/12/cisa-flags-critical-vmware-vcenter-and.html",
+        "source": "The Hacker News",
+        "published": "2026-12-16T05:46:48.000Z",
+        "snippet": "The U. S. Cybersecurity and Infrastructure Security Agency (CISA) on Tuesday added two critical security flaws impacting VMware vCenter and ONLYOFFICE Workspace to its Known Exploited Vulnerabilities (KEV) catalog, citi…",
+        "outlets": [
+          "The Hacker News",
+          "SecurityWeek",
+          "BleepingComputer"
+        ],
+        "related": [
+          {
+            "title": "Critical VMware vCenter Flaw Exploited in AI-Assisted Attack",
+            "url": "https://www.securityweek.com/critical-vmware-vcenter-flaw-exploited-in-ai-assisted-attack/",
+            "source": "SecurityWeek"
+          },
+          {
+            "title": "CISA warns of critical VMware vCenter Server flaw exploited in attacks",
+            "url": "https://www.bleepingcomputer.com/news/security/cisa-warns-of-critical-vmware-vcenter-server-flaw-exploited-in-attacks/",
+            "source": "BleepingComputer"
+          }
+        ],
+        "cves": [],
+        "score": 15.1,
+        "title_ko": "CISA, VMware vCenter·ONLYOFFICE 취약점 KEV 등재",
+        "summary_ko": "CISA가 VMware vCenter와 ONLYOFFICE Workspace의 치명 취약점 2건을 악용 확인 목록에 추가함. 실제 공격에 쓰이고 있어 패치 기한이 부여됨.",
+        "check_ko": "vCenter·ONLYOFFICE 사용 여부와 패치 확인"
+      },
+      {
+        "id": "n-18a8f2f6",
+        "region": "international",
+        "lang": "en",
+        "title": "Cisco Discloses Actively Exploited CVSS 10.0 VPN RCE Flaw in ASA and FTD Firewalls",
+        "url": "https://thehackernews.com/2026/12/cisco-discloses-actively-exploited-cvss.html",
+        "source": "The Hacker News",
+        "published": "2026-12-16T18:49:03.000Z",
+        "snippet": "A critical flaw in Cisco Secure Firewall ASA and FTD software has been exploited in the wild, Cisco warned yesterday. Tracked as CVE-2026-131524 (CVSS score: 10.0), the bug could allow a remote attacker with no login ac…",
+        "outlets": [
+          "The Hacker News",
+          "BleepingComputer"
+        ],
+        "related": [
+          {
+            "title": "Cisco warns of max severity ASA, FTD firewall flaw exploited in attacks",
+            "url": "https://www.bleepingcomputer.com/news/security/cisco-warns-of-max-severity-asa-ftd-firewall-flaw-exploited-in-attacks/",
+            "source": "BleepingComputer"
+          }
+        ],
+        "cves": [
+          "CVE-2026-131524"
+        ],
+        "score": 14.2,
+        "title_ko": "Cisco ASA·FTD 방화벽 CVSS 10.0 취약점 악용",
+        "summary_ko": "Cisco 보안 방화벽 ASA·FTD의 원격 코드 실행 취약점(CVE-2026-131524)이 실제 공격에 악용되고 있음. 미인증 원격 공격으로 장비 장악이 가능함.",
+        "check_ko": "ASA·FTD 버전과 VPN 외부 노출 확인"
+      },
+      {
+        "id": "n-f6332e48",
+        "region": "international",
+        "lang": "en",
+        "title": "Hackers Exploit CVSS 10.0 SAP NetWeaver Flaw to Target Privileged Accounts",
+        "url": "https://thehackernews.com/2026/12/hackers-exploit-cvss-100-sap-netweaver.html",
+        "source": "The Hacker News",
+        "published": "2026-12-16T10:24:02.000Z",
+        "snippet": "Threat actors are actively exploiting a now-patched, maximum-severity security flaw impacting the SAP NetWeaver AS ABAP and ABAP Platform, according to Onapsis. The vulnerability in question is CVE-2026-120017 (CVSS sco…",
+        "outlets": [
+          "The Hacker News",
+          "SecurityWeek"
+        ],
+        "related": [
+          {
+            "title": "Max-Severity SAP NetWeaver Vulnerability Exploited in Attacks",
+            "url": "https://www.securityweek.com/max-severity-sap-netweaver-vulnerability-exploited-in-attacks/",
+            "source": "SecurityWeek"
+          }
+        ],
+        "cves": [
+          "CVE-2026-120017"
+        ],
+        "score": 14.2,
+        "title_ko": "SAP NetWeaver 최고 심각도 취약점, 특권 계정 노려 악용",
+        "summary_ko": "SAP NetWeaver AS ABAP의 CVSS 10.0 인증 우회 취약점이 Onapsis 보고로 악용 중임. 특권 계정 사칭으로 전체 시스템 장악 우려가 있음.",
+        "check_ko": "SAP 패치 적용과 특권 계정 로그 검토"
+      },
+      {
+        "id": "n-bd02c6ea",
+        "region": "international",
+        "lang": "en",
+        "title": "Recently Patched FortiWeb Vulnerability Comes Under Attack",
+        "url": "https://www.securityweek.com/recently-patched-fortiweb-vulnerability-comes-under-attack/",
+        "source": "SecurityWeek",
+        "published": "2026-12-16T14:22:28.000Z",
+        "snippet": "Hackers are exploiting CVE-2026-142383 to plant FortiWeb admin accounts, steal TLS keys and stored credentials, and pivot internally. The post Recently Patched FortiWeb Vulnerability Comes Under Attack appeared first on…",
+        "outlets": [
+          "SecurityWeek",
+          "BleepingComputer"
+        ],
+        "related": [
+          {
+            "title": "Hackers exploit critical FortiWeb flaw to create rogue admin accounts",
+            "url": "https://www.bleepingcomputer.com/news/security/hackers-exploit-critical-fortiweb-flaw-to-create-rogue-admin-accounts/",
+            "source": "BleepingComputer"
+          }
+        ],
+        "cves": [
+          "CVE-2026-142383"
+        ],
+        "score": 14.2,
+        "title_ko": "패치된 FortiWeb 취약점, 공격에 악용 시작",
+        "summary_ko": "최근 패치된 FortiWeb 경로 순회 취약점(CVE-2026-142383)을 악용해 관리자 계정 생성, TLS 키와 저장 자격증명 탈취가 확인됨.",
+        "check_ko": "FortiWeb 관리자 계정과 TLS키 점검"
+      },
+      {
+        "id": "n-b86bcf9e",
+        "region": "international",
+        "lang": "en",
+        "title": "Cyberattack Wave Hits US Insurers as MetLife, Athene, Allstate Disclose Incidents",
+        "url": "https://www.securityweek.com/cyberattack-wave-hits-us-insurers-as-metlife-athene-allstate-come-forward/",
+        "source": "SecurityWeek",
+        "published": "2026-12-16T11:31:30.000Z",
+        "snippet": "Three major US insurers revealed intrusions this week, with MetLife and Athene reporting data exposure and Allstate blaming AI. The post Cyberattack Wave Hits US Insurers as MetLife, Athene, Allstate Disclose Incidents…",
+        "outlets": [
+          "SecurityWeek",
+          "BleepingComputer"
+        ],
+        "related": [
+          {
+            "title": "Insurance giant MetLife discloses breach of groups benefits portals",
+            "url": "https://www.bleepingcomputer.com/news/security/insurance-giant-metlife-discloses-breach-of-groups-benefits-portals/",
+            "source": "BleepingComputer"
+          }
+        ],
+        "cves": [],
+        "score": 8.7,
+        "title_ko": "미국 보험사 3곳 침해 사고 공개",
+        "summary_ko": "MetLife와 Athene이 데이터 노출을 밝히고 Allstate는 AI 활용 공격을 원인으로 지목함. 같은 주에 미국 보험사 3곳이 잇따라 침해 사실을 공개함.",
+        "check_ko": "외부 포털 계정 이상 접속과 데이터 노출 점검"
+      }
+    ],
+    "merged": false,
+    "order": [
+      "n-60487b18",
+      "n-18a8f2f6",
+      "n-f6332e48",
+      "n-bd02c6ea",
+      "n-689a821a",
+      "n-21ca133e",
+      "n-1c7c63c5",
+      "n-61ec0768",
+      "n-948fb62d",
+      "n-b86bcf9e"
+    ]
+  },
+  "sources": [
+    {
+      "id": "kev",
+      "name": "CISA KEV",
+      "ok": true,
+      "count": 24,
+      "ms": 220
+    },
+    {
+      "id": "bleepingcomputer",
+      "name": "BleepingComputer",
+      "ok": true,
+      "count": 15,
+      "ms": 365
+    },
+    {
+      "id": "securityweek",
+      "name": "SecurityWeek",
+      "ok": true,
+      "count": 10,
+      "ms": 437
+    },
+    {
+      "id": "therecord",
+      "name": "The Record",
+      "ok": true,
+      "count": 5,
+      "ms": 534
+    },
+    {
+      "id": "krebs",
+      "name": "Krebs on Security",
+      "ok": true,
+      "count": 10,
+      "ms": 618
+    },
+    {
+      "id": "darkreading",
+      "name": "Dark Reading",
+      "ok": true,
+      "count": 50,
+      "ms": 655
+    },
+    {
+      "id": "zdnetkr",
+      "name": "지디넷코리아",
+      "ok": true,
+      "count": 30,
+      "ms": 680
+    },
+    {
+      "id": "thehackernews",
+      "name": "The Hacker News",
+      "ok": true,
+      "count": 50,
+      "ms": 681
+    },
+    {
+      "id": "gnews-kr",
+      "name": "Google 뉴스",
+      "ok": true,
+      "count": 100,
+      "ms": 714
+    },
+    {
+      "id": "nvd-kev",
+      "name": "NVD (KEV 상세)",
+      "ok": true,
+      "count": 23,
+      "ms": 842
+    },
+    {
+      "id": "kisa-alert",
+      "name": "KISA 경보단계",
+      "ok": true,
+      "count": 10,
+      "ms": 1046
+    },
+    {
+      "id": "boannews",
+      "name": "보안뉴스",
+      "ok": true,
+      "count": 50,
+      "ms": 1076
+    },
+    {
+      "id": "dailysecu",
+      "name": "데일리시큐",
+      "ok": true,
+      "count": 50,
+      "ms": 1077
+    },
+    {
+      "id": "kisa-vuln",
+      "name": "KISA 취약점 정보",
+      "ok": true,
+      "count": 10,
+      "ms": 1158
+    },
+    {
+      "id": "kisa-notice",
+      "name": "KISA 보안공지",
+      "ok": true,
+      "count": 10,
+      "ms": 1174
+    },
+    {
+      "id": "datanet",
+      "name": "데이터넷",
+      "ok": true,
+      "count": 50,
+      "ms": 1340
+    },
+    {
+      "id": "nvd",
+      "name": "NVD (신규 CVE)",
+      "ok": true,
+      "count": 1752,
+      "ms": 899
+    },
+    {
+      "id": "epss",
+      "name": "FIRST EPSS",
+      "ok": true,
+      "count": 126,
+      "ms": 563
+    }
+  ],
+  "summarizer": {
+    "engine": "claude-haiku-5-5",
+    "ok": true,
+    "ms": 70032,
+    "applied": {
+      "news": 10,
+      "vulns": 13,
+      "overview": true,
+      "actions": 3,
+      "digest": 3
+    },
+    "rejected": [],
+    "input_tokens": 16812,
+    "output_tokens": 18435
+  },
+  "stats": {
+    "news": {
+      "items": 420,
+      "fresh": 181,
+      "clusters": 129,
+      "eligible": 93
+    },
+    "nvd_published": 1752,
+    "kev_catalog": "2026.12.16",
+    "kev_recent": 24
+  }
+}

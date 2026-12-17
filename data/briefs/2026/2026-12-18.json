@@ -1,0 +1,1958 @@
+{
+  "version": 2,
+  "date": "2026-12-18",
+  "generated_at": "2026-12-18T07:01:00+09:00",
+  "window": {
+    "hours": 30,
+    "from": "2026-12-16T16:01:00.496Z",
+    "to": "2026-12-17T22:01:00.496Z",
+    "since_brief": "2026-12-17",
+    "since_at": "2026-12-16T22:01:09.942Z"
+  },
+  "engine": "claude-haiku-5-5",
+  "overview": "실제 악용 중인 취약점과 금융권 개인정보 유출이 겹쳐 시급합니다. Barracuda ESG·PingAM·Drupal 등 KEV 등재 취약점은 2026-12-20까지 조치가 필요합니다. Cisco 방화벽 악용 여부와 IIS·SAP 공격 흐름도 함께 점검이 필요합니다.",
+  "actions": [
+    {
+      "title": "KEV 등재 취약점 조치 확인",
+      "detail": "Barracuda·PingAM·Drupal 패치, 12-20 기한 점검"
+    },
+    {
+      "title": "Cisco 방화벽 VPN 악용 점검",
+      "detail": "Cisco ASA·FTD 버전과 VPN 접속 로그 검토"
+    },
+    {
+      "title": "IIS·SAP 악용 취약점 점검",
+      "detail": "IIS 웹서버 패치 적용과 SAP 넷위버 인증 로그 확인"
+    }
+  ],
+  "digest": [
+    {
+      "title": "은행권 연쇄 개인정보 유출",
+      "detail": "우리은행 1만4175건 유출, 금융위 5대 금융지주 소집",
+      "ids": [
+        "n-226c004a",
+        "n-d9851409"
+      ]
+    },
+    {
+      "title": "FortiWeb 인증 우회 악용",
+      "detail": "CVSS 9.8 결함 악용, 패치 후에도 관리자 백도어 잔존",
+      "ids": [
+        "n-3f6148b6"
+      ]
+    },
+    {
+      "title": "티머니모빌리티 결제정보 유출",
+      "detail": "PG 관리자웹 침해, 결제내역 8만6734건·임직원 정보 유출",
+      "ids": [
+        "n-db49aa85"
+      ]
+    }
+  ],
+  "cvss_min": 9,
+  "critical_total": 92,
+  "failed": {
+    "kev": false,
+    "nvd": false,
+    "kisa": false,
+    "news": false
+  },
+  "exploited": [
+    {
+      "id": "CVE-2026-151754",
+      "section": "exploited",
+      "vendor": "Barracuda Networks",
+      "product": "Email Security Gateway (ESG)",
+      "name": "Barracuda Email Security Gateway OS Command Injection Vulnerability",
+      "dateAdded": "2026-12-17",
+      "due": "2026-12-20",
+      "ransomware": false,
+      "description": "Barracuda Email Security Gateway (ESG) contains an OS command injection vulnerability that allows an unauthenticated remote attacker with access to the web interface to execute arbitrary operating system commands. Successful exploitation may result in root-level access to the appliance.",
+      "cwes": [
+        "CWE-78",
+        "CWE-306"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.01145,
+      "epssPct": 0.68357,
+      "published": "2026-12-16T21:22:07.210",
+      "links": [
+        "https://trust.barracuda.com/security/cve-2026-151754",
+        "https://github.com/mandiant/Vulnerability-Disclosures/blob/master/2026/MNDT-2026-0059.md",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-151754"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-151754",
+      "affected": [
+        {
+          "vendor": "barracuda",
+          "product": "email security gateway 300 firmware",
+          "ranges": [
+            {
+              "ee": "9.4.0.033"
+            }
+          ]
+        },
+        {
+          "vendor": "barracuda",
+          "product": "email security gateway 400 firmware",
+          "ranges": [
+            {
+              "ee": "9.4.0.033"
+            }
+          ]
+        },
+        {
+          "vendor": "barracuda",
+          "product": "email security gateway 600 firmware",
+          "ranges": [
+            {
+              "ee": "9.4.0.033"
+            }
+          ]
+        },
+        {
+          "vendor": "barracuda",
+          "product": "email security gateway 800 firmware",
+          "ranges": [
+            {
+              "ee": "9.4.0.033"
+            }
+          ]
+        },
+        {
+          "vendor": "barracuda",
+          "product": "email security gateway 900 firmware",
+          "ranges": [
+            {
+              "ee": "9.4.0.033"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "Barracuda ESG OS 명령 주입 취약점",
+        "target": "Barracuda Email Security Gateway (ESG), 정확한 버전은 벤더 공지 확인 필요",
+        "impact": "웹 인터페이스 접근 가능한 미인증 원격 공격자가 OS 명령 실행, root 권한 획득 가능. CVSS 9.8, 실제 악용 확인",
+        "action": "벤더 패치 즉시 적용, 웹 인터페이스 외부 노출 차단, 2026-12-20 기한 내 조치"
+      }
+    },
+    {
+      "id": "CVE-2026-133146",
+      "section": "exploited",
+      "vendor": "Ping Identity",
+      "product": "PingAM",
+      "name": "Ping Identity PingAM Incomplete List of Disallowed Inputs Vulnerability",
+      "dateAdded": "2026-12-17",
+      "due": "2026-12-20",
+      "ransomware": false,
+      "description": "Ping Identity PingAM contains an incomplete list of disallowed inputs vulnerability that could allow an attacker to register a username matching a reserved identity and gain temporary, unintended elevated access. The issue affects default, unhardened self-hosted deployments when self-service registration is exposed in the top-level realm, including certain deployments using PingIDM or ForgeOps.",
+      "cwes": [
+        "CWE-184"
+      ],
+      "cvss": {
+        "score": 9.5,
+        "version": "4.0",
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:L/E:A/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "no",
+        "technicalImpact": "total"
+      },
+      "epss": null,
+      "epssPct": null,
+      "published": "2026-12-17T16:18:20.400",
+      "links": [
+        "https://support.pingidentity.com/s/article/SECADV202609-Privilege-Escalation-through-Self-Service-Registration-in-PingAM-and-ForgeOps-Platform-deployments",
+        "https://product-downloads.pingidentity.com/browse/am/all/productId:am",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-133146"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-133146",
+      "affected": [
+        {
+          "vendor": "Ping Identity",
+          "product": "PingAM",
+          "ranges": [
+            {
+              "si": "8.1.0",
+              "ei": "8.1.1"
+            },
+            {
+              "si": "8.0.0",
+              "ei": "8.0.2"
+            },
+            {
+              "si": "7.5.0",
+              "ei": "7.5.3"
+            },
+            {
+              "si": "7.4.0",
+              "ei": "7.4.2"
+            },
+            {
+              "si": "7.3.0",
+              "ei": "7.3.3"
+            },
+            {
+              "si": "7.2.0",
+              "ei": "7.2.2"
+            },
+            {
+              "si": "7.1.0",
+              "ei": "7.1.4"
+            },
+            {
+              "si": "7.0.0",
+              "ei": "7.0.2"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "PingAM 금지 입력 목록 불완전, 예약 ID 등록 취약점",
+        "target": "Ping Identity PingAM 기본 설정 자체 호스팅 배포, PingIDM·ForgeOps 일부 포함",
+        "impact": "셀프 가입이 상위 레알름에 노출된 경우 예약 사용자명으로 가입해 임시 상승 권한 획득 가능. CVSS 9.5, 실제 악용 확인",
+        "action": "셀프 서비스 가입 비활성화 또는 예약 ID 차단, 벤더 패치 적용, 2026-12-20 기한 내 조치"
+      }
+    },
+    {
+      "id": "CVE-2026-154269",
+      "section": "exploited",
+      "vendor": "Drupal",
+      "product": "Core",
+      "name": "Drupal Core Missing Authorization Vulnerability",
+      "dateAdded": "2026-12-17",
+      "due": "2026-12-20",
+      "ransomware": false,
+      "description": "Drupal Core contains a missing authorization vulnerability in the JSON:API component that does not sufficiently enforce access restrictions on certain data and values. An unauthenticated remote attacker could exploit this vulnerability to access and disclose information that should otherwise be restricted.",
+      "cwes": [
+        "CWE-862"
+      ],
+      "cvss": {
+        "score": 5.3,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "yes",
+        "technicalImpact": "partial"
+      },
+      "epss": null,
+      "epssPct": null,
+      "published": "2026-12-17T21:18:06.430",
+      "links": [
+        "https://www.drupal.org/sa-core-2026-020",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-154269"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-154269",
+      "affected": [
+        {
+          "vendor": "Drupal",
+          "product": "Drupal core",
+          "ranges": [
+            {
+              "si": "0.0.0",
+              "ee": "10.6.24"
+            },
+            {
+              "si": "11.0.0",
+              "ee": "11.4.15"
+            },
+            {
+              "si": "11.5.0",
+              "ee": "11.5.1"
+            },
+            {
+              "si": "12.0.0",
+              "ee": "12.0.1"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "Drupal Core JSON:API 인가 누락 취약점",
+        "target": "Drupal Core JSON:API 컴포넌트, 정확한 버전은 벤더 공지 확인 필요",
+        "impact": "미인증 원격 공격자가 제한된 데이터와 값에 접근해 정보 노출 가능. CVSS 5.3, 실제 악용 확인",
+        "action": "Drupal Core 보안 업데이트 적용, JSON:API 접근 권한 점검, 2026-12-20 기한 내 조치"
+      }
+    }
+  ],
+  "exploited_more": [],
+  "critical": [
+    {
+      "id": "CVE-2026-150543",
+      "ids": [
+        "CVE-2026-150543",
+        "CVE-2026-150577",
+        "CVE-2026-150536",
+        "CVE-2026-150523",
+        "CVE-2026-150531",
+        "CVE-2026-150532",
+        "CVE-2026-150549",
+        "CVE-2026-150537"
+      ],
+      "section": "critical",
+      "label": "Apache",
+      "vendor": "Apache",
+      "cna": "security@apache.org",
+      "status": "Awaiting Analysis",
+      "published": "2026-12-17T15:24:25.717",
+      "description": "Apache Traffic Server skips IP-based remap ACL rules, allowing access to protected resources, when proxy.config.acl.subjects selects PLUGIN and no plugin has set a verified client address. This issue affects Apache Traffic Server: from 10.2.0 through 10.2.1. Users are recommended to upgrade to version 10.2.2, which fix the issue.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-150543",
+          "text": "Apache Traffic Server skips IP-based remap ACL rules, allowing access to protected resources, when proxy.config.acl.subjects selects PLUGIN and no plugin has set a verified client address. This issue affects Apache Traffic Server: from 10.2.0 through 10.2.1. Users are recommended to upgrade to vers…"
+        },
+        {
+          "id": "CVE-2026-150577",
+          "text": "Apache Traffic Server treats a request with two Transfer-Encoding: chunked field lines as bodyless, so the body is parsed as further requests on the same connection. This issue affects Apache Traffic Server: from 9.2.15 through 9.2.16, from 10.1.4 through 10.1.5, from 10.2.0 through 10.2.1. Users a…"
+        },
+        {
+          "id": "CVE-2026-150536",
+          "text": "Apache Traffic Server treats a header name that collides with a well-known header's FNV-1a hash and length as that header, allowing request smuggling. This issue affects Apache Traffic Server: from 9.0.0 through 9.2.16, from 10.0.0 through 10.1.5, from 10.2.0 through 10.2.1. Users are recommended t…"
+        },
+        {
+          "id": "CVE-2026-150523",
+          "text": "Apache Traffic Server's experimental wasm plugin can free a borrowed server certificate, enter a shared guest VM without its lock from a body transform, and dereference a null SSL handle on plaintext connections. This issue affects Apache Traffic Server: from 10.0.0 through 10.1.5, from 10.2.0 thro…"
+        },
+        {
+          "id": "CVE-2026-150531",
+          "text": "Apache Traffic Server can overflow a stack buffer when caching an oversized OCSP response with OCSP stapling enabled. This issue affects Apache Traffic Server: from 9.0.0 through 9.2.16, from 10.0.0 through 10.1.5, from 10.2.0 through 10.2.1. Users are recommended to upgrade to version 9.2.17 or 10…"
+        }
+      ],
+      "cwes": [
+        "CWE-863",
+        "CWE-444",
+        "CWE-416",
+        "CWE-121",
+        "CWE-787",
+        "CWE-297"
+      ],
+      "cvss": {
+        "score": 10,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:N"
+      },
+      "ssvc": null,
+      "epss": null,
+      "links": [
+        "https://lists.apache.org/thread/cdsdplz88jyroyxxtwsp0c5333tn5xh3",
+        "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73330"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-150543",
+      "affected": [
+        {
+          "vendor": "Apache Software Foundation",
+          "product": "Apache Traffic Server",
+          "ranges": [
+            {
+              "si": "10.2.0",
+              "ei": "10.2.1"
+            },
+            {
+              "si": "9.2.15",
+              "ei": "9.2.16"
+            },
+            {
+              "si": "10.1.4",
+              "ei": "10.1.5"
+            },
+            {
+              "si": "9.0.0",
+              "ei": "9.2.16"
+            },
+            {
+              "si": "10.0.0",
+              "ei": "10.1.5"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "Apache",
+        "kisa": "Apache 제품 보안 업데이트 권고",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 15.1,
+      "ko": {
+        "title": "Apache Traffic Server 접근통제 우회·요청 스머글링 결함 묶음",
+        "target": "Apache Traffic Server 9.x·10.x 일부 버전, 10.2.0~10.2.1 포함, CVE별 범위 상이",
+        "impact": "IP 기반 리매핑 ACL 우회로 보호 자원 접근, 요청 스머글링 등 다수 결함. 최고 CVSS 10.0, 미인증 원격 공격 가능",
+        "action": "권고 수정 버전으로 업그레이드, KISA Apache 제품 권고 확인"
+      }
+    },
+    {
+      "id": "CVE-2026-138352",
+      "ids": [
+        "CVE-2026-138352"
+      ],
+      "section": "critical",
+      "label": "In Apache Pinot",
+      "vendor": "Apache",
+      "cna": "security@apache.org",
+      "status": "Awaiting Analysis",
+      "published": "2026-12-17T15:23:14.507",
+      "description": "In Apache Pinot versions 1.2.0 through 1.6.0 inclusive, the Protobuf codegen decoder allowed a realtime table configuration to select a Java JAR from a location writable by an untrusted party. A caller able to configure such a table and supply the JAR could execute arbitrary code with the operating-system privileges of the Pinot Server when it initialized the decoder. In deployments where the Controller management API was reachable and permitted anonymous table and segment writes, a remote caller could exercise those privileges without credentials. The reporter demonstrated the issue on 1.6.0. The affected range is based on release source. On December 1, 2026, the reporter verified that the fix merged into master (commit c3cf244) prevented code execution in the reported deployment. Apache Pinot 1.6.1, released December 16, 2026, is the first Apache Pinot release containing this fix. On affected releases, restrict Controller access to trusted operator and service networks, enforce Controller authentication, and limit table configuration and segment writes to trusted identities. Review realtime tables using ProtoBufCodeGenMessageDecoder. Where compatible, use ProtoBufMessageDecoder with an operator-controlled descriptor. Upgrade to Apache Pinot 1.6.1. If you use the Protobuf codegen decoder, configure the Server JVM property pinot.protobuf.codegen.decoder.allowed.jar.locations on each consuming Server before rolling out the upgrade. Allow only directories or storage prefixes writable by trusted administrators. Exclude segment storage and tenant-writable locations. The property has no effect on 1.6.0.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-138352",
+          "text": "In Apache Pinot versions 1.2.0 through 1.6.0 inclusive, the Protobuf codegen decoder allowed a realtime table configuration to select a Java JAR from a location writable by an untrusted party. A caller able to configure such a table and supply the JAR could execute arbitrary code with the operating…"
+        }
+      ],
+      "cwes": [
+        "CWE-829"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "none",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": null,
+      "links": [
+        "https://github.com/apache/pinot/commit/c3cf244dd6553e8badde16558ee34688509d7c8c",
+        "https://lists.apache.org/thread/72zkz4xl0lq01wsjvocrvbhto9yfdght",
+        "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73330"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-138352",
+      "affected": [
+        {
+          "vendor": "Apache Software Foundation",
+          "product": "Apache Pinot",
+          "ranges": [
+            {
+              "si": "1.2.0",
+              "ei": "1.6.0"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "Apache",
+        "kisa": "Apache 제품 보안 업데이트 권고",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 14.8,
+      "ko": {
+        "title": "Apache Pinot 실시간 테이블 임의 JAR 로드 코드 실행",
+        "target": "Apache Pinot 1.2.0~1.6.0 (포함)",
+        "impact": "테이블 설정과 JAR 제공 권한을 가진 공격자가 운영체제 권한으로 임의 코드 실행 가능. CVSS 9.8, 악용 미확인",
+        "action": "벤더 공지의 수정 버전 적용, JAR 로드 경로 쓰기 권한 제한"
+      }
+    },
+    {
+      "id": "CVE-2026-151070",
+      "ids": [
+        "CVE-2026-151070",
+        "CVE-2026-128988",
+        "CVE-2026-150630",
+        "CVE-2026-150691",
+        "CVE-2026-151113"
+      ],
+      "section": "critical",
+      "label": "PHP",
+      "vendor": "PHP",
+      "cna": "security@php.net",
+      "status": "Awaiting Analysis",
+      "published": "2026-12-17T15:24:38.317",
+      "description": "MySQL string escaping bypass with the gb18030 charset can lead to SQL injection. The MySQL native driver (mysqlnd) does not escape a gb18030 lead byte that is not followed by a valid continuation, so the MySQL server can combine it with the backslash that PHP adds in front of a following quote. On a connection that uses the gb18030 character set, an attacker who controls a string that is escaped with mysqli_real_escape_string() or PDO::quote(), or bound to a PDO_MySQL emulated prepared statement (the default), can end the string literal and inject SQL, which can expose or modify data in the database. Statements prepared on the server and other connection character sets are not affected. This issue affects PHP versions before 8.2.37, 8.3.* before 8.3.38, 8.4.* before 8.4.29, 8.5.* before 8.5.14 and 8.6.* before 8.6.1.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-151070",
+          "text": "MySQL string escaping bypass with the gb18030 charset can lead to SQL injection. The MySQL native driver (mysqlnd) does not escape a gb18030 lead byte that is not followed by a valid continuation, so the MySQL server can combine it with the backslash that PHP adds in front of a following quote. On…"
+        },
+        {
+          "id": "CVE-2026-128988",
+          "text": "Shell escaping bypass with legacy charsets can lead to command injection. escapeshellcmd(), escapeshellarg() and the escaping of the fifth argument of mail() copy the bytes of a multibyte character, as determined by the LC_CTYPE locale, without checking them for shell metacharacters, and assume tha…"
+        },
+        {
+          "id": "CVE-2026-150630",
+          "text": "PHP Apache module memory corruption after an included script is aborted. PHP running as an Apache module (apache2handler) continues executing a script after a PHP script that it included through virtual() or a server-side include was aborted by a fatal error, an exceeded execution time limit or, un…"
+        },
+        {
+          "id": "CVE-2026-150691",
+          "text": "JIT memory corruption after a process is terminated during a compilation. While the OPcache JIT compiles a function or a trace at run time, it stores pointers to memory of the compiling process in shared memory. If that process is terminated before the compilation finishes, other PHP processes shar…"
+        },
+        {
+          "id": "CVE-2026-151113",
+          "text": "PHP Apache module use-after-free during internal redirects. PHP running as an Apache module (apache2handler) can start and shut down a second PHP request when Apache internally redirects a request that PHP is still handling. The nested shutdown frees memory and request state that the first request…"
+        }
+      ],
+      "cwes": [
+        "CWE-89",
+        "CWE-116",
+        "CWE-78",
+        "CWE-416",
+        "CWE-460",
+        "CWE-459",
+        "CWE-825",
+        "CWE-1265"
+      ],
+      "cvss": {
+        "score": 9.3,
+        "version": "4.0",
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+      },
+      "ssvc": {
+        "exploitation": "none",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": null,
+      "links": [
+        "https://github.com/php/php-src/security/advisories/GHSA-2pc2-jj6q-5rph"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-151070",
+      "affected": [
+        {
+          "vendor": "PHP Group",
+          "product": "PHP",
+          "ranges": [
+            {
+              "ee": "8.2.37"
+            },
+            {
+              "si": "8.3.0",
+              "ee": "8.3.38"
+            },
+            {
+              "si": "8.4.0",
+              "ee": "8.4.29"
+            },
+            {
+              "si": "8.5.0",
+              "ee": "8.5.14"
+            },
+            {
+              "si": "8.6.0",
+              "ee": "8.6.1"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "PHP",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 12.9,
+      "ko": {
+        "title": "PHP 문자셋 이스케이프 우회·Apache 모듈 메모리 손상 결함 묶음",
+        "target": "PHP 다수 버전(mysqlnd·Apache 모듈 등), 정확한 버전은 벤더 공지 확인 필요",
+        "impact": "gb18030 등 레거시 문자셋으로 SQL·명령 주입, Apache 모듈 메모리 손상 가능. CVSS 9.3, 악용 미확인",
+        "action": "PHP 수정 버전 업데이트, 레거시 문자셋 사용과 셸 이스케이프 코드 점검"
+      }
+    }
+  ],
+  "critical_more": [
+    {
+      "id": "CVE-2026-116373",
+      "ids": [
+        "CVE-2026-116373"
+      ],
+      "label": "Apache",
+      "vendor": "Apache",
+      "cvss": 10,
+      "title": "Apache 자원 할당 제한 없음",
+      "affected": [
+        {
+          "vendor": "Apache Software Foundation",
+          "product": "Apache SpamAssassin",
+          "ranges": [
+            {
+              "si": "3.0.0",
+              "ee": "4.0.3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-154160",
+      "ids": [
+        "CVE-2026-154160"
+      ],
+      "label": "D-Link DIR-615",
+      "vendor": "",
+      "cvss": 10,
+      "title": "D-Link DIR-615 메모리 경계 오류",
+      "affected": [
+        {
+          "vendor": "D-Link",
+          "product": "DIR-615",
+          "ranges": [
+            {
+              "exact": "5.11RU"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-119541",
+      "ids": [
+        "CVE-2026-119541",
+        "CVE-2026-119540"
+      ],
+      "label": "IBM Content Cortex",
+      "vendor": "IBM",
+      "cvss": 9.9,
+      "title": "IBM Content Cortex 코드 삽입 등 2건",
+      "affected": [
+        {
+          "vendor": "IBM",
+          "product": "CCX",
+          "ranges": [
+            {
+              "exact": "26.0.1.0"
+            },
+            {
+              "exact": "26.0.0.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-155242",
+      "ids": [
+        "CVE-2026-155242"
+      ],
+      "label": "Google Chrome",
+      "vendor": "Google Chrome",
+      "cvss": 9.6,
+      "title": "Google Chrome 해제 후 사용(UAF)",
+      "affected": [
+        {
+          "vendor": "Google",
+          "product": "Chrome",
+          "ranges": [
+            {
+              "si": "159.0.8154.112",
+              "ee": "159.0.8154.112"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-155018",
+      "ids": [
+        "CVE-2026-155018"
+      ],
+      "label": "Edrys",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "Edrys 안전하지 않은 기본값",
+      "affected": [
+        {
+          "vendor": "edrys-org",
+          "product": "edrys",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-149556",
+      "ids": [
+        "CVE-2026-149556",
+        "CVE-2026-149557",
+        "CVE-2026-149558"
+      ],
+      "label": "VMware",
+      "vendor": "VMware",
+      "cvss": 9.3,
+      "title": "VMware 메모리 경계 오류 등 3건",
+      "affected": [
+        {
+          "vendor": "VMware",
+          "product": "VMware ESX",
+          "ranges": [
+            {
+              "si": "9.1.x.x",
+              "ee": "ESXi-9.1.2.0-25946735"
+            },
+            {
+              "si": "9.0.x.x",
+              "ee": "ESXi-9.0.2.0200-25953133"
+            },
+            {
+              "si": "8.0",
+              "ee": "ESXi80U3m-25926933"
+            }
+          ]
+        },
+        {
+          "vendor": "VMware",
+          "product": "VMware Workstation",
+          "ranges": [
+            {
+              "si": "26H1",
+              "ee": "26H2"
+            }
+          ]
+        },
+        {
+          "vendor": "VMware",
+          "product": "VMware Fusion",
+          "ranges": [
+            {
+              "si": "26H1",
+              "ee": "26H2"
+            }
+          ]
+        },
+        {
+          "vendor": "VMware",
+          "product": "VMware Cloud Foundation (ESX)",
+          "ranges": [
+            {
+              "si": "5.x",
+              "ee": "5.2.5"
+            }
+          ]
+        },
+        {
+          "vendor": "VMware",
+          "product": "VMware Telco Cloud Platform (ESX)",
+          "ranges": [
+            {
+              "exact": "5.0.x"
+            },
+            {
+              "exact": "5.1.x"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-147383",
+      "ids": [
+        "CVE-2026-147383",
+        "CVE-2026-147386"
+      ],
+      "label": "Red Hat",
+      "vendor": "Red Hat",
+      "cvss": 9.8,
+      "title": "Red Hat 정수 오버플로 등 2건",
+      "affected": [
+        {
+          "vendor": "Red Hat",
+          "product": "Red Hat Enterprise Linux 10",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "Red Hat",
+          "product": "Red Hat Enterprise Linux 9",
+          "ranges": [],
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-154729",
+      "ids": [
+        "CVE-2026-154729"
+      ],
+      "label": "CVE-2026-154729",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-154729 코드 삽입",
+      "affected": [
+        {
+          "vendor": "nette",
+          "product": "php-generator",
+          "ranges": [
+            {
+              "ee": "4.2.5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-154738",
+      "ids": [
+        "CVE-2026-154738"
+      ],
+      "label": "HeadlessX",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "HeadlessX 중요 기능 인증 누락",
+      "affected": [
+        {
+          "vendor": "saifyxpro",
+          "product": "HeadlessX",
+          "ranges": [
+            {
+              "ee": "2.2.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-154724",
+      "ids": [
+        "CVE-2026-154724"
+      ],
+      "label": "Agentica",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "Agentica 보호 기능 실패",
+      "affected": [
+        {
+          "vendor": "shibing624",
+          "product": "agentica",
+          "ranges": [
+            {
+              "ee": "1.6.6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-152219",
+      "ids": [
+        "CVE-2026-152219",
+        "CVE-2026-154632",
+        "CVE-2026-154890",
+        "CVE-2026-155066",
+        "CVE-2026-155139",
+        "CVE-2026-154998"
+      ],
+      "label": "Red Hat",
+      "vendor": "Red Hat",
+      "cvss": 9.9,
+      "title": "Red Hat 권한 관리 부적절 등 6건",
+      "affected": [
+        {
+          "vendor": "Red Hat",
+          "product": "Cost Management Metrics Operator",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "Red Hat",
+          "product": "Red Hat 3scale API Management Platform 2",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "Red Hat",
+          "product": "Red Hat Openshift Data Foundation 4",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "Red Hat",
+          "product": "Red Hat Openshift Data Foundation 5",
+          "ranges": [],
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-155113",
+      "ids": [
+        "CVE-2026-155113"
+      ],
+      "label": "CVE-2026-155113",
+      "vendor": "",
+      "cvss": 9.4,
+      "title": "CVE-2026-155113 하드코딩 인증정보",
+      "affected": [
+        {
+          "vendor": "AnthonyGress",
+          "product": "lab-dash",
+          "ranges": [
+            {
+              "si": "1.0.9",
+              "ee": "2.0.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-154719",
+      "ids": [
+        "CVE-2026-154719"
+      ],
+      "label": "CVE-2026-154719",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-154719 SQL 삽입",
+      "affected": [
+        {
+          "vendor": "remix-run",
+          "product": "@remix-run/data-table",
+          "ranges": [
+            {
+              "ee": "1.1.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-154822",
+      "ids": [
+        "CVE-2026-154822"
+      ],
+      "label": "MintHCM",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "MintHCM 비밀번호 복구 취약",
+      "affected": [
+        {
+          "vendor": "minthcm",
+          "product": "minthcm",
+          "ranges": [
+            {
+              "ee": "4.3.6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-146045",
+      "ids": [
+        "CVE-2026-146045"
+      ],
+      "label": "CVE-2026-146045",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-146045 취약점",
+      "affected": [
+        {
+          "vendor": "Linux",
+          "product": "Linux",
+          "ranges": [
+            {
+              "exact": "6.17"
+            }
+          ],
+          "truncated": true,
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-131888",
+      "ids": [
+        "CVE-2026-131888",
+        "CVE-2026-131889",
+        "CVE-2026-131897"
+      ],
+      "label": "Tenable Security Center",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "Tenable Security Center SQL 삽입 등 3건",
+      "affected": [
+        {
+          "vendor": "Tenable, Inc.",
+          "product": "Security Center",
+          "ranges": [
+            {
+              "ee": "6.10.0"
+            }
+          ],
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-143945",
+      "ids": [
+        "CVE-2026-143945"
+      ],
+      "label": "CVE-2026-143945",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-143945 해제 후 사용(UAF)",
+      "affected": [
+        {
+          "vendor": "nodejs",
+          "product": "node",
+          "ranges": [
+            {
+              "si": "26.0.0",
+              "ee": "26.15.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-149344",
+      "ids": [
+        "CVE-2026-149344"
+      ],
+      "label": "Joomla",
+      "vendor": "Joomla",
+      "cvss": 9.2,
+      "title": "Joomla 원격 파일 포함",
+      "affected": [
+        {
+          "vendor": "regularlabs.com",
+          "product": "Regular Labs Library extension for Joomla",
+          "ranges": [
+            {
+              "exact": "1.0.0-23.9.3039"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-137661",
+      "ids": [
+        "CVE-2026-137661"
+      ],
+      "label": "IBM WebSphere Application Server",
+      "vendor": "IBM",
+      "cvss": 9.1,
+      "title": "IBM WebSphere Application Server 중요 기능 인증 누락",
+      "affected": [
+        {
+          "vendor": "IBM",
+          "product": "WebSphere Application Server",
+          "ranges": [
+            {
+              "exact": "8.5"
+            },
+            {
+              "exact": "9.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-146801",
+      "ids": [
+        "CVE-2026-146801",
+        "CVE-2026-146805"
+      ],
+      "label": "Joomla",
+      "vendor": "Joomla",
+      "cvss": 9.3,
+      "title": "Joomla SQL 삽입 등 2건",
+      "affected": [
+        {
+          "vendor": "tzportfolio.com",
+          "product": "TZ Portfolio extension for Joomla",
+          "ranges": [
+            {
+              "exact": "4.0.0-4.1.2"
+            }
+          ]
+        },
+        {
+          "vendor": "tzportfolio.com",
+          "product": "TZ Portfolio+ extension for Joomla",
+          "ranges": [
+            {
+              "exact": "2.2.5-2.7.3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-154860",
+      "ids": [
+        "CVE-2026-154860"
+      ],
+      "label": "BiJetSoft BIOS Report",
+      "vendor": "",
+      "cvss": 10,
+      "title": "BiJetSoft BIOS Report 하드코딩 암호 키",
+      "affected": [
+        {
+          "vendor": "BiJetSoft",
+          "product": "BIOS Report",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-127225",
+      "ids": [
+        "CVE-2026-127225",
+        "CVE-2026-127226"
+      ],
+      "label": "CVE-2026-127225",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-127225 하드코딩 암호 키 등 2건",
+      "affected": [
+        {
+          "vendor": "Govee",
+          "product": "Govee Home",
+          "ranges": [
+            {
+              "ei": "7.6.21"
+            }
+          ]
+        },
+        {
+          "vendor": "Govee",
+          "product": "Govee Home cloud API (app2.govee.com)",
+          "ranges": [
+            {
+              "ee": "2026-11-05"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-146174",
+      "ids": [
+        "CVE-2026-146174"
+      ],
+      "label": "CVE-2026-146174",
+      "vendor": "",
+      "cvss": 9.4,
+      "title": "CVE-2026-146174 취약점",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-74910",
+      "ids": [
+        "CVE-2026-74910"
+      ],
+      "label": "CVE-2026-74910",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "CVE-2026-74910 원격 코드 실행",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-119314",
+      "ids": [
+        "CVE-2026-119314"
+      ],
+      "label": "CVE-2026-119314",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "CVE-2026-119314 OS 명령 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-154827",
+      "ids": [
+        "CVE-2026-154827"
+      ],
+      "label": "Monoscope",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "Monoscope SQL 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-152656",
+      "ids": [
+        "CVE-2026-152656"
+      ],
+      "label": "CVE-2026-152656",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-152656 권한 관리 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-115432",
+      "ids": [
+        "CVE-2026-115432"
+      ],
+      "label": "CVE-2026-115432",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-115432 SQL 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-138442",
+      "ids": [
+        "CVE-2026-138442"
+      ],
+      "label": "ServiceNow",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "ServiceNow 안전하지 않은 리플렉션",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-149334",
+      "ids": [
+        "CVE-2026-149334"
+      ],
+      "label": "Joomla",
+      "vendor": "Joomla",
+      "cvss": 9.2,
+      "title": "Joomla SQL 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-149327",
+      "ids": [
+        "CVE-2026-149327"
+      ],
+      "label": "Joomla",
+      "vendor": "Joomla",
+      "cvss": 9.1,
+      "title": "Joomla 취약점",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-154730",
+      "ids": [
+        "CVE-2026-154730"
+      ],
+      "label": "Scrutiny",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "Scrutiny 취약점",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-145952",
+      "ids": [
+        "CVE-2026-145952"
+      ],
+      "label": "CVE-2026-145952",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "CVE-2026-145952 해제 후 사용(UAF)",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-145989",
+      "ids": [
+        "CVE-2026-145989"
+      ],
+      "label": "CVE-2026-145989",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "CVE-2026-145989 취약점",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-146029",
+      "ids": [
+        "CVE-2026-146029"
+      ],
+      "label": "CVE-2026-146029",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "CVE-2026-146029 취약점",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-153857",
+      "ids": [
+        "CVE-2026-153857"
+      ],
+      "label": "In Eclipse Vert.x",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "In Eclipse Vert.x 인증 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-155010",
+      "ids": [
+        "CVE-2026-155010"
+      ],
+      "label": "useSend",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "useSend 인증 시도 제한 없음",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-153824",
+      "ids": [
+        "CVE-2026-153824"
+      ],
+      "label": "In Eclipse Vert.x",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "In Eclipse Vert.x 취약점",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-155172",
+      "ids": [
+        "CVE-2026-155172"
+      ],
+      "label": "CoAI",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "CoAI 취약점",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-154142",
+      "ids": [
+        "CVE-2026-154142"
+      ],
+      "label": "CVE-2026-154142",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "CVE-2026-154142 권한 검사 오류",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-154961",
+      "ids": [
+        "CVE-2026-154961"
+      ],
+      "label": "XWiki Platform",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "XWiki Platform 동적 코드 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-149330",
+      "ids": [
+        "CVE-2026-149330"
+      ],
+      "label": "Joomla",
+      "vendor": "Joomla",
+      "cvss": 9.2,
+      "title": "Joomla SQL 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-150239",
+      "ids": [
+        "CVE-2026-150239"
+      ],
+      "label": "rsyncwrapper",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "rsyncwrapper OS 명령 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-103947",
+      "ids": [
+        "CVE-2026-103947"
+      ],
+      "label": "Nessus",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "Nessus 무결성 검사 없는 코드 내려받기",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-137380",
+      "ids": [
+        "CVE-2026-137380"
+      ],
+      "label": "IBM WebSphere Extreme Scale",
+      "vendor": "IBM",
+      "cvss": 9.1,
+      "title": "IBM WebSphere Extreme Scale 정보 노출",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-154844",
+      "ids": [
+        "CVE-2026-154844"
+      ],
+      "label": "OpenStack Manila",
+      "vendor": "",
+      "cvss": 9,
+      "title": "OpenStack Manila 취약점",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-110683",
+      "ids": [
+        "CVE-2026-110683"
+      ],
+      "label": "CVE-2026-110683",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-110683 권한 관리 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2022-51036",
+      "ids": [
+        "CVE-2022-51036"
+      ],
+      "label": "Landray OA",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "Landray OA 코드 삽입",
+      "affected": []
+    }
+  ],
+  "advisories": [
+    {
+      "id": "a-fc5c67d6",
+      "source": "KISA 보안공지",
+      "title": "Cisco 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73331",
+      "date": "2026-12-17"
+    },
+    {
+      "id": "a-b9cc2833",
+      "source": "KISA 보안공지",
+      "title": "Apache 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73330",
+      "date": "2026-12-17"
+    }
+  ],
+  "news": {
+    "domestic": [
+      {
+        "id": "n-226c004a",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "우리은행마저 뚫렸다…AI해킹에 개인정보 1만4000여건 유출",
+        "url": "https://news.google.com/rss/articles/CBMia0FVX3lxTFB3bUZlTGJNQUMyWVJmNVRqZXN4Q3lVR2ZIejI4dEFBNUFDdjNhc2FqU09SdTZ3Zy1nTGV0SWpIbFdaZkZKTC1MSVFSUV9oTGpoQ1BtbXVGc3lPdG4tY3E4T19DRkhSUzdPOUJJ0gFwQVVfeXFMTTdubnVRMGdXZjIwY3FjYWdaZExqYzk4MmJ3UGVyY2t1Nlh4YjktNmVjMmhoZUNrNVlYZ0pEUTdMN05Vc1htRUwyTXN5dTh6Z2wzdDZKYUZ1bGo5ZHVFeHJBc2xwZ0M3dlUwUzdoLWUyQg?oc=5",
+        "source": "머니투데이",
+        "published": "2026-12-17T21:21:50.000Z",
+        "snippet": "",
+        "outlets": [
+          "머니투데이",
+          "연합뉴스TV",
+          "동아일보",
+          "서울신문",
+          "시애틀코리안데일리",
+          "뉴스21 통신",
+          "국제신문",
+          "MBC 뉴스",
+          "KBS 뉴스",
+          "디지털데일리",
+          "데일리e뉴스",
+          "그린포스트코리아",
+          "YTN 사이언스",
+          "뉴스토마토",
+          "전자신문",
+          "서울경제TV",
+          "연합뉴스",
+          "경향신문",
+          "티제이비",
+          "연합인포맥스"
+        ],
+        "related": [
+          {
+            "title": "우리은행·SC제일은행서 해킹으로 정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE0zUFp3RmlKN1RDUUpmalBpZ3k2djhzMkJidjBHQXZLZER6dkV1X0sxeGFUQlA3el9zcmQ3eW1OSENKRXFWdV9ubzIxY2pwdDJ3c19GdVROOHdSR2M2RGFya2xNYzAtLUk?oc=5",
+            "source": "연합뉴스TV"
+          },
+          {
+            "title": "우리銀도 해킹에 1만3000명 정보 유출… 4대은행 다 뚫렸다",
+            "url": "https://news.google.com/rss/articles/CBMiZkFVX3lxTFBycnNNdTNmVXduaHdfWFNUZ05QZkVSWnpkQnlzRHJQQUhjamY4TGljbjZFc2pwcG5MR0NEN1BMV0MyZktBdWhubktJeHBnQUNJbEdkRnZmYnF2SldsTGVHRTVhMEtud9IBZkFVX3lxTFBycnNNdTNmVXduaHdfWFNUZ05QZkVSWnpkQnlzRHJQQUhjamY4TGljbjZFc2pwcG5MR0NEN1BMV0MyZktBdWhubktJeHBnQUNJbEdkRnZmYnF2SldsTGVHRTVhMEtudw?oc=5",
+            "source": "동아일보"
+          },
+          {
+            "title": "우리은행·SC제일은행도 해킹 피해… 석달새 4대 시중은행 모두 뚫렸다",
+            "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE5sUXVLNDVpeUptWk5tNzM0VXhZdkRua2pFVFlTUGd6OVJ4MkZXMnJxMmdsUGt0UVF4YzM5N3ZEV1BQYlhsZHFPTFVfNGc4Y3JnSHRESWR6VTFjQnJFMWd5WjlzODVFUEhUOW9WNko0T0dsUDd1d200MERB?oc=5",
+            "source": "서울신문"
+          },
+          {
+            "title": "한국 4대 은행 결국 다 뚫렸다…우리은행마저 해킹, 개인정보 1만4175건 유출",
+            "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTFAtOXNqVzZDRkJJRFdnbzBONGFYZXZRR1ZDeERPRVQxMHV5WC1GS0gzYS0tQ204dXBwb21nOGNxclk2QUJhOTRyNlZrNVF1Y0UtSXJIcko0dU52Q0ZwNEVaWkJKVHZRSEtpZnAtNjd4dnnSAXNBVV95cUxNM09Ua25idzZwVXp0OHJZTnJRVnNNUnZsQVhDZE9kNFZGblBFMF9VSlVBeHJ3V1l0NHdzY1czNjhpeDg0WFZrY0ZwdlVSUW9iYXcyZnM1MGxXRXhhbXotellYSzhwb0x1bnFzWDBJbEE0S3hn?oc=5",
+            "source": "시애틀코리안데일리"
+          },
+          {
+            "title": "우리은행까지 뚫렸다…4대 은행 모두 해킹 피해, 금융 보안 신뢰 흔들",
+            "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE81OWhBSTM0S0RBeDhsUVdTdTBEaHkwTDBtc0pqUGplT2RTYVFpdURLSTRVWlltY3JNSWFvQVZVSEFPaVNtSFpDUHZkcEZ2RG9PQlVCbS13?oc=5",
+            "source": "뉴스21 통신"
+          }
+        ],
+        "cves": [],
+        "score": 22,
+        "title_ko": "우리은행, 해킹으로 개인정보 1만4000여건 유출",
+        "summary_ko": "우리은행 사내 제휴서비스 신청 시스템이 해킹돼 신청인과 직원 정보 1만4175건이 유출됨. 이름·ID·전화번호·이메일이 포함되고 주민번호·금융정보는 빠졌다고 밝힘. 4대 시중은행 연쇄 피해로 확산됨.",
+        "check_ko": "제휴 신청 시스템 접속 로그와 외부 노출 점검"
+      },
+      {
+        "id": "n-d9851409",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "금융위, 잇따른 은행권 해킹에 5대 금융지주·은행 소집…보안 대책 재점검",
+        "url": "https://www.dailysecu.com/news/articleView.html?idxno=210322",
+        "source": "데일리시큐",
+        "published": "2026-12-17T13:40:03.000Z",
+        "snippet": "은행권에서 개인정보 유출 사고가 잇따라 발생하면서 금융당국이 주요 금융지주와 은행 관계자들을 소집해 사이버 침해사고 대응 현황과 기존 보안 대책의 보완 방안을 논의할 예정이다.17일 금융당국과 금융권에 따르면 금융위원회는 오는 22일 정부서울청사에서 KB·신한·하나·우리·NH농협 등 5대 금융지주와 은행 관계자들이 참석하는 비공개 회의를 개최할 예정이다. 이번 회의에서는 최근 금융권에서 발…",
+        "outlets": [
+          "데일리시큐",
+          "천지일보",
+          "파이낸셜뉴스",
+          "연합뉴스",
+          "연합뉴스TV",
+          "KBS 뉴스",
+          "뉴스1",
+          "전자신문"
+        ],
+        "related": [
+          {
+            "title": "잇단 은행권 해킹 사고에 금융당국, 5대 금융 소집",
+            "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTFBRbm5QcUFVb0s1VzdXcVlwVVNPNUxLemNoYkdmSTdfR05CYkktTmFMREIxS1ZjcjZkQkxzQ0d3bmpsay1IdW40bUswc0I4RnRqWS1xNFB6Y1o4MFFJNEZfZlFwcnNjYVFieUE?oc=5",
+            "source": "천지일보"
+          },
+          {
+            "title": "금융위, '해킹 피해' 5대 금융지주 22일 소집",
+            "url": "https://news.google.com/rss/articles/CBMiWkFVX3lxTE1wNmxKZndWQldJd0dLRWVSZzJHenMzZlZjVUhub3NpbVYyWDNNamcwdmFHeHFZNlpmckNOYUNvMWVZWDltZmpBcHVybU1DeVpyaXNCbnJJNEJMdw?oc=5",
+            "source": "파이낸셜뉴스"
+          },
+          {
+            "title": "금융위, '잇단 해킹'에 5대 금융지주·은행 소집",
+            "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9UNE5lYmItZ012OXZkTEJ3cUFzbUVjVExxQWFDUEJSMlFuNTNTUUloSnpfRVlsTW1ZQ21OVkhwUm9BRldkZHo0bjlpMWpMemt1LVo2TGF4QXRIbjjSAWBBVV95cUxOR2VIWjlGMHd5YzRzRk00NzcwRFNyWk5POE82M2FqUFVFamhXWUcwT0h3eUxwdkt5Q1B3Q3dXcVpHWUxxZ0t3aTVibjVZVGdRZFB3dnEzbG5aRGM2cEZNYWU?oc=5",
+            "source": "연합뉴스"
+          },
+          {
+            "title": "금융위, ’잇단 해킹’에 5대 금융지주·은행 소집",
+            "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE9kNlEyWW9YWmJQb0pMaGxOckdXM3JacjN6dWVaR3dJcVh4UTRQNV9BT2ctX003Y3MzdVkxa1lLaHpGSk16YnQzWnlhUzhfLUlzT090V2Y1N2UzVHlVVkVHQy1leVZwc0k?oc=5",
+            "source": "연합뉴스TV"
+          },
+          {
+            "title": "금융위, 은행권 해킹 비상에 5대 금융지주·은행 소환",
+            "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9lUktpazVHbEJacEhma2V4MmZmbEpGOU1jamM3ODgyVmZ3OENMdnhtYURDMzNreV9WNzRTZ3V6RXk0UFNjX3FZYmpwOWhCUml0azdIcDFSTzJ4Q2c?oc=5",
+            "source": "KBS 뉴스"
+          }
+        ],
+        "cves": [],
+        "score": 19.1,
+        "title_ko": "금융위, 잇따른 은행권 해킹에 5대 금융지주 소집",
+        "summary_ko": "은행권 개인정보 유출이 이어지자 금융위원회가 5대 금융지주와 은행 관계자를 22일 비공개 회의에 소집함. 침해사고 대응 현황과 기존 보안 대책의 보완 방안을 논의할 예정임.",
+        "check_ko": "금융당국 후속 보안 대책 발표 여부 확인"
+      },
+      {
+        "id": "n-b820197a",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "로그인 없이 방화벽 최고 권한 내준다... 시스코 VPN 결함, 이미 공격에 악용",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=148054",
+        "source": "보안뉴스",
+        "published": "2026-12-17T02:30:00.000Z",
+        "snippet": "시스코 방화벽의 가상사설망(VPN) 기능에서 위험도가 가장 높은 등급의 결함이 나왔다. 공격자가 로그인하지 않고도 장비를 통째로 장악할 수 있는 결함이다. 시스코는 16일(현지시각) 보안 권고를 내고 이 결함이 실제 공격에 악용된 사실을 11월에 알게 됐다고 밝혔다. 결함이 발견된 제품은 ‘시큐어 파이어월’ ASA와 FTD 소프트웨어다. 기업이 내부망 입구에 두고 외부 침입을 막는 방화벽에…",
+        "outlets": [
+          "보안뉴스",
+          "데일리시큐"
+        ],
+        "related": [
+          {
+            "title": "KISA, 시스코 방화벽 취약점 2종 보안 업데이트 권고…실제 공격 악용 확인",
+            "url": "https://www.dailysecu.com/news/articleView.html?idxno=210325",
+            "source": "데일리시큐"
+          }
+        ],
+        "cves": [],
+        "score": 13.2,
+        "title_ko": "시스코 방화벽 VPN 결함, 로그인 없이 장악 가능",
+        "summary_ko": "시스코 ASA·FTD 방화벽 VPN 기능에 최고 위험 등급 결함이 발견됨. 로그인 없이 장비를 장악할 수 있으며 11월부터 실제 공격에 악용된 사실이 확인됨. KISA도 업데이트를 권고함.",
+        "check_ko": "ASA·FTD 장비 버전과 VPN 외부 노출 확인"
+      },
+      {
+        "id": "n-34e1a579",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "MS 윈도우 서버 ‘IIS2Bleed’ 취약점 실제 공격에 악용…보안 패치 서둘러야",
+        "url": "https://www.dailysecu.com/news/articleView.html?idxno=210327",
+        "source": "데일리시큐",
+        "published": "2026-12-17T14:26:44.000Z",
+        "snippet": "마이크로소프트 윈도우 서버에서 발견된 정보 노출 취약점이 실제 해킹 공격에 악용되고 있다는 경고가 나왔다. 최근 대규모 서버 해킹을 일으킨 네메시스(NemesIIS)와는 별개의 취약점으로, 국내 기업과 공공기관의 IIS 웹서버 운영 담당자들은 추가 보안 점검에 나서야 한다. 미국 사이버보안·인프라보안국(CISA)은 현지시간 16일 해당 취약점을 실제 악용 취약점 목록(KEV)에 등재하고 연…",
+        "outlets": [
+          "데일리시큐",
+          "SecurityWeek",
+          "BleepingComputer"
+        ],
+        "related": [
+          {
+            "title": "Microsoft Flags In-the-Wild Exploitation of IIS2Bleed Vulnerability",
+            "url": "https://www.securityweek.com/microsoft-flags-in-the-wild-exploitation-of-iis2bleed-vulnerability/",
+            "source": "SecurityWeek"
+          },
+          {
+            "title": "Microsoft: Windows IIS2Bleed flaw now exploited in attacks",
+            "url": "https://www.bleepingcomputer.com/news/microsoft/microsoft-flags-windows-iis2bleed-flaw-as-actively-exploited/",
+            "source": "BleepingComputer"
+          }
+        ],
+        "cves": [
+          "CVE-2026-145705"
+        ],
+        "score": 16.1,
+        "title_ko": "윈도우 서버 IIS2Bleed 취약점 실제 공격 악용",
+        "summary_ko": "윈도우 서버 IIS 웹서버의 정보 노출 취약점이 실제 공격에 악용되는 것으로 확인됨. 네메시스(NemesIIS)와는 별개 취약점이며 CISA가 16일 악용 사실을 발표함. 보안 패치가 필요함.",
+        "check_ko": "IIS 웹서버 버전과 패치 적용 여부 점검"
+      },
+      {
+        "id": "n-3736e465",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "SAP 넷위버 최고 위험도 취약점 실제 악용…기업 ERP 관리자 계정 탈취 위협",
+        "url": "https://www.dailysecu.com/news/articleView.html?idxno=210329",
+        "source": "데일리시큐",
+        "published": "2026-12-17T14:36:23.000Z",
+        "snippet": "글로벌 기업용 소프트웨어 기업 SAP의 넷위버(NetWeaver)에서 발견된 치명적인 인증 우회 취약점을 악용한 공격이 관측됐다. 공격자가 정상 사용자로 위장해 기업의 핵심 업무시스템에 접근할 수 있는 결함으로, SAP 기반 전사적자원관리(ERP) 시스템을 운영하는 기업들의 각별한 주의가 요구된다. 보안기업 오나프시스는 12월 둘째 주부터 해당 취약점을 악용하는 자동화된 공격 활동을 관측했…",
+        "outlets": [
+          "데일리시큐",
+          "BleepingComputer"
+        ],
+        "related": [
+          {
+            "title": "Hackers now exploit max-severity SAP NetWeaver flaw in attacks",
+            "url": "https://www.bleepingcomputer.com/news/security/hackers-now-exploit-max-severity-sap-netweaver-flaw-in-attacks/",
+            "source": "BleepingComputer"
+          }
+        ],
+        "cves": [],
+        "score": 13.2,
+        "title_ko": "SAP 넷위버 최고 위험 인증우회 취약점 악용 관측",
+        "summary_ko": "SAP 넷위버의 치명적 인증 우회 취약점을 노린 공격이 12월 둘째 주부터 관측됨. 공격자가 정상 사용자로 위장해 ERP 핵심 시스템과 관리자 계정을 탈취할 수 있음.",
+        "check_ko": "SAP 넷위버 패치와 관리자 계정 로그 확인"
+      },
+      {
+        "id": "n-db49aa85",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "티머니모빌리티도 해킹…결제내역 8만6,734건·가맹점·임직원 정보 유출",
+        "url": "https://www.dailysecu.com/news/articleView.html?idxno=210315",
+        "source": "데일리시큐",
+        "published": "2026-12-17T08:19:20.000Z",
+        "snippet": "티머니모빌리티가 해킹 공격을 받아 고객 결제내역과 가맹점 및 내부 임직원 정보가 유출되는 사고가 발생했다. 침해 대상은 가맹점 결제내역 조회와 정산 업무에 사용되는 전자지급결제대행(PG) 관리자웹으로 확인됐다. 티머니모빌리티는 17일 공식 입장을 통해 지난 14일 내부 업무용 시스템인 PG 관리자웹에 대한 외부 침해사고를 인지하고 공격 접근 경로 차단과 해당 시스템 운영 중지 등 긴급 보안…",
+        "outlets": [
+          "데일리시큐",
+          "데이터넷",
+          "MBC 뉴스",
+          "Chosunbiz"
+        ],
+        "related": [
+          {
+            "title": "티머니모빌리티, 내부 업무용 PG관리자웹 해킹 당해 ··· 긴급 보안 조치 실시",
+            "url": "https://www.datanet.co.kr/news/articleView.html?idxno=301397",
+            "source": "데이터넷"
+          },
+          {
+            "title": "티머니모빌리티 결제 서비스에서 개인정보 유출‥결제 내역 8만 6천여 건",
+            "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE1kblFwQUNIaUdmZ2Y2QTFiR3lOWUVjcUFVdXNJLXBtMWx5S1YwQS1PRnl3bWhzQUdKTG10Z1FKTlF1ZVVWZ1JxWDNHT252bUxpSjFnZnRvY2llaVo3Qk01ZHh6RTctb3h1RVhfS0ZIYnRRbGxDYXfSAXZBVV95cUxOZ2NnaUVjRGRyYkxwZTNHMkxYcFNZUlB2ckFiRE5OX3pZQl9WWkhBZzVJRm1Xc0JkRkdGSThaYVhBZm15TTdHeE9iOWttcHJrMEVWSVkySEpLS2lyd04wLWQtZVBxSG5jX0NoUlBmMjg4N3hPV19R?oc=5",
+            "source": "MBC 뉴스"
+          },
+          {
+            "title": "티머니모빌리티 해킹으로 결제내역 8만6000여건 유출",
+            "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxPYUlNb2E5WFJ6cjYxZkJ3SWl2bDhjVjU1MDFhcC1JZnVvaFAxZW1RQzlNY0huSU1IeWhDNEpjY251QWRzWlZ0S0tCOG4yMklRRVZ0Wmg2bURtbWxHQTNDX3dzLVpUcTBwTFQwUVhOTmExV3hjNFFXMVJhVFJWTERVd2ln0gGWAUFVX3lxTFBJZ0U5UWYyc24xMzZNRXVsblBtNzNyWncxc29mb2V4cmw5czMxVnhsenF6M0d1d1VQU0JZM09EbG5VQy01dzVyN01SZFRtYUZwcGV4SHY5Y3ExUC1ENjZKZUZVNU9nbXIxMUw0Ri1EQWJhOUNCa29QNVR1c2RFd3B6b181VV83X1NQc09HUGRnOGg0YlpDZw?oc=5",
+            "source": "Chosunbiz"
+          }
+        ],
+        "cves": [],
+        "score": 15.4,
+        "title_ko": "티머니모빌리티 해킹, 결제내역 8만6734건 유출",
+        "summary_ko": "내부 업무용 PG 관리자웹이 외부 침해를 받아 가맹점 결제내역 8만6734건과 가맹점·임직원 정보가 유출됨. 14일 사고를 인지해 접근 경로를 차단하고 조사 중임.",
+        "check_ko": "PG 관리자웹 접속 로그와 외부 접근 차단 확인"
+      },
+      {
+        "id": "n-c9f091b1",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "또 발생한 공급망 사고... 기업교육 플랫폼 ‘겟스마트’ 개인정보 유출",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=148072",
+        "source": "보안뉴스",
+        "published": "2026-12-17T06:55:02.000Z",
+        "snippet": "기업용 학습관리시스템(LMS) 및 HRD 플랫폼을 운영하는 겟스마트가 개인정보 유출 사실을 공지했다. 겟스마트의 교육 서비스를 도입한 고객사 임직원 정보는 물론 제휴·위탁 연계 서비스로의 파급 여부가 주목된다. 겟스마트가 12월 16일 게시한 개인정보 유출 안내 및 사과문에 따르면, 외부 공격자는 12월 13일 오후 11시 17분부터 14일 오전 10시 11분까지 약 11시간 동안 교육 플…",
+        "outlets": [
+          "보안뉴스",
+          "데일리시큐"
+        ],
+        "related": [
+          {
+            "title": "기업 교육 플랫폼 겟스마트 해킹…외부 클라우드 접근 키 유출로 회원정보 탈취",
+            "url": "https://www.dailysecu.com/news/articleView.html?idxno=210290",
+            "source": "데일리시큐"
+          }
+        ],
+        "cves": [],
+        "score": 12.2,
+        "title_ko": "기업교육 플랫폼 겟스마트 개인정보 유출",
+        "summary_ko": "기업용 LMS·HRD 플랫폼 겟스마트에서 12월 13~14일 외부 공격자가 침입해 회원정보가 유출됨. 외부 클라우드 접근 키 유출이 원인으로 알려져 고객사와 제휴사로의 파급이 주목됨.",
+        "check_ko": "위탁 교육 연동 계정과 클라우드 접근키 점검"
+      }
+    ],
+    "international": [
+      {
+        "id": "n-02cc7869",
+        "region": "international",
+        "lang": "en",
+        "title": "Hackers Breach U.S. Justice Department Emergency Alert System Using AI-Assisted Attack Tools",
+        "url": "https://thehackernews.com/2026/12/hackers-breach-us-justice-department.html",
+        "source": "The Hacker News",
+        "published": "2026-12-17T08:01:26.000Z",
+        "snippet": "Hackers broke into a U. S. Justice Department system used to send emergency alerts to federal personnel, according to security researchers and people familiar with the incident. Files copied from the system's databases…",
+        "outlets": [
+          "The Hacker News",
+          "BleepingComputer"
+        ],
+        "related": [
+          {
+            "title": "US Justice Department confirms cyberattack amid AI hacking wave",
+            "url": "https://www.bleepingcomputer.com/news/security/us-justice-department-confirms-cyberattack-amid-ai-hacking-wave/",
+            "source": "BleepingComputer"
+          }
+        ],
+        "cves": [],
+        "score": 12.2,
+        "title_ko": "미 법무부 긴급경보 시스템, AI 보조 도구로 침해",
+        "summary_ko": "미 법무부의 연방 직원 대상 긴급경보 발송 시스템이 해킹당해 파일이 복사된 정황이 있음. 보안 연구자들은 AI 보조 공격 도구가 사용된 것으로 보고 있음.",
+        "check_ko": "긴급경보·내부 알림 시스템 접근 이력 점검"
+      },
+      {
+        "id": "n-3f6148b6",
+        "region": "international",
+        "lang": "en",
+        "title": "Hackers Exploit Critical FortiWeb Flaw to Plant Admin Backdoors that Survive Patching",
+        "url": "https://thehackernews.com/2026/12/hackers-exploit-critical-fortiweb-flaw.html",
+        "source": "The Hacker News",
+        "published": "2026-12-17T05:16:22.000Z",
+        "snippet": "A newly patched critical security flaw impacting Fortinet FortiWeb has come under active exploitation in the wild. The vulnerability, tracked as CVE-2026-142383 (CVSS score: 9.8), refers to a path traversal flaw in the…",
+        "outlets": [
+          "The Hacker News"
+        ],
+        "related": [],
+        "cves": [
+          "CVE-2026-142383"
+        ],
+        "score": 10,
+        "title_ko": "FortiWeb 치명 결함 악용, 패치 후에도 백도어 잔존",
+        "summary_ko": "포티넷 FortiWeb의 CVSS 9.8 경로 탐색 결함이 실제 공격에 악용됨. 공격자가 패치 후에도 남는 관리자 백도어를 심는 것으로 나타남.",
+        "check_ko": "FortiWeb 버전과 관리자 계정 생성 이력 확인"
+      },
+      {
+        "id": "n-b3356204",
+        "region": "international",
+        "lang": "en",
+        "title": "Redis Development Systems Hacked, Customer Data Exposed",
+        "url": "https://www.securityweek.com/redis-development-systems-hacked-customer-data-exposed/",
+        "source": "SecurityWeek",
+        "published": "2026-12-17T14:41:17.000Z",
+        "snippet": "A threat actor compromised Redis credentials and used them to push malicious workflows to internal and public repositories. The post Redis Development Systems Hacked, Customer Data Exposed appeared first on SecurityWeek…",
+        "outlets": [
+          "SecurityWeek",
+          "BleepingComputer"
+        ],
+        "related": [
+          {
+            "title": "Redis suffers security breach exposing customer database backups",
+            "url": "https://www.bleepingcomputer.com/news/security/redis-suffers-security-breach-exposing-customer-database-backups/",
+            "source": "BleepingComputer"
+          }
+        ],
+        "cves": [],
+        "score": 13.2,
+        "title_ko": "Redis 개발 시스템 해킹, 고객 데이터 노출",
+        "summary_ko": "공격자가 Redis 인증정보를 탈취해 내부·공개 저장소에 악성 워크플로를 밀어넣음. 고객 데이터베이스 백업이 노출된 것으로 보도됨.",
+        "check_ko": "저장소 인증정보 교체와 백업 접근 점검"
+      }
+    ],
+    "merged": true,
+    "order": [
+      "n-226c004a",
+      "n-d9851409",
+      "n-b820197a",
+      "n-34e1a579",
+      "n-3736e465",
+      "n-db49aa85",
+      "n-c9f091b1",
+      "n-02cc7869",
+      "n-3f6148b6",
+      "n-b3356204"
+    ]
+  },
+  "sources": [
+    {
+      "id": "kev",
+      "name": "CISA KEV",
+      "ok": true,
+      "count": 27,
+      "ms": 219
+    },
+    {
+      "id": "bleepingcomputer",
+      "name": "BleepingComputer",
+      "ok": true,
+      "count": 15,
+      "ms": 526
+    },
+    {
+      "id": "securityweek",
+      "name": "SecurityWeek",
+      "ok": true,
+      "count": 10,
+      "ms": 559
+    },
+    {
+      "id": "zdnetkr",
+      "name": "지디넷코리아",
+      "ok": true,
+      "count": 30,
+      "ms": 566
+    },
+    {
+      "id": "therecord",
+      "name": "The Record",
+      "ok": true,
+      "count": 5,
+      "ms": 577
+    },
+    {
+      "id": "thehackernews",
+      "name": "The Hacker News",
+      "ok": true,
+      "count": 50,
+      "ms": 595
+    },
+    {
+      "id": "krebs",
+      "name": "Krebs on Security",
+      "ok": true,
+      "count": 10,
+      "ms": 629
+    },
+    {
+      "id": "gnews-kr",
+      "name": "Google 뉴스",
+      "ok": true,
+      "count": 100,
+      "ms": 821
+    },
+    {
+      "id": "darkreading",
+      "name": "Dark Reading",
+      "ok": true,
+      "count": 50,
+      "ms": 1119
+    },
+    {
+      "id": "nvd-kev",
+      "name": "NVD (KEV 상세)",
+      "ok": true,
+      "count": 25,
+      "ms": 1176
+    },
+    {
+      "id": "dailysecu",
+      "name": "데일리시큐",
+      "ok": true,
+      "count": 50,
+      "ms": 1313
+    },
+    {
+      "id": "boannews",
+      "name": "보안뉴스",
+      "ok": true,
+      "count": 50,
+      "ms": 1344
+    },
+    {
+      "id": "kisa-vuln",
+      "name": "KISA 취약점 정보",
+      "ok": true,
+      "count": 10,
+      "ms": 1540
+    },
+    {
+      "id": "kisa-notice",
+      "name": "KISA 보안공지",
+      "ok": true,
+      "count": 10,
+      "ms": 1549
+    },
+    {
+      "id": "datanet",
+      "name": "데이터넷",
+      "ok": true,
+      "count": 50,
+      "ms": 1580
+    },
+    {
+      "id": "kisa-alert",
+      "name": "KISA 경보단계",
+      "ok": true,
+      "count": 10,
+      "ms": 1748
+    },
+    {
+      "id": "nvd",
+      "name": "NVD (신규 CVE)",
+      "ok": true,
+      "count": 1436,
+      "ms": 890
+    },
+    {
+      "id": "epss",
+      "name": "FIRST EPSS",
+      "ok": true,
+      "count": 64,
+      "ms": 276
+    }
+  ],
+  "summarizer": {
+    "engine": "claude-haiku-5-5",
+    "ok": true,
+    "ms": 55433,
+    "applied": {
+      "news": 10,
+      "vulns": 6,
+      "overview": true,
+      "actions": 3,
+      "digest": 3
+    },
+    "rejected": [],
+    "input_tokens": 16562,
+    "output_tokens": 13994
+  },
+  "stats": {
+    "news": {
+      "items": 420,
+      "fresh": 209,
+      "clusters": 122,
+      "eligible": 88
+    },
+    "nvd_published": 1436,
+    "kev_catalog": "2026.12.17",
+    "kev_recent": 27
+  }
+}

@@ -1,0 +1,2212 @@
+{
+  "version": 2,
+  "date": "2026-12-21",
+  "generated_at": "2026-12-21T07:01:12+09:00",
+  "window": {
+    "hours": 74,
+    "from": "2026-12-17T20:01:12.921Z",
+    "to": "2026-12-20T22:01:12.921Z",
+    "since_brief": "2026-12-18",
+    "since_at": "2026-12-17T22:01:00.496Z"
+  },
+  "engine": "claude-haiku-5-5",
+  "overview": "CISA KEV에 Mitel MiCollab 취약점이 대거 등재돼 기한 2026-12-21 내 패치가 가장 시급합니다. 한수원 임직원 정보 유출과 SonicWall SMA 1000 악용 시도 등 국내외 공격이 이어져 외부 노출 장비 점검이 필요합니다. 개인정보 유출 사고도 잇따라 관련 계정과 접속 로그 확인이 필요합니다.",
+  "actions": [
+    {
+      "title": "Mitel MiCollab 긴급 패치",
+      "detail": "KEV 등재 8건, 기한 2026-12-21 내 적용 확인"
+    },
+    {
+      "title": "SonicWall SMA 1000 보안 업데이트",
+      "detail": "CVE-2026-152654(CVSS 9.8), 관리 화면 외부 노출 차단 확인"
+    },
+    {
+      "title": "ServiceNow AI 플랫폼 업데이트",
+      "detail": "치명적 결함 악용 확인, 인스턴스 버전과 패치 적용 점검"
+    }
+  ],
+  "digest": [
+    {
+      "title": "한수원 임직원 정보 유출",
+      "detail": "전자조달 웹 인증 취약점 악용, 1만7000명 정보 유출, 제어망은 분리 주장",
+      "ids": [
+        "n-e13789e6"
+      ]
+    },
+    {
+      "title": "미 법무부 시스템 침해",
+      "detail": "네메시스 취약점 악용, AWS GovCloud 관리자 권한 탈취",
+      "ids": [
+        "n-b270eb28"
+      ]
+    },
+    {
+      "title": "국내 개인정보 유출 잇따름",
+      "detail": "상상인플러스저축은행 계좌 비밀번호 포함 유출, 웅진씽크빅 피해 확대",
+      "ids": [
+        "n-e6f734c5",
+        "n-7d17f44e"
+      ]
+    }
+  ],
+  "cvss_min": 9,
+  "critical_total": 123,
+  "failed": {
+    "kev": false,
+    "nvd": false,
+    "kisa": false,
+    "news": false
+  },
+  "exploited": [
+    {
+      "id": "CVE-2026-146868",
+      "section": "exploited",
+      "vendor": "Mitel",
+      "product": "MiCollab and MiVoice",
+      "name": "Mitel MiCollab and MiVoice Unrestricted Upload of File with Dangerous Type Vulnerability",
+      "dateAdded": "2026-12-18",
+      "due": "2026-12-21",
+      "ransomware": false,
+      "description": "Mitel MiCollab and MiVoice Business Solution Virtual Instance (MiVB SVI) contain an unrestricted upload of file with dangerous type vulnerability in the MiCollab Client Service component that could allow an authenticated remote attacker to upload a specially crafted file due to insufficient validation of uploaded content. Successful exploitation could allow arbitrary code execution in the context of the web server, potentially resulting in unauthorized access to sensitive information, modification of system configuration and application data, and disruption of services.",
+      "cwes": [
+        "CWE-434"
+      ],
+      "cvss": {
+        "score": 9.9,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "no",
+        "technicalImpact": "total"
+      },
+      "epss": 0.02095,
+      "epssPct": 0.82679,
+      "published": "2026-12-18T15:18:20.373",
+      "links": [
+        "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-146868"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-146868",
+      "affected": [
+        {
+          "vendor": "Mitel",
+          "product": "MiCollab",
+          "ranges": [],
+          "truncated": true
+        },
+        {
+          "vendor": "Mitel",
+          "product": "MiVoice Business Solution Virtual Instance (MiVB SVI)",
+          "ranges": [
+            {
+              "ee": "R2.1.0.9-6"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "MiCollab·MiVoice 위험 파일 업로드 취약점",
+        "target": "MiCollab, MiVoice Business SVI (정확한 버전은 벤더 공지 확인 필요)",
+        "impact": "인증된 원격 공격자가 조작 파일 업로드, 웹서버 권한 코드 실행 가능",
+        "action": "벤더 패치 적용, KEV 기한 2026-12-21 준수"
+      }
+    },
+    {
+      "id": "CVE-2026-146888",
+      "section": "exploited",
+      "vendor": "Mitel",
+      "product": "MiCollab",
+      "name": "Mitel MiCollab OS Command Injection Vulnerability",
+      "dateAdded": "2026-12-18",
+      "due": "2026-12-21",
+      "ransomware": false,
+      "description": "Mitel MiCollab contains an OS command injection vulnerability that could allow an unauthenticated remote attacker to execute arbitrary commands on the affected system due to insufficient validation of attacker-controlled input.",
+      "cwes": [
+        "CWE-78"
+      ],
+      "cvss": {
+        "score": 9,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:C/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "no",
+        "technicalImpact": "total"
+      },
+      "epss": 0.03068,
+      "epssPct": 0.88337,
+      "published": "2026-12-18T16:18:01.110",
+      "links": [
+        "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-146888"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-146888",
+      "affected": [
+        {
+          "vendor": "Mitel",
+          "product": "MiCollab",
+          "ranges": [],
+          "truncated": true
+        }
+      ],
+      "ko": {
+        "title": "MiCollab OS 명령 주입 취약점",
+        "target": "MiCollab (정확한 버전은 벤더 공지 확인 필요)",
+        "impact": "인증 없이 원격에서 시스템 명령 실행 가능, CVSS 9.0",
+        "action": "벤더 패치 즉시 적용, 외부 노출 차단"
+      }
+    },
+    {
+      "id": "CVE-2026-152070",
+      "section": "exploited",
+      "vendor": "Acronis",
+      "product": "Acronis Backup",
+      "name": "Acronis Backup Improper Authorization Vulnerability",
+      "dateAdded": "2026-12-18",
+      "due": "2027-01-01",
+      "ransomware": false,
+      "description": "Acronis Backup plugin for cPanel & WHM contains an improper authorization vulnerability in the system log collectioon that allows for local privilege escalation.",
+      "cwes": [
+        "CWE-863"
+      ],
+      "cvss": {
+        "score": 8.8,
+        "version": "3.0",
+        "vector": "CVSS:3.0/AV:L/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "no",
+        "technicalImpact": "total"
+      },
+      "epss": 0.00801,
+      "epssPct": 0.58456,
+      "published": "2026-12-17T15:24:42.450",
+      "links": [
+        "https://security-advisory.acronis.com/advisories/SEC-12765",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-152070"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-152070",
+      "affected": [
+        {
+          "vendor": "Acronis",
+          "product": "Acronis Backup plugin for cPanel & WHM",
+          "ranges": [
+            {
+              "ee": "1.9.3.1039"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "Acronis Backup 권한 부여 오류(권한 상승)",
+        "target": "Acronis Backup cPanel·WHM 플러그인",
+        "impact": "로컬 사용자가 시스템 로그 수집 과정에서 권한 상승 가능",
+        "action": "플러그인 벤더 패치 적용, KEV 기한 2027-01-01"
+      }
+    },
+    {
+      "id": "CVE-2026-152079",
+      "section": "exploited",
+      "vendor": "Acronis",
+      "product": "Acronis Backup",
+      "name": "Acronis Backup OS Command Injection Vulnerability",
+      "dateAdded": "2026-12-18",
+      "due": "2027-01-01",
+      "ransomware": false,
+      "description": "Acronis Backup plugin for cPanel & WHM contains an OS command injection vulnerability that allows for local privilege escalation.",
+      "cwes": [
+        "CWE-78"
+      ],
+      "cvss": {
+        "score": 8.8,
+        "version": "3.0",
+        "vector": "CVSS:3.0/AV:L/AC:L/PR:L/UI:N/S:C/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "no",
+        "technicalImpact": "total"
+      },
+      "epss": 0.03502,
+      "epssPct": 0.89781,
+      "published": "2026-12-17T15:24:44.807",
+      "links": [
+        "https://security-advisory.acronis.com/advisories/SEC-12778",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-152079"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-152079",
+      "affected": [
+        {
+          "vendor": "Acronis",
+          "product": "Acronis Backup plugin for cPanel & WHM",
+          "ranges": [
+            {
+              "ee": "1.9.3.1039"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "Acronis Backup OS 명령 주입(권한 상승)",
+        "target": "Acronis Backup cPanel·WHM 플러그인",
+        "impact": "로컬 권한 상승으로 시스템 권한 획득 가능",
+        "action": "벤더 패치 적용, 서버 로컬 계정 점검"
+      }
+    },
+    {
+      "id": "CVE-2026-155112",
+      "section": "exploited",
+      "vendor": "Mitel",
+      "product": "MiCollab",
+      "name": "Mitel MiCollab OS Command Injection Vulnerability",
+      "dateAdded": "2026-12-18",
+      "due": "2026-12-21",
+      "ransomware": false,
+      "description": "Mitel MiCollab contains an OS command injection vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an authenticated attacker to execute arbitrary commands within the context of the system due to insufficient parameter sanitization. Successful exploitation could allow the attacker to achieve remote code execution, impacting the confidentiality, integrity, and availability of the system.",
+      "cwes": [
+        "CWE-78"
+      ],
+      "cvss": {
+        "score": 8.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "no",
+        "technicalImpact": "total"
+      },
+      "epss": 0.03215,
+      "epssPct": 0.88862,
+      "published": "2026-12-18T16:18:15.750",
+      "links": [
+        "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-155112"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-155112",
+      "affected": [
+        {
+          "vendor": "Mitel",
+          "product": "MiCollab",
+          "ranges": [],
+          "truncated": true
+        }
+      ],
+      "ko": {
+        "title": "MiCollab AWV OS 명령 주입 취약점",
+        "target": "MiCollab 오디오·웹·영상회의(AWV) 구성요소",
+        "impact": "인증된 공격자가 명령 실행, 원격 코드 실행으로 이어질 수 있음",
+        "action": "벤더 패치 적용, 인증 계정 권한 점검"
+      }
+    },
+    {
+      "id": "CVE-2026-155111",
+      "section": "exploited",
+      "vendor": "Mitel",
+      "product": "MiCollab",
+      "name": "Mitel MiCollab Initialization of a Resource with an Insecure Default Vulnerability",
+      "dateAdded": "2026-12-18",
+      "due": "2026-12-21",
+      "ransomware": false,
+      "description": "Mitel MiCollab contains an initialization of a resource with an insecure default vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an unauthenticated attacker to execute pre-staged malicious content due to an insecure web server configuration. Successful exploitation could allow arbitrary code execution in the context of the web server, potentially resulting in access to sensitive information, modification of system configuration and application data, and disruption of services.",
+      "cwes": [
+        "CWE-1188"
+      ],
+      "cvss": {
+        "score": 8.1,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "no",
+        "technicalImpact": "total"
+      },
+      "epss": 0.01642,
+      "epssPct": 0.77741,
+      "published": "2026-12-18T16:18:15.587",
+      "links": [
+        "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-155111"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-155111",
+      "affected": [
+        {
+          "vendor": "Mitel",
+          "product": "MiCollab",
+          "ranges": [],
+          "truncated": true
+        }
+      ],
+      "ko": {
+        "title": "MiCollab AWV 불안전 기본값 리소스 초기화",
+        "target": "MiCollab AWV 웹서버 구성",
+        "impact": "미인증 공격자가 사전 배치된 악성 콘텐츠 실행 가능",
+        "action": "벤더 패치와 웹서버 설정 점검, 악성 파일 탐지"
+      }
+    },
+    {
+      "id": "CVE-2026-155117",
+      "section": "exploited",
+      "vendor": "Mitel",
+      "product": "MiCollab",
+      "name": "Mitel MiCollab Untrusted Search Path Vulnerability",
+      "dateAdded": "2026-12-18",
+      "due": "2026-12-21",
+      "ransomware": false,
+      "description": "Mitel MiCollab contains an untrusted search path vulnerability in the NuPoint Unified Messaging (NPM) component that could allow an authenticated local attacker to execute arbitrary commands with elevated privileges due to improper validation of externally supplied configuration files.",
+      "cwes": [
+        "CWE-426"
+      ],
+      "cvss": {
+        "score": 7.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "no",
+        "technicalImpact": "total"
+      },
+      "epss": 0.00601,
+      "epssPct": 0.50356,
+      "published": "2026-12-18T15:18:32.153",
+      "links": [
+        "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-155117"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-155117",
+      "affected": [
+        {
+          "vendor": "Mitel",
+          "product": "MiCollab",
+          "ranges": [],
+          "truncated": true
+        }
+      ],
+      "ko": {
+        "title": "MiCollab NuPoint 신뢰되지 않은 검색 경로",
+        "target": "MiCollab NuPoint Unified Messaging(NPM)",
+        "impact": "로컬 인증 사용자가 외부 설정파일 조작으로 권한 상승 가능",
+        "action": "벤더 패치 적용, 설정파일 권한 점검"
+      }
+    },
+    {
+      "id": "CVE-2026-146857",
+      "section": "exploited",
+      "vendor": "Mitel",
+      "product": "MiCollab",
+      "name": "Mitel MiCollab SQL Injection Vulnerability",
+      "dateAdded": "2026-12-18",
+      "due": "2026-12-21",
+      "ransomware": false,
+      "description": "Mitel MiCollab contains a SQL injection vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an authenticated remote attacker with administrative privileges to conduct a SQL injection attack due to insufficient input validation. Successful exploitation could allow an attacker to execute arbitrary operating system commands, potentially impacting the confidentiality, integrity, and availability of the system.",
+      "cwes": [
+        "CWE-89"
+      ],
+      "cvss": {
+        "score": 7.2,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "no",
+        "technicalImpact": "total"
+      },
+      "epss": 0.01649,
+      "epssPct": 0.77831,
+      "published": "2026-12-18T16:18:00.427",
+      "links": [
+        "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-146857"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-146857",
+      "affected": [
+        {
+          "vendor": "Mitel",
+          "product": "MiCollab",
+          "ranges": [],
+          "truncated": true
+        }
+      ],
+      "ko": {
+        "title": "MiCollab AWV SQL 인젝션 취약점",
+        "target": "MiCollab AWV 구성요소",
+        "impact": "관리자 권한 필요, SQL 삽입으로 OS 명령까지 실행 가능",
+        "action": "벤더 패치 적용, 관리자 계정 접근 통제"
+      }
+    },
+    {
+      "id": "CVE-2026-146859",
+      "section": "exploited",
+      "vendor": "Mitel",
+      "product": "MiCollab",
+      "name": "Mitel MiCollab OS Command Injection Vulnerability",
+      "dateAdded": "2026-12-18",
+      "due": "2026-12-21",
+      "ransomware": false,
+      "description": "Mitel MiCollab contains an OS command injection vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an authenticated remote attacker with administrative privileges to execute arbitrary commands within the context of the system due to improper handling of user-controlled input. Successful exploitation could allow remote code execution, potentially impacting the confidentiality, integrity, and availability of the system.",
+      "cwes": [
+        "CWE-78"
+      ],
+      "cvss": {
+        "score": 7.2,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "no",
+        "technicalImpact": "total"
+      },
+      "epss": 0.03403,
+      "epssPct": 0.89487,
+      "published": "2026-12-18T16:18:00.620",
+      "links": [
+        "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-146859"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-146859",
+      "affected": [
+        {
+          "vendor": "Mitel",
+          "product": "MiCollab",
+          "ranges": [],
+          "truncated": true
+        }
+      ],
+      "ko": {
+        "title": "MiCollab AWV OS 명령 주입 취약점",
+        "target": "MiCollab AWV 구성요소",
+        "impact": "관리자 권한 공격자가 시스템 명령과 원격 코드 실행 가능",
+        "action": "벤더 패치 적용, 관리자 계정 MFA와 접속 로그 확인"
+      }
+    },
+    {
+      "id": "CVE-2026-146879",
+      "section": "exploited",
+      "vendor": "Mitel",
+      "product": "MiCollab",
+      "name": "Mitel MiCollab Use of Hard-coded Credentials Vulnerability",
+      "dateAdded": "2026-12-18",
+      "due": "2026-12-21",
+      "ransomware": false,
+      "description": "Mitel MiCollab contains a use of hard-coded credentials vulnerability in the Audio, Web and Video Conferencing (AWV) component that could allow an unauthenticated remote attacker to gain unauthorized access to conferencing functionality due to embedded service account credentials. Successful exploitation could allow an attacker to create and schedule conferences, resulting in unauthorized use of conferencing resources and access to conference metadata.",
+      "cwes": [
+        "CWE-798"
+      ],
+      "cvss": {
+        "score": 6.5,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:N"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "yes",
+        "technicalImpact": "partial"
+      },
+      "epss": 0.01572,
+      "epssPct": 0.76755,
+      "published": "2026-12-18T16:18:00.943",
+      "links": [
+        "https://www.mitel.com/support/security-advisories/mitel-product-security-advisory-misa-2026-0015",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-146879"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-146879",
+      "affected": [
+        {
+          "vendor": "Mitel",
+          "product": "MiCollab",
+          "ranges": [],
+          "truncated": true
+        }
+      ],
+      "ko": {
+        "title": "MiCollab 하드코딩된 자격 증명 취약점",
+        "target": "MiCollab AWV 구성요소",
+        "impact": "내장 서비스 계정으로 회의 생성·일정 조작 및 회의 정보 접근 가능",
+        "action": "벤더 패치 적용, 회의 예약 이력 점검"
+      }
+    }
+  ],
+  "exploited_more": [],
+  "critical": [
+    {
+      "id": "CVE-2026-152654",
+      "ids": [
+        "CVE-2026-152654"
+      ],
+      "section": "critical",
+      "label": "CVE-2026-152654",
+      "vendor": "",
+      "cna": "PSIRT@sonicwall.com",
+      "status": "Awaiting Analysis",
+      "published": "2026-12-17T20:18:28.637",
+      "description": "The management console REST API of SonicWall SMA 1000 Series appliances running firmware version 12.4.x has an authentication bypass vulnerability. A remote, unauthenticated attacker who can reach the management interface can read the appliance configuration, including can change security-relevant settings. On appliances where SSH is reachable, the attacker may be able to take control of the underlying operating system.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-152654",
+          "text": "The management console REST API of SonicWall SMA 1000 Series appliances running firmware version 12.4.x has an authentication bypass vulnerability. A remote, unauthenticated attacker who can reach the management interface can read the appliance configuration, including can change security-relevant…"
+        }
+      ],
+      "cwes": [
+        "CWE-288"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "none",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.01925,
+      "links": [
+        "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-152654",
+      "affected": [
+        {
+          "vendor": "SonicWall",
+          "product": "SMA1000",
+          "ranges": [],
+          "truncated": true
+        }
+      ],
+      "flags": {
+        "watch": "",
+        "kisa": "",
+        "news": true,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 12.9,
+      "ko": {
+        "title": "SonicWall SMA 1000 관리 REST API 인증 우회",
+        "target": "SMA 1000 시리즈 펌웨어 12.4.x",
+        "impact": "원격 미인증 공격자가 설정 조회와 보안 설정 변경 가능, 악용 시도 정황 있음",
+        "action": "보안 업데이트 적용, 관리 인터페이스 외부 노출 차단"
+      }
+    },
+    {
+      "id": "CVE-2026-155217",
+      "ids": [
+        "CVE-2026-155217",
+        "CVE-2026-155219",
+        "CVE-2026-155218"
+      ],
+      "section": "critical",
+      "label": "Linksys LN1400",
+      "vendor": "",
+      "cna": "cna@vuldb.com",
+      "status": "Deferred",
+      "published": "2026-12-18T07:17:49.213",
+      "description": "A security vulnerability has been detected in Tenda HG9 and HG10 3.3.0-250113. This affects the function generic_ate of the file /bin/ate of the component ATE Factory Service. The manipulation leads to os command injection. The attack is possible to be carried out remotely. The exploit has been disclosed publicly and may be used.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-155217",
+          "text": "A security vulnerability has been detected in Tenda HG9 and HG10 3.3.0-250113. This affects the function generic_ate of the file /bin/ate of the component ATE Factory Service. The manipulation leads to os command injection. The attack is possible to be carried out remotely. The exploit has been dis…"
+        },
+        {
+          "id": "CVE-2026-155219",
+          "text": "A flaw has been found in Linksys LN1400, MBE7000 and MX6200 1.0.14. Affected is the function stopBlinkingNodeLed of the file setup.lua of the component JNAP StopBlinkingNodeLed. This manipulation of the argument delayTimer causes os command injection. It is possible to initiate the attack remotely.…"
+        },
+        {
+          "id": "CVE-2026-155218",
+          "text": "A vulnerability was detected in Tenda HG9 and HG10 56.1.1.11. This impacts the function formImportOMCIShell of the component Boa. The manipulation of the argument File results in os command injection. The attack may be performed from remote. The exploit is now public and may be used."
+        }
+      ],
+      "cwes": [
+        "CWE-77",
+        "CWE-78"
+      ],
+      "cvss": {
+        "score": 10,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "poc",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.04024,
+      "links": [
+        "https://github.com/vuln-1/vuln/blob/main/Tenda/HG10_HG9_V3.3.0-250113/report-1.md",
+        "https://vuldb.com/cve/CVE-2026-155217",
+        "https://vuldb.com/submit/1135693"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-155217",
+      "affected": [
+        {
+          "vendor": "Tenda",
+          "product": "HG9",
+          "ranges": [
+            {
+              "exact": "3.3.0-250113"
+            },
+            {
+              "exact": "56.1.1.11"
+            }
+          ]
+        },
+        {
+          "vendor": "Tenda",
+          "product": "HG10",
+          "ranges": [
+            {
+              "exact": "3.3.0-250113"
+            },
+            {
+              "exact": "56.1.1.11"
+            }
+          ]
+        },
+        {
+          "vendor": "Linksys",
+          "product": "LN1400",
+          "ranges": [
+            {
+              "exact": "1.0.14"
+            }
+          ]
+        },
+        {
+          "vendor": "Linksys",
+          "product": "MBE7000",
+          "ranges": [
+            {
+              "exact": "1.0.14"
+            }
+          ]
+        },
+        {
+          "vendor": "Linksys",
+          "product": "MX6200",
+          "ranges": [
+            {
+              "exact": "1.0.14"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 12.6,
+      "ko": {
+        "title": "Tenda·Linksys 라우터 OS 명령 주입 취약점",
+        "target": "Tenda HG9·HG10 3.3.0-250113 등, Linksys LN1400·MBE7000·MX6200 1.0.14",
+        "impact": "원격에서 OS 명령 주입 가능, 공개 익스플로잇 존재",
+        "action": "해당 기기 사용 여부 확인, 펌웨어 업데이트 또는 교체 검토"
+      }
+    },
+    {
+      "id": "CVE-2026-155756",
+      "ids": [
+        "CVE-2026-155756"
+      ],
+      "section": "critical",
+      "label": "R1Soft Server Backup",
+      "vendor": "",
+      "cna": "7d616e1a-3288-43b1-a0dd-0a65d3e70a49",
+      "status": "Received",
+      "published": "2026-12-20T21:16:17.097",
+      "description": "A condition in the R1Soft Server Backup and Continuity Backup Manager agent authentication process involving predictable pseudorandom values may allow an unauthenticated remote party to authenticate as a trusted Backup Manager. Successful authentication may allow commands to be executed with the privileges of the affected agent. Partners with publicly exposed clients can mitigate exposure by restricting inbound access to TCP port 1167 to trusted management networks only. This issue is addressed in R1Soft Server Backup version 6.18.8.275 and Continuity Backup Agent versions 6.18.8.275 (Linux) and 6.18.8.274 (Windows).",
+      "descriptions": [
+        {
+          "id": "CVE-2026-155756",
+          "text": "A condition in the R1Soft Server Backup and Continuity Backup Manager agent authentication process involving predictable pseudorandom values may allow an unauthenticated remote party to authenticate as a trusted Backup Manager. Successful authentication may allow commands to be executed with the pr…"
+        }
+      ],
+      "cwes": [
+        "CWE-337"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": null,
+      "epss": 0.00931,
+      "links": [
+        "https://github.com/ConnectWise-Advisories/Disclosures/tree/main/CVE-2026-155756",
+        "https://www.connectwise.com/company/trust/advisories",
+        "https://www.connectwise.com/company/trust/security-bulletins/2026-12-18-r1soft-vulnerability-bulletin"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-155756",
+      "affected": [
+        {
+          "vendor": "ConnectWise",
+          "product": "R1Soft Server Backup Manager; Continuity Backup",
+          "ranges": [],
+          "truncated": true
+        }
+      ],
+      "flags": {
+        "watch": "",
+        "kisa": "",
+        "news": true,
+        "oldId": false,
+        "wordpress": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 12.35,
+      "ko": {
+        "title": "R1Soft 백업 에이전트 인증 우회 취약점",
+        "target": "R1Soft Server Backup, Continuity Backup Manager",
+        "impact": "예측 가능한 난수 악용, 미인증 원격 공격자가 백업 관리자 권한으로 명령 실행 가능",
+        "action": "벤더 공지 확인 필요, 백업 관리 서버 접근 제한"
+      }
+    }
+  ],
+  "critical_more": [
+    {
+      "id": "CVE-2026-122186",
+      "ids": [
+        "CVE-2026-122186"
+      ],
+      "label": "Microsoft Dataverse",
+      "vendor": "Microsoft",
+      "cvss": 9.3,
+      "title": "Microsoft Dataverse SQL 삽입",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft Dataverse",
+          "ranges": [],
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-150035",
+      "ids": [
+        "CVE-2026-150035",
+        "CVE-2026-153060",
+        "CVE-2026-153059"
+      ],
+      "label": "Cluster API Provider Azure (CAPZ)",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "Cluster API Provider Azure (CAPZ) 권한 검사 오류 등 3건",
+      "affected": [
+        {
+          "vendor": "Kubernetes",
+          "product": "cluster-api-provider-azure",
+          "ranges": [
+            {
+              "ee": "1.26.3"
+            },
+            {
+              "si": "1.27.0",
+              "ee": "1.27.2"
+            },
+            {
+              "si": "1.28.0",
+              "ee": "1.28.2"
+            },
+            {
+              "si": "1.18.0",
+              "ee": "1.26.3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-127465",
+      "ids": [
+        "CVE-2026-127465"
+      ],
+      "label": "Oracle",
+      "vendor": "Oracle",
+      "cvss": 9.8,
+      "title": "Oracle 취약점",
+      "affected": [
+        {
+          "vendor": "Oracle Corporation",
+          "product": "OpenGrok",
+          "ranges": [
+            {
+              "exact": "1.15.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-155706",
+      "ids": [
+        "CVE-2026-155706",
+        "CVE-2026-155716"
+      ],
+      "label": "HPE Integrated Lights-Out",
+      "vendor": "HPE",
+      "cvss": 9.2,
+      "title": "HPE Integrated Lights-Out 취약점 등 2건",
+      "affected": [
+        {
+          "vendor": "Hewlett Packard Enterprise (HPE)",
+          "product": "HPE Integrated Lights-Out",
+          "ranges": [
+            {
+              "ei": "1.25.02"
+            },
+            {
+              "ei": "1.79"
+            },
+            {
+              "ei": "3.22"
+            }
+          ]
+        },
+        {
+          "vendor": "Hewlett Packard Enterprise (HPE)",
+          "product": "HPE Integrated Lights-Out 7 (iLO 7)",
+          "ranges": [
+            {
+              "si": "1.19.00",
+              "ei": "1.25.02"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-129697",
+      "ids": [
+        "CVE-2026-129697"
+      ],
+      "label": "Myddleware",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "Myddleware 중요 기능 인증 누락",
+      "affected": [
+        {
+          "vendor": "Myddleware",
+          "product": "Myddleware",
+          "ranges": [
+            {
+              "si": "4.2.0",
+              "ei": "4.3.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-155178",
+      "ids": [
+        "CVE-2026-155178",
+        "CVE-2026-155181",
+        "CVE-2026-155182",
+        "CVE-2026-155969",
+        "CVE-2026-155183",
+        "CVE-2026-155966",
+        "CVE-2026-155967",
+        "CVE-2026-155968"
+      ],
+      "label": "DrayTek Vigor2960",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "DrayTek Vigor2960 메모리 경계 오류 등 8건",
+      "affected": [
+        {
+          "vendor": "DrayTek",
+          "product": "Vigor2960",
+          "ranges": [
+            {
+              "exact": "1.5.1.6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-149932",
+      "ids": [
+        "CVE-2026-149932",
+        "CVE-2026-149933",
+        "CVE-2026-149934",
+        "CVE-2026-149935",
+        "CVE-2026-149936"
+      ],
+      "label": "CVE-2026-149932",
+      "vendor": "",
+      "cvss": 10,
+      "title": "CVE-2026-149932 중요 기능 인증 누락 등 5건",
+      "affected": [
+        {
+          "vendor": "Tycon Systems",
+          "product": "TPDIN-SC48-20 V3 (switch board firmware)",
+          "ranges": [
+            {
+              "ee": "3.2.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-97392",
+      "ids": [
+        "CVE-2026-97392"
+      ],
+      "label": "CVE-2026-97392",
+      "vendor": "",
+      "cvss": 9.4,
+      "title": "CVE-2026-97392 중요 기능 인증 누락",
+      "affected": [
+        {
+          "vendor": "dcostenco",
+          "product": "prism-coder",
+          "ranges": [
+            {
+              "ee": "19.2.5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-125148",
+      "ids": [
+        "CVE-2026-125148"
+      ],
+      "label": "Microsoft Purview",
+      "vendor": "Microsoft",
+      "cvss": 9.8,
+      "title": "Microsoft Purview 스푸핑 인증 우회",
+      "affected": [
+        {
+          "vendor": "Microsoft",
+          "product": "Microsoft Purview",
+          "ranges": [],
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-132058",
+      "ids": [
+        "CVE-2026-132058"
+      ],
+      "label": "CVE-2026-132058",
+      "vendor": "",
+      "cvss": 10,
+      "title": "CVE-2026-132058 신뢰할 수 없는 데이터 역직렬화",
+      "affected": [
+        {
+          "vendor": "Perfex",
+          "product": "Perfex CRM",
+          "ranges": [
+            {
+              "ee": "3.4.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-128897",
+      "ids": [
+        "CVE-2026-128897",
+        "CVE-2026-128899",
+        "CVE-2026-110515"
+      ],
+      "label": "Secomea GateManager",
+      "vendor": "",
+      "cvss": 10,
+      "title": "Secomea GateManager 서버 측 요청 위조(SSRF) 등 3건",
+      "affected": [
+        {
+          "vendor": "Secomea",
+          "product": "GateManager",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-155120",
+      "ids": [
+        "CVE-2026-155120",
+        "CVE-2026-155121",
+        "CVE-2026-155119",
+        "CVE-2026-155114"
+      ],
+      "label": "CVE-2026-155120",
+      "vendor": "",
+      "cvss": 10,
+      "title": "CVE-2026-155120 OS 명령 삽입 등 4건",
+      "affected": [
+        {
+          "vendor": "Mitel",
+          "product": "MiCollab",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-134911",
+      "ids": [
+        "CVE-2026-134911"
+      ],
+      "label": "DPS Telecom NetGuardian",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "DPS Telecom NetGuardian 스푸핑 인증 우회",
+      "affected": [
+        {
+          "vendor": "DPS Telecom",
+          "product": "NetGuardian832-G5",
+          "ranges": [
+            {
+              "si": "v5.0B",
+              "ei": "v5.6I.0093"
+            }
+          ],
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-155221",
+      "ids": [
+        "CVE-2026-155221"
+      ],
+      "label": "Amazon Deep Java Library",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "Amazon Deep Java Library 신뢰할 수 없는 기능 포함",
+      "affected": [
+        {
+          "vendor": "Amazon",
+          "product": "djl",
+          "ranges": [
+            {
+              "ee": "0.37.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-155989",
+      "ids": [
+        "CVE-2026-155989",
+        "CVE-2026-155991",
+        "CVE-2026-155988",
+        "CVE-2026-155990"
+      ],
+      "label": "Linksys MR6350",
+      "vendor": "",
+      "cvss": 10,
+      "title": "Linksys MR6350 명령 삽입 등 4건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-144285",
+      "ids": [
+        "CVE-2026-144285"
+      ],
+      "label": "Netis Systems MW5360 Router",
+      "vendor": "",
+      "cvss": 10,
+      "title": "Netis Systems MW5360 Router 숨겨진 기능",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-155294",
+      "ids": [
+        "CVE-2026-155294"
+      ],
+      "label": "TOTOLINK X6000R",
+      "vendor": "",
+      "cvss": 10,
+      "title": "TOTOLINK X6000R 인증 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-156125",
+      "ids": [
+        "CVE-2026-156125",
+        "CVE-2026-156144"
+      ],
+      "label": "Grokability Snipe-IT",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "Grokability Snipe-IT 스푸핑 인증 우회 등 2건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-156190",
+      "ids": [
+        "CVE-2026-156190",
+        "CVE-2026-156191",
+        "CVE-2026-156192"
+      ],
+      "label": "Symetrix Edge Audio DSP",
+      "vendor": "",
+      "cvss": 10,
+      "title": "Symetrix Edge Audio DSP 명령 삽입 등 3건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-128971",
+      "ids": [
+        "CVE-2026-128971"
+      ],
+      "label": "CVE-2026-128971",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-128971 경로 조작",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-123793",
+      "ids": [
+        "CVE-2026-123793"
+      ],
+      "label": "CVE-2026-123793",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-123793 위험한 메서드 노출",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-134905",
+      "ids": [
+        "CVE-2026-134905"
+      ],
+      "label": "CVE-2026-134905",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-134905 하드코딩 인증정보",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-155382",
+      "ids": [
+        "CVE-2026-155382"
+      ],
+      "label": "Tapflow",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "Tapflow 경로 조작",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-147536",
+      "ids": [
+        "CVE-2026-147536"
+      ],
+      "label": "CVE-2026-147536",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-147536 비밀번호 복구 취약",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-138673",
+      "ids": [
+        "CVE-2026-138673"
+      ],
+      "label": "CVE-2026-138673",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-138673 중요 기능 인증 누락",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-128891",
+      "ids": [
+        "CVE-2026-128891"
+      ],
+      "label": "IBM Netezza Appliance CallHome",
+      "vendor": "IBM",
+      "cvss": 9.8,
+      "title": "IBM Netezza Appliance CallHome 형식 문자열",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-155920",
+      "ids": [
+        "CVE-2026-155920"
+      ],
+      "label": "CVE-2026-155920",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-155920 범위 밖 읽기",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-108370",
+      "ids": [
+        "CVE-2026-108370"
+      ],
+      "label": "IBM TRIRIGA Application Platform",
+      "vendor": "IBM",
+      "cvss": 9.8,
+      "title": "IBM TRIRIGA Application Platform 신뢰할 수 없는 데이터 역직렬화",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-127164",
+      "ids": [
+        "CVE-2026-127164",
+        "CVE-2026-153033",
+        "CVE-2026-153034",
+        "CVE-2026-153047",
+        "CVE-2026-153050",
+        "CVE-2026-153051",
+        "CVE-2026-153053",
+        "CVE-2026-153054",
+        "CVE-2026-153056"
+      ],
+      "label": "Canonical",
+      "vendor": "Canonical",
+      "cvss": 9.9,
+      "title": "Canonical 권한 검사 누락 등 9건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-155981",
+      "ids": [
+        "CVE-2026-155981"
+      ],
+      "label": "TRENDnet TEW-921DAP",
+      "vendor": "",
+      "cvss": 10,
+      "title": "TRENDnet TEW-921DAP 명령 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-155980",
+      "ids": [
+        "CVE-2026-155980"
+      ],
+      "label": "TRENDnet TEW-921DAP",
+      "vendor": "",
+      "cvss": 10,
+      "title": "TRENDnet TEW-921DAP 명령 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-155911",
+      "ids": [
+        "CVE-2026-155911",
+        "CVE-2026-155912"
+      ],
+      "label": "CVE-2026-155911",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-155911 중요 기능 인증 누락 등 2건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-155983",
+      "ids": [
+        "CVE-2026-155983"
+      ],
+      "label": "TRENDnet TEW-921DAP",
+      "vendor": "",
+      "cvss": 10,
+      "title": "TRENDnet TEW-921DAP 인증 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-155984",
+      "ids": [
+        "CVE-2026-155984"
+      ],
+      "label": "CVE-2026-155984",
+      "vendor": "",
+      "cvss": 10,
+      "title": "CVE-2026-155984 인증 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-155632",
+      "ids": [
+        "CVE-2026-155632",
+        "CVE-2026-155634",
+        "CVE-2026-155680"
+      ],
+      "label": "GuruxDLMS.c",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "GuruxDLMS.c 범위 밖 쓰기 등 3건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-155295",
+      "ids": [
+        "CVE-2026-155295"
+      ],
+      "label": "CVE-2026-155295",
+      "vendor": "",
+      "cvss": 10,
+      "title": "CVE-2026-155295 인증 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-155441",
+      "ids": [
+        "CVE-2026-155441"
+      ],
+      "label": "CVE-2026-155441",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "CVE-2026-155441 취약점",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-154903",
+      "ids": [
+        "CVE-2026-154903"
+      ],
+      "label": "Red Hat",
+      "vendor": "Red Hat",
+      "cvss": 9.9,
+      "title": "Red Hat 권한 관리 부적절",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-155908",
+      "ids": [
+        "CVE-2026-155908"
+      ],
+      "label": "Agenta",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "Agenta 취약점",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-155698",
+      "ids": [
+        "CVE-2026-155698"
+      ],
+      "label": "CVE-2026-155698",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-155698 동적 코드 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-155592",
+      "ids": [
+        "CVE-2026-155592",
+        "CVE-2026-155594",
+        "CVE-2026-155597"
+      ],
+      "label": "ZITADEL",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "ZITADEL 권한 우회(IDOR) 등 3건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-156112",
+      "ids": [
+        "CVE-2026-156112"
+      ],
+      "label": "ToolJet",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "ToolJet 서버 측 요청 위조(SSRF)",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-18088",
+      "ids": [
+        "CVE-2026-18088"
+      ],
+      "label": "IBM Financial Transaction Manager",
+      "vendor": "IBM",
+      "cvss": 9.3,
+      "title": "IBM Financial Transaction Manager 크로스사이트 스크립팅(XSS)",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-154293",
+      "ids": [
+        "CVE-2026-154293"
+      ],
+      "label": "CVE-2026-154293",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "CVE-2026-154293 안전하지 않은 리플렉션",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-156043",
+      "ids": [
+        "CVE-2026-156043",
+        "CVE-2026-156044",
+        "CVE-2026-156054"
+      ],
+      "label": "AVideo",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "AVideo 크로스사이트 스크립팅(XSS) 등 3건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-155645",
+      "ids": [
+        "CVE-2026-155645"
+      ],
+      "label": "phpxmlrpc",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "phpxmlrpc 코드 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-144287",
+      "ids": [
+        "CVE-2026-144287"
+      ],
+      "label": "CVE-2026-144287",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "CVE-2026-144287 해제 후 사용(UAF)",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-156161",
+      "ids": [
+        "CVE-2026-156161"
+      ],
+      "label": "Coder",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "Coder 경쟁 조건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-147701",
+      "ids": [
+        "CVE-2026-147701"
+      ],
+      "label": "CVE-2026-147701",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "CVE-2026-147701 중요 기능 인증 누락",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-155970",
+      "ids": [
+        "CVE-2026-155970"
+      ],
+      "label": "MitraStar GPT-2741GNAC ES_g8.10_110WVI0b47",
+      "vendor": "",
+      "cvss": 9.9,
+      "title": "MitraStar GPT-2741GNAC ES_g8.10_110WVI0b47 명령 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-156109",
+      "ids": [
+        "CVE-2026-156109"
+      ],
+      "label": "OpenTofu",
+      "vendor": "",
+      "cvss": 9,
+      "title": "OpenTofu 취약점",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-147761",
+      "ids": [
+        "CVE-2026-147761"
+      ],
+      "label": "Tozed ZLT X300",
+      "vendor": "",
+      "cvss": 9.4,
+      "title": "Tozed ZLT X300 OS 명령 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-152009",
+      "ids": [
+        "CVE-2026-152009"
+      ],
+      "label": "Budibase",
+      "vendor": "",
+      "cvss": 9.4,
+      "title": "Budibase 코드 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-137925",
+      "ids": [
+        "CVE-2026-137925"
+      ],
+      "label": "CVE-2026-137925",
+      "vendor": "",
+      "cvss": 9.4,
+      "title": "CVE-2026-137925 과도한 권한 실행",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-156015",
+      "ids": [
+        "CVE-2026-156015"
+      ],
+      "label": "Wallos",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "Wallos 외부 접근 가능 파일",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-149350",
+      "ids": [
+        "CVE-2026-149350"
+      ],
+      "label": "Joomla",
+      "vendor": "Joomla",
+      "cvss": 9.2,
+      "title": "Joomla 위험한 형식 파일 업로드",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-156111",
+      "ids": [
+        "CVE-2026-156111"
+      ],
+      "label": "http4k-format-fory",
+      "vendor": "",
+      "cvss": 9.2,
+      "title": "http4k-format-fory 신뢰할 수 없는 데이터 역직렬화",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-155599",
+      "ids": [
+        "CVE-2026-155599"
+      ],
+      "label": "VoidAuth",
+      "vendor": "",
+      "cvss": 9.1,
+      "title": "VoidAuth 대체 경로 인증 우회",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-152461",
+      "ids": [
+        "CVE-2026-152461"
+      ],
+      "label": "CVE-2026-152461",
+      "vendor": "",
+      "cvss": 10,
+      "title": "CVE-2026-152461 위험한 형식 파일 업로드",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-93417",
+      "ids": [
+        "CVE-2026-93417"
+      ],
+      "label": "Kata Containers",
+      "vendor": "",
+      "cvss": 9,
+      "title": "Kata Containers 메모리 경계 오류",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-150834",
+      "ids": [
+        "CVE-2026-150834"
+      ],
+      "label": "CVE-2026-150834",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-150834 신뢰할 수 없는 데이터 역직렬화",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-150849",
+      "ids": [
+        "CVE-2026-150849"
+      ],
+      "label": "Andy Moyle Church Admin",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "Andy Moyle Church Admin 신뢰할 수 없는 데이터 역직렬화",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-144039",
+      "ids": [
+        "CVE-2026-144039"
+      ],
+      "label": "CVE-2026-144039",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "CVE-2026-144039 권한 상승",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-152319",
+      "ids": [
+        "CVE-2026-152319"
+      ],
+      "label": "Ali Qureshi JSON API User",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "Ali Qureshi JSON API User 권한 상승",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-156080",
+      "ids": [
+        "CVE-2026-156080"
+      ],
+      "label": "SiYuan",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "SiYuan 크로스사이트 스크립팅(XSS)",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-150907",
+      "ids": [
+        "CVE-2026-150907"
+      ],
+      "label": "CVE-2026-150907",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-150907 SQL 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-150940",
+      "ids": [
+        "CVE-2026-150940"
+      ],
+      "label": "CVE-2026-150940",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-150940 SQL 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-152597",
+      "ids": [
+        "CVE-2026-152597"
+      ],
+      "label": "Woostify Woostify Pro",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "Woostify Woostify Pro SQL 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-148728",
+      "ids": [
+        "CVE-2026-148728"
+      ],
+      "label": "CVE-2026-148728",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "CVE-2026-148728 SQL 삽입",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-152407",
+      "ids": [
+        "CVE-2026-152407"
+      ],
+      "label": "8theme.com XStore",
+      "vendor": "",
+      "cvss": 9.3,
+      "title": "8theme.com XStore SQL 삽입",
+      "affected": []
+    }
+  ],
+  "advisories": [
+    {
+      "id": "a-b9f22426",
+      "source": "KISA 보안공지",
+      "title": "Node.js 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73337",
+      "date": "2026-12-18"
+    },
+    {
+      "id": "a-ffc6aba9",
+      "source": "KISA 보안공지",
+      "title": "SonicWall 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73336",
+      "date": "2026-12-18"
+    },
+    {
+      "id": "a-6c7a2d1e",
+      "source": "KISA 보안공지",
+      "title": "Fortinet 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73335",
+      "date": "2026-12-18"
+    },
+    {
+      "id": "a-f472faa7",
+      "source": "KISA 보안공지",
+      "title": "PHP 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73334",
+      "date": "2026-12-18"
+    },
+    {
+      "id": "a-eba54397",
+      "source": "KISA 보안공지",
+      "title": "지란지교시큐리티 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73333",
+      "date": "2026-12-18"
+    },
+    {
+      "id": "a-c2bff475",
+      "source": "KISA 보안공지",
+      "title": "Trellix 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73332",
+      "date": "2026-12-18"
+    }
+  ],
+  "news": {
+    "domestic": [
+      {
+        "id": "n-e13789e6",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "한수원, 시스템 침해로 임직원 1만7000명 정보 유출... 전자조달 시스템 인증 취약점 노려",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=148117",
+        "source": "보안뉴스",
+        "published": "2026-12-20T11:05:12.000Z",
+        "snippet": "원자력과 수력 발전 등 사업을 하는 공기업 한국수력원자력이 사이버 공격을 당해 직원 1만7000명의 개인정보가 유출됐다. 전국 원자력발전소 등 제어망은 외부와 분리돼 있어 별다른 피해가 없다는 설명이다. 20일 한수원에 따르면, 17일 오후 7시50분께 정부 요청에 따라 긴급 보안 긴급 점검을 하다 전자조달 웹페이지 시스템의 인증 취약점을 통해 해커가 직원 정보를 조회한 사실이 확인됐다.…",
+        "outlets": [
+          "보안뉴스"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 10,
+        "title_ko": "한수원 시스템 침해, 임직원 1만7000명 정보 유출",
+        "summary_ko": "한국수력원자력이 전자조달 웹 시스템의 인증 취약점으로 해커 침입을 받아 임직원 1만7000명 개인정보가 유출됨. 제어망은 분리돼 피해 없다고 설명함.",
+        "check_ko": "웹 인증 로직과 계정 접근 기록 점검"
+      },
+      {
+        "id": "n-b270eb28",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "‘네메시스’ 악용 공격 확산 ··· 美 법무부 피해 공개",
+        "url": "https://www.datanet.co.kr/news/articleView.html?idxno=301450",
+        "source": "데이터넷",
+        "published": "2026-12-18T07:04:39.000Z",
+        "snippet": "[데이터넷] 미국 법무부의 기존 비상경보 시스템이 마이크로소프트 IIS 취약점 ‘네메시스(NemesIIS, CVE-2026-142748)’를 악용한 공격으로 침해된 것으로 보도되면서 파장이 커지고 있다. 공격자는 시스템에 연결된 AWS GovCloud 관리자 권한을 확보하고 데이터베이스와 사용자 정보에 접근한 것으로 알려졌다. 보안 업데이트 공개 다음날 악용 탐지네메시스는 마이크로소프트 I…",
+        "outlets": [
+          "데이터넷"
+        ],
+        "related": [],
+        "cves": [
+          "CVE-2026-142748"
+        ],
+        "score": 10,
+        "title_ko": "미 법무부 비상경보 시스템 침해, 네메시스 악용",
+        "summary_ko": "NemesIIS(CVE-2026-142748) 취약점 공격으로 미 법무부 비상경보 시스템이 침해됨. AWS GovCloud 관리자 권한이 탈취되고 DB 접근이 이뤄진 것으로 알려짐.",
+        "check_ko": "IIS 서버 패치와 클라우드 관리자 권한 점검"
+      },
+      {
+        "id": "n-de865ec4",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "‘정보 노출’이라더니 8일 만에 악용 확인... 마이크로소프트, 윈도우 IIS2Bleed 결함 경고",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=148079",
+        "source": "보안뉴스",
+        "published": "2026-12-19T02:00:00.000Z",
+        "snippet": "마이크로소프트가 윈도우 결함 ‘IIS2Bleed’(CVE-2026-145705)가 실제 공격에 쓰였다고 확인했다. 마이크로소프트는 최근 보안 권고문을 수정해 “악용됐다는 믿을 만한 증거가 있다”고 밝혔다. 다만 공격 규모나 피해 기관 같은 세부 내용은 공개하지 않았다. 이 결함은 윈도우에서 웹 요청을 처리하는 커널 드라이버 HTTP.sys에 있다. 메모리를 정해진 범위 밖까지 읽는 오류여서…",
+        "outlets": [
+          "보안뉴스"
+        ],
+        "related": [],
+        "cves": [
+          "CVE-2026-145705"
+        ],
+        "score": 9.5,
+        "title_ko": "IIS2Bleed 결함 실제 악용 확인",
+        "summary_ko": "마이크로소프트가 Windows HTTP.sys 결함 IIS2Bleed(CVE-2026-145705)가 실제 공격에 쓰였다고 확인함. 공격 규모와 피해 기관은 공개되지 않음.",
+        "check_ko": "HTTP.sys 사용 서버 패치 적용 여부 확인"
+      },
+      {
+        "id": "n-e6f734c5",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "[단독] 상상인플러스저축은행, 고객 개인신용정보 유출... 통장 비밀번호까지 털렸다",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=148100",
+        "source": "보안뉴스",
+        "published": "2026-12-18T03:45:34.000Z",
+        "snippet": "상상인플러스저축은행에서 고객의 개인신용정보가 외부로 유출되는 사고가 발생했다. 특히 유출 항목에 계좌번호와 4자리 통장비밀번호까지 포함될 가능성이 제기되면서 이용 고객들의 각별한 주의가 요구된다. 상상인플러스저축은행은 최근 고객에게 발송한 문자메시지 안내문을 통해 개인(신용)정보 외부 유출 사실을 공식 확인하고 사과했다. 안내문에 따르면 상상인플러스저축은행이 유출 사실을 확인한 시점은 20…",
+        "outlets": [
+          "보안뉴스",
+          "데일리시큐"
+        ],
+        "related": [
+          {
+            "title": "상상인플러스저축은행 해킹 피해 확대…고객 통장 비밀번호까지 유출",
+            "url": "https://www.dailysecu.com/news/articleView.html?idxno=210349",
+            "source": "데일리시큐"
+          }
+        ],
+        "cves": [],
+        "score": 12.2,
+        "title_ko": "상상인플러스저축은행 고객 신용정보 유출",
+        "summary_ko": "고객 개인신용정보가 외부로 유출됐으며 계좌번호와 4자리 통장 비밀번호까지 포함될 가능성이 제기됨. 회사가 문자로 유출 사실을 확인함.",
+        "check_ko": "고객 계좌 이상 거래와 비밀번호 변경 안내 확인"
+      },
+      {
+        "id": "n-7d17f44e",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "웅진씽크빅 해킹 피해 또 확대…암호화된 주민등록번호·계좌정보까지 유출",
+        "url": "https://www.dailysecu.com/news/articleView.html?idxno=210374",
+        "source": "데일리시큐",
+        "published": "2026-12-20T03:56:57.000Z",
+        "snippet": "웅진씽크빅의 해킹 피해 범위가 계속 확대되고 있다. 고객과 자녀의 학습정보, 교사 및 임직원의 인사정보에 이어 암호화된 주민등록번호와 계좌정보, 연계정보(CI), 중복가입확인정보(DI) 등도 유출된 것으로 확인됐다. 데일리시큐가 웅진씽크빅의 최신 개인정보 유출 공지를 확인한 결과, 회사는 12월 19일 오후 6시 9분 기존 안내문을 수정하고 10개 서비스 및 시스템에서 확인된 추가 유출 내…",
+        "outlets": [
+          "데일리시큐"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 9,
+        "title_ko": "웅진씽크빅 해킹 피해 확대, 주민번호·계좌정보 유출",
+        "summary_ko": "고객 학습정보와 임직원 인사정보에 이어 암호화된 주민등록번호와 계좌정보, CI·DI 정보까지 유출된 것으로 확인됨. 수정 공지가 반복됨.",
+        "check_ko": "유출 범위 공지 추이와 관련 시스템 접근 점검"
+      }
+    ],
+    "international": [
+      {
+        "id": "n-a7f4d78e",
+        "region": "international",
+        "lang": "en",
+        "title": "CISA Flags 21 Flaws Under Active Attack, Including PingAM, Barracuda ESG, and Drupal",
+        "url": "https://thehackernews.com/2026/12/cisa-flags-21-flaws-under-active-attack.html",
+        "source": "The Hacker News",
+        "published": "2026-12-18T08:56:08.000Z",
+        "snippet": "The U. S. Cybersecurity and Infrastructure Security Agency (CISA) has added three security flaws impacting Ping Identity PingAM, Barracuda Email Security Gateway (ESG), and Drupal Core to its Known Exploited Vulnerabili…",
+        "outlets": [
+          "The Hacker News",
+          "SecurityWeek",
+          "BleepingComputer"
+        ],
+        "related": [
+          {
+            "title": "Barracuda Warns of Third Exploited ESG Vulnerability Since November",
+            "url": "https://www.securityweek.com/barracuda-warns-of-third-exploited-esg-vulnerability-since-november/",
+            "source": "SecurityWeek"
+          },
+          {
+            "title": "New Barracuda ESG vulnerability exploited in zero-day attacks",
+            "url": "https://www.bleepingcomputer.com/news/security/barracuda-patches-security-gateway-zero-day-exploited-in-attacks/",
+            "source": "BleepingComputer"
+          }
+        ],
+        "cves": [
+          "CVE-2026-151754"
+        ],
+        "score": 15.1,
+        "title_ko": "CISA, 실제 공격 중인 취약점 KEV 추가",
+        "summary_ko": "CISA가 Ping Identity PingAM, Barracuda ESG, Drupal Core 취약점 등을 KEV에 추가함. 실제 악용 중인 취약점이라 우선 패치 대상임.",
+        "check_ko": "해당 제품 사용·외부 노출 여부 확인"
+      },
+      {
+        "id": "n-6842dc17",
+        "region": "international",
+        "lang": "en",
+        "title": "Hackers Exploit Eight Mitel MiCollab and MiVoice Flaws, Including Critical RCE Bugs",
+        "url": "https://thehackernews.com/2026/12/hackers-exploit-eight-mitel-micollab.html",
+        "source": "The Hacker News",
+        "published": "2026-12-18T17:44:35.000Z",
+        "snippet": "Mitel on Thursday confirmed that threat actors are exploiting eight vulnerabilities in MiCollab and MiVoice Business Solution Virtual Instance (MiVB SVI), days after it released an updated hardening script to help custo…",
+        "outlets": [
+          "The Hacker News",
+          "SecurityWeek"
+        ],
+        "related": [
+          {
+            "title": "Mitel Details Eight Exploited MiCollab Flaws as CISA Sounds Alarm",
+            "url": "https://www.securityweek.com/mitel-details-eight-exploited-micollab-flaws-as-cisa-sounds-alarm/",
+            "source": "SecurityWeek"
+          }
+        ],
+        "cves": [],
+        "score": 13.2,
+        "title_ko": "Mitel MiCollab·MiVoice 취약점 8건 악용 확인",
+        "summary_ko": "Mitel이 MiCollab·MiVoice Business SVI 취약점 8건이 악용되고 있다고 확인함. 치명적 RCE 결함이 포함되며 강화 업데이트 발표 후 며칠 만에 공격이 확인됨.",
+        "check_ko": "MiCollab 버전과 KEV 해당 패치 적용 여부 확인"
+      },
+      {
+        "id": "n-c2b89412",
+        "region": "international",
+        "lang": "en",
+        "title": "Critical ServiceNow AI Platform Bug Exploited in Attacks Allows Unauthenticated Code Execution",
+        "url": "https://thehackernews.com/2026/12/critical-servicenow-ai-platform-bug.html",
+        "source": "The Hacker News",
+        "published": "2026-12-18T05:21:43.000Z",
+        "snippet": "ServiceNow has shipped updates to fix three security flaws in the ServiceNow AI Platform, including one critical-rated flaw that could allow arbitrary code execution on an affected instance. Tracked as CVE-2026-138442 (…",
+        "outlets": [
+          "The Hacker News",
+          "Dark Reading"
+        ],
+        "related": [
+          {
+            "title": "What We Missed: Chinese Code Found in Air Force's Platform One",
+            "url": "https://www.darkreading.com/application-security/what-we-missed-chinese-code-air-force-platform-one",
+            "source": "Dark Reading"
+          }
+        ],
+        "cves": [],
+        "score": 11.7,
+        "title_ko": "ServiceNow AI 플랫폼 치명적 결함 악용 공격",
+        "summary_ko": "ServiceNow AI Platform 결함 3건이 수정됐으며, 치명적 등급 결함은 인증 없이 임의 코드 실행이 가능함. 이미 공격에 악용됨.",
+        "check_ko": "AI 플랫폼 인스턴스 업데이트 적용 여부 확인"
+      },
+      {
+        "id": "n-712f9ddd",
+        "region": "international",
+        "lang": "en",
+        "title": "Hackers Exploit Two Acronis Backup Plugin Flaws Threatening Linux Hosting Servers",
+        "url": "https://thehackernews.com/2026/12/hackers-exploit-two-acronis-backup.html",
+        "source": "The Hacker News",
+        "published": "2026-12-19T06:49:06.000Z",
+        "snippet": "The U. S. Cybersecurity and Infrastructure Security Agency (CISA), on Friday, added two high-severity security vulnerabilities impacting impacting Acronis Backup plugin for cPanel and WebHost Manager (WHM) to its Known…",
+        "outlets": [
+          "The Hacker News",
+          "SecurityWeek"
+        ],
+        "related": [
+          {
+            "title": "Fresh Acronis cPanel Backup Plugin Flaws Exploited in Attacks",
+            "url": "https://www.securityweek.com/fresh-acronis-cpanel-backup-plugin-flaws-exploited-in-attacks/",
+            "source": "SecurityWeek"
+          }
+        ],
+        "cves": [],
+        "score": 12.2,
+        "title_ko": "Acronis 백업 플러그인 취약점 2건 악용",
+        "summary_ko": "CISA가 cPanel·WHM용 Acronis Backup 플러그인 고위험 취약점 2건을 KEV에 추가함. 리눅스 호스팅 서버 대상 권한 상승 공격에 쓰임.",
+        "check_ko": "cPanel 백업 플러그인 사용 여부 확인"
+      },
+      {
+        "id": "n-3445e4b2",
+        "region": "international",
+        "lang": "en",
+        "title": "Polish energy giants report cyberattacks, warn of service disruptions, possible data theft",
+        "url": "https://therecord.media/poland-orlen-tauron-cyber-incidents-disruptions",
+        "source": "The Record",
+        "published": "2026-12-18T15:21:00.000Z",
+        "snippet": "Orlen, which runs thousands of gas stations across Europe, reported a widely disruptive cyberattack. Tauron, a major Polish energy supplier, said it was investigating a data breach.",
+        "outlets": [
+          "The Record",
+          "Dark Reading"
+        ],
+        "related": [
+          {
+            "title": "Hackers Hit 2 Polish Energy Companies, Cause Disruption",
+            "url": "https://www.darkreading.com/cyberattacks-data-breaches/hackers-hit-2-polish-energy-companies-disruption",
+            "source": "Dark Reading"
+          }
+        ],
+        "cves": [],
+        "score": 10.7,
+        "title_ko": "폴란드 에너지 기업 2곳 사이버공격",
+        "summary_ko": "Orlen은 광범위한 서비스 차질을 부른 사이버공격을 보고했고, Tauron은 데이터 유출 여부를 조사 중임. 에너지 업종 대상 공격 동향으로 참고 필요.",
+        "check_ko": "IT·제어망 분리 상태 점검"
+      }
+    ],
+    "merged": false,
+    "order": [
+      "n-a7f4d78e",
+      "n-6842dc17",
+      "n-c2b89412",
+      "n-712f9ddd",
+      "n-3445e4b2",
+      "n-e13789e6",
+      "n-b270eb28",
+      "n-de865ec4",
+      "n-e6f734c5",
+      "n-7d17f44e"
+    ]
+  },
+  "sources": [
+    {
+      "id": "bleepingcomputer",
+      "name": "BleepingComputer",
+      "ok": true,
+      "count": 15,
+      "ms": 155
+    },
+    {
+      "id": "krebs",
+      "name": "Krebs on Security",
+      "ok": true,
+      "count": 10,
+      "ms": 154
+    },
+    {
+      "id": "kev",
+      "name": "CISA KEV",
+      "ok": true,
+      "count": 10,
+      "ms": 190
+    },
+    {
+      "id": "therecord",
+      "name": "The Record",
+      "ok": true,
+      "count": 5,
+      "ms": 174
+    },
+    {
+      "id": "securityweek",
+      "name": "SecurityWeek",
+      "ok": true,
+      "count": 10,
+      "ms": 175
+    },
+    {
+      "id": "thehackernews",
+      "name": "The Hacker News",
+      "ok": true,
+      "count": 50,
+      "ms": 216
+    },
+    {
+      "id": "zdnetkr",
+      "name": "지디넷코리아",
+      "ok": true,
+      "count": 30,
+      "ms": 265
+    },
+    {
+      "id": "nvd-kev",
+      "name": "NVD (KEV 상세)",
+      "ok": true,
+      "count": 10,
+      "ms": 791
+    },
+    {
+      "id": "darkreading",
+      "name": "Dark Reading",
+      "ok": true,
+      "count": 50,
+      "ms": 911
+    },
+    {
+      "id": "boannews",
+      "name": "보안뉴스",
+      "ok": true,
+      "count": 50,
+      "ms": 1082
+    },
+    {
+      "id": "dailysecu",
+      "name": "데일리시큐",
+      "ok": true,
+      "count": 50,
+      "ms": 1133
+    },
+    {
+      "id": "kisa-alert",
+      "name": "KISA 경보단계",
+      "ok": true,
+      "count": 10,
+      "ms": 1239
+    },
+    {
+      "id": "kisa-notice",
+      "name": "KISA 보안공지",
+      "ok": true,
+      "count": 10,
+      "ms": 1264
+    },
+    {
+      "id": "kisa-vuln",
+      "name": "KISA 취약점 정보",
+      "ok": true,
+      "count": 10,
+      "ms": 1268
+    },
+    {
+      "id": "datanet",
+      "name": "데이터넷",
+      "ok": true,
+      "count": 50,
+      "ms": 1307
+    },
+    {
+      "id": "nvd",
+      "name": "NVD (신규 CVE)",
+      "ok": true,
+      "count": 1214,
+      "ms": 802
+    },
+    {
+      "id": "gnews-kr",
+      "name": "Google 뉴스",
+      "ok": false,
+      "count": 0,
+      "ms": 29551,
+      "error": "HTTP 503"
+    },
+    {
+      "id": "epss",
+      "name": "FIRST EPSS",
+      "ok": true,
+      "count": 128,
+      "ms": 200
+    }
+  ],
+  "summarizer": {
+    "engine": "claude-haiku-5-5",
+    "ok": true,
+    "ms": 49111,
+    "applied": {
+      "news": 10,
+      "vulns": 13,
+      "overview": true,
+      "actions": 3,
+      "digest": 3
+    },
+    "rejected": [],
+    "input_tokens": 18900,
+    "output_tokens": 12530
+  },
+  "stats": {
+    "news": {
+      "items": 320,
+      "fresh": 142,
+      "clusters": 119,
+      "eligible": 78
+    },
+    "nvd_published": 1214,
+    "kev_catalog": "2026.12.18",
+    "kev_recent": 10
+  }
+}

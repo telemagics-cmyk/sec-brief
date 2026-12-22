@@ -1,6 +1,6 @@
 {
   "name": "sec-brief",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "private": true,
   "description": "매일 아침 보안 뉴스·주요 취약점 브리핑을 카카오톡·메일로 받고, 지난 브리핑을 웹 이력으로 남깁니다.",
   "type": "module",

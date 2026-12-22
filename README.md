@@ -15,7 +15,7 @@
   │        국내외 보안 매체 RSS · Google 뉴스(국내) · (선택) 네이버 뉴스 검색
   ├─ 선별: 여러 매체가 함께 다룬 사건을 묶어 '이슈' 판단, 홍보·행사 기사 제외
   │        취약점은 실제 악용(KEV) 우선, 고위험은 같은 공지끼리 묶고 관심 제품·KISA 권고·보도 여부로 순위
-  │        (제품 이름은 NVD → 설명 → CVE.org 의 제조사 기록에서 찾고, 워드프레스 플러그인·가정용 공유기는 뒤로)
+  │        (제품 이름은 NVD, 없으면 CVE.org 의 제조사 기록을 설명과 맞춰 정하고, 워드프레스 플러그인·가정용 공유기는 뒤로)
   ├─ (선택) Claude: 기사 고르기·한국어 요약 — 사실(CVE·점수·링크)은 원본 그대로
   ├─ 이력 저장: data/briefs/YYYY/YYYY-MM-DD.json·.md → 저장소에 커밋
   ├─ 웹 이력 게시: GitHub Pages (https://<아이디>.github.io/<저장소>/)
@@ -321,7 +321,7 @@ Claude 요약이 없는 날은 이 상자 없이 나감) →
 | `news.domestic_limit` / `international_limit` | 국내·해외 기사 수 | 5 / 5 |
 | `news.feeds` | 뉴스 출처. `enabled: false` 로 끄고, 같은 형식으로 추가 | 11곳 |
 | `summarizer.engine` | `auto`(키가 있으면 Claude) / `claude` / `rules` | auto |
-| `summarizer.model` | Claude 모델 (`claude-haiku-5-5` 월 약 0.1~0.2달러 / `claude-opus-5-5` 월 약 3~6달러) | claude-haiku-5-5 |
+| `summarizer.model` | Claude 모델 (`claude-haiku-5-5` 월 약 0.1~0.2달러 / `claude-opus-5-5` 월 약 5~9달러) | claude-haiku-5-5 |
 | `kakao.template` | `list`(카드 3건) / `text`(200자 글) | list |
 | `delivery.not_before` | 정시·예약 실행이 이 시각(KST) 전에 끝나면 기다렸다 보냄. `""` 이면 끝나는 대로 | 07:20 |
 | `schedule.workdays_only` | 정시·예약 실행은 주말·공휴일에 쉼. `false` 면 매일 | true |
@@ -367,12 +367,12 @@ GitHub 예약 실행은 붐비면 시작이 몇 분~몇 시간 늦어지고 드�
 저장소 Secrets 에 `ANTHROPIC_API_KEY` 로 넣으면 다음 실행부터 적용됩니다.
 
 - 이 저장소는 `claude-haiku-5-5` 로 설정돼 있습니다. 하루 한 번 입력 1~2만 토큰·출력 1~2만 토큰(생각 포함)이라
-  월 약 0.2달러입니다. 품질을 더 올리려면 `config.json` 의 `summarizer.model` 을 `claude-opus-5-5`(월 약 3~6달러)로.
+  월 약 0.2달러입니다. 품질을 더 올리려면 `config.json` 의 `summarizer.model` 을 `claude-opus-5-5`(토큰을 같은 만큼 쓰면 월 약 5~9달러)로.
   실제 사용 토큰은 날마다 원본 JSON(`data/briefs/`)의 `summarizer` 에 남습니다.
 - 회사·제품·공격 그룹 이름은 번역하지 않고 원문 표기를 그대로 둡니다(예: Railway 를 '철도'로 옮기지 않음).
 - CVE 번호·점수·링크·날짜는 코드가 원본에서 가져오고, Claude 는 문장만 씁니다.
   응답에 입력에 없는 CVE 번호나 기사 ID 가 섞이면 그 항목은 버리고 규칙 기반 문안을 씁니다.
-- 응답이 잘리거나 도중에 끊기거나 Claude 가 붐비면 15초 뒤 한 번만 더 부릅니다. 지시보다 훨씬 적게 답한 날도 한 번 더 부르고 더 채운 쪽을 씁니다.
+- 응답이 잘리거나 도중에 끊기거나 Claude 가 붐비면 15초 뒤 한 번 더 부릅니다(붐빔·연결 실패는 그 전에 SDK 가 바로 두 번까지 다시 시도합니다). 지시보다 훨씬 적게 답한 날도 한 번 더 부르고 더 채운 쪽을 씁니다.
 - 그래도 실패(키 오류·한도·거절 포함)하면 브리핑은 규칙 기반 문안(영문 원제)으로 나가고, 이유는 원본 JSON 의 `summarizer` 에 남습니다.
   Opus·Sonnet 은 안전 분류기가 거절하면 다른 모델로 자동 재시도(`fallbacks: "default"`)하고, Haiku 는 그 기능이 없어 규칙 기반 문안으로 대신합니다.
 - Claude 에 보내는 것은 공개 기사 제목·요약과 공개 CVE 정보뿐입니다.

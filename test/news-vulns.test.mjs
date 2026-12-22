@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { arrangeNews, clusterItems, selectNews } from '../src/news.mjs';
+import { feedOf } from '../src/feed.mjs';
 import { cleanProduct, cleanVendor, impactText, kevTitleKo, nameOf, productFromDescription, productTokens, selectCritical, selectExploited } from '../src/vulns.mjs';
 
 const NOW = new Date('2026-10-23T06:30:00Z');
@@ -121,6 +122,8 @@ test('제품 이름 추출(NVD 설명)', () => {
     ['In Eclipse Ditto versions 3.0 to 3.6, an attacker may', 'Eclipse Ditto'],
     ['A flaw was found in VMware Directory Service. Affected versions are', 'VMware Directory Service'],
     ['Multiple issues before 1.2', ''],
+    // 'Ltd.' 는 문장 끝이 아님
+    ['A vulnerability in Acme Ltd. Login Guard allows an attacker', 'Acme Ltd. Login Guard'],
   ];
   for (const [d, want] of cases) assert.equal(productFromDescription(d), want, d);
 });
@@ -157,7 +160,13 @@ test('취약점 이름: NVD 의 CPE → 설명(기록과 같은 것을 가리킬
   assert.equal(long.label, 'Cisco Secure Firewall Adaptive Security…');
   assert.match(long.product, /Appliance Software$/);
   assert.deepEqual(['SAP_SE', 'Progress Software Corporation', 'Hewlett Packard Enterprise (HPE)', 'The Linux Foundation', 'hiroaki.com', 'n/a', 'Software'].map(cleanVendor), ['SAP', 'Progress', 'HPE', 'Linux Foundation', '', '', 'Software']);
+  // 회사 꼴을 다 떼면 어느 회사인지 모르게 되는 이름은 떼지 않고, 객체의 기본 속성과 같은 이름(constructor)도 글자로
+  assert.deepEqual(['Software AG', 'Cloud Software Group, Inc.', 'The Document Foundation', 'Constructor', 'The Constructor, Inc.'].map(cleanVendor), ['Software AG', 'Cloud Software Group', 'Document Foundation', 'Constructor', 'Constructor']);
+  assert.equal(label(row('constructor', 'A flaw in the login page allows'), [{ vendor: 'constructor', product: 'Learn' }]), 'constructor Learn');
   assert.deepEqual(['Firefox 146.0.1', 'FireBox – WooCommerce Popup Builder, Exit Intent Popups', 'n/a', 'Chrome™'].map(cleanProduct), ['Firefox', 'FireBox', '', 'Chrome']);
+  // 괄호 안의 버전을 떼면 괄호도 함께, 자를 때도 괄호를 연 채로 남기지 않음
+  assert.deepEqual(['Acme Transmission 3.4.x (Runtime 7.9)', 'Acme Box (firmware 2.3.1)', 'Acme Box (Pro) 2.0.1'].map(cleanProduct), ['Acme Transmission', 'Acme Box', 'Acme Box (Pro)']);
+  assert.equal(label(row('x@y', 'A flaw allows'), [{ vendor: 'Acme Systems', product: 'TPDIN-SC48-20 V3 (switch board firmware)' }]), 'Acme Systems TPDIN-SC48-20 V3…');
 });
 
 test('KEV 제목 한국어화', () => {
@@ -255,10 +264,75 @@ test('고위험: 제조사 기록의 이름으로 관심 제품·KISA 권고·�
   assert.equal(g['CVE-2026-203'].flags.watch, 'SonicWall');
   // 기록이 없으면(CVE.org 가 안 되는 날) 전과 같이 번호나 설명의 이름으로
   assert.equal(byId(selectCritical({ nvdRows: rows, watch, today: '2026-12-22' }))['CVE-2026-201'].flags.watch, '');
-  // 뉴스에서 찾을 낱말: 흔한 말(package·extension·secrets)은 빼고
+});
+
+test('고위험: 뉴스 보도 여부는 제품 이름으로만 — 제조사 이름의 낱말·보안 뉴스의 흔한 말·도는 환경으로는 맞추지 않음', () => {
+  // 흔한 말(package·extension·secrets·exploit·macOS)은 빼고, 제조사 이름의 낱말도 빼고, 'for …' 뒤는 도는 환경
   assert.deepEqual(productTokens('Zimbra Collaboration', 'Zimbra'), []);
   assert.deepEqual(productTokens('Mitel MiCollab', 'Mitel'), ['MiCollab']);
   assert.deepEqual(productTokens('Browser Extension Package Secrets', 'Acme'), []);
+  assert.deepEqual(productTokens('Red Hat Exploit Intelligence', 'Red Hat'), []);
+  assert.deepEqual(productTokens('macOS', 'Apple'), []);
+  assert.deepEqual(productTokens('Zone Wallet App', 'ZONE Wallet'), []);
+  assert.deepEqual(productTokens('Sitejet Builder for cPanel', 'WebPros'), ['Sitejet']);
+  // 제품이 곧 제조사 이름이면 그 이름을 통째로, 제품을 모르면(제조사만 앎) 찾지 않음
+  assert.deepEqual(productTokens('vBulletin', 'vBulletin'), ['vBulletin']);
+  assert.deepEqual(productTokens('Gravity Forms', 'Gravity Forms'), ['Gravity Forms']);
+  assert.deepEqual(productTokens('', 'Oracle'), []);
+  const flag = (vendor, product, newsText) => {
+    const r = selectCritical({ nvdRows: [nvd('CVE-2026-211', 9.8, { cna: 'cve@mitre.org', description: 'A flaw allows' })], cna: new Map([['CVE-2026-211', { names: [{ vendor, product }], affected: [] }]]), newsText, today: '2026-12-22' });
+    return r.shown[0].flags.news;
+  };
+  assert.equal(flag('vBulletin', 'vBulletin', 'Hackers exploit critical vBulletin flaw'), true);
+  assert.equal(flag('Sonatype', 'Nexus Repository', 'China-nexus group targets telecoms'), false, "'China-nexus' 의 nexus 는 제품이 아님");
+  assert.equal(flag('Sonatype', 'Nexus Repository', 'Critical Nexus flaw exploited'), true);
+});
+
+test('고위험: 한 제조사의 공지에 제품이 여럿이면 제목은 제조사 이름으로, 많은 제품부터 — 여러 제조사가 섞인 묶음은 맨 위 제품', () => {
+  const refs = (url) => [{ url, tags: [] }];
+  const rows = [];
+  const cna = new Map();
+  const add = (n, score, sourceId, vendor, product, url) => {
+    rows.push(nvd(`CVE-2026-${n}`, score, { cna: sourceId, description: 'A flaw allows', refs: refs(url) }));
+    cna.set(`CVE-2026-${n}`, { names: product ? [{ vendor, product }] : [{ vendor, product: 'n/a' }], affected: [] });
+  };
+  // 애플 정기 공지: 맨 위 점수는 한 건뿐인 제품
+  add(501, 9.9, 'product-security@apple.com', 'Apple', 'Swift Tools', 'https://support.apple.com/1');
+  for (const n of [502, 503]) add(n, 9.8, 'product-security@apple.com', 'Apple', 'macOS', 'https://support.apple.com/1');
+  // 함께 시작하는 이름이 있으면 그것까지
+  add(511, 9.8, 'secure@citrix.com', 'Citrix', 'NetScaler SVM', 'https://support.citrix.com/1');
+  add(512, 9.3, 'secure@citrix.com', 'Citrix', 'NetScaler ADC', 'https://support.citrix.com/1');
+  // 연구자 한 사람의 저장소: 제조사가 섞여 있음
+  add(521, 9.8, 'cve@mitre.org', 'Acme', 'R100', 'https://github.com/someone/reports');
+  add(522, 9.1, 'cve@mitre.org', 'Widgetco', 'W9', 'https://github.com/someone/reports');
+  add(523, 9.1, 'cve@mitre.org', 'Widgetco', 'W9', 'https://github.com/someone/reports');
+  // 저장소 주인 이름이 회사 칸에 있는 기록(GitHub), 조정 기관 목록에 없는 곳이 여러 제조사를 한 공지로 낸 것
+  for (const [n, p] of [[541, 'alpha-tool'], [542, 'beta-tool']]) add(n, 9.8, 'security-advisories@github.com', 'someowner', p, 'https://blog.example/1');
+  for (const [n, v] of [[551, 'Foocorp'], [552, 'Barcorp']]) add(n, 9.8, 'twcert@cert.org.tw', v, `${v} Portal`, 'https://twcert.example/1');
+  for (const [n, p] of [[561, 'Forms Builder'], [562, 'Internet Directory']]) add(n, 9.8, 'secalert_us@oracle.com', 'Oracle', p, 'https://oracle.example/1');
+  const newsText = 'AI agent exploits NetScaler flaw. Apple releases macOS update. Oracle warns customers';
+  const by = Object.fromEntries(selectCritical({ nvdRows: rows, cna, newsText, watch: ['macOS', 'Widgetco'], today: '2026-12-22', limit: 9 }).shown.map((g) => [g.id, g]));
+  assert.deepEqual(['CVE-2026-541', 'CVE-2026-551', 'CVE-2026-561'].map((id) => by[id].label), ['someowner alpha-tool', 'Foocorp Portal', 'Oracle 제품']);
+  assert.equal(by['CVE-2026-561'].flags.news, false, '제조사 이름은 뉴스에서 찾지 않음');
+  const apple = by['CVE-2026-501'];
+  assert.equal(apple.label, 'Apple 제품');
+  assert.match(apple.ko.title, /^Apple 제품 .*등 3건$/);
+  assert.equal(apple.ko.target, 'Apple macOS 외 1개 제품');
+  assert.deepEqual(apple.products, ['Apple macOS', 'Apple Swift Tools']);
+  assert.equal(apple.flags.news, false, '제조사·운영체제 이름만으로는 보도로 보지 않음');
+  assert.equal(apple.flags.watch, 'macOS', '제목에 없어도 그 공지에 든 제품이면 관심 제품');
+  const citrix = by['CVE-2026-511'];
+  assert.equal(citrix.label, 'Citrix NetScaler 제품');
+  assert.equal(citrix.flags.news, true);
+  const mixed = by['CVE-2026-521'];
+  assert.equal(mixed.label, 'Acme R100');
+  assert.equal(mixed.ko.target, 'Acme R100 외 1개 제품');
+  assert.deepEqual(mixed.products, ['Acme R100', 'Widgetco W9']);
+  assert.equal(mixed.flags.watch, '', '남의 이름을 단 묶음을 관심 제품으로 표시하지 않음');
+  // 자산 비교용 목록: 여러 제품이면 제품 칸은 비우고(이름만으로 넓게 맞춰지지 않게), 제품이 곧 제조사 이름이면 그 이름
+  const same = selectCritical({ nvdRows: [nvd('CVE-2026-531', 9.8, { cna: 'cve@mitre.org', description: 'A flaw allows' }), nvd('CVE-2026-532', 9.1, { cna: 'secalert_us@oracle.com', description: 'A flaw allows' })], cna: new Map([['CVE-2026-531', { names: [{ vendor: 'xen', product: 'Xen' }], affected: [] }]]), today: '2026-12-22' }).shown;
+  const items = feedOf({ date: '2026-12-22', critical: [apple, citrix, mixed, ...same] }).items;
+  assert.deepEqual(items.map((x) => x.product), ['', '', 'Acme R100', 'Xen', '']);
 });
 
 test('고위험: 한 공지에 제품이 여럿이면 제품 이름들을 넘기고, 한 취합처에서 쏟아진 것은 2묶음까지', () => {

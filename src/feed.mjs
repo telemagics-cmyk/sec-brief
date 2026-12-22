@@ -5,13 +5,13 @@ import { nvdUrl } from './vulns.mjs';
 
 export const FEED_FORMAT = 'sec-brief-vulns/1';
 
-// 고위험 묶음의 '제품' — 라벨이 제조사 이름뿐이거나 '○○ 공지 문서번호' 꼴이면 제품으로 쓰지 않는다(이름만으로 넓게 맞춰지지 않게).
-// 화면용으로 줄인 라벨('…')이면 온전한 제품 이름을
+// 고위험 묶음의 '제품' — 라벨이 제조사 이름뿐이거나 '○○ 제품'·'○○ 공지 문서번호' 꼴이면 제품으로 쓰지 않는다(이름만으로 넓게 맞춰지지 않게).
+// 화면용으로 줄인 라벨('…')이거나 제품이 곧 제조사 이름이면(vBulletin·Xen) 따로 적어 둔 온전한 이름(g.product)을
 function productOf(g) {
-  let label = String(g.label || '').trim();
-  if (label.endsWith('…')) label = String(g.product || '').trim();
+  if (g.product) return String(g.product).trim();
+  const label = String(g.label || '').trim();
   const vendor = String(g.vendor || '').trim();
-  if (!label || label.toLowerCase() === vendor.toLowerCase() || / 공지 /.test(label)) return '';
+  if (!label || label.endsWith('…') || label.toLowerCase() === vendor.toLowerCase() || / 공지 | 제품$/.test(label)) return '';
   return label;
 }
 

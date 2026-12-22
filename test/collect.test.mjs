@@ -230,6 +230,13 @@ test('수집: 제조사 기록(CVE.org)을 고르기 전에 받아 이름·관�
   const r2 = await collectBrief(cfgFor(dir2), { now: NOW, env, log: quiet });
   assert.equal(r2.brief.critical.length, 2);
   assert.ok(r2.brief.critical.every((g) => g.flags.watch === ''));
+  // 기록에 뜻밖의 값이 있어 이름을 정하다 걸려도 브리핑은 나간다
+  const dir3 = mkdtempSync(join(tmpdir(), 'sb-collect-'));
+  const said = [];
+  const r3 = await collectBrief(cfgFor(dir3), { now: NOW, env, log: (m) => said.push(m), records: async () => new Map([[ids[1], { names: [null], affected: [] }]]) });
+  assert.equal(r3.brief.critical.length, 2);
+  assert.ok(said.some((m) => /기록 없이 계속/.test(m)), said.join('\n'));
+  rmSync(dir3, { recursive: true, force: true });
   for (const d of [dir, dir2]) rmSync(d, { recursive: true, force: true });
 });
 
@@ -269,7 +276,7 @@ test('수집: Claude 는 다시 부를 만한 실패일 때 한 번 더 — 그�
     },
   });
   let n = 0;
-  const fail = (retryable) => Object.assign(new Error('길이 상한에서 잘림'), { retryable });
+  const fail = (retryable) => Object.assign(new Error('길이 상한에서 잘림'), { retryable, usage: { input_tokens: 100, output_tokens: 64000 } });
   const again = await run(async (draft) => {
     if (++n === 1) throw fail(true);
     return answer(draft);
@@ -278,6 +285,7 @@ test('수집: Claude 는 다시 부를 만한 실패일 때 한 번 더 — 그�
   assert.equal(again.engine, 'test-model');
   assert.equal(again.overview, '요약입니다.');
   assert.match(again.summarizer.retried.error, /잘림/);
+  assert.deepEqual([again.summarizer.input_tokens, again.summarizer.output_tokens], [200, 64050], '잘린 응답이 쓴 토큰까지');
   // 두 번 다 안 되면 규칙 기반(세 번 부르지 않음)
   n = 0;
   const twice = await run(async () => {
@@ -286,6 +294,7 @@ test('수집: Claude 는 다시 부를 만한 실패일 때 한 번 더 — 그�
   });
   assert.equal(n, 2);
   assert.equal(twice.engine, 'rules');
+  assert.equal(twice.summarizer.output_tokens, 128000);
   // 키가 틀린 것처럼 다시 불러도 같은 실패는 한 번만
   n = 0;
   await run(async () => {

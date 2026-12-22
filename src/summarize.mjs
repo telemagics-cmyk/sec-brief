@@ -1,6 +1,6 @@
 // Claude 로 기사 선별·한국어 요약 (선택 기능, ANTHROPIC_API_KEY 가 있을 때).
 // 하루 한 번 호출한다. 응답은 JSON 스키마로 받고, 입력에 없는 ID·CVE 번호가 섞인 문장은 버린다.
-import { arrangeNews, textSimilarity } from './news.mjs';
+import { arrangeNews, subjectOf, textSimilarity } from './news.mjs';
 import { addDays, findCveIds, isYmd, truncate } from './util.mjs';
 
 // 자르는 길이는 지시문의 글자 수보다 넉넉히 — 모델이 조금 넘겨 쓴 문장이 '…'로 끊기지 않게
@@ -9,8 +9,18 @@ const LIMITS = { title_ko: 48, summary_ko: 140, check: 40, target: 80, impact: 9
 const ACTIONS_MAX = 3;
 // 오늘의 뉴스 요약은 메일에 3개(2026-12-08 사용자 결정, 5 → 3). 모델에게는 예비까지 5개를 받아 쓸 수 있는 것을 앞에서부터 고른다
 const DIGEST_MAX = 3;
-// 지난 브리핑의 요약과 이만큼 비슷하면 같은 소식의 되풀이로 본다(2026-12-09~22 실제 요약: 되풀이 0.55~0.67, 다른 사건은 0.39 까지)
-const DIGEST_REPEAT = 0.5;
+// 지난 브리핑의 요약과 이만큼 비슷하면 되풀이로 의심한다. 2026-12-09~22 의 실제 요약에서 그대로 되풀이한 것은 0.67, 새 소식이 있는
+// 후속(정식 수사 전환·공격 방식 확인)은 0.55 였다. 회사 이름만 다른 두 사고의 글도 0.78 이라 isRepeat 가 대상·숫자까지 본다
+const DIGEST_REPEAT = 0.6;
+
+/** 지난 요약의 되풀이인가: 대상(제목의 첫 낱말)이 같고, 글이 거의 같고, 새로 나온 숫자(늘어난 피해 규모 등)가 없을 때만 */
+function isRepeat(old, x) {
+  if (subjectOf(old.title) !== subjectOf(x.title)) return false;
+  const [was, now] = [old, x].map((y) => `${y.title} ${y.detail}`);
+  const numbers = (t) => (t.match(/\d[\d,.]*/g) || []).map((n) => n.replace(/[,.]+$|,/g, ''));
+  const known = new Set(numbers(was));
+  return numbers(now).every((n) => known.has(n)) && textSimilarity(was, now) >= DIGEST_REPEAT;
+}
 
 // 두 글이 같은 것을 다루는지 볼 때 쓰는 이름: 영문 제품·회사·악성코드 이름 같은 낱말(3자 이상)과 CVE 번호(소문자로).
 // 흔한 기술·기관 약어(API·VDI·CISA 등)는 이름으로 치지 않는다. 한국어 이름은 가려낼 수 없어 지시문에 맡긴다
@@ -134,7 +144,8 @@ export function systemPrompt({ domesticLimit, internationalLimit, mergedDomestic
 - 자료에 있는 사실만 쓰세요. 자료에 없는 패치 버전·피해 규모·공격자 이름을 지어내지 마세요. 모르면 "벤더 공지 확인 필요"처럼 쓰세요.
 - id 는 자료에 있는 값을 그대로 쓰세요.
 - 날짜는 월.일 두 자리씩 쓰세요(예: 12.22, 기한 12.22까지). 2026-12-22·12/22 처럼 쓰지 마세요.
-- product_guess 는 제조사 기록에서 가져온 제품 이름입니다. products 가 있으면 그 공지에 든 제품이 여럿이라는 뜻입니다.
+- product_guess 는 제조사 기록에서 가져온 제품 이름입니다. products 가 있으면 그 공지에 든 제품이 여럿이라는 뜻입니다(취약점이 많은 제품부터).
+  product_guess 가 'Oracle 제품'처럼 제조사의 여러 제품이면 title_ko 도 그 가운데 하나가 아니라 'Oracle 제품 …'으로 쓰세요.
 - overview 는 합니다체(~습니다), check·actions 는 명사형(~확인, ~검토, ~적용), 나머지는 개조식(~함, ~우려, ~필요)으로 쓰세요.`;
 }
 
@@ -195,17 +206,41 @@ function clean(s, max) {
   return truncate(String(s ?? '').replace(/\s+/g, ' ').trim(), max);
 }
 
+// 날짜 앞뒤의 말: 기한이면 날짜가 틀림없고, 버전 이야기면 '패치 2026-12-05 이상' 처럼 날짜 꼴의 버전일 수 있다
+const DUE_BEFORE = /(?:기한|마감)(?:은|이|을|일|:)?\s*\(?\s*$/;
+const DUE_AFTER = /^\s*(?:기한|마감|까지)/;
+const VERSION_BEFORE = /(?:패치|업데이트|버전|레벨|수준|빌드|릴리스|릴리즈|API|SPL)\s*$/i;
+const VERSION_AFTER = /^\s*(?:이상|이하|미만|이전|이후|(?:보안 ?)?패치|버전|빌드|릴리스|릴리즈)/;
+
 /**
- * 날짜 표기를 화면의 다른 날짜와 같은 월.일(12.22)로 맞춘다: '2026-12-22' 는 늘(브리핑 날짜에서 300일 안일 때),
- * '12/22'·'12-22' 는 기한을 말하는 글에서만(버전 번호·비율을 건드리지 않게). 안드로이드의 '패치 수준 2026-12-05' 는 버전이라 둔다
+ * 날짜 표기를 화면의 다른 날짜와 같은 월.일(12.22)로 맞춘다. 고치지 못한 날짜는 읽는 데 지장이 없지만 버전을 날짜로 고치면 틀린
+ * 글이 되므로('Windows 10/11' → '10.11') 날짜가 분명할 때만: '2026-12-22' 는 브리핑 날짜에서 180일 안이고 버전 이야기·주소·
+ * 파일 이름이 아닐 때, '12/22'·'12-22' 는 '기한'에 붙어 있거나 곧 다가올 날의 'n까지'일 때
  */
 export function dotDates(text, date) {
   const s = String(text ?? '');
   if (/패치 ?(수준|레벨)|빌드/.test(s)) return s;
-  const near = (ymd) => isYmd(ymd) && (!isYmd(date) || (ymd > addDays(date, -300) && ymd < addDays(date, 300)));
-  const out = s.replace(/(?<![\w-])(20\d{2})([-/])(\d{2})\2(\d{2})(?![\w-]|\.\d)/g, (all, y, _s, m, d) => (near(`${y}-${m}-${d}`) ? `${m}.${d}` : all));
-  if (!/기한|까지/.test(out)) return out;
-  return out.replace(/(?<![\w./-])(0[1-9]|1[0-2])[-/](0[1-9]|[12]\d|3[01])(?![\w/-]|\.\d)/g, '$1.$2');
+  const today = isYmd(date) ? date : '';
+  const within = (ymd, back, ahead) => isYmd(ymd) && (!today || (ymd >= addDays(today, -back) && ymd <= addDays(today, ahead)));
+  const around = (str, at, all) => [str.slice(0, at), str.slice(at + all.length)];
+  const full = s.replace(/(?<![\w./:\\=-])(20\d{2})([-/])(\d{2})\2(\d{2})(?![\w/\\-]|\.\w)/g, (all, y, _s, m, d, at, str) => {
+    const [before, after] = around(str, at, all);
+    const version = VERSION_BEFORE.test(before) || VERSION_AFTER.test(after);
+    return within(`${y}-${m}-${d}`, 180, 180) && (!version || DUE_BEFORE.test(before) || DUE_AFTER.test(after)) ? `${m}.${d}` : all;
+  });
+  const two = (n) => n.padStart(2, '0');
+  // '12/12·12/23 대상' 처럼 이어 쓴 것은 한꺼번에 본다
+  return full.replace(/(?<![\w./:\\-])\d{1,2}[-/]\d{1,2}(?:\s?[·,~]\s?\d{1,2}[-/]\d{1,2})*(?![\w/\\-]|\.\d)/g, (all, at, str) => {
+    const [before, after] = around(str, at, all);
+    const byName = DUE_BEFORE.test(before);
+    if (!byName && (!DUE_AFTER.test(after) || /(?:[A-Za-z0-9]\s+|버전\s*)$/.test(before))) return all;
+    return all.replace(/(\d{1,2})[-/](\d{1,2})/g, (one, m, d) => {
+      const years = today ? [Number(today.slice(0, 4)), Number(today.slice(0, 4)) + 1] : [2024];
+      const days = years.map((y) => `${y}-${two(m)}-${two(d)}`).filter(isYmd);
+      const soon = byName || /^\s*(?:기한|마감)/.test(after) || days.some((ymd) => within(ymd, 14, 120));
+      return days.length && soon ? `${two(m)}.${two(d)}` : one;
+    });
+  });
 }
 
 function onlyKnownCves(text, allowed) {
@@ -333,10 +368,10 @@ export function applySummary(draft, answer, { domesticLimit, internationalLimit,
   // 오늘의 뉴스 요약(메일 첫 화면, 우선 점검 위): 메일에 실린 기사(draft.news)에 근거한 항목만 — 근거 id 는 실린 기사만 남기고,
   // 하나도 남지 않거나 지어낸 CVE 가 든 항목·같은 제목은 버리고 앞에서부터 3개.
   // 우선 점검과 같은 영문 이름·CVE 번호가 든 항목도 버리고 다음(예비) 항목을 쓴다 — 지시문에도 겹치지 말라고 쓰지만 놓칠 때를 막는다.
-  // 지난 브리핑의 요약과 거의 같은 항목은 미뤄 두었다가 다른 소식이 모자랄 때만 쓴다
+  // 지난 브리핑의 요약을 그대로 되풀이한 항목은 미뤄 두었다가 다른 소식이 모자랄 때만 쓴다
   const shown = new Set([...(draft.news?.domestic || []), ...(draft.news?.international || [])].map((n) => n.id));
   const actionKeys = new Set(actions.flatMap((y) => [...subjectKeys(`${y.title} ${y.detail}`)]));
-  const before = (draft.prev?.digest || []).map((y) => `${y.title} ${y.detail}`);
+  const before = draft.prev?.digest || [];
   const digest = [];
   const repeated = [];
   for (const x of Array.isArray(out.digest) ? out.digest : []) {
@@ -353,8 +388,7 @@ export function applySummary(draft, answer, { domesticLimit, internationalLimit,
       continue;
     }
     if ([...digest, ...repeated].some((y) => y.title === title)) continue;
-    const same = before.some((t) => textSimilarity(t, `${title} ${detail}`) >= DIGEST_REPEAT);
-    (same ? repeated : digest).push({ title, detail, ids });
+    (before.some((y) => isRepeat(y, { title, detail })) ? repeated : digest).push({ title, detail, ids });
   }
   for (const x of repeated) {
     if (digest.length < DIGEST_MAX) digest.push(x);
@@ -369,9 +403,12 @@ export function supportsServerFallback(model) {
   return /^claude-(opus-5|fable-5|sonnet-5-5)/.test(model);
 }
 
-/** 한 번 더 부르면 나을 수 있는 실패(잘림·끊김·붐빔)에 retryable 을 붙인다 — 수집(collect)이 보고 한 번만 다시 부른다 */
-function failure(message, retryable = false) {
-  return Object.assign(new Error(message), { retryable });
+/**
+ * 한 번 더 부르면 나을 수 있는 실패(잘림·끊김·붐빔)에 retryable 을 붙인다 — 수집(collect)이 보고 한 번만 다시 부른다.
+ * 응답을 다 받고도 쓰지 못한 때는(잘림·JSON 아님) 쓴 토큰을 함께 넘겨 사용량 기록에 더한다
+ */
+function failure(message, retryable = false, usage = null) {
+  return Object.assign(new Error(message), { retryable, ...(usage ? { usage } : {}) });
 }
 
 /**
@@ -418,13 +455,13 @@ export async function callClaude(draft, { model, effort, domesticLimit, internat
   if (res.stop_reason === 'refusal') {
     throw new Error(`Claude 가 요청을 거절함(${res.stop_details?.category ?? '분류 없음'})`);
   }
-  if (res.stop_reason === 'max_tokens') throw failure('Claude 응답이 길이 상한에서 잘림', true);
+  if (res.stop_reason === 'max_tokens') throw failure('Claude 응답이 길이 상한에서 잘림', true, res.usage);
   const text = res.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
   let out;
   try {
     out = JSON.parse(text);
   } catch {
-    throw failure('Claude 응답이 JSON 이 아님', true);
+    throw failure('Claude 응답이 JSON 이 아님', true, res.usage);
   }
   return { out, usage: res.usage ?? {}, model: res.model || model };
 }

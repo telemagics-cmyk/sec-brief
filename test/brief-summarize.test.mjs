@@ -260,6 +260,24 @@ test('오늘의 뉴스 요약: 지난 브리핑과 거의 같은 소식은 미�
   assert.ok(!r2.rejected.includes('digest-repeat'));
 });
 
+test('오늘의 뉴스 요약: 글이 비슷해도 다른 회사의 사고·늘어난 피해·새로 밝혀진 사실은 되풀이로 보지 않는다', () => {
+  const news = [{ id: 'n-aaaa1111', title_ko: '제목', summary_ko: '요약', check: '확인' }];
+  const x = (title, detail) => ({ title, detail, ids: ['n-aaaa1111'] });
+  const others = [x('보안 솔루션 서버 점검 권고', '업데이트 서버 접근 통제 강화'), x('피싱 메일 급증', '세금 환급 사칭 문구 확산'), x('클라우드 설정 오류 공개', '저장소 접근 권한 점검 필요')];
+  const first = (before, item) => {
+    const d = { ...draftFrom(sampleBrief()), prev: { date: '2026-10-22', digest: [before] } };
+    applySummary(d, { overview: '', actions: [], vulns: [], news, digest: [item, ...others] }, { domesticLimit: 5, internationalLimit: 5 });
+    return d.digest[0].title;
+  };
+  const cases = [
+    [x('가나카드 개인정보 유출', '고객 10만명 이름·연락처 유출, 경찰 수사 착수'), x('다라카드 개인정보 유출', '고객 10만명 이름·연락처 유출, 경찰 수사 착수'), true, '다른 회사'],
+    [x('OO우체국 해킹', '우편물 접수 정보 등 11만여 명 개인정보 유출, 피해 확대 가능성'), x('OO우체국 해킹', '우편물 접수 정보 등 73만여 명 개인정보 유출, 피해 확대'), true, '늘어난 피해'],
+    [x('가나다전지 해킹으로 공장 가동 중단', '랜섬웨어 추정 공격 후 사흘 만에 13곳 재가동, 생산 복구 진행'), x('가나다전지 사이버 공격', '국내외 전 생산시설 가동 전면 중단, 경찰 정식 수사 전환'), true, '새로 밝혀진 사실'],
+    [x('OO공항보안 ERP 서버 랜섬웨어 감염', '위탁 클라우드 ERP 감염, 전·현직 임직원 개인정보 유출 가능성'), x('OO공항보안 ERP 서버 랜섬웨어', '위탁 ERP 애플리케이션 서버 감염, 개인정보 유출 가능성 제기'), false, '되풀이'],
+  ];
+  for (const [before, item, kept, why] of cases) assert.equal(first(before, item) === item.title, kept, why);
+});
+
 test('날짜 표기: 모델이 섞어 쓴 2026-12-21·12/12·12-20 을 월.일로 — 버전·비율·먼 날짜·CVE 번호는 그대로', () => {
   const cases = [
     ['KEV 등재 8건, 기한 2026-12-21 내 적용 확인', '2026-12-21', 'KEV 등재 8건, 기한 12.21 내 적용 확인'],
@@ -272,8 +290,22 @@ test('날짜 표기: 모델이 섞어 쓴 2026-12-21·12/12·12-20 을 월.일�
     ['Android 보안 패치 수준 2026-12-05 적용', '2026-12-22', 'Android 보안 패치 수준 2026-12-05 적용'],
     ['CVE-2026-12-3 기한 12/31', '2026-12-22', 'CVE-2026-12-3 기한 12.31'],
     ['버전 10.12-13 기한 확인', '2026-12-16', '버전 10.12-13 기한 확인'],
+    ['KEV 등재, 11-26 기한 전 적용 (기한 12/9)', '2026-11-24', 'KEV 등재, 11.26 기한 전 적용 (기한 12.09)'],
+    ['12/29까지 패치 적용', '2026-12-22', '12.29까지 패치 적용'],
+    ['2026-12-22 ~ 12-29까지 점검', '2026-12-22', '12.22 ~ 12.29까지 점검'],
+    ['패치 2026-12-29까지 적용', '2026-12-22', '패치 12.29까지 적용'],
+    // 날짜처럼 생긴 버전·점수·주소·파일 이름은 기한을 말하는 글에서도 그대로
+    ['Windows 10/11 보안 업데이트를 12.29까지 적용', '2026-12-22', 'Windows 10/11 보안 업데이트를 12.29까지 적용'],
+    ['Tomcat 10/11 서버 목록 확인, 기한 12/29', '2026-12-22', 'Tomcat 10/11 서버 목록 확인, 기한 12.29'],
+    ['CVSS 10/10 취약점, CISA 기한 1/5까지', '2026-12-22', 'CVSS 10/10 취약점, CISA 기한 01.05까지'],
+    ['PostgreSQL 12-16까지 영향', '2026-12-14', 'PostgreSQL 12-16까지 영향'],
+    ['버전 10-12까지 영향, 12월 10-12일까지 조치', '2026-10-01', '버전 10-12까지 영향, 12월 10-12일까지 조치'],
+    ['Android 보안 패치 2026-12-05 이상 적용', '2026-12-22', 'Android 보안 패치 2026-12-05 이상 적용'],
+    ['Tiki 2026-12-01 이하 버전', '2026-12-22', 'Tiki 2026-12-01 이하 버전'],
+    ['https://example.com/2026/12/22/a 와 https://example.com/2026-12-08 참고', '2026-12-22', 'https://example.com/2026/12/22/a 와 https://example.com/2026-12-08 참고'],
+    ['backup_2026-12-22.zip 과 2026-12-22.zip 확인', '2026-12-22', 'backup_2026-12-22.zip 과 2026-12-22.zip 확인'],
   ];
-  for (const [s, date, want] of cases) assert.equal(dotDates(s, date), want);
+  for (const [s, date, want] of cases) assert.equal(dotDates(s, date), want, s);
   const d = { ...draftFrom(sampleBrief({ date: '2026-12-22' })) };
   applySummary(d, { overview: 'KEV 기한 2026-12-28 안에 적용하세요.', actions: [{ title: 'Plex 업데이트 확인', detail: '기한 12/28 전 적용' }], vulns: [], news: [], digest: [] }, { domesticLimit: 5, internationalLimit: 5 });
   assert.equal(d.overview, 'KEV 기한 12.28 안에 적용하세요.');
@@ -318,12 +350,14 @@ test('Claude 호출: 스트리밍으로 받고(상한 64000), 잘림·끊김·�
     assert.ok(err, String(re));
     assert.match(err.message, re);
     assert.equal(Boolean(err.retryable), retryable, err.message);
+    return err;
   };
   const boom = (E, status) => () => {
     throw new E('x', status);
   };
-  await fails(() => msg('{"over', { stop_reason: 'max_tokens' }), /상한에서 잘림/, true);
-  await fails(() => msg('그냥 글'), /JSON 이 아님/, true);
+  // 다 받고도 쓰지 못한 응답은 쓴 토큰을 함께 알린다
+  assert.deepEqual((await fails(() => msg('{"over', { stop_reason: 'max_tokens' }), /상한에서 잘림/, true)).usage, { input_tokens: 10, output_tokens: 20 });
+  assert.deepEqual((await fails(() => msg('그냥 글'), /JSON 이 아님/, true)).usage, { input_tokens: 10, output_tokens: 20 });
   await fails(boom(kinds.RateLimitError, 429), /요청 한도 초과/, true);
   await fails(boom(APIError, 529), /API 오류 529/, true);
   await fails(() => { throw new TypeError('terminated'); }, /terminated/, true);

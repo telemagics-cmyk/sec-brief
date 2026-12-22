@@ -7,6 +7,9 @@ import { CNA_VENDOR, COORDINATOR_CNAS, CWE_KO, HOME_DEVICE_VENDORS, VENDOR_ALIAS
 
 const NVD_DETAIL = 'https://nvd.nist.gov/vuln/detail/';
 
+/** 표에 직접 적은 값만('Constructor' 라는 회사가 객체의 기본 속성 constructor 로 읽히지 않게) */
+const lookUp = (table, key) => (Object.hasOwn(table, key) ? table[key] : '');
+
 export function nvdUrl(id) {
   return `${NVD_DETAIL}${id}`;
 }
@@ -89,15 +92,33 @@ const COMMON_PRODUCT_WORDS = new Set(
     'product products professional project projects provider proxy python quick remote replication report reports repository ' +
     'resource response rocket runtime scale script search secrets secure simple smart social source standard station storage ' +
     'suite support switch token tokens toolkit tools travel trusted tunnel users video virtual virtualization website wireless ' +
-    'wordpress workflow workspace').split(' '),
+    'wordpress workflow workspace ' +
+    // 보안 뉴스에 늘 나오는 말, 여러 기사에 두루 나오는 운영체제·기기·실행 환경
+    'attack attacks breach crypto defender defense detection exploit exploits hacker incident malware patch phishing protection ransomware ' +
+    'scanner threat threats vulnerability wallet wallets iphone ipados macos tvos visionos watchos safari outlook node.js ' +
+    // 제품 이름에 든 보통 낱말
+    'adaptive audio block board calculation church clone coder collect compiler conversational defect delivery dispatcher extreme flight ' +
+    'front frontend gaming generic hospitality icons integrated interceptor macros marketing panel photo portfolio preview process profiles ' +
+    'property reference regular reviews roster scrutiny serverless spring steam subsystem teams tedious toolbox traffic transaction transfer ' +
+    'ultra vertex widget zones').split(' '),
 );
 
-/** 뉴스 제목에서 찾을 제품 낱말: 벤더명·흔한 낱말을 뺀 다섯 글자 이상 */
-export function productTokens(label, vendor) {
-  const v = String(vendor || '').toLowerCase();
-  return String(label || '')
-    .split(/[\s/()]+/)
-    .filter((w) => w.length >= 5 && w.toLowerCase() !== v && !COMMON_PRODUCT_WORDS.has(w.toLowerCase()));
+/**
+ * 뉴스 제목에서 찾을 제품 이름: 제조사 이름과 흔한 말을 뺀 다섯 글자 이상의 낱말. 'for …' 뒤는 그 제품이 도는 환경이라 뺀다
+ * ('Sitejet Builder for cPanel' 의 cPanel). 제품 이름이 제조사 이름과 같으면(vBulletin·Webmin) 그 이름을 통째로.
+ * 제품을 모르면(제조사 이름만 앎) 찾지 않는다 — 그 회사가 나온 기사 모두가 걸린다
+ */
+export function productTokens(product, vendor) {
+  const name = String(product || '').trim();
+  const useful = (w) => w.length >= 5 && !COMMON_PRODUCT_WORDS.has(w.toLowerCase());
+  if (name && squash(name) === squash(vendor)) return useful(name) ? [name] : [];
+  const vendorWords = new Set(wordsOf(vendor));
+  return uniq(name.split(/\s+for\s+/i)[0].split(/[\s/(),;]+/)).filter((w) => useful(w) && !wordsOf(w).every((x) => vendorWords.has(x)));
+}
+
+/** 뉴스 글에 그 제품 이름이 낱말로 나오는가('China-nexus' 의 nexus 처럼 다른 말에 이어진 것은 아님) */
+function inNews(newsText, name) {
+  return new RegExp(`(^|[^A-Za-z0-9-])${escapeRe(name)}([^A-Za-z0-9]|$)`, 'i').test(newsText);
 }
 
 // 문장 첫머리라 대문자로 시작할 뿐 제품이 아닌 낱말
@@ -110,7 +131,8 @@ export function productFromDescription(desc) {
   for (const re of PRODUCT_PATTERNS) {
     const m = d.match(re);
     // 'In Eclipse Ditto versions …' 의 In 은 떼고, 'VMware Directory Service. Affected' 처럼 다음 문장까지 이어진 것은 앞 문장만
-    const name = (m?.[1] ?? '').split(/\.\s/)[0].replace(/^In (?=[A-Z0-9])/, '').trim();
+    // ('WebFactory Ltd. Login Lockdown' 의 Ltd. 는 문장 끝이 아님)
+    const name = (m?.[1] ?? '').split(/(?<!\b(?:Ltd|Inc|Co|Corp|No|St|Dr|Mr|Jr|vs))\.\s/)[0].replace(/^In (?=[A-Z0-9])/, '').trim();
     if (name.length >= 2 && name.length <= 60 && !NOT_PRODUCT.test(name)) return name;
   }
   return '';
@@ -124,6 +146,8 @@ const NO_NAME = /^(n\/?a|none|null|unknown|undefined|unspecified|tbc|tbd|various
 const VENDOR_TAIL = /[\s,]+(?:incorporated|inc|corporation|corp|company|co|limited|ltd|llc|gmbh|ag|se|s\.?p\.?a|s\.?r\.?l|s\.?a|b\.?v|a\.?ş|oy|ab|pbc|plc|pty|foundation|software|technologies|technology|project|(?:development )?team|group)\.?$/i;
 // 제조사·제품 이름이 같은 것을 가리키는지 볼 때 세지 않는 말
 const NAME_COMMON = new Set('software system systems network networks security technology technologies international solutions digital media data cloud open web wp the and for of'.split(' '));
+// 회사 꼴을 떼고 이 말만 남으면 어느 회사인지 알 수 없다 → 떼지 않은 이름을 쓴다('Software AG'·'Cloud Software Group'·'Document Foundation')
+const GENERIC_VENDOR = new Set([...NAME_COMMON, ...'document free general national global information internet online mobile smart advanced applied computer electronic electronics energy research'.split(' ')]);
 /** 이름으로 쓰는 최대 글자 수(제목에 취약점 유형까지 들어가게) */
 const NAME_MAX = 44;
 
@@ -135,12 +159,14 @@ export function cleanVendor(raw) {
   let v = String(raw ?? '').normalize('NFKC').replace(/_/g, ' ').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
   if (!v || NO_NAME.test(v) || /^[\w-]+(\.[\w-]+)*\.(com|net|org|io|dev|app|info|eu|de|nl|kr|jp|cn|tw)$/i.test(v)) return '';
   v = v.replace(/^the\s+/i, '');
-  if (VENDOR_ALIAS[v.toLowerCase()]) return VENDOR_ALIAS[v.toLowerCase()];
+  const whole = v;
+  if (lookUp(VENDOR_ALIAS, v.toLowerCase())) return lookUp(VENDOR_ALIAS, v.toLowerCase());
   for (let before = ''; before !== v; ) {
     before = v;
     v = v.replace(VENDOR_TAIL, '').trim() || before;
   }
-  return VENDOR_ALIAS[v.toLowerCase()] || v;
+  if (GENERIC_VENDOR.has(v.toLowerCase())) return whole.replace(/,\s*(?:inc|ltd|llc|corp)\.?$/i, '');
+  return lookUp(VENDOR_ALIAS, v.toLowerCase()) || v;
 }
 
 /** 제조사 기록의 제품 이름 → 짧은 이름: 뒤에 붙은 버전과(길면) 홍보 문구를 뗀다('FireBox – WooCommerce Popup Builder, …' → 'FireBox') */
@@ -149,8 +175,15 @@ export function cleanProduct(raw) {
   if (!p || NO_NAME.test(p)) return '';
   if (p.length > NAME_MAX) p = p.split(/\s[–—|]\s|\s?:\s|\s-\s(?=\S+ \S+ )/)[0].trim();
   if (p.length > NAME_MAX) p = p.replace(/\s*\([^)]*\)/g, '').trim();
-  return p.replace(/\s+(?:version\s+|v)?\d+(?:\.\d+)+\S*$/i, '').trim() || p;
+  const noVersion = (s) => s.replace(/\s+(?:version\s+|v)?\d+(?:\.\d+)+\S*$/i, '').trim();
+  let name = noVersion(p);
+  // 버전이 괄호 안에 있었으면('MQTT Transmission 3.4.x (Ignition 7.9)') 열린 채 남은 괄호도 뗀다
+  if (openParen(name)) name = noVersion(name.slice(0, name.lastIndexOf('(')).trim());
+  return name || p;
 }
+
+/** 닫히지 않은 괄호가 있는가 */
+const openParen = (s) => s.split('(').length > s.split(')').length;
 
 /** 회사 이름과 제품 이름 잇기: 제품에 회사 이름이 이미 있거나(also: 같은 회사의 다른 표기) 회사 이름이 너무 길면 제품만 */
 function joinName(vendor, product, also = '') {
@@ -189,7 +222,7 @@ function sameProduct(desc, vendor, product) {
 export function nameOf(row, names = []) {
   const cna = String(row.cna || '').toLowerCase();
   const coordinator = COORDINATOR_CNAS.has(cna);
-  const mapped = coordinator ? '' : CNA_VENDOR[cna] || '';
+  const mapped = coordinator ? '' : lookUp(CNA_VENDOR, cna);
   if (row.cpe?.vendor) {
     const vendor = titleCase(row.cpe.vendor);
     const product = row.cpe.product ? titleCase(row.cpe.product) : productFromDescription(row.description);
@@ -223,12 +256,38 @@ function prefersDescription({ cna, desc, vendor, product, known }) {
   return cna === 'secure@microsoft.com' || sameProduct(desc, vendor, product);
 }
 
+/**
+ * 묶음에 든 제품 이름들(많은 것부터, 건수가 같으면 점수 순). 한쪽 이름이 다른 쪽에 들어 있으면('Apache Grails' ⊂ 'Apache Grails Core')
+ * 하나로 보고, 제품을 모르는 CVE(제조사 이름뿐)는 세지 않는다
+ */
+function productsOf(named, main) {
+  const list = [];
+  for (const n of named.some((x) => x.product) ? named.filter((x) => x.product) : [main]) {
+    const key = squash(n.label);
+    if (!key) continue;
+    const same = list.find((x) => x.key.includes(key) || key.includes(x.key));
+    if (same) same.count++;
+    else list.push({ key, label: n.label, count: 1 });
+  }
+  return list.sort((a, b) => b.count - a.count).map((x) => x.label);
+}
+
+/** 이름들이 함께 시작하는 낱말('Citrix NetScaler ADC'·'Citrix NetScaler SVM' → 'Citrix NetScaler'). 제조사 이름으로 시작하지 않으면 제조사 이름 */
+function sharedStart(names, vendor) {
+  const words = names.map((n) => n.split(' '));
+  let i = 0;
+  while (words.every((w) => w.length > i + 1 && w[i].toLowerCase() === words[0][i].toLowerCase())) i++;
+  const shared = words[0].slice(0, i).join(' ');
+  return hasWord(shared, vendor) ? shared : vendor;
+}
+
 /** 이름이 길면 낱말 사이에서 자른다('Cisco Secure Firewall Adaptive Security…') */
 function cutName(name) {
   if ([...name].length <= NAME_MAX) return name;
   const cut = truncate(name, NAME_MAX);
-  const at = cut.lastIndexOf(' ');
-  return at >= NAME_MAX * 0.6 ? `${cut.slice(0, at).replace(/[\s\-–—:,(/]+$/, '')}…` : cut;
+  // 괄호를 열다 말았으면 그 앞에서
+  const at = openParen(cut) ? cut.lastIndexOf('(') : cut.lastIndexOf(' ');
+  return at >= NAME_MAX * 0.5 ? `${cut.slice(0, at).replace(/[\s\-–—:,(/]+$/, '')}…` : cut;
 }
 
 function titleCase(s) {
@@ -449,18 +508,24 @@ export function selectCritical({ nvdRows, epss = new Map(), seenIds = new Set(),
     // 묶음 이름: 맨 위(점수가 가장 높은) CVE 의 제품, 모르면 같은 묶음의 다른 CVE 의 제품, 그것도 없으면 제조사
     const named = rows.map((r) => nameOf(r, cna.get(r.id)?.names));
     const main = named.find((n) => n.product) || named.find((n) => n.label) || named[0];
-    const label = main.label;
     const vendor = named[0].vendor || main.vendor;
+    // 한 제조사의 공지에 제품이 여럿이면(Apple·Oracle·VMware 의 정기 공지) 그중 하나가 아니라 'Apple 제품'·'Citrix NetScaler 제품' 으로
+    // (2026-12-16 'Apple HomeView Software … 등 38건' 은 그 제품이 38건 중 10건뿐이었다). 조정 기관의 묶음은 제조사가 섞여 있어
+    // 맨 위 CVE 의 제품을 그대로 쓴다
+    const byCount = productsOf(named, main);
+    const wholeVendor = byCount.length > 1 && Boolean(vendor) && !COORDINATOR_CNAS.has(String(top.cna).toLowerCase()) && named.every((n) => !n.vendor || n.vendor.toLowerCase() === vendor.toLowerCase());
+    const family = wholeVendor ? sharedStart(byCount, vendor) : '';
+    const label = wholeVendor ? `${family} 제품` : main.label;
+    // 한 공지에 든 제품 이름들 — 요약에 넘기고 '외 n개 제품'으로 알린다
+    const products = wholeVendor ? byCount : [main.label, ...byCount.filter((p) => p !== main.label)];
     // 관심 제품·KISA 권고는 '무슨 제품인지'로만 맞춘다. 설명 전체로 맞추면 'PHP 로 만든 Joomla' 가 PHP 로 잡힌다.
     const cpeNames = rows.map((r) => (r.cpe ? `${r.cpe.vendor} ${r.cpe.product}` : '')).join(' ');
-    const isProduct = (term) => wordMatch(cpeNames, term) || nameMatch(label, term) || nameMatch(vendor, term);
-    // 한 공지에 제품이 여럿이면(Fortinet·Oracle·Apple 의 정기 공지) 그 이름들 — 요약에 넘기고 '외 n개 제품'으로 알린다
-    const products = named.map((n) => n.label).filter(Boolean).filter((n, i, arr) => arr.findIndex((o) => squash(o).includes(squash(n)) || squash(n).includes(squash(o))) === i);
+    const isProduct = (term) => wordMatch(cpeNames, term) || [vendor, ...(wholeVendor ? byCount : [label])].some((n) => nameMatch(n, term));
     const ids = rows.map((r) => r.id);
     const epssMax = Math.max(0, ...ids.map((id) => epss.get(id)?.epss ?? 0));
     const watchHit = watch.find(isProduct) || '';
     const kisa = advVendors.find((a) => isProduct(a.vendor));
-    const newsHit = ids.some((id) => newsText.includes(id)) || productTokens(label, vendor).some((t) => wordMatch(newsText, t));
+    const newsHit = ids.some((id) => newsText.includes(id)) || productTokens(!wholeVendor ? main.product : family === vendor ? '' : family, vendor).some((t) => inNews(newsText, t));
     const oldId = ids.every((id) => Number(id.slice(4, 8)) < year - 1);
     const wordpress = rows.some((r) => /patchstack|wordfence/.test(r.cna) || /wordpress/i.test(r.description));
     const homeDevice = HOME_DEVICE_VENDORS.test(`${vendor} ${label}`);
@@ -484,7 +549,8 @@ export function selectCritical({ nvdRows, epss = new Map(), seenIds = new Set(),
     const cwes = uniq(rows.flatMap((r) => r.cwes));
     const typeKo = vulnTypeKo({ cwes, description: top.description });
     const docId = (top.refs?.[0]?.url.match(/docId=([a-z0-9-]+?)(?:en_us)?(?:&|$)/i) || [])[1];
-    const productKnown = label && label.toLowerCase() !== vendor.toLowerCase();
+    const sameName = Boolean(main.product) && !wholeVendor && label.toLowerCase() === vendor.toLowerCase(); // vBulletin·Xen 처럼 제품이 곧 제조사 이름
+    const productKnown = label && (sameName || label.toLowerCase() !== vendor.toLowerCase());
     const name = productKnown ? label : docId && vendor ? `${vendor} 공지 ${docId}` : label || vendor || top.id;
     const links = uniq([...vendorLinks(top), ...(kisa ? [kisa.url] : [])]).slice(0, 3);
     return {
@@ -493,7 +559,8 @@ export function selectCritical({ nvdRows, epss = new Map(), seenIds = new Set(),
       section: 'critical',
       label: name,
       ...(products.length > 1 ? { products: products.slice(0, 6) } : {}),
-      ...(name.endsWith('…') ? { product: main.product } : {}), // 화면용으로 줄인 이름의 온전한 제품 이름(feed 용)
+      // feed 용 제품 이름: 화면용으로 줄인 이름이면 온전한 이름, 제조사와 이름이 같은 제품이면 그 이름(이름만 봐서는 제품을 모르는 것과 가릴 수 없다)
+      ...(name.endsWith('…') ? { product: main.product } : sameName ? { product: name } : {}),
       vendor,
       cna: top.cna,
       status: top.status,
@@ -521,7 +588,7 @@ export function selectCritical({ nvdRows, epss = new Map(), seenIds = new Set(),
       score: Math.round(score * 100) / 100,
       ko: {
         title: truncate(`${name} ${typeKo || '취약점'}${rows.length > 1 ? ` 등 ${rows.length}건` : ''}`, 60),
-        target: products.length > 1 ? `${name} 외 ${products.length - 1}개 제품` : targetText(top, label) || name,
+        target: products.length > 1 ? `${products[0]} 외 ${products.length - 1}개 제품` : targetText(top, label) || name,
         impact: impactText({ vector: top.cvss.vector, ssvc, fallback: '공격 조건 확인 필요' }),
         action: msCloud
           ? '클라우드 서비스 취약점 — 벤더가 조치했는지, 고객 조치가 필요한지 MSRC 공지에서 확인'

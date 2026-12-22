@@ -112,10 +112,10 @@ function newsForBrief(n) {
 
 /**
  * @param {object} cfg loadConfig() 결과
- * @param {{now?:Date, date?:string, force?:boolean, log?:Function, env?:object, ask?:Function}} opts ask: Claude 호출(시험용으로 바꿀 수 있음)
+ * @param {{now?:Date, date?:string, force?:boolean, log?:Function, env?:object, ask?:Function, records?:Function}} opts ask: Claude 호출, records: CVE.org 제조사 기록 받기(시험용으로 바꿀 수 있음)
  * @returns {Promise<{brief:object, skipped:boolean}>}
  */
-export async function collectBrief(cfg, { now = new Date(), date = kstDate(now), force = false, log = console.log, env = process.env, ask = callClaude } = {}) {
+export async function collectBrief(cfg, { now = new Date(), date = kstDate(now), force = false, log = console.log, env = process.env, ask = callClaude, records = fetchCnaRecords } = {}) {
   const existing = loadBrief(cfg.dataDir, date);
   if (existing && !force) {
     log(`${date} 브리핑이 이미 있어 건너뜁니다 (다시 만들려면 --force).`);
@@ -238,23 +238,31 @@ export async function collectBrief(cfg, { now = new Date(), date = kstDate(now),
   const freshCritical = critCandidates.filter((r) => !seenCritical.has(r.id) && !kevIds.has(r.id)).sort((a, b) => b.cvss.score - a.cvss.score);
   const askIds = [...exploitedAll.filter((v) => !hasRanges(v)), ...freshCritical.filter((r) => !r.cpe || !hasRanges(r))].map((v) => v.id);
   const t0 = Date.now();
-  const cna = askIds.length ? await fetchCnaRecords(askIds).catch(() => new Map()) : new Map();
+  const cna = askIds.length ? await records(askIds).catch(() => new Map()) : new Map();
   if (askIds.length) log(`  CVE.org 제조사 기록: ${cna.size}/${new Set(askIds).size}건 (${Date.now() - t0}ms)`);
   for (const v of exploitedAll) if (!hasRanges(v) && cna.has(v.id)) v.affected = mergeAffected([...(v.affected || []), ...cna.get(v.id).affected]);
 
-  const critical = selectCritical({
+  const pickCritical = (records) => selectCritical({
     nvdRows: pubRows,
     epss,
     seenIds: seenCritical,
     kevIds,
     advisories,
     newsText: newsTextOf(newsSel.candidates),
-    cna,
+    cna: records,
     cvssMin: cfg.vulns.cvss_min,
     limit: cfg.vulns.critical_limit,
     watch: cfg.vulns.watch,
     today: date,
   });
+  // 제조사 기록은 누구나 적는 글이다. 뜻밖의 값에 걸리면 브리핑 전체가 아니라 그 기록만 버린다
+  let critical;
+  try {
+    critical = pickCritical(cna);
+  } catch (err) {
+    log(`  ! 제조사 기록으로 이름을 정하다 실패, 기록 없이 계속: ${publicError(err)}`);
+    critical = pickCritical(new Map());
+  }
 
   const draft = {
     date,
@@ -277,35 +285,48 @@ export async function collectBrief(cfg, { now = new Date(), date = kstDate(now),
       summarizer = { engine: 'rules', ok: false, error: 'ANTHROPIC_API_KEY 없음' };
     } else {
       const t0 = Date.now();
+      const callOpts = {
+        model: cfg.summarizer.model,
+        effort: cfg.summarizer.effort,
+        ...newsLimits,
+        newsCandidates: cfg.summarizer.news_candidates,
+      };
+      // 쓴 토큰: 다시 부른 것과, 다 받고도 쓰지 못한 응답(잘림)까지 더한다
+      const used = { input_tokens: 0, output_tokens: 0 };
+      const count = (u) => {
+        for (const k of Object.keys(used)) used[k] += u?.[k] ?? 0;
+      };
+      const askClaude = async () => {
+        try {
+          const r = await ask(draft, callOpts);
+          count(r.usage);
+          return r;
+        } catch (err) {
+          count(err?.usage);
+          throw err;
+        }
+      };
       try {
         log(`  Claude(${cfg.summarizer.model}) 로 선별·요약 중…`);
-        const callOpts = {
-          model: cfg.summarizer.model,
-          effort: cfg.summarizer.effort,
-          ...newsLimits,
-          newsCandidates: cfg.summarizer.news_candidates,
-        };
         // 다시 부르기는 모두 합쳐 한 번까지. 잘림·끊김·붐빔이면 잠시 뒤 한 번 더(그래도 안 되면 규칙 기반)
         let retried = null;
         let call;
         try {
-          call = await ask(draft, callOpts);
+          call = await askClaude();
         } catch (err) {
           if (!err?.retryable) throw err;
           retried = { error: publicError(err) };
           log(`  ! Claude 요약 실패(${retried.error}) — 잠시 뒤 한 번 더 요청`);
           await wait(15000);
-          call = await ask(draft, callOpts);
+          call = await askClaude();
         }
-        let usage = { input_tokens: call.usage.input_tokens ?? 0, output_tokens: call.usage.output_tokens ?? 0 };
         // 응답이 모자라면(기사·취약점 설명을 지시보다 훨씬 적게 — 2026-12-04 기사 1건) 한 번 더 부르고 더 채운 쪽을 쓴다
         const cov = coverageOf(draft, call.out, newsLimits);
         if (cov.short && !retried) {
           log(`  ! Claude 응답이 모자람(기사 ${cov.news}/${cov.expectedNews}, 취약점 ${cov.vulns}/${cov.expectedVulns}) — 한 번 더 요청`);
           retried = { first: { news: cov.news, vulns: cov.vulns } };
           try {
-            const again = await ask(draft, callOpts);
-            usage = { input_tokens: usage.input_tokens + (again.usage.input_tokens ?? 0), output_tokens: usage.output_tokens + (again.usage.output_tokens ?? 0) };
+            const again = await askClaude();
             const cov2 = coverageOf(draft, again.out, newsLimits);
             retried.second = { news: cov2.news, vulns: cov2.vulns };
             if (cov2.news + cov2.vulns > cov.news + cov.vulns) call = again;
@@ -322,11 +343,10 @@ export async function collectBrief(cfg, { now = new Date(), date = kstDate(now),
           applied: result.applied,
           rejected: result.rejected,
           ...(retried ? { retried } : {}),
-          input_tokens: usage.input_tokens,
-          output_tokens: usage.output_tokens,
+          ...used,
         };
       } catch (err) {
-        summarizer = { engine: 'rules', ok: false, ms: Date.now() - t0, error: publicError(err) };
+        summarizer = { engine: 'rules', ok: false, ms: Date.now() - t0, error: publicError(err), ...(used.output_tokens ? used : {}) };
         log(`  ! Claude 요약 실패, 규칙 기반 문안으로 계속: ${summarizer.error}`);
       }
     }

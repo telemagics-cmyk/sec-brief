@@ -7,12 +7,12 @@ import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { briefUrl } from '../brief.mjs';
 import { writeAtomic } from '../store.mjs';
-import { kstDate } from '../util.mjs';
 import { brandLogo } from './brand.mjs';
 import { LEVEL_KO, saveSettings, validateSettings } from './rules.mjs';
 import { BUILTIN_SOUNDS, listSounds, playSound } from './sound.mjs';
+import { MONITOR_VERSION } from './version.mjs';
+import { trimAlerts } from './watch.mjs';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), 'public');
 const STATIC = {
@@ -24,6 +24,7 @@ export const FONT_FILES = ['IBMPlexSansKR-Regular.woff2', 'IBMPlexSansKR-Medium.
 for (const f of FONT_FILES) STATIC[`/fonts/${f}`] = [join('fonts', f), 'font/woff2'];
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 export const APP_ID = 'sec-brief-monitor';
+const SHOW_MAX = 400; // 화면에 한 번에 보낼 알림(넘으면 참고 → 주의 순으로 오래된 것부터 뺀다 — 긴급이 밀려나지 않게)
 
 // 화면 왼쪽 위 로고: 모니터 저장 폴더의 brand/logo.png(brand.mjs — 보고서 인포그래픽과 같이 쓴다)
 export { brandLogo };
@@ -85,8 +86,10 @@ function readBody(req, max = 256 * 1024) {
  * @param {() => object} o.schedule 다음 확인 시각 등({nextCheck})
  * @param {object} [o.reports] createReportJobs() 결과(보고서 만들기)
  * @param {object} [o.keystore] keyStore() 결과(Claude API 키 보관)
+ * @param {object} [o.startup] autostart() 결과(Windows 로그인 때 자동으로 켜기)
+ * @param {() => object[]} [o.notices] 화면 위쪽 안내(monitorNotices)
  */
-export function startServer({ monitor, dir, cfg, getSettings, setSettings, schedule, reports = null, keystore = null, token: givenToken = '', port = 4840, host = '127.0.0.1', now = () => Date.now(), play = playSound }) {
+export function startServer({ monitor, dir, cfg, getSettings, setSettings, schedule, reports = null, keystore = null, startup = null, notices = () => [], token: givenToken = '', port = 4840, host = '127.0.0.1', now = () => Date.now(), play = playSound }) {
   const token = TOKEN_RE.test(givenToken) ? givenToken : randomBytes(24).toString('hex');
   const clients = new Set();
   let allowedHosts = new Set([`127.0.0.1:${port}`, `localhost:${port}`]);
@@ -107,11 +110,11 @@ export function startServer({ monitor, dir, cfg, getSettings, setSettings, sched
   function stateBody() {
     const s = getSettings();
     const st = monitor.state;
-    const day = kstDate(new Date(now()));
     return {
       app: APP_ID,
       now: now(),
       status: {
+        version: MONITOR_VERSION,
         lastCheck: st.lastCheck,
         lastMs: st.lastMs || 0,
         nextCheck: schedule().nextCheck,
@@ -122,12 +125,14 @@ export function startServer({ monitor, dir, cfg, getSettings, setSettings, sched
         sources: st.sources,
         settingsBroken: Boolean(s.broken),
       },
-      alerts: st.alerts.slice(0, 400),
+      alerts: trimAlerts(st.alerts, SHOW_MAX),
+      notices: notices(),
+      autostart: startup ? startup.status() : null,
       settings: s,
       sounds: listSounds(),
       builtinSounds: BUILTIN_SOUNDS,
       levels: LEVEL_KO,
-      briefUrl: cfg.site?.url ? briefUrl(cfg.site.url, day) : '',
+      briefUrl: cfg.site?.url ? `${cfg.site.url}/` : '', // 첫 화면 = 가장 최근 브리핑(주말·아침 발송 전에는 오늘 것이 없다)
       report: reports ? reports.view() : null,
     };
   }
@@ -153,7 +158,7 @@ export function startServer({ monitor, dir, cfg, getSettings, setSettings, sched
           const logo = brandLogo(dir);
           return logo ? send(res, 200, logo.data, 'image/png') : send(res, 404, { error: 'not found' });
         }
-        if (path === '/api/ping') return send(res, 200, { app: APP_ID });
+        if (path === '/api/ping') return send(res, 200, { app: APP_ID, version: MONITOR_VERSION });
         if (path === '/api/state') return tokenOk(req) ? send(res, 200, stateBody()) : send(res, 403, { error: 'token' });
         if (path === '/api/events') {
           // EventSource 는 머리글을 못 붙인다 → 열쇠를 주소(?k=)로
@@ -200,6 +205,13 @@ export function startServer({ monitor, dir, cfg, getSettings, setSettings, sched
         setSettings(next);
         broadcast({ settings: true });
         return send(res, 200, { ok: true, settings: next });
+      }
+      if (startup && path === '/api/autostart') {
+        try {
+          return send(res, 200, { ok: true, autostart: startup.set(x.on === true) });
+        } catch (err) {
+          return fail(res, err);
+        }
       }
       if (path === '/api/sound-test') {
         // 저장 전에 고른 소리를 들어 볼 수 있게 이름을 받는다(내장 소리 번호나 소리 폴더의 .wav 이름만 — playSound 가 검사)

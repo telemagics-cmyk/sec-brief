@@ -102,7 +102,8 @@ function timingText(stats) {
   return t && Number.isFinite(stats.ms) ? `${t} · 모두 ${durationText(stats.ms)}` : t;
 }
 
-const validEntry = (e) => e && typeof e === 'object' && ID_RE.test(e.id) && FILE_RE.test(e.docx) && FILE_RE.test(e.pptx);
+/** 보고서 목록의 한 줄로 쓸 수 있는지(폴더·파일 이름 모양까지) */
+export const validEntry = (e) => e && typeof e === 'object' && ID_RE.test(e.id) && FILE_RE.test(e.docx) && FILE_RE.test(e.pptx);
 
 // 글 보기 프로그램이 링크로 바꿔도 아무것도 열지 않게 바꿀 주소 형식(괄호 뒤에 / 나 \ 가 없어도 프로그램을 여는 것들)
 const RISKY_SCHEME = /^(?:ms-[a-z0-9-]+|search(?:-ms)?|javascript|vbscript|data|shell|mhtml|mk|its|res|jar|file|mailto|tel|callto|sip|onenote|microsoft-edge|teams)$/i;

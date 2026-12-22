@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { isNoise } from '../news.mjs';
 import { writeAtomic } from '../store.mjs';
 import { validSoundName } from './sound.mjs';
+import { storyKind } from './story.mjs';
 
 export const LEVELS = ['urgent', 'high', 'info'];
 export const LEVEL_KO = { urgent: '긴급', high: '주의', info: '참고' };
@@ -26,6 +27,8 @@ export const INCIDENT_EXCLUDE = ['그로스해킹', '그로스 해킹', '해킹�
  *   terms   : '이 말 중 하나'(terms)가 들어간 기사. incident 가 켜져 있으면 해킹사고 말도 함께 있어야 한다
  *   incident: 해킹사고 말이 들어간 기사(홍보·행사 기사는 뺀다)
  * scope: title(제목만) | all(제목+요약), langs: all | ko | en, search: Google 뉴스 검색으로도 찾기(terms 규칙만)
+ * lowerRelated: 해킹사고 말은 있지만 특정 사고 소식이 아닌 기사(해설·전망·통계·증시·정책 — story.mjs)를 '참고'로 낮추고 소리를 내지 않음
+ *   (국내 해킹사고 규칙만 기본으로 켬. 우리 회사·동종업계 이름이 든 기사는 드물고 중요해 그대로 둔다)
  */
 export const DEFAULT_SETTINGS = {
   version: 2,
@@ -40,10 +43,10 @@ export const DEFAULT_SETTINGS = {
   },
   incidentTerms: INCIDENT_TERMS,
   rules: [
-    { id: 'company', name: '우리 회사 보안 이슈', type: 'terms', level: 'urgent', terms: [], incident: true, scope: 'all', langs: 'all', search: true, exclude: [], enabled: true },
-    { id: 'peers', name: '동종업계 보안 이슈', type: 'terms', level: 'high', terms: [], incident: true, scope: 'all', langs: 'all', search: true, exclude: [], enabled: true },
-    { id: 'incident', name: '국내 해킹사고', type: 'incident', level: 'high', terms: [], incident: true, scope: 'title', langs: 'ko', search: false, exclude: INCIDENT_EXCLUDE, enabled: true },
-    { id: 'company-news', name: '우리 회사 일반 기사', type: 'terms', level: 'info', terms: [], incident: false, scope: 'all', langs: 'all', search: true, exclude: [], enabled: true },
+    { id: 'company', name: '우리 회사 보안 이슈', type: 'terms', level: 'urgent', terms: [], incident: true, scope: 'all', langs: 'all', search: true, exclude: [], lowerRelated: false, enabled: true },
+    { id: 'peers', name: '동종업계 보안 이슈', type: 'terms', level: 'high', terms: [], incident: true, scope: 'all', langs: 'all', search: true, exclude: [], lowerRelated: false, enabled: true },
+    { id: 'incident', name: '국내 해킹사고', type: 'incident', level: 'high', terms: [], incident: true, scope: 'title', langs: 'ko', search: false, exclude: INCIDENT_EXCLUDE, lowerRelated: true, enabled: true },
+    { id: 'company-news', name: '우리 회사 일반 기사', type: 'terms', level: 'info', terms: [], incident: false, scope: 'all', langs: 'all', search: true, exclude: [], lowerRelated: false, enabled: true },
   ],
   // 알림 기사로 만드는 보고서(Claude API). org(우리 조직 설명)는 보고서 작성 단계에서만 Claude API 로 보낸다
   report: { model: 'claude-opus-5-5', org: '', author: '' },
@@ -101,6 +104,8 @@ export function validateSettings(input, base = DEFAULT_SETTINGS) {
       langs: ['ko', 'en'].includes(r?.langs) ? r.langs : 'all',
       search: r?.type === 'incident' ? false : Boolean(r?.search),
       exclude: termList(r?.exclude, { max: 100 }),
+      // 1.4.0 까지의 설정에는 이 칸이 없다 → 기본값(해킹사고 규칙만 켬)
+      lowerRelated: typeof r?.lowerRelated === 'boolean' ? r.lowerRelated : r?.type === 'incident',
       enabled: r?.enabled !== false,
     }));
     const seen = new Set();
@@ -211,11 +216,15 @@ function hitsOf(text, terms, max = 6) {
 
 /**
  * 기사 하나를 규칙들에 맞춰 본다. 맞은 규칙을 급한 순으로(긴급 → 주의 → 참고), 각각 맞은 말과 함께.
+ * level 은 이 기사에 쓸 단계(규칙의 단계, 특정 사고 소식이 아니면 '참고' — 그때 related: true).
  * @param {{title:string, description?:string, lang?:string}} item
+ * @returns {{rule:object, level:string, related:boolean, matched:string[]}[]}
  */
 export function matchItem(item, settings) {
   const title = norm(item.title);
   const all = `${title} ${norm(item.description)}`;
+  let kind = ''; // 제목이 사고 소식인지(필요한 규칙이 있을 때 한 번만 본다)
+  const isRelated = () => (kind ||= /[가-힣]/.test(title) ? storyKind(item.title) : 'incident') === 'related'; // 영어 제목은 가르지 않는다
   const out = [];
   for (const r of settings.rules || []) {
     if (!r.enabled) continue;
@@ -232,9 +241,10 @@ export function matchItem(item, settings) {
       // 해킹사고 규칙은 홍보·행사·인사 기사를 뺀다(브리핑의 뉴스 선별과 같은 기준)
       if (r.type === 'incident' && isNoise(title)) continue;
     }
-    out.push({ rule: r, matched: [...new Set([...t, ...inc])].slice(0, 6) });
+    const related = Boolean(r.lowerRelated && inc.length && r.level !== 'info' && isRelated());
+    out.push({ rule: r, level: related ? 'info' : r.level, related, matched: [...new Set([...t, ...inc])].slice(0, 6) });
   }
-  return out.sort((a, b) => LEVEL_RANK[a.rule.level] - LEVEL_RANK[b.rule.level]);
+  return out.sort((a, b) => LEVEL_RANK[a.level] - LEVEL_RANK[b.level]);
 }
 
 export function levelRank(level) {

@@ -358,7 +358,7 @@ test('모니터 화면 서버: 이 PC(127.0.0.1)만, 다른 주소 이름은 거
     assert.equal((await raw(port, { path: '/api/ping' })).status, 200, '켜져 있는지 확인은 열쇠 없이(모니터 두 번 켜기 막기)');
     const state = JSON.parse((await raw(port, { path: '/api/state', headers: { 'x-monitor-token': token } })).body);
     assert.equal(state.app, 'sec-brief-monitor');
-    assert.match(state.briefUrl, /^https:\/\/u\.github\.io\/sec-brief\/b\/\d{4}-\d{2}-\d{2}\.html$/);
+    assert.equal(state.briefUrl, 'https://u.github.io/sec-brief/', '가장 최근 브리핑(주말·아침에는 오늘 것이 없다)');
     assert.equal((await raw(port, { path: '/api/state', host: 'evil.example' })).status, 421, 'DNS 재바인딩 막기');
     const json = { 'content-type': 'application/json' };
     const body = JSON.stringify({ ...s, intervalMinutes: 15 });

@@ -21,6 +21,9 @@
   const LV_KO = { urgent: '긴급', high: '주의', info: '참고' };
   let data = null;
   let level = 'all';
+  let onlyUnread = false; // '읽지 않음'만 보기
+  const held = new Set(); // '읽지 않음'만 보는 동안 보인 알림(열어 봐서 읽음이 돼도 그 자리에 남긴다)
+  let lost = false; // 모니터에 연결하지 못하는 중
   let known = null; // 이 화면이 이미 본 알림(새로 온 것만 깜빡이고 바탕화면 알림)
   let draft = null; // 편집 중인 설정
   let snapshot = ''; // 설정을 열었을 때(또는 저장했을 때)의 입력 내용 — 닫을 때 바뀐 것이 있는지 본다
@@ -56,6 +59,36 @@
     }
     for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) e.append(c instanceof Node ? c : document.createTextNode(String(c)));
     return e;
+  }
+
+  /**
+   * 목록에서 바뀐 칸만 다시 그린다. 화면은 1분마다(보고서를 만드는 동안은 1.5초마다) 새로 읽는데, 그때마다 모두 새로 만들면
+   * 누르던 단추, 끌어서 선택한 글, 키보드 초점이 사라진다. 내용 요약(sig)이 같은 칸은 있던 것을 그대로 쓴다.
+   */
+  const sigs = new WeakMap();
+  function patch(box, list, keyOf, sigOf, make) {
+    const old = new Map();
+    for (const n of [...box.children]) {
+      if (n.dataset.key === undefined) n.remove(); // '알림이 없습니다' 같은 안내
+      else old.set(n.dataset.key, n);
+    }
+    const nodes = list.map((x) => {
+      const key = String(keyOf(x));
+      const sig = sigOf(x);
+      const before = old.get(key);
+      if (before && sigs.get(before) === sig) {
+        old.delete(key);
+        return before;
+      }
+      const n = make(x);
+      n.dataset.key = key;
+      sigs.set(n, sig);
+      return n;
+    });
+    for (const n of old.values()) n.remove();
+    nodes.forEach((n, i) => {
+      if (box.children[i] !== n) box.insertBefore(n, box.children[i] || null);
+    });
   }
 
   const clone = (x) => JSON.parse(JSON.stringify(x));
@@ -106,7 +139,11 @@
     if (active) {
       line.push(el('button', { type: 'button', class: 'jobs-link', text: `보고서 ${active}건 진행 중`, onclick: () => $('reportsBox').scrollIntoView({ behavior: 'smooth', block: 'start' }) }));
     }
-    $('status').replaceChildren(...line);
+    const lineSig = line.map((n) => `${n.className}:${n.textContent}`).join('|');
+    if (sigs.get($('status')) !== lineSig) {
+      $('status').replaceChildren(...line);
+      sigs.set($('status'), lineSig);
+    }
 
     const mute = $('muteBtn');
     mute.textContent = muted ? '소리 켜기' : '소리 끄기';
@@ -128,6 +165,7 @@
       '뉴스 출처 ',
       s.sources.length ? el('span', { class: bad ? 'bad' : '', text: `${ok}/${s.sources.length} 정상` }) : '',
     );
+    $('factVersion').textContent = s.version || '-';
     const brief = safe(data.briefUrl);
     $('briefLink').hidden = !brief;
     if (brief) $('briefLink').href = brief;
@@ -151,10 +189,52 @@
     renderCycle();
   }
 
+  // 위쪽 안내(이전 버전에서 이어받은 것, 오래 꺼져 있던 기간). 닫으면 이 브라우저에서는 다시 보이지 않는다
+  const CLOSED_KEY = 'sec-brief-monitor-closed';
+  const closed = new Set(
+    (() => {
+      try {
+        const x = JSON.parse(localStorage.getItem(CLOSED_KEY) || '[]');
+        return Array.isArray(x) ? x : [];
+      } catch {
+        return [];
+      }
+    })(),
+  );
+  function renderNotices() {
+    const brief = safe(data.briefUrl);
+    patch(
+      $('notices'),
+      (data.notices || []).filter((n) => !closed.has(n.id)),
+      (n) => n.id,
+      (n) => `${n.text}|${brief}`,
+      (n) =>
+        el(
+          'div',
+          { class: 'notice' },
+          el('p', {}, n.text, n.brief && brief ? [' ', el('a', { href: brief, target: '_blank', rel: 'noopener noreferrer', text: '최근 보안 브리핑 열기' })] : null),
+          el('button', {
+            type: 'button',
+            class: 'btn small quiet',
+            text: '닫기',
+            onclick: () => {
+              closed.add(n.id);
+              try {
+                localStorage.setItem(CLOSED_KEY, JSON.stringify([...closed].slice(-20)));
+              } catch {
+                // 저장소를 못 쓰면 이 창에서만 닫힌다
+              }
+              renderNotices();
+            },
+          }),
+        ),
+    );
+  }
+
   /** 머리글 아래 막대: 다음 확인까지 얼마나 남았는지 */
   function renderCycle() {
     const box = $('cycle');
-    const s = data?.status;
+    const s = lost ? null : data?.status;
     box.classList.toggle('running', Boolean(s?.running));
     box.classList.toggle('off', !s || (!s.running && !s.nextCheck));
     if (!s || s.running || !s.nextCheck) return;
@@ -170,9 +250,21 @@
     return el('div', { class: 'when', title: '감지한 시각' }, el('span', { class: 'clock', text: clock(ms) }), today(ms) ? null : el('span', { class: 'day', text: monthDay(ms) }));
   }
 
+  /** 함께 보도한 다른 언론사(언론사마다 하나) — '외 N곳'과 '같은 소식' 링크에 쓴다 */
+  function otherOutlets(a) {
+    const name = (s) => String(s || '').replace(/\s+/g, '').toLowerCase();
+    const seen = new Set([name(a.outlet)]);
+    return (a.others || []).filter((o) => {
+      const k = name(o.outlet) || o.url;
+      if (!safe(o.url) || seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  }
+
   function item(a, isNew) {
     const url = safe(a.url);
-    const others = (a.others || []).filter((o) => safe(o.url));
+    const others = otherOutlets(a);
     return el(
       'article',
       { class: `item ${a.level}${a.read ? '' : ' unread'}${isNew ? ' new' : ''}`, 'data-id': a.id },
@@ -186,6 +278,7 @@
           el('span', { class: `lv ${a.level}`, text: data.levels[a.level] || a.level }),
           el('span', { class: 'rule', text: a.ruleName }),
           a.also?.length ? el('span', { title: '함께 맞은 규칙', text: `+ ${a.also.join(', ')}` }) : null,
+          a.related ? el('span', { class: 'tag', title: "특정 회사·기관의 사고 소식이 아니라 해설·전망·통계·증시·정책 기사로 보여 '참고'로 낮췄습니다. 설정의 알림 규칙에서 끌 수 있습니다", text: '관련 기사' }) : null,
           a.first ? el('span', { class: 'tag', title: '모니터를 켠 뒤 첫 확인에서 찾은, 그전에 나온 기사입니다', text: '켜기 전 기사' }) : null,
           a.read ? null : el('span', { class: 'vh', text: '읽지 않음' }),
         ),
@@ -201,9 +294,17 @@
         others.length
           ? el('p', { class: 'others' }, '같은 소식: ', ...others.slice(0, 6).flatMap((o, i) => [i ? ', ' : '', el('a', { href: o.url, target: '_blank', rel: 'noopener noreferrer', text: o.outlet || '기사' })]))
           : null,
-        cardActions(a),
       ),
+      cardActions(a),
     );
+  }
+
+  /** 카드에 보이는 것이 바뀌었는지 견줄 요약: 알림 내용, 이 알림의 보고서 상태, 오늘 날짜(시각 옆 날짜 표시) */
+  function itemSig(a) {
+    const rep = data.report;
+    const job = rep?.jobs.find((j) => j.alertId === a.id && isActive(j));
+    const done = rep?.reports.find((r) => r.alertId === a.id);
+    return JSON.stringify([a, job && [job.status, job.stage], done && [done.id, done.image, done.html, done.drawing], Boolean(rep), dayOf(Date.now())]);
   }
 
   function renderList() {
@@ -217,7 +318,11 @@
       n.classList.toggle('hot', b.dataset.level === 'urgent' && counts.urgent > 0);
     }
     const unread = alerts.filter((a) => !a.read).length;
-    $('unread').textContent = unread ? `읽지 않음 ${unread}건` : '';
+    if (!unread && onlyUnread && !alerts.some((a) => held.has(a.id))) onlyUnread = false;
+    $('unread').hidden = !unread && !onlyUnread;
+    $('unread').textContent = `읽지 않음 ${unread}건`;
+    $('unread').setAttribute('aria-pressed', String(onlyUnread));
+    $('unread').title = onlyUnread ? '모든 알림을 다시 봅니다' : '읽지 않은 알림만 봅니다';
     $('readAll').hidden = !unread;
     document.title = unread ? `(${unread}) ${baseTitle}` : baseTitle;
     // 최근에 감지한 것부터. 같은 확인에서 찾은 것은 급한 것(긴급 → 주의 → 참고) → 규칙 순서(알림 조건의 위에서부터)
@@ -232,22 +337,25 @@
         (b.others?.length || 0) - (a.others?.length || 0) ||
         (b.published || 0) - (a.published || 0),
     );
-    const shown = level === 'all' ? sorted : sorted.filter((a) => a.level === level);
+    const inLevel = level === 'all' ? sorted : sorted.filter((a) => a.level === level);
+    const shown = onlyUnread ? inLevel.filter((a) => !a.read || held.has(a.id)) : inLevel;
+    if (onlyUnread) for (const a of shown) held.add(a.id);
     const list = $('list');
     if (!shown.length) {
       list.replaceChildren(
-        alerts.length
-          ? el('p', { class: 'empty' }, el('strong', { text: `${LV_KO[level] || ''} 알림이 없습니다.` }), '다른 단계를 눌러 보세요.')
-          : el('p', { class: 'empty' }, el('strong', { text: '아직 알림이 없습니다.' }), `${data.status.intervalMinutes}분마다 새 기사를 확인합니다. 알림 조건은 설정에서 바꿉니다.`),
+        onlyUnread
+          ? el('p', { class: 'empty' }, el('strong', { text: `읽지 않은 ${LV_KO[level] ? `${LV_KO[level]} ` : ''}알림이 없습니다.` }), "위의 '읽지 않음'을 다시 누르면 모든 알림이 보입니다.")
+          : alerts.length
+            ? el('p', { class: 'empty' }, el('strong', { text: `${LV_KO[level] || ''} 알림이 없습니다.` }), '다른 단계를 눌러 보세요.')
+            : el('p', { class: 'empty' }, el('strong', { text: '아직 알림이 없습니다.' }), `${data.status.intervalMinutes}분마다 새 기사를 확인합니다. 알림 조건은 설정에서 바꿉니다.`),
       );
       return;
     }
     const first = !painted;
     painted = true;
-    const nodes = shown.map((a) => item(a, known && !known.has(a.id)));
-    if (first) nodes.slice(0, 14).forEach((n, i) => n.style.setProperty('--i', String(i)));
     list.classList.toggle('enter', first);
-    list.replaceChildren(...nodes);
+    patch(list, shown, (a) => a.id, itemSig, (a) => item(a, known && !known.has(a.id)));
+    if (first) [...list.children].slice(0, 14).forEach((n, i) => n.style.setProperty('--i', String(i)));
   }
 
   function notifyNew() {
@@ -269,9 +377,17 @@
       const msg =
         err.status === 403
           ? '이 화면을 열 접속 열쇠가 없습니다. news-monitor.bat 을 다시 실행하세요. 모니터가 이미 켜져 있으면 열쇠가 담긴 주소로 화면만 다시 엽니다.'
-          : '모니터에 연결하지 못했습니다. 모니터 창(news-monitor.bat)이 켜져 있는지 확인하세요.';
-      $('status').replaceChildren(el('span', { class: 'err', text: msg }));
-      $('cycle').classList.add('off');
+          : '모니터가 꺼져 있어 새 기사를 확인하지 않습니다. news-monitor.bat 을 실행하면 이 화면이 다시 이어집니다.';
+      lost = true;
+      sigs.delete($('status'));
+      $('status').replaceChildren(el('span', { class: 'err', text: err.status === 403 ? '접속 열쇠 없음' : '모니터 꺼짐' }));
+      $('factNext').textContent = '-';
+      renderCycle();
+      // 켜 둔 탭만 보고 감시 중이라고 여기지 않게 위쪽 경고와 탭 제목에도 적는다
+      $('warnText').textContent = msg;
+      $('warnSettings').hidden = true;
+      $('warn').hidden = false;
+      document.title = `(${err.status === 403 ? '열쇠 없음' : '꺼짐'}) ${baseTitle}`;
       // 알림을 한 번도 못 읽었으면 빈 목록이 '알림 없음'으로 보이지 않게 본문에도 적는다
       if (err.status === 403 || !data) {
         $('readAll').hidden = true;
@@ -279,8 +395,10 @@
       }
       return;
     }
+    lost = false;
     if (!known) known = new Set(data.alerts.map((a) => a.id));
     renderStatus();
+    renderNotices();
     renderReports();
     renderList();
     notifyNew();
@@ -414,7 +532,7 @@
     const done = rep.reports.find((r) => r.alertId === a.id);
     return el(
       'div',
-      { class: 'card-actions' },
+      { class: `card-actions${done ? ' has-report' : ''}` },
       job
         ? el('span', { class: 'job-chip', text: job.status === 'queued' ? '보고서 차례를 기다리는 중' : `보고서 ${STAGE_KO[job.stage] || '만드는 중'}` })
         : el('button', { type: 'button', class: 'btn small', text: done ? '보고서 다시 만들기' : '보고서 만들기', onclick: () => makeReport(a) }),
@@ -432,20 +550,25 @@
     const cancel = () => el('button', { type: 'button', class: 'btn small', text: '취소', onclick: () => api('/api/report-cancel', { jobId: j.id }).catch(() => {}).then(load) });
     const time = el('span', { class: 'job-time' });
     const info = el('p', { class: 'job-info' });
+    if (j.status === 'running') {
+      // 진행 중인 칸은 틀(제목·취소 단추)을 그대로 두고 fillRunning 이 글자만 바꾼다
+      time.dataset.started = String(j.startedAt);
+      return el(
+        'div',
+        { class: 'job running' },
+        el('div', { class: 'job-top' }, el('span', { class: 'job-state' }), time),
+        el('p', { class: 'job-title', text: j.title, title: j.title }),
+        steps(j.stage),
+        info,
+        el('span', { class: 'job-detail', hidden: true }),
+        el('div', { class: 'job-btns' }, cancel()),
+      );
+    }
     const btns = el('div', { class: 'job-btns' });
     const parts = [];
-    let state = JOB_KO[j.status] || j.status;
+    const state = JOB_KO[j.status] || j.status;
     let extra = null;
-    if (j.status === 'running') {
-      state = STAGE_KO[j.stage] || '준비 중';
-      time.dataset.started = String(j.startedAt);
-      time.textContent = elapsed(Date.now() - j.startedAt);
-      if (j.searches) parts.push(`웹 검색 ${j.searches}회`);
-      if (j.fetches) parts.push(`페이지 ${j.fetches}개 읽음`);
-      if (j.stage === 'write' && j.chars) parts.push(`${j.chars.toLocaleString('ko-KR')}자`);
-      if (j.detail) extra = el('span', { class: 'job-detail', text: j.detail });
-      btns.append(cancel());
-    } else if (j.status === 'queued') {
+    if (j.status === 'queued') {
       parts.push(`${j.position || 1}번째 차례`, j.modelName);
       btns.append(cancel());
     } else if (j.status === 'done') {
@@ -466,11 +589,26 @@
       { class: `job ${j.status}` },
       el('div', { class: 'job-top' }, el('span', { class: 'job-state', text: state }), time),
       el('p', { class: 'job-title', text: j.title, title: j.title }),
-      j.status === 'running' ? steps(j.stage) : null,
       info,
       extra,
       btns,
     );
+  }
+
+  /** 진행 중인 일감 칸의 글자(단계·걸린 시간·검색 수)를 지금 것으로 */
+  function fillRunning(node, j) {
+    const at = (c) => node.querySelector(c);
+    at('.job-state').textContent = STAGE_KO[j.stage] || '준비 중';
+    at('.job-time').textContent = elapsed(Date.now() - j.startedAt);
+    at('.steps').replaceWith(steps(j.stage));
+    const parts = [
+      j.searches && `웹 검색 ${j.searches}회`,
+      j.fetches && `페이지 ${j.fetches}개 읽음`,
+      j.stage === 'write' && j.chars && `${j.chars.toLocaleString('ko-KR')}자`,
+    ].filter(Boolean);
+    at('.job-info').replaceChildren(...parts.map((p) => el('span', { text: p })));
+    at('.job-detail').textContent = j.detail || '';
+    at('.job-detail').hidden = !j.detail;
   }
 
   function renderReports() {
@@ -492,13 +630,30 @@
     }
     const rank = (j) => (j.status === 'running' ? 0 : j.status === 'queued' ? 1 : 2);
     const jobs = [...rep.jobs].sort((a, b) => rank(a) - rank(b) || (a.status === 'queued' ? a.position - b.position : (b.endedAt || 0) - (a.endedAt || 0)));
-    $('jobs').replaceChildren(...jobs.map((j) => jobRow(j, rep)));
+    patch(
+      $('jobs'),
+      jobs,
+      (j) => j.id,
+      (j) => {
+        if (j.status === 'running') return 'running';
+        const r = rep.reports.find((x) => x.id === j.reportId);
+        return JSON.stringify([j.status, j.position, j.error, j.errorCode, j.imageError, j.costUsd, r && [r.image, r.html, r.drawing]]);
+      },
+      (j) => jobRow(j, rep),
+    );
+    jobs.forEach((j, i) => {
+      if (j.status === 'running') fillRunning($('jobs').children[i], j);
+    });
     const running = rep.jobs.filter(isActive).length;
     $('reportsInfo').textContent = running ? `진행 ${running}건` : '';
     $('reportList').hidden = !rep.reports.length;
     $('reportListSummary').textContent = `만든 보고서 ${rep.total}건${rep.total > rep.reports.length ? ` (최근 ${rep.reports.length}건)` : ''}`;
-    $('reportItems').replaceChildren(
-      ...rep.reports.map((r) =>
+    patch(
+      $('reportItems'),
+      rep.reports,
+      (r) => r.id,
+      (r) => JSON.stringify([r, dayOf(Date.now())]),
+      (r) =>
         el(
           'li',
           { class: 'report-item' },
@@ -512,7 +667,6 @@
           el('p', { class: 'ri-meta' }, r.outlet ? el('span', { text: r.outlet }) : null, el('span', { text: `출처 ${r.sources}건` }), el('span', { text: money(r.costUsd) })),
           el('div', { class: 'ri-btns' }, ...reportButtons(r)),
         ),
-      ),
     );
     $('reportDir').textContent = `저장 위치: ${rep.dir}`;
   }
@@ -629,6 +783,7 @@
     const scope = el('select', { 'data-k': 'scope' }, el('option', { value: 'all', text: '제목과 요약', selected: r.scope === 'all' }), el('option', { value: 'title', text: '제목만', selected: r.scope === 'title' }));
     const langs = el('select', { 'data-k': 'langs' }, ...[['all', '모든 기사'], ['ko', '한국어 기사만'], ['en', '영어 기사만']].map(([v, t]) => el('option', { value: v, text: t, selected: r.langs === v })));
     const search = el('input', { type: 'checkbox', id: `${idp}-search`, checked: r.search, 'data-k': 'search' });
+    const lower = el('input', { type: 'checkbox', id: `${idp}-lower`, checked: r.lowerRelated, 'data-k': 'lowerRelated' });
     const exclude = el('textarea', { rows: '2', 'data-k': 'exclude' });
     exclude.value = (r.exclude || []).join('\n');
     const termsField = field('이 말 중 하나라도 있으면 알림 (한 줄에 하나. 같은 회사의 다른 이름은 / 로 묶기: 가나다전자/가나다/GND)', terms);
@@ -655,7 +810,9 @@
       ),
       el('div', { class: 'grid' }, field('알림 단계', levelSel), field('종류', typeSel), field('보는 곳', scope), field('언어', langs)),
       termsField,
-      el('div', { class: 'checks' }, el('label', { for: `${idp}-inc` }, incident, '해킹사고 말도 함께 있어야 함'), el('label', { for: `${idp}-search` }, search, 'Google 뉴스 검색으로도 찾기')),
+      el('div', { class: 'checks' }, el('label', { for: `${idp}-inc` }, incident, '해킹사고 말도 함께 있어야 함'), el('label', { for: `${idp}-search` }, search, 'Google 뉴스 검색으로도 찾기'),
+        el('label', { for: `${idp}-lower`, title: "제목으로 가립니다. 피해 규모·정황·수사 같은 표시가 있거나 가리기 어려우면 낮추지 않습니다" }, lower, "특정 사고 소식이 아닌 기사(해설·전망·통계·증시·정책)는 '참고'로 낮추고 소리 내지 않기"),
+      ),
       field('이 말이 있으면 빼기 (한 줄에 하나, 선택)', exclude),
     );
     const sync = () => {
@@ -663,8 +820,9 @@
       termsField.hidden = !t;
       incident.disabled = !t;
       search.disabled = !t;
+      lower.disabled = (t && !incident.checked) || levelSel.value === 'info'; // 해킹사고 말로 찾는 규칙에서만, 이미 참고면 소용없음
     };
-    typeSel.addEventListener('change', sync);
+    for (const c of [typeSel, incident, levelSel]) c.addEventListener('change', sync);
     enabled.addEventListener('change', () => card.classList.toggle('off', !enabled.checked));
     sync();
     return card;
@@ -697,6 +855,7 @@
       r.scope = get('scope').value;
       r.langs = get('langs').value;
       r.search = r.type === 'terms' && get('search').checked;
+      r.lowerRelated = get('lowerRelated').checked;
       r.exclude = lines(get('exclude').value);
     }
     if (data.report) {
@@ -704,10 +863,25 @@
     }
   }
 
-  const takeSnapshot = () => {
+  /** 지금 입력(설정 + 자동으로 켜기) — 닫을 때 바뀐 것이 있는지 견준다 */
+  const formState = () => {
     collect();
-    snapshot = JSON.stringify(draft);
+    return JSON.stringify([draft, $('autostart').checked]);
   };
+  const takeSnapshot = () => {
+    snapshot = formState();
+  };
+
+  /** 자동으로 켜기: 실제 시작 파일이 있는지를 보여 준다(설정 파일에 적지 않음) */
+  function renderAutostart() {
+    const a = data.autostart;
+    $('autostartRow').hidden = !a?.supported;
+    $('autostartNote').hidden = !a?.supported;
+    $('autostart').checked = Boolean(a?.on);
+    $('autostartNote').textContent = a?.other
+      ? `지금은 다른 폴더의 모니터가 켜지게 되어 있습니다(${a.other}). 켜고 저장하면 이 폴더로 바꿉니다.`
+      : "시작프로그램 폴더에 작은 실행 파일('보안뉴스 모니터.cmd') 하나를 만듭니다. 끄고 저장하면 지웁니다.";
+  }
 
   function openSettings(focus) {
     if (!data) return; // 아직 모니터에서 읽은 설정이 없음(접속 열쇠 없음 등) — 상태 줄에 이유가 있다
@@ -719,6 +893,7 @@
       $('incidentTerms').value = draft.incidentTerms.join('\n');
       soundRows();
       renderRules();
+      renderAutostart();
       const r = draft.report || {};
       $('reportModel').replaceChildren(...(data.report?.models || []).map((m) => el('option', { value: m.id, text: MODEL_NOTE[m.id] ? `${m.name} (${MODEL_NOTE[m.id]})` : m.name, selected: m.id === r.model })));
       $('reportOrg').value = r.org || '';
@@ -742,8 +917,7 @@
   /** 닫기: 저장하지 않은 변경이 있으면 묻는다 */
   function closeSettings() {
     if (!sheet.open) return;
-    collect();
-    if (JSON.stringify(draft) !== snapshot && !window.confirm('저장하지 않은 변경 내용이 있습니다. 저장하지 않고 닫을까요?')) return;
+    if (formState() !== snapshot && !window.confirm('저장하지 않은 변경 내용이 있습니다. 저장하지 않고 닫을까요?')) return;
     sheet.close();
   }
 
@@ -788,7 +962,7 @@
   });
   $('addRule').addEventListener('click', () => {
     collect();
-    draft.rules.push({ id: `rule-${Date.now().toString(36)}`, name: '새 규칙', type: 'terms', level: 'high', terms: [], incident: true, scope: 'all', langs: 'all', search: true, exclude: [], enabled: true });
+    draft.rules.push({ id: `rule-${Date.now().toString(36)}`, name: '새 규칙', type: 'terms', level: 'high', terms: [], incident: true, scope: 'all', langs: 'all', search: true, exclude: [], lowerRelated: false, enabled: true });
     renderRules();
     const cards = document.querySelectorAll('#rules .rule-card');
     cards[cards.length - 1]?.querySelector('.name')?.focus();
@@ -801,7 +975,18 @@
       await api('/api/settings', draft);
       msg.className = 'save-msg';
       msg.textContent = '저장했습니다. 다음 확인부터 적용됩니다.';
+      if (data.autostart?.supported && $('autostart').checked !== data.autostart.on) {
+        const on = $('autostart').checked;
+        try {
+          await api('/api/autostart', { on });
+          msg.textContent = on ? '저장했습니다. 다음 로그인부터 모니터가 자동으로 켜집니다.' : '저장했습니다. 이제 자동으로 켜지지 않습니다.';
+        } catch (err) {
+          msg.className = 'save-msg err';
+          msg.textContent = `설정은 저장했지만 자동으로 켜기를 바꾸지 못했습니다. ${err.message}`;
+        }
+      }
       await load();
+      renderAutostart();
       draft = clone(data.settings);
       takeSnapshot();
     } catch (err) {
@@ -815,6 +1000,11 @@
       renderList();
     });
   }
+  $('unread').addEventListener('click', () => {
+    onlyUnread = !onlyUnread;
+    held.clear();
+    renderList();
+  });
   $('readAll').addEventListener('click', () => markRead('all'));
 
   // 머리글 높이(줄이 바뀌면 달라짐)를 오른쪽 칸 고정 위치에 쓴다
@@ -826,6 +1016,13 @@
   // 모니터가 알림을 만들면 바로 다시 읽는다(연결이 끊기면 1분마다라도)
   const es = new EventSource(`/api/events?k=${encodeURIComponent(token)}`);
   es.addEventListener('update', () => load());
+  // 모니터가 꺼지거나 다시 켜지면 1분을 기다리지 않고 바로 화면에 알린다
+  es.addEventListener('error', () => {
+    if (!lost) load();
+  });
+  es.addEventListener('open', () => {
+    if (lost) load();
+  });
   setInterval(load, 60000);
   load();
 })();

@@ -18,16 +18,22 @@ export function validKey(key) {
   return typeof key === 'string' && /^sk-ant-[A-Za-z0-9_-]{20,300}$/.test(key);
 }
 
-/** 배포판에 담는 키 옮기기 파일(KEY_IMPORT_FILE)의 내용 */
-export function keyImportText(key) {
+/** 배포판에 담는 키 옮기기 파일(KEY_IMPORT_FILE)의 내용. savedAt: 만든 PC 에서 이 키를 저장한 때(이전 버전에 저장된 키와 어느 쪽이 나중인지 견줄 때 쓴다) */
+export function keyImportText(key, savedAt = 0) {
   if (!validKey(key)) throw new Error('API 키 모양이 아닙니다');
   return [
     '# 보안뉴스 모니터 배포판에 담아 온 Claude API 키입니다(평문).',
     '# 모니터를 처음 켜면 이 PC 의 Windows 암호화 저장소(api-key.json)로 옮기고 이 파일은 지웁니다.',
     '# 이 파일이나 배포판 zip 을 다른 사람에게 넘기지 마세요.',
+    ...(savedAt > 0 ? [`# saved-at: ${Math.round(savedAt)}`] : []),
     key,
     '',
   ].join('\r\n');
+}
+
+/** 키 옮기기 파일에 적힌, 키를 저장한 때(ms). 적혀 있지 않으면 0 */
+export function importSavedAt(text) {
+  return Number(/^# saved-at: (\d{10,16})\s*$/m.exec(String(text ?? ''))?.[1]) || 0;
 }
 
 /** 키 옮기기 파일에서 키를 꺼낸다: # 줄·빈 줄은 건너뛰고 그다음 줄이 키 모양이면 그 키, 아니면 '' */

@@ -19,6 +19,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pagesUrl } from '../src/monitor/brief-site.mjs';
 import { TEMPLATE_FILE } from '../src/monitor/report/jobs.mjs';
 import { KEY_IMPORT_FILE, keyImportText, keyStore, parseKeyImport, validKey } from '../src/monitor/report/keystore.mjs';
 import { usableTemplate } from '../src/monitor/report/pptx.mjs';
@@ -135,7 +136,7 @@ function batText(root) {
 // ------------------------------------------------------------------ 안내 파일
 
 /** 처음 읽어 주세요.txt — 메모장으로 열리게 UTF-8(BOM)·CRLF */
-export function readmeText({ version, nodeVersion = '', keyHint = '', settings = false, rules = 0, brand = [] }) {
+export function readmeText({ version, nodeVersion = '', keyHint = '', settings = false, rules = 0, brand = [], site = '' }) {
   const L = [
     `보안뉴스 모니터 ${version} — Windows 64비트용${nodeVersion ? ` (Node.js v${nodeVersion} 포함)` : ' (Node.js 22 이상을 따로 설치해야 함)'}`,
     '',
@@ -154,6 +155,15 @@ export function readmeText({ version, nodeVersion = '', keyHint = '', settings =
     nodeVersion
       ? 'Node.js 를 따로 설치하지 않아도 됩니다(runtime 폴더에 공식 배포본이 들어 있음). 관리자 권한도 필요 없습니다.'
       : 'Node.js 22 이상(LTS 권장)을 https://nodejs.org 에서 설치한 뒤 실행하세요. 관리자 권한은 필요 없습니다.',
+    '',
+    '■ 이 PC 에서 이전 버전을 쓰고 있었다면',
+    '1. 이전 버전의 검은 창을 닫습니다. 켜져 있으면 새 버전은 켜지지 않고 그 까닭을 알려 줍니다.',
+    '2. 이 버전을 이전 버전 폴더(news-monitor-…) 옆에 풀고 켭니다.',
+    '   처음 켤 때 이전 버전의 설정, 알림 기록, 만든 보고서, API 키를 저절로 이어받고, 무엇을 이어받았는지 화면 위쪽에 보여 줍니다.',
+    '   설정은 이 묶음에 담긴 것보다 이전 버전에서 쓰던 것이 우선이고, API 키는 나중에 저장한 것을 씁니다.',
+    '3. 이전 폴더는 읽기만 하고 그대로 둡니다. 새 버전이 잘 되는 것을 확인한 뒤 지우세요.',
+    '- 이전 버전과 떨어진 곳에 풀었다면, 새 버전을 켜기 전에 이전 폴더의 local 폴더를 새 폴더로 복사하세요.',
+    '  (저장된 API 키는 같은 PC 의 같은 Windows 사용자만 풀 수 있습니다.)',
     '',
     '■ 이 묶음에 담긴 설정',
   ];
@@ -174,9 +184,10 @@ export function readmeText({ version, nodeVersion = '', keyHint = '', settings =
       '  양식을 바꾸려면 만든 PC 에서 다시 등록하고 새 배포판을 만드세요.',
     );
   }
+  if (site) L.push(`- 일일 보안 브리핑 웹 주소(${site}/). 화면의 '최근 보안 브리핑 열기'가 엽니다.`);
   L.push(
-    '- 알림 기록과 만든 보고서는 들어 있지 않습니다. 처음 켜면 최근 24시간 기사를 소리 없이 목록에만 보여 주고,',
-    '  그다음 확인부터 새 기사에 소리를 냅니다.',
+    '- 알림 기록과 만든 보고서는 들어 있지 않습니다. 이어받을 이전 버전이 없으면, 처음 켤 때 최근 24시간 기사를',
+    '  소리 없이 목록에만 보여 주고 그다음 확인부터 새 기사에 소리를 냅니다.',
     '- 이 PC 에서 화면으로 바꾼 설정은 이 PC 에만 저장됩니다(만든 PC 와 따로).',
     '',
   );
@@ -191,8 +202,12 @@ export function readmeText({ version, nodeVersion = '', keyHint = '', settings =
     );
   }
   L.push(
-    '■ 알림 소리',
+    '■ 알림 소리와 단계',
     '- 긴급 알림의 기본 소리는 사이렌입니다. 화면의 [설정] › 확인 주기와 소리에서 단계별로 바꾸고 [들어 보기]로 확인할 수 있습니다.',
+    "- 1.5.0 부터 '국내 해킹사고' 규칙은 특정 회사·기관의 사고 소식만 '주의'로 알립니다. 해킹이라는 말은 있지만 해설·전망·통계·",
+    "  증시·정책인 기사는 '참고'로 낮추고 [관련 기사] 표시를 붙이며 소리를 내지 않습니다. 제목으로 가리므로 틀릴 수 있어,",
+    "  가리기 어려운 기사는 낮추지 않습니다. 모두 '주의'로 받으려면 [설정] › 알림 규칙에서",
+    "  '특정 사고 소식이 아닌 기사는 참고로 낮추고 소리 내지 않기'를 끄세요.",
     '',
     '■ 보고서를 만들 때 밖으로 보내는 것',
     '- [보고서 만들기]를 누르면 기사 제목·주소·요약, 알림 규칙 이름·맞은 말, 설정의 "우리 조직 설명"이 Claude API 로 보내집니다.',
@@ -227,13 +242,15 @@ export function readmeText({ version, nodeVersion = '', keyHint = '', settings =
     '■ 데이터 위치',
     '- 설정·키·알림 기록·보고서는 이 폴더 안의 local\\monitor 에 저장됩니다. 그래서 쓸 수 있는 폴더(바탕 화면·문서 등)에 풀어야 합니다.',
     '  C:\\Program Files 처럼 관리자 권한이 필요한 폴더나 읽기 전용 USB 에서는 동작하지 않습니다.',
-    '- 새 버전으로 바꿀 때: 모니터 창을 닫고, 새 버전을 다른 폴더에 푼 뒤, 이전 폴더의 local 폴더를 새 폴더로 복사하세요.',
-    '  (저장된 API 키는 같은 PC 의 같은 Windows 사용자만 풀 수 있습니다.)',
-    '- 지울 때: 모니터 창을 닫고 폴더를 통째로 지우면 됩니다. 설치한 것이 없습니다.',
+    "- 지울 때: '자동으로 켜기'를 켰으면 먼저 [설정]에서 끄고, 모니터 창을 닫은 뒤 폴더를 통째로 지우면 됩니다. 설치한 것이 없습니다.",
     '',
-    '■ Windows 를 켤 때 자동으로 켜기 (선택)',
-    '- Win+R 을 누르고 shell:startup 을 입력해 열린 폴더에 news-monitor.bat 의 바로 가기를 만드세요.',
-    '  로그인할 때 브라우저까지 열리는 것이 싫으면 바로 가기 [속성]의 대상 끝에 --no-open 을 붙이세요.',
+    '■ Windows 를 켤 때 자동으로 켜기 (선택, 기본은 꺼짐)',
+    "- 화면의 [설정] › 확인 주기와 소리에서 'Windows 에 로그인하면 모니터를 자동으로 켜기'를 고르고 [저장]을 누르세요.",
+    '  로그인하면 검은 창이 최소화된 채로 켜지고 브라우저에 화면이 열립니다.',
+    '  모니터가 꺼져 있는 동안에는 알림이 오지 않고, 이틀 넘게 꺼져 있으면 그 사이 기사 일부를 놓칩니다.',
+    "- 시작프로그램 폴더에 '보안뉴스 모니터.cmd' 파일 하나를 만들고, 끄고 저장하면 지웁니다(레지스트리·서비스는 쓰지 않음).",
+    '  다음에 새 버전으로 바꾸면 새 버전이 켜지도록 저절로 바뀝니다.',
+    '- 예전에 시작프로그램 폴더에 직접 넣은 바로 가기가 있으면 지우세요. 이전 버전이 함께 켜집니다.',
     '',
     '■ 회사망(프록시·SSL 검사)에서',
     '- 뉴스와 Claude API 연결은 Windows 인증서 저장소의 인증서도 신뢰하므로 회사 SSL 검사 장비를 거쳐도 동작합니다.',
@@ -406,7 +423,11 @@ export async function buildMonitorPackage({ outDir, root = REPO, dataDir, includ
     if (!d.isFile() || !/\.(html|css|js)$/.test(d.name)) throw unknown(`${PUBLIC_DIR}/${d.name}`);
     addFile(`${PUBLIC_DIR}/${d.name}`);
   }
-  addFile('config.json');
+  // 뉴스 출처 설정. 받는 PC 에는 저장소가 없어 일일 브리핑 웹 주소를 알 수 없으므로 여기서 적어 준다(기본 설정으로 묶을 때는 그대로)
+  const cfg = JSON.parse(readFileSync(join(root, 'config.json'), 'utf8').replace(/^\uFEFF/, ''));
+  const site = cfg.site?.url || (includeSettings ? pagesUrl(root) : '');
+  if (site && !cfg.site?.url) addData('config.json', `${JSON.stringify({ ...cfg, site: { ...cfg.site, url: site } }, null, 2)}\n`);
+  else addFile('config.json');
   // 외부 패키지(Claude SDK 와 그것이 쓰는 것)
   const deps = {};
   for (const p of packageClosure(root, graph.packages)) {
@@ -439,7 +460,8 @@ export async function buildMonitorPackage({ outDir, root = REPO, dataDir, includ
   if (includeKey) {
     key = await (loadKey ?? (() => keyStore(dir).load()))();
     if (key && !validKey(key)) throw new Error('저장된 API 키의 모양이 올바르지 않습니다');
-    if (key) addData(`${DATA}/${KEY_IMPORT_FILE}`, keyImportText(key));
+    // 저장한 때를 함께 적는다: 받는 PC 의 이전 버전에 더 나중에 저장한 키가 있으면 그 키를 이어 쓴다(adopt.mjs)
+    if (key) addData(`${DATA}/${KEY_IMPORT_FILE}`, keyImportText(key, keyStore(dir).info().savedAt));
     else log('저장된 Claude API 키가 없어 키 없이 묶습니다(받는 PC 의 화면 [설정]에서 등록).');
   }
   // 회사 표시: 화면 로고(쓸 수 있는 PNG 일 때), 보고서 양식(다시 읽어 쓸 수 있는 정리본일 때)과 그 등록 정보
@@ -471,7 +493,7 @@ export async function buildMonitorPackage({ outDir, root = REPO, dataDir, includ
     addData('runtime/LICENSE', runtime.license);
   }
   const keyHint = key ? key.slice(-4) : '';
-  addData(README, readmeText({ version: MONITOR_VERSION, nodeVersion: runtime?.version || '', keyHint, settings, rules, brand }));
+  addData(README, readmeText({ version: MONITOR_VERSION, nodeVersion: runtime?.version || '', keyHint, settings, rules, brand, site }));
 
   for (const f of files) if (FORBIDDEN.some((re) => re.test(f.rel))) throw new Error(`넣으면 안 되는 파일입니다: ${f.rel}`);
   const entries = files.map((f) => ({ name: `${top}/${f.rel}`, data: f.data, mtime: f.mtime }));

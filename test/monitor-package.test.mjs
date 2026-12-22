@@ -6,7 +6,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { KEY_IMPORT_FILE, keyImportText, keyStore, parseKeyImport } from '../src/monitor/report/keystore.mjs';
+import { pagesUrl } from '../src/monitor/brief-site.mjs';
+import { KEY_IMPORT_FILE, importSavedAt, keyImportText, keyStore, parseKeyImport } from '../src/monitor/report/keystore.mjs';
 import { buildModel } from '../src/monitor/report/model.mjs';
 import { buildPptx } from '../src/monitor/report/pptx.mjs';
 import { exportTemplate, parseTemplate } from '../src/monitor/report/template.mjs';
@@ -111,7 +112,8 @@ test('배포판 만들기: 설정·키를 담고 기록·접속 열쇠·암호�
     s.report.org = '가나다전지 협력사, OO 업종';
     s.muteUntil = Date.now() + 3600e3;
     writeFileSync(join(data, 'settings.json'), JSON.stringify(s));
-    for (const f of ['state.json', 'ui-token', 'api-key.json', 'reports/index.json']) writeFileSync(join(data, f), '{}');
+    for (const f of ['state.json', 'ui-token', 'adopted.json', 'reports/index.json']) writeFileSync(join(data, f), '{}');
+    writeFileSync(join(data, 'api-key.json'), JSON.stringify({ version: 1, blob: 'x', hint: KEY.slice(-4), savedAt: 1700000005000 }));
     // 회사 표시: 로고·양식 정리본·등록 정보는 담고, brand 폴더의 다른 파일은 담지 않는다
     mkdirSync(join(data, 'brand'), { recursive: true });
     writeFileSync(join(data, 'brand', 'logo.png'), PNG_1x1);
@@ -140,7 +142,7 @@ test('배포판 만들기: 설정·키를 담고 기록·접속 열쇠·암호�
     assert.ok(z[`${top}local/monitor/brand/report-template.pptx`].equals(tpl));
     assert.ok(!names.includes('local/monitor/brand/원본 양식.pptx'), 'brand 폴더의 다른 파일은 담지 않는다');
     for (const n of names) {
-      assert.ok(!/^local\/monitor\/(state\.json|ui-token|api-key\.json|reports)/.test(n), n);
+      assert.ok(!/^local\/monitor\/(state\.json|ui-token|adopted\.json|api-key\.json|reports)/.test(n), n);
       assert.ok(!/^(src\/(cli|mail|kakao|outlook)\.mjs|test\/|data\/|tools\/|\.git|\.dual-brain|node_modules\/nodemailer)/.test(n), n);
       assert.ok(!/\.map$|\.d\.[cm]?ts$/.test(n) && !n.startsWith('node_modules/@anthropic-ai/sdk/src/'), n);
       if (n !== `local/monitor/${KEY_IMPORT_FILE}`) assert.ok(!z[top + n].toString('latin1').includes(KEY), `키가 섞임: ${n}`);
@@ -151,7 +153,14 @@ test('배포판 만들기: 설정·키를 담고 기록·접속 열쇠·암호�
     assert.equal(packed.muteUntil, 0);
     assert.deepEqual(packed.rules, s.rules);
     assert.equal(packed.report.org, s.report.org);
-    assert.equal(parseKeyImport(z[`${top}local/monitor/${KEY_IMPORT_FILE}`].toString('utf8')), KEY);
+    const keyText = z[`${top}local/monitor/${KEY_IMPORT_FILE}`].toString('utf8');
+    assert.equal(parseKeyImport(keyText), KEY);
+    assert.equal(importSavedAt(keyText), 1700000005000, '받는 PC 의 이전 버전 키와 어느 쪽이 나중인지 견줄 수 있게');
+    // 뉴스 출처는 그대로, 브리핑 웹 주소만 채운다(받는 PC 에는 저장소가 없다)
+    const cfg = JSON.parse(z[`${top}config.json`].toString('utf8'));
+    const repoCfg = JSON.parse(readFileSync(join(REPO, 'config.json'), 'utf8'));
+    assert.equal(cfg.site.url, repoCfg.site.url || pagesUrl(REPO));
+    assert.deepEqual({ ...cfg, site: null }, { ...repoCfg, site: null });
     // 실행 파일: 영문만·CRLF, 안내 파일: BOM·키는 끝 4자리만
     const bat = z[`${top}news-monitor.bat`];
     assert.ok(bat.every((b) => b < 0x80), '영문만');
@@ -163,6 +172,8 @@ test('배포판 만들기: 설정·키를 담고 기록·접속 열쇠·암호�
     assert.ok(readme.toString('utf8').includes('회사 로고') && readme.toString('utf8').includes('회사 양식'));
     assert.ok(readme.toString('utf8').includes('3~5분쯤') && readme.toString('utf8').includes('교차 점검 단계는 없습니다') && readme.toString('utf8').includes('사이렌'));
     assert.ok(!readme.toString('utf8').includes('교차점검메모'), '1.2.0: 교차 점검 메모 안내는 없다');
+    for (const t of ['이 PC 에서 이전 버전을 쓰고 있었다면', '모니터를 자동으로 켜기', '[관련 기사]']) assert.ok(readme.toString('utf8').includes(t), t);
+    assert.ok(!readme.toString('utf8').includes('shell:startup'), '1.5.0: 바로 가기를 직접 만들 필요가 없다');
     const pkg = JSON.parse(z[`${top}package.json`].toString('utf8'));
     assert.deepEqual(Object.keys(pkg.dependencies), ['@anthropic-ai/sdk']);
 
@@ -186,7 +197,9 @@ test('배포판 만들기: 설정·키를 담고 기록·접속 열쇠·암호�
       },
     });
     assert.ok(r2.file.endsWith(`news-monitor-${MONITOR_VERSION}-windows.zip`), r2.file);
-    assert.ok(!Object.keys(unzip(readFileSync(r2.file))).some((n) => n.includes('/local/')));
+    const z2 = unzip(readFileSync(r2.file));
+    assert.ok(!Object.keys(z2).some((n) => n.includes('/local/')));
+    assert.ok(z2[`${top}config.json`].equals(readFileSync(join(REPO, 'config.json'))), '기본 설정으로 묶을 때는 이 저장소의 주소도 넣지 않는다');
     assert.deepEqual(r2.brand, []);
 
     // 로고가 PNG 가 아니거나 양식이 망가졌으면 담지 않는다(만들기는 계속)

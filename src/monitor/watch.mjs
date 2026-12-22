@@ -13,7 +13,8 @@ const HOUR = 3600e3;
 const SEEN_KEEP = 7 * 24 * HOUR; // 본 기사 기억(같은 기사를 다시 알리지 않게)
 const ALERT_KEEP = 14 * 24 * HOUR;
 const ALERT_MAX = 800;
-const FRESH = 48 * HOUR; // 이보다 오래된 기사는 새로 보여도 알리지 않음(검색이 옛 기사를 내놓을 때)
+/** 이보다 오래된 기사는 새로 보여도 알리지 않음(검색이 옛 기사를 내놓을 때). 이보다 오래 확인하지 못했으면 그 사이 기사 일부를 놓친다 */
+export const FRESH = 48 * HOUR;
 const FIRST_RUN_SHOW = 24 * HOUR; // 처음 켤 때 목록에 넣을 최근 기사
 const SAME_STORY = 0.45; // 같은 사건으로 볼 제목 유사도
 const SAME_STORY_WINDOW = 48 * HOUR;
@@ -31,6 +32,33 @@ export function targetKey(rule, matched, title) {
   return s ? `${rule.id}:s:${s}` : '';
 }
 
+// ---- 묶인 보도: 같은 언론사의 같은 기사(직접 피드와 Google 뉴스로 두 번, 검색 결과마다 다른 주소로 들어온 것)는 한 번만
+const flat = (s) => String(s ?? '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+const sameArticle = (a, b) => a.url === b.url || (flat(a.outlet) === flat(b.outlet) && flat(a.title) === flat(b.title));
+
+/** 알림에 같은 소식의 보도를 더한다. 이미 있는 기사면 그대로 두고 false */
+function addCoverage(alert, it, t) {
+  const others = alert.others || [];
+  if (sameArticle(alert, it) || others.some((o) => sameArticle(o, it))) return false;
+  alert.others = [...others, { outlet: it.outlet.slice(0, 60), url: it.url, title: it.title.slice(0, 200) }].slice(-40);
+  alert.updatedAt = t;
+  return true;
+}
+
+/** 옛 기록(1.4.0 까지)의 겹친 보도를 정리한다 */
+function tidyCoverage(alert) {
+  if (!Array.isArray(alert?.others)) return alert;
+  const others = alert.others.filter((o, i, all) => o && !sameArticle(alert, o) && all.findIndex((p) => p && sameArticle(p, o)) === i);
+  return others.length === alert.others.length ? alert : { ...alert, others };
+}
+
+/** 알림이 max 건을 넘으면 급하지 않은 것(참고 → 주의 → 긴급)부터, 같은 단계에서는 오래된 것부터 뺀다(순서는 그대로) */
+export function trimAlerts(alerts, max = ALERT_MAX) {
+  if (alerts.length <= max) return alerts;
+  const drop = new Set([...alerts].sort((a, b) => levelRank(b.level) - levelRank(a.level) || a.detectedAt - b.detectedAt).slice(0, alerts.length - max));
+  return alerts.filter((a) => !drop.has(a));
+}
+
 export function statePath(dir) {
   return join(dir, 'state.json');
 }
@@ -40,11 +68,14 @@ export function loadState(dir) {
   if (!existsSync(p)) return { version: 1, seen: {}, alerts: [], lastCheck: 0, sources: [] };
   try {
     const s = JSON.parse(readFileSync(p, 'utf8'));
+    const gap = { from: Number(s.gap?.from) || 0, to: Number(s.gap?.to) || 0 };
     return {
       version: 1,
       seen: s.seen && typeof s.seen === 'object' ? s.seen : {},
-      alerts: Array.isArray(s.alerts) ? s.alerts : [],
+      alerts: Array.isArray(s.alerts) ? s.alerts.filter((a) => a && typeof a === 'object').map(tidyCoverage) : [],
       lastCheck: Number(s.lastCheck) || 0,
+      lastOk: Number(s.lastOk) || Number(s.lastCheck) || 0, // 출처를 한 곳이라도 읽은 마지막 확인(1.4.0 까지는 기록이 없다)
+      ...(gap.from && gap.to ? { gap } : {}),
       sources: Array.isArray(s.sources) ? s.sources : [],
       lastSound: s.lastSound && typeof s.lastSound === 'object' ? s.lastSound : {},
     };
@@ -182,20 +213,19 @@ export function createMonitor({ cfg, dir, getSettings, alarm = () => {}, getFeed
       if (firstRun ? age > FIRST_RUN_SHOW : age > FRESH) continue;
       const top = hits[0];
       // 같은 대상(같은 회사·같은 주어)이거나 같은 사건(제목이 비슷함)이면 앞 알림에 보도만 더한다 — 소리는 처음 한 번만
+      // (소리가 나야 할 사고 소식이, '참고'로 낮춘 해설 알림에 조용히 묻히지 않게 자기보다 급하지 않은 알림에는 묶지 않는다)
       const key = targetKey(top.rule, top.matched, it.title);
       const ruleTerms = (top.rule.terms || []).flatMap((t) => t.split('/'));
       const f = storyFeatures(it.title, ruleTerms);
       const same = state.alerts.find(
         (a) =>
           a.rule === top.rule.id &&
+          levelRank(a.level) <= levelRank(top.level) &&
           ((key && a.key === key && t0 - (a.updatedAt || a.detectedAt) < SAME_TARGET_WINDOW) ||
             (t0 - a.detectedAt < SAME_STORY_WINDOW && cosine(f, storyFeatures(a.title, ruleTerms)) >= SAME_STORY)),
       );
       if (same) {
-        if (same.url !== it.url && !(same.others || []).some((o) => o.url === it.url)) {
-          same.others = [...(same.others || []), { outlet: it.outlet.slice(0, 60), url: it.url, title: it.title.slice(0, 200) }].slice(-40);
-          same.updatedAt = t0;
-        }
+        addCoverage(same, it, t0);
         continue;
       }
       const alert = {
@@ -203,7 +233,8 @@ export function createMonitor({ cfg, dir, getSettings, alarm = () => {}, getFeed
         key: key || undefined,
         rule: top.rule.id,
         ruleName: top.rule.name,
-        level: top.rule.level,
+        level: top.level,
+        related: top.related || undefined, // 특정 사고 소식이 아니어서 '참고'로 낮춘 것
         also: hits.slice(1).map((h) => h.rule.name),
         matched: top.matched,
         title: it.title.slice(0, 300),
@@ -222,18 +253,24 @@ export function createMonitor({ cfg, dir, getSettings, alarm = () => {}, getFeed
 
     // 오래된 기억 정리
     for (const [k, t] of Object.entries(state.seen)) if (t0 - t > SEEN_KEEP) delete state.seen[k];
-    state.alerts = state.alerts.filter((a) => t0 - a.detectedAt < ALERT_KEEP).slice(0, ALERT_MAX);
+    state.alerts = trimAlerts(state.alerts.filter((a) => t0 - a.detectedAt < ALERT_KEEP));
+    const ok = results.filter((r) => r.ok).length;
+    if (ok) {
+      // 오래 꺼져 있었으면(또는 인터넷이 끊겼으면) 그 사이 기사는 FRESH 만큼만 본다 → 화면에 알린다
+      if (state.lastOk && t0 - state.lastOk > FRESH) state.gap = { from: state.lastOk, to: t0 };
+      state.lastOk = t0;
+    }
     state.lastCheck = t0;
     state.lastMs = now() - t0;
     state.sources = results.map((r) => ({ id: r.s.id, name: r.s.name, ok: r.ok, count: r.items.length, ms: r.ms, ...(r.error ? { error: r.error } : {}) }));
     saveState(dir, state);
 
-    const ok = results.filter((r) => r.ok).length;
-    // 소리는 한 번 확인에 한 번(가장 급한 것). 주의·참고는 같은 규칙이 cooldownMinutes 안에 울렸으면 건너뜀(긴급은 늘)
+    // 소리는 한 번 확인에 한 번(가장 급한 것). 주의·참고는 같은 규칙이 cooldownMinutes 안에 울렸으면 건너뜀(긴급은 늘).
+    // 특정 사고 소식이 아니어서 낮춘 기사는 목록에만 넣는다('참고'에 소리를 골라 두었어도 울리지 않음)
     const cooldown = (settings.cooldownMinutes ?? 30) * 60e3;
     state.lastSound = state.lastSound || {};
     const sounding = added
-      .filter((a) => !a.first && (a.level === 'urgent' || t0 - (state.lastSound[a.rule] || 0) >= cooldown))
+      .filter((a) => !a.first && !a.related && (a.level === 'urgent' || t0 - (state.lastSound[a.rule] || 0) >= cooldown))
       .sort((a, b) => levelRank(a.level) - levelRank(b.level));
     log(`${new Date(t0).toLocaleTimeString('ko-KR', { timeZone: 'Asia/Seoul', hour12: false })} 확인: 출처 ${ok}/${results.length}, 새 기사 ${fresh.length}, 새 알림 ${added.length}${firstRun ? '(처음 — 소리 없이 목록만)' : ''}`);
     if (sounding.length) {

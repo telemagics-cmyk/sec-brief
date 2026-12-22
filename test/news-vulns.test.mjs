@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { arrangeNews, clusterItems, selectNews } from '../src/news.mjs';
-import { impactText, kevTitleKo, productFromDescription, selectCritical, selectExploited } from '../src/vulns.mjs';
+import { cleanProduct, cleanVendor, impactText, kevTitleKo, nameOf, productFromDescription, productTokens, selectCritical, selectExploited } from '../src/vulns.mjs';
 
 const NOW = new Date('2026-10-23T06:30:00Z');
 const at = (h) => new Date(NOW.getTime() - h * 3600 * 1000);
@@ -117,8 +117,47 @@ test('제품 이름 추출(NVD 설명)', () => {
     ['Improper authentication in AAD App Proxy allows an unauthorized attacker', 'AAD App Proxy'],
     ['Authentication Bypass by Spoofing vulnerability in Brainstorm Force SureCart surecart allows Authentication Abuse.', 'Brainstorm Force SureCart'],
     ['No description provided', ''],
+    // 문장 첫머리의 In 은 떼고, 다음 문장까지 이어진 것은 앞 문장만, 문장을 여는 낱말은 제품이 아님
+    ['In Eclipse Ditto versions 3.0 to 3.6, an attacker may', 'Eclipse Ditto'],
+    ['A flaw was found in VMware Directory Service. Affected versions are', 'VMware Directory Service'],
+    ['Multiple issues before 1.2', ''],
   ];
   for (const [d, want] of cases) assert.equal(productFromDescription(d), want, d);
+});
+
+// 2026-12: 브리핑 당일의 고위험 CVE 는 NVD 분석 전이라 이름이 없다(15일치 872묶음 중 314묶음) → CVE.org 의 제조사 기록으로
+test('취약점 이름: NVD 의 CPE → 설명(기록과 같은 것을 가리킬 때) → CVE.org 의 제조사 기록', () => {
+  const row = (cna, description, extra = {}) => ({ id: 'CVE-2026-1', cna, description, cpe: null, ...extra });
+  const label = (r, names) => nameOf(r, names).label;
+  const cases = [
+    // 설명에 이름이 없는 것
+    [row('disclosure@vulncheck.com', 'An OS command injection vulnerability in the mailbox component allows a remote attacker'), [{ vendor: 'Zimbra', product: 'Collaboration' }], 'Zimbra Collaboration'],
+    [row('50a63c94-1ea7-4568-8c11-eb79e7c5a2b5', 'Memory overflow leading to unintended control flow'), [{ vendor: 'NetScaler', product: 'ADC' }], 'NetScaler ADC'],
+    // 함수·부품 이름을 제품으로 잘못 뽑은 것은 기록으로
+    [row('security@vmware.com', 'A flaw in VMware Directory Service. Affected versions are'), [{ vendor: 'VMware', product: 'vCenter' }], 'VMware vCenter'],
+    // 마이크로소프트의 기록은 플랫폼('Windows 10 Version 1607')이라 설명 쪽
+    [row('secure@microsoft.com', 'Use after free in Windows Kernel allows an authorized attacker'), [{ vendor: 'Microsoft', product: 'Windows 10 Version 1607' }], 'Microsoft Windows Kernel'],
+    // 회사 이름이 겹쳐 두 번 나오지 않게, 회사 꼴은 뗌
+    [row('security@apache.org', 'Improper Input Validation'), [{ vendor: 'Apache Software Foundation', product: 'Apache Tomcat' }], 'Apache Tomcat'],
+    [row('chrome-cve-admin@google.com', 'Use after free in Media'), [{ vendor: 'Google', product: 'Chrome' }], 'Google Chrome'],
+    [row('support@hackerone.com', 'A flaw in the permission model'), [{ vendor: 'nodejs', product: 'node' }], 'Node.js'],
+    [row('psirt@arista.com', 'On affected platforms running'), [{ vendor: 'Arista Networks', product: 'EOS' }], 'Arista EOS'],
+    // 시스코가 번호를 준 Splunk 취약점은 Splunk
+    [row('psirt@cisco.com', 'In Splunk Enterprise versions below 10.0'), [{ vendor: 'Splunk', product: 'Splunk Enterprise' }], 'Splunk Enterprise'],
+    // 조정 기관의 기록은 회사 칸이 저장소 주인 이름 — 설명의 이름을 쓰되 주인 이름은 붙이지 않음
+    [row('security-advisories@github.com', 'Open WebUI is a self-hosted platform. Prior to 0.6.35'), [{ vendor: 'open-webui', product: 'open-webui' }], 'Open WebUI'],
+    // 기록에 빈 말만 있으면 설명, 아무것도 없으면 빈 이름
+    [row('cve@mitre.org', 'An issue was discovered in Foo Bar 1.2'), [{ vendor: 'n/a', product: 'n/a' }], 'Foo Bar'],
+    [row('cve@mitre.org', '** RESERVED **'), [], ''],
+    [row('x@y', '', { cpe: { vendor: 'apache', product: 'tomcat' } }), [{ vendor: 'Other', product: 'Thing' }], 'Apache Tomcat'],
+  ];
+  for (const [r, names, want] of cases) assert.equal(label(r, names), want, r.description);
+  // 너무 긴 이름은 낱말 사이에서 자르고, 온전한 제품 이름은 따로 남는다
+  const long = nameOf(row('psirt@cisco.com', 'A vulnerability in the web server allows'), [{ vendor: 'Cisco', product: 'Cisco Secure Firewall Adaptive Security Appliance (ASA) Software' }]);
+  assert.equal(long.label, 'Cisco Secure Firewall Adaptive Security…');
+  assert.match(long.product, /Appliance Software$/);
+  assert.deepEqual(['SAP_SE', 'Progress Software Corporation', 'Hewlett Packard Enterprise (HPE)', 'The Linux Foundation', 'hiroaki.com', 'n/a', 'Software'].map(cleanVendor), ['SAP', 'Progress', 'HPE', 'Linux Foundation', '', '', 'Software']);
+  assert.deepEqual(['Firefox 146.0.1', 'FireBox – WooCommerce Popup Builder, Exit Intent Popups', 'n/a', 'Chrome™'].map(cleanProduct), ['Firefox', 'FireBox', '', 'Chrome']);
 });
 
 test('KEV 제목 한국어화', () => {
@@ -191,6 +230,72 @@ test('고위험: 관심 제품·KISA 권고는 제품 이름으로만 맞춘다(
   assert.match(gitlab.flags.kisa, /GitLab/);
   assert.equal(gitlab.flags.watch, 'GitLab');
   assert.equal(r.shown[0].id, 'CVE-2026-110264');
+});
+
+test('고위험: 제조사 기록의 이름으로 관심 제품·KISA 권고·뉴스 보도를 맞추고, 저장소 이름(mcp-atlassian)은 관심 제품이 아님', () => {
+  const rows = [
+    nvd('CVE-2026-201', 9.8, { cna: 'disclosure@vulncheck.com', description: 'An OS command injection vulnerability in the mailbox component allows' }),
+    nvd('CVE-2026-202', 9.8, { cna: 'security-advisories@github.com', description: 'mcp-atlassian before 0.12 allows remote code execution' }),
+    // NVD 는 CNA 주소에 대문자를 섞어 주기도 한다
+    nvd('CVE-2026-203', 9.8, { cna: 'PSIRT@sonicwall.com', description: 'A stack overflow in the management interface allows' }),
+  ];
+  const cna = new Map([
+    ['CVE-2026-201', { names: [{ vendor: 'Zimbra', product: 'Collaboration' }], affected: [{ vendor: 'Zimbra', product: 'Collaboration', ranges: [{ ee: '10.1.13' }] }] }],
+    ['CVE-2026-202', { names: [{ vendor: 'sooperset', product: 'mcp-atlassian' }], affected: [] }],
+  ]);
+  const watch = ['Zimbra', 'Atlassian', 'SonicWall'];
+  const byId = (r) => Object.fromEntries(r.shown.map((g) => [g.id, g]));
+  const g = byId(selectCritical({ nvdRows: rows, cna, watch, newsText: 'Zimbra 메일 서버 노린 공격 확산', advisories: [{ title: 'Zimbra 제품 보안 업데이트 권고', url: 'https://www.boho.or.kr/z' }], today: '2026-12-22' }));
+  assert.equal(g['CVE-2026-201'].label, 'Zimbra Collaboration');
+  assert.equal(g['CVE-2026-201'].flags.watch, 'Zimbra');
+  assert.match(g['CVE-2026-201'].flags.kisa, /Zimbra/);
+  assert.match(g['CVE-2026-201'].ko.title, /^Zimbra Collaboration /);
+  assert.deepEqual(g['CVE-2026-201'].affected, [{ vendor: 'Zimbra', product: 'Collaboration', ranges: [{ ee: '10.1.13' }] }], 'NVD 에 구간이 없으면 제조사 기록의 구간');
+  assert.equal(g['CVE-2026-202'].flags.watch, '', '저장소 이름 속의 회사 이름');
+  assert.equal(g['CVE-2026-203'].flags.watch, 'SonicWall');
+  // 기록이 없으면(CVE.org 가 안 되는 날) 전과 같이 번호나 설명의 이름으로
+  assert.equal(byId(selectCritical({ nvdRows: rows, watch, today: '2026-12-22' }))['CVE-2026-201'].flags.watch, '');
+  // 뉴스에서 찾을 낱말: 흔한 말(package·extension·secrets)은 빼고
+  assert.deepEqual(productTokens('Zimbra Collaboration', 'Zimbra'), []);
+  assert.deepEqual(productTokens('Mitel MiCollab', 'Mitel'), ['MiCollab']);
+  assert.deepEqual(productTokens('Browser Extension Package Secrets', 'Acme'), []);
+});
+
+test('고위험: 한 공지에 제품이 여럿이면 제품 이름들을 넘기고, 한 취합처에서 쏟아진 것은 2묶음까지', () => {
+  const adv = [{ url: 'https://www.fortiguard.com/psirt/FG-IR-26-1', tags: [] }];
+  const rows = [
+    nvd('CVE-2026-301', 9.9, { cna: 'psirt@fortinet.com', description: 'An improper authentication vulnerability', refs: adv }),
+    nvd('CVE-2026-302', 9.8, { cna: 'psirt@fortinet.com', description: 'A heap overflow', refs: adv }),
+    nvd('CVE-2026-303', 9.8, { cna: 'psirt@fortinet.com', description: 'A path traversal', refs: adv }),
+    ...['Tenda', 'TOTOLINK', 'Edimax', 'D-Link'].map((v, i) => nvd(`CVE-2026-31${i}`, 9.8, { cna: 'cna@vuldb.com', description: `A vulnerability was found in ${v} AC${i}0 1.0. This affects the function x` })),
+    nvd('CVE-2026-320', 9.1, { cna: 'security@apache.org', description: 'Apache Tomcat before 11.0 allows' }),
+  ];
+  const cna = new Map([
+    ['CVE-2026-301', { names: [{ vendor: 'Fortinet', product: 'FortiOS' }], affected: [] }],
+    ['CVE-2026-302', { names: [{ vendor: 'Fortinet', product: 'FortiWeb' }], affected: [] }],
+    ['CVE-2026-303', { names: [{ vendor: 'Fortinet', product: 'FortiOS' }], affected: [] }],
+  ]);
+  const r = selectCritical({ nvdRows: rows, cna, today: '2026-12-22', limit: 5 });
+  const forti = r.shown.find((g) => g.vendor === 'Fortinet');
+  assert.deepEqual(forti.products, ['Fortinet FortiOS', 'Fortinet FortiWeb']);
+  assert.equal(forti.ko.target, 'Fortinet FortiOS 외 1개 제품');
+  assert.equal(r.shown.filter((g) => g.cna === 'cna@vuldb.com').length, 2, '가정용 공유기 넷 중 둘만');
+  assert.ok(r.shown.some((g) => g.id === 'CVE-2026-320'), '남은 자리는 다른 제조사로');
+  assert.equal(r.shown.find((g) => g.id === 'CVE-2026-320').products, undefined, '제품이 하나면 넣지 않음');
+});
+
+test('고위험: 가정용 공유기·카메라는 감점(빼지는 않음), 관심 제품이거나 뉴스에 나오면 그대로 위로', () => {
+  const rows = () => [
+    nvd('CVE-2026-401', 9.8, { cna: 'cna@vuldb.com', description: 'A vulnerability was found in Tenda AX9 1.0. This affects the function x' }),
+    nvd('CVE-2026-402', 9.1, { cna: 'cve@mitre.org', description: 'Webmin before 2.6 allows' }),
+  ];
+  const top = (over) => selectCritical({ nvdRows: rows(), today: '2026-12-22', ...over }).shown.map((g) => g.id);
+  assert.deepEqual(top({}), ['CVE-2026-402', 'CVE-2026-401']);
+  assert.deepEqual(top({ watch: ['Tenda'] }), ['CVE-2026-401', 'CVE-2026-402'], '관심 제품으로 넣었으면 감점하지 않음');
+  assert.deepEqual(top({ newsText: 'CVE-2026-401 악용한 봇넷 확산' }), ['CVE-2026-401', 'CVE-2026-402']);
+  // 비슷한 글자가 든 다른 제품은 감점하지 않음
+  const flags = selectCritical({ nvdRows: [nvd('CVE-2026-403', 9.8, { description: 'Extended Linkage before 2.0 allows' }), nvd('CVE-2026-404', 9.8, { description: 'D-Link DIR-600L before 2.0 allows' })], today: '2026-12-22' }).shown.map((g) => g.flags.homeDevice);
+  assert.deepEqual(flags, [false, true]);
 });
 
 test('악용 확인: 이미 다룬 CVE 는 빼고, 최근 등재 순', () => {

@@ -17,6 +17,27 @@ export function allNews(brief) {
   return [...(brief.news?.domestic || []), ...(brief.news?.international || [])];
 }
 
+/**
+ * 오늘의 뉴스 요약(메일·웹·Markdown 공통): Claude 가 아래 실린 기사로 쓴 것(brief.digest — 제목·핵심 사실·근거 기사, 3개,
+ * 우선 점검과 겹치는 것은 summarize.mjs 가 걸러 둠). url·id 는 첫 근거 기사의 원문 주소와 페이지 안의 자리.
+ * 없는 날(규칙 기반·예전 브리핑)은 빈 목록 → 그 칸을 넣지 않는다
+ */
+export function digestOf(b) {
+  const byId = new Map(allNews(b).map((n) => [n.id, n]));
+  return (Array.isArray(b.digest) ? b.digest : [])
+    .filter((x) => x?.title)
+    .slice(0, 3)
+    .map((x) => {
+      const n = (Array.isArray(x.ids) ? x.ids : []).map((id) => byId.get(id)).find((y) => y?.url);
+      return { title: x.title, detail: x.detail || '', url: n?.url || '', id: n?.id || '' };
+    });
+}
+
+/** 오늘의 우선 점검(메일·웹·Markdown 공통): Claude 가 고른 것(brief.actions — 제목·설명, 최대 3개). 규칙 기반 날·예전 브리핑은 빈 목록 */
+export function actionsOf(b) {
+  return (Array.isArray(b.actions) ? b.actions : []).filter((x) => x?.title).slice(0, 3).map((x) => ({ title: x.title, detail: x.detail || '' }));
+}
+
 function names(list, n = 3) {
   const out = list.slice(0, n);
   return `${out.join(', ')}${list.length > n ? ' 등' : ''}`;
@@ -151,6 +172,13 @@ export function renderMarkdown(b, { siteUrl = '' } = {}) {
     L.push(`- 참고: ${refs.join(' · ')}`, '');
   };
 
+  for (const [title, list] of [['오늘의 뉴스 요약', digestOf(b)], ['오늘의 우선 점검', actionsOf(b)]]) {
+    if (!list.length) continue;
+    L.push(`## ${title}`, '');
+    list.forEach((x, i) => L.push(`${i + 1}. **${x.url ? mdLink(x.title, x.url) : mdEscape(x.title)}**${x.detail ? ` — ${mdEscape(x.detail)}` : ''}`));
+    L.push('');
+  }
+
   // 순서: 국내 뉴스 → 해외 뉴스 → KISA 공지 → 악용 확인 취약점 → 신규 고위험 취약점 (웹 페이지와 같음)
   for (const [key, title] of [['domestic', '국내 보안 뉴스'], ['international', '해외 보안 뉴스']]) {
     const list = b.news?.[key] || [];
@@ -161,6 +189,7 @@ export function renderMarkdown(b, { siteUrl = '' } = {}) {
       L.push(`${i + 1}. ${mdLink(n.title_ko || n.title, n.url)} — ${mdEscape(n.source)}${extra}`);
       if (origTitleOf(n)) L.push(`   - 원제: ${mdEscape(n.title)}`);
       if (n.summary_ko) L.push(`   - ${mdEscape(n.summary_ko)}`);
+      if (n.check_ko) L.push(`   - 점검: ${mdEscape(n.check_ko)}`);
       for (const r of n.related || []) L.push(`   - 함께 보도: ${mdLink(r.title, r.url)} (${mdEscape(r.source)})`);
     });
     L.push('');

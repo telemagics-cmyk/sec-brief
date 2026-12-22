@@ -4,7 +4,7 @@ export const SITE_CSS = `:root {
   color-scheme: light dark;
   --bg: #f3f4f6; --surface: #ffffff; --surface-2: #f6f7f9; --ink: #111827; --ink-2: #1f2937;
   --muted: #5b6573; --faint: #667085; --rule: #e1e5ea;
-  --accent: #0b6b88; --accent-soft: #e2f0f4;
+  --accent: #0b6b88; --accent-soft: #e2f0f4; --today-rule: #c6dfe7;
   --hot: #b42318; --hot-soft: #fdecea; --warn: #8f5400; --warn-soft: #fff3db; --note: #3a55ad; --note-soft: #e8edfb;
   --sans: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, -apple-system, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, "D2Coding", monospace;
@@ -14,14 +14,14 @@ export const SITE_CSS = `:root {
   :root:not([data-theme="light"]) {
     --bg: #0d1117; --surface: #151b23; --surface-2: #1b222c; --ink: #e6edf3; --ink-2: #d0d7de;
     --muted: #9aa5b1; --faint: #7d8896; --rule: #29313c;
-    --accent: #56b8d6; --accent-soft: #12303a;
+    --accent: #56b8d6; --accent-soft: #12303a; --today-rule: #1f4653;
     --hot: #ff8a80; --hot-soft: #3b1d1b; --warn: #f0b75a; --warn-soft: #3a2c12; --note: #9db1ff; --note-soft: #1e2747;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0d1117; --surface: #151b23; --surface-2: #1b222c; --ink: #e6edf3; --ink-2: #d0d7de;
   --muted: #9aa5b1; --faint: #7d8896; --rule: #29313c;
-  --accent: #56b8d6; --accent-soft: #12303a;
+  --accent: #56b8d6; --accent-soft: #12303a; --today-rule: #1f4653;
   --hot: #ff8a80; --hot-soft: #3b1d1b; --warn: #f0b75a; --warn-soft: #3a2c12; --note: #9db1ff; --note-soft: #1e2747;
 }
 * { box-sizing: border-box; }
@@ -84,6 +84,19 @@ a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visibl
 .alert a { color: var(--ink); font-weight: 600; }
 .overview { margin: 16px 0 0; padding: 14px 16px; border-radius: 8px; background: var(--accent-soft); font-size: 15.5px; }
 .overview p { margin: 0; }
+/* 오늘의 뉴스 요약·오늘의 우선 점검: 같은 상자(메일과 같은 순서·번호). 넓으면 제목 | 설명 한 줄, 좁으면 위아래 */
+.today { margin: 12px 0 0; padding: 13px 16px 9px; border-radius: 8px; background: var(--accent-soft); }
+.brief-head + .today, .alert + .today { margin-top: 16px; }
+.today h2 { margin: 0 0 3px; font-size: 16px; line-height: 1.5; letter-spacing: -0.01em; color: var(--accent); }
+.today ol { list-style: none; margin: 0; padding: 0; counter-reset: t; }
+.today li { counter-increment: t; position: relative; display: grid; gap: 1px 16px; padding: 7px 0 7px 32px; border-top: 1px solid var(--today-rule); }
+.today li:first-child { border-top: 0; }
+.today li::before { content: counter(t, decimal-leading-zero); position: absolute; left: 0; top: 8px; color: var(--accent); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.today b { font-size: 15.5px; line-height: 1.55; font-weight: 650; }
+.today b a { color: var(--ink); text-decoration: none; }
+.today b a:hover { color: var(--accent); text-decoration: underline; }
+.today span { font-size: 14.5px; line-height: 1.65; color: var(--ink-2); }
+@media (min-width: 720px) { .today li { grid-template-columns: 250px minmax(0, 1fr); } }
 
 .sec { margin-top: 26px; }
 .sec h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0 0 12px; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 18px; letter-spacing: -0.01em; }
@@ -134,6 +147,8 @@ details ul { margin: 6px 0 0; padding-left: 18px; font-size: 13.5px; }
 .news-item .by { margin: 4px 0 0; }
 .sum { margin: 6px 0 0; font-size: 14.5px; color: var(--ink-2); }
 .sum.snip { color: var(--muted); }
+.check { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+.check b { margin-right: 4px; color: var(--accent); font-size: 13px; }
 
 .brief-foot { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
 .sources table { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12.5px; }

@@ -10,7 +10,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { alertOf, allNews, badgeKind, emptyNote, origTitleOf, sinceNote, sortedBadges } from './brief.mjs';
+import { actionsOf, alertOf, allNews, badgeKind, digestOf, emptyNote, origTitleOf, sinceNote, sortedBadges } from './brief.mjs';
 import { feedOf } from './feed.mjs';
 import { SITE_CSS, SITE_JS } from './site-assets.mjs';
 import { loadAllBriefs } from './store.mjs';
@@ -147,8 +147,24 @@ function newsItem(n) {
   ${a(n.url, h(title), 'news-title')}
   ${orig}
   <p class="by">${h(n.source)}${h(others)}${n.published ? ` · ${h(newsTime(n.published))}` : ''}${n.outlets.length >= 3 ? ' <span class="badge note">여러 매체 보도</span>' : ''}</p>
-  ${summary}${related}
+  ${summary}${n.check_ko ? `<p class="check"><b>점검</b> ${h(n.check_ko)}</p>` : ''}${related}
 </li>`;
+}
+
+/**
+ * 머리의 두 상자: 오늘의 뉴스 요약(제목은 아래 그 기사로) → 오늘의 우선 점검. 메일 첫 화면과 같은 내용·순서이고,
+ * 우선 점검이 없는 날(규칙 기반·예전 브리핑)은 그 자리에 요약 문장(메일의 '오늘의 요약'과 같음)
+ */
+function todayBlock(b) {
+  const panel = (title, items) => `<section class="today"><h2>${title}</h2><ol>${items
+    .map((x) => `<li><b>${x.id ? `<a href="#${h(x.id)}">${h(x.title)}</a>` : h(x.title)}</b><span>${h(x.detail)}</span></li>`)
+    .join('')}</ol></section>`;
+  const digest = digestOf(b);
+  const actions = actionsOf(b);
+  return [
+    digest.length ? panel('오늘의 뉴스 요약', digest) : '',
+    actions.length ? panel('오늘의 우선 점검', actions) : `<section class="overview" aria-label="오늘의 요약"><p>${h(b.overview || '')}</p></section>`,
+  ].filter(Boolean).join('\n');
 }
 
 function sourcesBlock(b) {
@@ -236,7 +252,7 @@ ${criticalMore}
 
   const parts = [head];
   if (alert) parts.push(`<p class="alert" role="note"><b>경보</b> ${a(alert.url, h(alert.title))} <span class="by">${h(alert.source)} · ${h(alert.date)}</span></p>`);
-  parts.push(`<section class="overview" aria-label="오늘의 요약"><p>${h(b.overview || '')}</p></section>`);
+  parts.push(todayBlock(b));
   parts.push(
     newsSection(domestic, '국내 보안 뉴스', 'news-domestic'),
     newsSection(international, '해외 보안 뉴스', 'news-international'),

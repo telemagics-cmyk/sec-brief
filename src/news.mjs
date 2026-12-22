@@ -296,6 +296,15 @@ export function summarizeCluster(group, { now = new Date(), recentTitles = [] } 
   };
 }
 
+/** 두 글이 같은 소식을 말하는지(0~1, 특징어 빈도의 코사인) — 오늘의 뉴스 요약이 지난 브리핑과 겹치는지 볼 때 */
+export function textSimilarity(a, b) {
+  const [x, y] = [features(a), features(b)];
+  const norm = (m) => Math.sqrt([...m.values()].reduce((s, v) => s + v * v, 0));
+  let dot = 0;
+  for (const [k, v] of x) dot += v * (y.get(k) || 0);
+  return dot ? dot / (norm(x) * norm(y)) : 0;
+}
+
 function recentSimilarity(title, recentTitles) {
   const probe = { _tf: features(title) };
   const others = recentTitles.map((t) => ({ _tf: features(t) }));

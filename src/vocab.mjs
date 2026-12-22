@@ -122,7 +122,8 @@ export function translateVulnName(s) {
   return out.replace(/\s+/g, ' ').trim();
 }
 
-// NVD sourceIdentifier(CNA) → 벤더 이름. 모르는 CNA 는 CPE·설명에서 찾는다.
+// NVD sourceIdentifier(CNA) → 벤더 이름. 열쇠는 소문자(NVD 는 'PSIRT@sonicwall.com' 처럼 대문자를 섞어 주기도 한다 → 소문자로 찾는다).
+// 여기 없는 CNA 는 CPE·CVE.org 의 제조사 기록·설명에서 찾는다. 번호(UUID)는 메일 주소를 쓰지 않는 CNA 다.
 export const CNA_VENDOR = {
   'psirt@cisco.com': 'Cisco', 'secure@microsoft.com': 'Microsoft', 'security-alert@hpe.com': 'HPE',
   'psirt@fortinet.com': 'Fortinet', 'cve@gitlab.com': 'GitLab', 'psirt@arista.com': 'Arista',
@@ -143,7 +144,19 @@ export const CNA_VENDOR = {
   'audit@patchstack.com': 'WordPress 플러그인', 'psirt@zscaler.com': 'Zscaler', 'security@checkpoint.com': 'Check Point',
   'security@veeam.com': 'Veeam', 'psirt@sap.com': 'SAP', 'cna@sap.com': 'SAP', 'security@splunk.com': 'Splunk',
   'bressers@elastic.co': 'Elastic', 'security@synacor.com': 'Zimbra', 'psirt@tp-link.com': 'TP-Link',
+  '50a63c94-1ea7-4568-8c11-eb79e7c5a2b5': 'Citrix', '3c1d8aa1-5a33-4ea4-8992-aadd6440af75': 'Ivanti',
+  '5d1c2695-1a31-4499-88ae-e847036fd7e3': 'WatchGuard', '416baaa9-dc9f-4396-8d5f-8c081fb06d67': 'Linux kernel',
 };
+
+// CVE.org 기록의 제조사 표기를 흔히 부르는 이름으로(소문자 → 이름). 회사 꼴(Inc.·Corporation 등)은 vulns.mjs cleanVendor 가 뗀다
+export const VENDOR_ALIAS = {
+  'hewlett packard enterprise': 'HPE', nodejs: 'Node.js', zohocorp: 'Zoho',
+  'linux foundation': 'Linux Foundation', // 뒤를 떼어 'Linux' 가 되면 커널로 읽힌다(이 재단의 다른 프로젝트)
+};
+
+// 주로 가정용 공유기·카메라를 만드는 곳. 취합처(VulDB)에서 날마다 여러 건씩 9점대로 쏟아져, 회사 보안 담당자가 볼 상위 3건의 13%를
+// 차지했다(2026-10-26~12-22 130건 중 17건, 1위 5일) → 순위에서 감점한다(빼지는 않음 — 관심 제품·보도·KISA 권고가 있으면 그대로 올라온다)
+export const HOME_DEVICE_VENDORS = /(^|[^a-z0-9])(totolink|tenda|d-?link|trendnet|netis|edimax|linksys|wavlink|tp-?link|mercusys|comfast|lb-?link|netgear|belkin|cudy|reolink|wyze|foscam|vstarcam)(?![a-z0-9])/i;
 
 // CNA 이지만 제품 벤더가 아닌 곳(조정 기관·취합처). 제목에 쓰지 않는다.
 export const COORDINATOR_CNAS = new Set([

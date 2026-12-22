@@ -6,7 +6,7 @@
 // 공개 저장소이므로 주소·계정·토큰은 저장소가 아니라 비밀값(환경 변수)으로만 받고, Actions 기록에서는 가린다.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { alertOf, allNews, briefUrl, emptyNote, renderMarkdown, sinceNote, sortedBadges } from './brief.mjs';
+import { actionsOf, alertOf, briefUrl, digestOf, emptyNote, renderMarkdown, sinceNote, sortedBadges } from './brief.mjs';
 import { secret } from './config.mjs';
 import { getAccount, mask, obtainAccessToken, outlookConfigured, sendGraphMail } from './outlook.mjs';
 import { writeAtomic } from './store.mjs';
@@ -243,12 +243,12 @@ ${metric(y, { cls: lower ? ' metric-low' : '' })}
 }
 
 /**
- * 오늘의 우선 점검: Claude 가 고른 것(brief.actions — 제목·설명, 최대 3개). 없으면(규칙 기반 날·예전 브리핑)
- * 요약 문장을 '오늘의 요약'으로 대신 보인다(첫 문장 = 요약 규칙상 가장 시급한 일만 굵게).
+ * 오늘의 우선 점검(brief.mjs actionsOf). 없으면(규칙 기반 날·예전 브리핑) 요약 문장을 '오늘의 요약'으로 대신 보인다
+ * (첫 문장 = 요약 규칙상 가장 시급한 일만 굵게).
  */
 function todayChecks(b) {
-  const actions = (Array.isArray(b.actions) ? b.actions : []).filter((x) => x?.title).slice(0, 3);
-  if (actions.length) return { title: '오늘의 우선 점검', pairs: true, items: actions.map((x) => ({ title: x.title, detail: x.detail || '' })) };
+  const actions = actionsOf(b);
+  if (actions.length) return { title: '오늘의 우선 점검', pairs: true, items: actions };
   const lines = sentences(b.overview).slice(0, 3);
   return { title: '오늘의 요약', pairs: false, items: lines.map((s, i) => ({ title: s, strong: i === 0 })) };
 }
@@ -271,20 +271,7 @@ function priorityPanel(checks) {
 </td></tr></table>`;
 }
 
-/**
- * 오늘의 뉴스 요약: Claude 가 아래 '주요 보안 뉴스'에 실린 기사로 쓴 것(brief.digest — 제목·핵심 사실·근거 기사, 3개,
- * 우선 점검과 겹치는 것은 summarize.mjs 가 걸러 둠). 제목은 첫 근거 기사의 원문으로 연결한다.
- * 없는 날(규칙 기반·예전 브리핑)은 빈 목록 → 칸을 넣지 않는다.
- */
-function digestItems(b) {
-  const byId = new Map(allNews(b).map((n) => [n.id, n]));
-  return (Array.isArray(b.digest) ? b.digest : [])
-    .filter((x) => x?.title)
-    .slice(0, 3)
-    .map((x) => ({ title: x.title, detail: x.detail || '', url: (Array.isArray(x.ids) ? x.ids : []).map((id) => byId.get(id)?.url).find(Boolean) || '' }));
-}
-
-/** 오늘의 우선 점검과 같은 남색 상자(번호 01·02·03, 굵은 흰 제목(→ 원문 기사) | 핵심 사실) */
+/** 오늘의 뉴스 요약(brief.mjs digestOf): 오늘의 우선 점검과 같은 남색 상자(번호 01·02·03, 굵은 흰 제목(→ 원문 기사) | 핵심 사실) */
 function digestPanel(items) {
   return priorityPanel({ title: '오늘의 뉴스 요약', pairs: true, items });
 }
@@ -534,7 +521,7 @@ ${since ? dateLine(h(since), C.clock, ' date-clock') : ''}
   ])}</td></tr>`);
 
   // 오늘의 뉴스 요약(있는 날) → 오늘의 우선 점검: 무슨 일이 있었는지 먼저, 그다음 무엇을 확인할지
-  const digest = digestItems(b);
+  const digest = digestOf(b);
   if (digest.length) rows.push(`<tr><td style="padding:0 0 14px;">${digestPanel(digest)}</td></tr>`);
   const checks = todayChecks(b);
   if (checks.items.length) rows.push(`<tr><td>${priorityPanel(checks)}</td></tr>`);

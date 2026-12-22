@@ -12,7 +12,7 @@ import { buildSite } from '../src/site.mjs';
 import { saveBrief } from '../src/store.mjs';
 import { DEFAULTS, deepMerge } from '../src/config.mjs';
 import { assetLink, assetUrlOf, renderEmailHtml } from '../src/mail.mjs';
-import { affectedFromRecord, fetchCnaAffected } from '../src/sources/cveorg.mjs';
+import { affectedFromRecord, fetchCnaRecords, namesFromRecord } from '../src/sources/cveorg.mjs';
 
 test('CVE.org(제조사 기록): 영향 버전 구간·정확한 버전·"3.0.*" 꼴, 영향 없음 표시는 뺌, 실패한 번호는 건너뜀', async () => {
   const rec = { cveMetadata: { cveId: 'CVE-2026-118636' }, containers: { cna: { affected: [
@@ -27,7 +27,7 @@ test('CVE.org(제조사 기록): 영향 버전 구간·정확한 버전·"3.0.*"
     { vendor: 'Acme', product: 'Widget', ranges: [], all: true },
   ]);
   const asked = [];
-  const got = await fetchCnaAffected(['CVE-2026-1001', 'CVE-2026-1002', 'CVE-2026-1001', 'bad'], {
+  const got = await fetchCnaRecords(['CVE-2026-1001', 'CVE-2026-1002', 'CVE-2026-1001', 'bad'], {
     get: async (url) => {
       asked.push(url);
       if (url.endsWith('1002')) throw new Error('timeout');
@@ -36,6 +36,20 @@ test('CVE.org(제조사 기록): 영향 버전 구간·정확한 버전·"3.0.*"
   });
   assert.deepEqual(asked, ['https://cveawg.mitre.org/api/cve/CVE-2026-1001', 'https://cveawg.mitre.org/api/cve/CVE-2026-1002']);
   assert.deepEqual([...got.keys()], ['CVE-2026-1001']);
+  assert.deepEqual(got.get('CVE-2026-1001').affected, affectedFromRecord(rec));
+  assert.deepEqual(got.get('CVE-2026-1001').names.map((n) => n.product), ['Apache MINA', 'FortiOS', 'n/a', 'Widget'], '이름은 적힌 그대로(빈 말은 쓰는 쪽에서 거름)');
+  // 시간을 다 쓰면 남은 번호는 받지 않는다
+  let calls = 0;
+  const cut = await fetchCnaRecords(Array.from({ length: 20 }, (_, i) => `CVE-2026-${2000 + i}`), {
+    concurrency: 2,
+    budgetMs: 30,
+    get: async () => {
+      calls++;
+      await new Promise((r) => setTimeout(r, 25));
+      return rec;
+    },
+  });
+  assert.ok(calls >= 2 && calls < 20 && cut.size === calls, `${calls}건에서 멈춤`);
   // 리눅스 커널 기록의 커밋 번호는 버전이 아니다(truncated), GitHub 꼴 조건은 구간으로, 0 ~ * 는 모든 버전
   const more = affectedFromRecord({ containers: { cna: { affected: [
     { vendor: 'Linux', product: 'Linux', versions: [{ version: '1da177e4c3f41524e886b7f1b8a0c1fc7321cac2', lessThan: '9e2a7ca5b1d34e2bdcd1d5f1f8a1c36b6c34f1b2', status: 'affected', versionType: 'git' }, { version: '5.10', status: 'affected', versionType: 'semver' }] },
@@ -47,6 +61,24 @@ test('CVE.org(제조사 기록): 영향 버전 구간·정확한 버전·"3.0.*"
     { vendor: 'acme', product: 'widgetd', ranges: [{ si: '3.0', ee: '3.5' }] },
     { vendor: 'acme', product: 'gizmo', ranges: [], all: true },
   ]);
+});
+
+test('CVE.org 제품 이름: 영향 받음이 적힌 제품이 먼저, 고친 버전만 적은 제품·꾸러미 이름도, 같은 이름은 한 번, 6개까지', () => {
+  const rec = (affected) => ({ containers: { cna: { affected } } });
+  // Mozilla·JetBrains: 고친 버전만 '영향 없음'으로 적는다 → 버전 구간은 못 만들지만 이름은 쓴다
+  const moz = rec([{ vendor: 'Mozilla', product: 'Firefox', versions: [{ version: '146', status: 'unaffected' }] }]);
+  assert.deepEqual(affectedFromRecord(moz), []);
+  assert.deepEqual(namesFromRecord(moz), [{ vendor: 'Mozilla', product: 'Firefox' }]);
+  // CPAN: 제품 칸 없이 꾸러미 이름만
+  assert.deepEqual(namesFromRecord(rec([{ vendor: 'SRI', packageName: 'Crypt-Example', versions: [{ version: '0', status: 'affected' }] }])), [{ vendor: 'SRI', product: 'Crypt-Example' }]);
+  const many = rec([
+    { vendor: 'Acme', product: 'Safe', versions: [{ version: '2', status: 'unaffected' }] },
+    { vendor: 'Acme', product: 'Hit', versions: [{ version: '1', status: 'affected' }] },
+    { vendor: 'Acme', product: 'Hit', versions: [{ version: '2', status: 'affected' }] },
+    ...Array.from({ length: 8 }, (_, i) => ({ vendor: 'Acme', product: `P${i}`, defaultStatus: 'affected' })),
+  ]);
+  assert.deepEqual(namesFromRecord(many).map((n) => n.product), ['Hit', 'P0', 'P1', 'P2', 'P3', 'P4']);
+  assert.deepEqual(namesFromRecord({}), []);
 });
 
 const CVE = {
@@ -124,6 +156,9 @@ test('feed: 브리핑의 악용 확인·고위험·그 밖의 고위험을 한 �
   assert.equal(f.items[4].cvss, 9.8);
   assert.equal(f.items[4].nvd, 'https://nvd.nist.gov/vuln/detail/CVE-2026-30006');
   assert.equal(feedOf(BRIEF, {}).page, '');
+  // 화면용으로 줄인 이름은 온전한 제품 이름으로(없으면 비움 — 잘린 이름으로 비교하지 않게)
+  const cut = { ...BRIEF, critical: [{ ...BRIEF.critical[0], label: 'Cisco Secure Firewall Adaptive Security…', product: 'Secure Firewall Adaptive Security Appliance (ASA) Software', vendor: 'Cisco' }], critical_more: [{ ...BRIEF.critical_more[1], label: 'Acme Very Long…' }] };
+  assert.deepEqual(feedOf(cut).items.filter((x) => x.kind !== 'kev').map((x) => x.product), ['Secure Firewall Adaptive Security Appliance (ASA) Software', '']);
 });
 
 test('사이트: feed/날짜.json 과 최신 브리핑의 feed/latest.json 을 만든다', () => {

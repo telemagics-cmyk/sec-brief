@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { buildKakaoTemplate, kakaoText, renderMarkdown, ruleOverview } from '../src/brief.mjs';
-import { applySummary, buildInput, coverageOf, SCHEMA, subjectKeys, systemPrompt } from '../src/summarize.mjs';
+import { applySummary, buildInput, callClaude, coverageOf, dotDates, SCHEMA, subjectKeys, systemPrompt } from '../src/summarize.mjs';
 import { charLength } from '../src/util.mjs';
 import { sampleBrief } from './fixtures.mjs';
 
@@ -213,6 +213,125 @@ test('Claude 입력 자료: 기사·취약점만 담고 길이를 줄인다', ()
   assert.equal(input.news.length, 1);
   assert.equal(input.vulns.length, 2);
   assert.deepEqual(Object.keys(input).sort(), ['date', 'kisa_advisories', 'news', 'vulns']);
+  assert.ok(!('products' in input.vulns[1]), '제품이 하나면 넣지 않음');
+  d.critical[0].products = ['Fortinet FortiOS', 'Fortinet FortiWeb'];
+  assert.deepEqual(buildInput(d).vulns[1].products, ['Fortinet FortiOS', 'Fortinet FortiWeb']);
+});
+
+test('Claude 입력 자료: 지난 브리핑에서 이미 알린 소식(오늘의 뉴스 요약, 없던 날은 위쪽 기사 제목)을 함께', () => {
+  const d = draftFrom(sampleBrief());
+  d.prev = { date: '2026-10-22', digest: [{ title: 'OO사 랜섬웨어 감염', detail: '생산 설비 일부 중단', ids: ['n-1'] }], news: { domestic: [], international: [] } };
+  assert.deepEqual(buildInput(d).previous_brief, { date: '2026-10-22', news: ['OO사 랜섬웨어 감염 — 생산 설비 일부 중단'] });
+  // 요약이 없던 날: 실린 기사 가운데 중요한 순서 위 6건의 제목(한국어 제목이 있으면 그것)
+  const b = sampleBrief();
+  b.news.international[0].title_ko = 'Arista VeloCloud 제로데이 악용';
+  d.prev = { ...b, news: { ...b.news, order: ['n-bbbb2222', 'n-aaaa1111'] } };
+  assert.deepEqual(buildInput(d).previous_brief.news.map((x) => x.slice(0, 8)), ['Arista V', '놀유니버스, 시']);
+  // 처음이거나 옛 형식이면 넣지 않음
+  for (const prev of [null, { date: '2026-10-22', legacy: true, text: 'x' }, { date: '2026-10-22', news: { domestic: [], international: [] } }]) {
+    assert.ok(!('previous_brief' in buildInput({ ...d, prev })));
+  }
+  const p = systemPrompt({ domesticLimit: 5, internationalLimit: 5 });
+  assert.match(p, /previous_brief 는 지난 브리핑에 이미 실은 소식입니다\. 같은 사건은 오늘 새로 밝혀진 사실/);
+  assert.match(p, /날짜는 월\.일 두 자리씩 쓰세요/);
+});
+
+test('오늘의 뉴스 요약: 지난 브리핑과 거의 같은 소식은 미루고 다른 소식으로 채움, 모자랄 때만 다시 씀', () => {
+  const news = [
+    { id: 'n-aaaa1111', title_ko: '놀유니버스 임직원 정보 유출', summary_ko: '비정상 접근 차단', check: '접속 기록 검토' },
+    { id: 'n-bbbb2222', title_ko: 'Arista VeloCloud 제로데이 악용', summary_ko: 'SQL 삽입 실제 공격', check: '장비 노출 확인' },
+  ];
+  const x = (title, detail, id = 'n-aaaa1111') => ({ title, detail, ids: [id] });
+  const prev = { date: '2026-10-22', digest: [x('가나다전지 협력사 해킹', '설계 도면 유출 정황, 수사 착수'), x('OO대 학생 정보 유출', '학번·연락처 3만명 조사 중')] };
+  const digest = [
+    x('가나다전지 협력사 해킹 수사', '설계 도면 유출 정황, 경찰 수사 착수'),
+    x('놀유니버스 임직원 정보 유출', '시스템 취약점으로 비정상 접근'),
+    x('VeloCloud 제로데이 악용', 'SQL 삽입 취약점이 실제 공격에 쓰임', 'n-bbbb2222'),
+    x('은행 앱 접속 장애', '디도스 공격 여부 조사 중'),
+  ];
+  const d = { ...draftFrom(sampleBrief()), prev };
+  const r = applySummary(d, { overview: '', actions: [], vulns: [], news, digest }, { domesticLimit: 5, internationalLimit: 5 });
+  assert.deepEqual(d.digest.map((y) => y.title), ['놀유니버스 임직원 정보 유출', 'VeloCloud 제로데이 악용', '은행 앱 접속 장애']);
+  assert.ok(r.rejected.includes('digest-repeat'));
+  // 다른 소식이 모자라면 빈자리에는 쓴다(맨 뒤)
+  const d2 = { ...draftFrom(sampleBrief()), prev };
+  const r2 = applySummary(d2, { overview: '', actions: [], vulns: [], news, digest: digest.slice(0, 3) }, { domesticLimit: 5, internationalLimit: 5 });
+  assert.deepEqual(d2.digest.map((y) => y.title), ['놀유니버스 임직원 정보 유출', 'VeloCloud 제로데이 악용', '가나다전지 협력사 해킹 수사']);
+  assert.ok(!r2.rejected.includes('digest-repeat'));
+});
+
+test('날짜 표기: 모델이 섞어 쓴 2026-12-21·12/12·12-20 을 월.일로 — 버전·비율·먼 날짜·CVE 번호는 그대로', () => {
+  const cases = [
+    ['KEV 등재 8건, 기한 2026-12-21 내 적용 확인', '2026-12-21', 'KEV 등재 8건, 기한 12.21 내 적용 확인'],
+    ['기한 12/12·12/23 대상 자산 대조', '2026-12-10', '기한 12.12·12.23 대상 자산 대조'],
+    ['Drupal 패치, 12-20 기한 점검', '2026-12-18', 'Drupal 패치, 12.20 기한 점검'],
+    ['2027-01-05까지 조치', '2026-12-22', '01.05까지 조치'],
+    ['CE/EE 18.11.13 미만, 24/7 관제', '2026-12-18', 'CE/EE 18.11.13 미만, 24/7 관제'],
+    ['2026.3.21046 이상으로 업데이트', '2026-12-18', '2026.3.21046 이상으로 업데이트'],
+    ['2021-12-10 공개된 Log4Shell', '2026-12-22', '2021-12-10 공개된 Log4Shell'],
+    ['Android 보안 패치 수준 2026-12-05 적용', '2026-12-22', 'Android 보안 패치 수준 2026-12-05 적용'],
+    ['CVE-2026-12-3 기한 12/31', '2026-12-22', 'CVE-2026-12-3 기한 12.31'],
+    ['버전 10.12-13 기한 확인', '2026-12-16', '버전 10.12-13 기한 확인'],
+  ];
+  for (const [s, date, want] of cases) assert.equal(dotDates(s, date), want);
+  const d = { ...draftFrom(sampleBrief({ date: '2026-12-22' })) };
+  applySummary(d, { overview: 'KEV 기한 2026-12-28 안에 적용하세요.', actions: [{ title: 'Plex 업데이트 확인', detail: '기한 12/28 전 적용' }], vulns: [], news: [], digest: [] }, { domesticLimit: 5, internationalLimit: 5 });
+  assert.equal(d.overview, 'KEV 기한 12.28 안에 적용하세요.');
+  assert.equal(d.actions[0].detail, '기한 12.28 전 적용');
+});
+
+test('Claude 호출: 스트리밍으로 받고(상한 64000), 잘림·끊김·붐빔은 다시 부를 만한 실패로 표시', async () => {
+  class APIError extends Error {
+    constructor(message, status) {
+      super(message);
+      this.status = status;
+    }
+  }
+  const kinds = {};
+  for (const k of ['AuthenticationError', 'PermissionDeniedError', 'NotFoundError', 'RateLimitError', 'BadRequestError']) kinds[k] = class extends APIError {};
+  const sdk = Object.assign(class {}, { APIError, ...kinds });
+  const asked = [];
+  const clientOf = (reply) => {
+    const stream = (kind) => (params, opts) => {
+      asked.push({ kind, params, opts });
+      return { finalMessage: async () => reply(opts) };
+    };
+    return { messages: { stream: stream('messages') }, beta: { messages: { stream: stream('beta') } } };
+  };
+  const base = { model: 'claude-haiku-5-5', effort: 'medium', domesticLimit: 5, internationalLimit: 5, sdk };
+  const d = draftFrom(sampleBrief());
+  const msg = (text, extra = {}) => ({ stop_reason: 'end_turn', model: 'claude-haiku-5-5', usage: { input_tokens: 10, output_tokens: 20 }, content: [{ type: 'thinking', thinking: '…' }, { type: 'text', text }], ...extra });
+
+  const ok = await callClaude(d, { ...base, client: clientOf(() => msg('{"overview":"요약"}')) });
+  assert.deepEqual(ok, { out: { overview: '요약' }, usage: { input_tokens: 10, output_tokens: 20 }, model: 'claude-haiku-5-5' });
+  assert.equal(asked[0].kind, 'messages');
+  assert.equal(asked[0].params.max_tokens, 64000);
+  assert.equal(asked[0].params.output_config.effort, 'medium');
+  assert.ok(asked[0].opts.signal, '끝나야 하는 시간을 따로 잰다');
+  // 대체 모델을 쓰는 모델은 beta 쪽도 스트리밍으로
+  await callClaude(d, { ...base, model: 'claude-opus-5-6', client: clientOf(() => msg('{}')) });
+  assert.equal(asked[1].kind, 'beta');
+  assert.equal(asked[1].params.fallbacks, 'default');
+
+  const fails = async (reply, re, retryable, opts = {}) => {
+    const err = await callClaude(d, { ...base, ...opts, client: clientOf(reply) }).then(() => null, (e) => e);
+    assert.ok(err, String(re));
+    assert.match(err.message, re);
+    assert.equal(Boolean(err.retryable), retryable, err.message);
+  };
+  const boom = (E, status) => () => {
+    throw new E('x', status);
+  };
+  await fails(() => msg('{"over', { stop_reason: 'max_tokens' }), /상한에서 잘림/, true);
+  await fails(() => msg('그냥 글'), /JSON 이 아님/, true);
+  await fails(boom(kinds.RateLimitError, 429), /요청 한도 초과/, true);
+  await fails(boom(APIError, 529), /API 오류 529/, true);
+  await fails(() => { throw new TypeError('terminated'); }, /terminated/, true);
+  await fails(({ signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(new Error('aborted')))), /안에 끝나지 않음/, true, { timeoutMs: 20 });
+  await fails(() => msg('', { stop_reason: 'refusal', stop_details: { category: 'cyber' } }), /거절함\(cyber\)/, false);
+  await fails(boom(kinds.AuthenticationError, 401), /인증 실패/, false);
+  await fails(boom(kinds.BadRequestError, 400), /요청 오류/, false);
+  await fails(boom(kinds.NotFoundError, 404), /모델을 찾지 못함/, false);
 });
 
 test('Claude 응답의 뉴스 배치: 국내·해외는 언론사(언어)로 — 국내 언론이 쓴 해외 사건 기사도 국내, 위 10건 중 국내가 많으면 통합 7:3', () => {

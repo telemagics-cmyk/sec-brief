@@ -106,6 +106,42 @@ test('웹 페이지: 날짜별 주소·목록·색인·검색·RSS, 이스케이
   rmSync(dir, { recursive: true, force: true });
 });
 
+test('웹·Markdown: 메일에만 있던 오늘의 뉴스 요약·오늘의 우선 점검·기사별 점검도 보임, 없는 날은 요약 문장 그대로', () => {
+  const { dir, cfg } = workspace();
+  const b = sampleBrief({
+    overview: '요약 문장입니다.',
+    digest: [
+      { title: '놀유니버스 <정보> 유출', detail: '비정상 접근 차단', ids: ['n-없음', 'n-aaaa1111'] },
+      { title: 'VeloCloud 제로데이 악용', detail: 'SQL 삽입 취약점', ids: ['n-bbbb2222'] },
+    ],
+    actions: [{ title: 'GitLab 패치 확인', detail: '18.11.13 미만 사용 여부 검토' }],
+  });
+  b.news.domestic[0].check_ko = '접속 기록 검토';
+  saveBrief(cfg.dataDir, b);
+  saveBrief(cfg.dataDir, sampleBrief({ date: '2026-10-22', overview: '어제 요약' }));
+  buildSite(cfg, { log: () => {} });
+  const day = readFileSync(join(cfg.siteDir, 'b', '2026-10-23.html'), 'utf8');
+  // 순서: 건수 → 경보 → 뉴스 요약 → 우선 점검 → 뉴스
+  const order = ['class="counts"', 'class="alert"', '오늘의 뉴스 요약', '오늘의 우선 점검', 'id="news-domestic"'].map((s) => day.indexOf(s));
+  assert.ok(order.every((i, k) => i > 0 && (k === 0 || i > order[k - 1])), String(order));
+  assert.ok(day.includes('<li><b><a href="#n-aaaa1111">놀유니버스 &lt;정보&gt; 유출</a></b><span>비정상 접근 차단</span></li>'), '제목은 아래 그 기사로, 이스케이프');
+  assert.ok(day.includes('id="n-aaaa1111"'));
+  assert.ok(day.includes('<li><b>GitLab 패치 확인</b><span>18.11.13 미만 사용 여부 검토</span></li>'));
+  assert.equal((day.match(/class="check"/g) || []).length, 1, '점검이 있는 기사에만');
+  assert.ok(day.includes('<p class="check"><b>점검</b> 접속 기록 검토</p>'));
+  assert.ok(!day.includes('class="overview"'), '우선 점검이 있으면 요약 문장은 되풀이하지 않음(메일과 같음)');
+  const plain = readFileSync(join(cfg.siteDir, 'b', '2026-10-22.html'), 'utf8');
+  assert.ok(plain.includes('<section class="overview" aria-label="오늘의 요약"><p>어제 요약</p></section>'));
+  assert.ok(!plain.includes('class="today"') && !plain.includes('class="check"'));
+  const md = renderMarkdown(b);
+  const heads = [...md.matchAll(/^## (\S+ ?\S* ?\S*)/gm)].map((m) => m[1]);
+  assert.deepEqual(heads.slice(0, 3), ['오늘의 뉴스 요약', '오늘의 우선 점검', '국내 보안 뉴스']);
+  assert.match(md, /^1\. \*\*\[놀유니버스 \\<정보\\> 유출\]\(https:\/\/news\.example\/1\)\*\* — 비정상 접근 차단$/m);
+  assert.match(md, /^1\. \*\*GitLab 패치 확인\*\* — 18\.11\.13 미만 사용 여부 검토$/m);
+  assert.match(md, /^ {3}- 점검: 접속 기록 검토$/m);
+  rmSync(dir, { recursive: true, force: true });
+});
+
 test('중복 방지 기록은 오늘 이전 브리핑에서 읽는다', () => {
   const { dir, cfg } = workspace();
   saveBrief(cfg.dataDir, sampleBrief({ date: '2026-10-22' }));

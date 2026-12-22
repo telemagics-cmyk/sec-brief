@@ -1,7 +1,7 @@
 // Claude 로 기사 선별·한국어 요약 (선택 기능, ANTHROPIC_API_KEY 가 있을 때).
 // 하루 한 번 호출한다. 응답은 JSON 스키마로 받고, 입력에 없는 ID·CVE 번호가 섞인 문장은 버린다.
-import { arrangeNews } from './news.mjs';
-import { findCveIds, truncate } from './util.mjs';
+import { arrangeNews, textSimilarity } from './news.mjs';
+import { addDays, findCveIds, isYmd, truncate } from './util.mjs';
 
 // 자르는 길이는 지시문의 글자 수보다 넉넉히 — 모델이 조금 넘겨 쓴 문장이 '…'로 끊기지 않게
 // (action_detail: 지시 40자, 2026-11-19 첫 생성에서 50자 한도에 '외부 노출…'로 잘림 → 64)
@@ -9,6 +9,8 @@ const LIMITS = { title_ko: 48, summary_ko: 140, check: 40, target: 80, impact: 9
 const ACTIONS_MAX = 3;
 // 오늘의 뉴스 요약은 메일에 3개(2026-12-08 사용자 결정, 5 → 3). 모델에게는 예비까지 5개를 받아 쓸 수 있는 것을 앞에서부터 고른다
 const DIGEST_MAX = 3;
+// 지난 브리핑의 요약과 이만큼 비슷하면 같은 소식의 되풀이로 본다(2026-12-09~22 실제 요약: 되풀이 0.55~0.67, 다른 사건은 0.39 까지)
+const DIGEST_REPEAT = 0.5;
 
 // 두 글이 같은 것을 다루는지 볼 때 쓰는 이름: 영문 제품·회사·악성코드 이름 같은 낱말(3자 이상)과 CVE 번호(소문자로).
 // 흔한 기술·기관 약어(API·VDI·CISA 등)는 이름으로 치지 않는다. 한국어 이름은 가려낼 수 없어 지시문에 맡긴다
@@ -124,15 +126,28 @@ export function systemPrompt({ domesticLimit, internationalLimit, mergedDomestic
    예: '생산 설비 일부 중단, 고객 정보 유출 여부 조사 중'), ids 는 그 항목의 근거가 된 기사의 id 입니다(1번에서 고른 기사의 id 만).
    - actions 와 내용이 겹치지 않게 하세요. actions 에서 다룬 취약점·제품·사건은 digest 에 쓰지 말고 다른 소식으로 채우세요.
    - 같은 사건이나 같은 흐름(한 회사의 피해와 수사 착수, 비슷한 개인정보 유출 사고 등)을 다룬 기사는 한 항목으로 묶으세요.
+   - previous_brief 는 지난 브리핑에 이미 실은 소식입니다. 같은 사건은 오늘 새로 밝혀진 사실(피해 규모·원인·수사·복구 등)이 있을 때만,
+     그 새 사실을 title 과 detail 의 앞에 놓아 쓰세요. 새로울 것이 없으면 다른 소식을 쓰세요.
    - 침해·유출 소식이 적은 날은 그 밖의 중요한 보안 뉴스(정책·제도, 위협 동향 등)로 채우세요.
 
 규칙
 - 자료에 있는 사실만 쓰세요. 자료에 없는 패치 버전·피해 규모·공격자 이름을 지어내지 마세요. 모르면 "벤더 공지 확인 필요"처럼 쓰세요.
 - id 는 자료에 있는 값을 그대로 쓰세요.
+- 날짜는 월.일 두 자리씩 쓰세요(예: 12.22, 기한 12.22까지). 2026-12-22·12/22 처럼 쓰지 마세요.
+- product_guess 는 제조사 기록에서 가져온 제품 이름입니다. products 가 있으면 그 공지에 든 제품이 여럿이라는 뜻입니다.
 - overview 는 합니다체(~습니다), check·actions 는 명사형(~확인, ~검토, ~적용), 나머지는 개조식(~함, ~우려, ~필요)으로 쓰세요.`;
 }
 
-/** 모델 입력 자료: 길이를 줄인 뉴스 후보와 취약점 */
+/** 지난 브리핑에서 이미 알린 소식(오늘의 뉴스 요약, 없던 날은 위쪽 기사 제목). 지난 브리핑이 없으면 null */
+function previousNews(prev) {
+  if (!prev?.date || prev.legacy) return null;
+  const byId = new Map([...(prev.news?.domestic || []), ...(prev.news?.international || [])].map((n) => [n.id, n]));
+  const top = (prev.news?.order?.length ? prev.news.order.map((id) => byId.get(id)).filter(Boolean) : [...byId.values()]).slice(0, 6);
+  const news = prev.digest?.length ? prev.digest.map((x) => `${x.title} — ${x.detail}`) : top.map((n) => n.title_ko || n.title);
+  return news.length ? { date: prev.date, news } : null;
+}
+
+/** 모델 입력 자료: 길이를 줄인 뉴스 후보와 취약점, 지난 브리핑에서 이미 알린 소식 */
 export function buildInput(draft, { newsCandidates = 40 } = {}) {
   const news = draft.newsCandidates.slice(0, newsCandidates).map((c) => ({
     id: c.id,
@@ -162,6 +177,7 @@ export function buildInput(draft, { newsCandidates = 40 } = {}) {
       kind: 'critical (신규 고위험)',
       related_cves: g.ids,
       product_guess: g.label,
+      ...(g.products?.length > 1 ? { products: g.products } : {}),
       descriptions: g.descriptions.slice(0, 3),
       cvss: g.cvss.score,
       vector: g.cvss.vector,
@@ -171,11 +187,25 @@ export function buildInput(draft, { newsCandidates = 40 } = {}) {
       kisa_advisory: g.flags.kisa || '',
     })),
   ];
-  return { date: draft.date, news, vulns, kisa_advisories: draft.advisories.map((a) => a.title) };
+  const before = previousNews(draft.prev);
+  return { date: draft.date, news, vulns, kisa_advisories: draft.advisories.map((a) => a.title), ...(before ? { previous_brief: before } : {}) };
 }
 
 function clean(s, max) {
   return truncate(String(s ?? '').replace(/\s+/g, ' ').trim(), max);
+}
+
+/**
+ * 날짜 표기를 화면의 다른 날짜와 같은 월.일(12.22)로 맞춘다: '2026-12-22' 는 늘(브리핑 날짜에서 300일 안일 때),
+ * '12/22'·'12-22' 는 기한을 말하는 글에서만(버전 번호·비율을 건드리지 않게). 안드로이드의 '패치 수준 2026-12-05' 는 버전이라 둔다
+ */
+export function dotDates(text, date) {
+  const s = String(text ?? '');
+  if (/패치 ?(수준|레벨)|빌드/.test(s)) return s;
+  const near = (ymd) => isYmd(ymd) && (!isYmd(date) || (ymd > addDays(date, -300) && ymd < addDays(date, 300)));
+  const out = s.replace(/(?<![\w-])(20\d{2})([-/])(\d{2})\2(\d{2})(?![\w-]|\.\d)/g, (all, y, _s, m, d) => (near(`${y}-${m}-${d}`) ? `${m}.${d}` : all));
+  if (!/기한|까지/.test(out)) return out;
+  return out.replace(/(?<![\w./-])(0[1-9]|1[0-2])[-/](0[1-9]|[12]\d|3[01])(?![\w/-]|\.\d)/g, '$1.$2');
 }
 
 function onlyKnownCves(text, allowed) {
@@ -200,8 +230,10 @@ export function coverageOf(draft, out, { domesticLimit, internationalLimit }) {
  * 모델 응답을 초안에 반영한다. 반영하지 못한 부분은 규칙 기반 문안이 그대로 남는다.
  * @returns {{applied:{news:number, filled?:number, vulns:number, overview:boolean, actions:number, digest:number}, rejected:string[]}}
  */
-export function applySummary(draft, out, { domesticLimit, internationalLimit, mergedDomestic = 7, mergedInternational = 3 }) {
+export function applySummary(draft, answer, { domesticLimit, internationalLimit, mergedDomestic = 7, mergedInternational = 3 }) {
   const rejected = [];
+  // 모델이 섞어 쓰는 날짜 표기(2026-12-21·12/12·12-20)를 먼저 맞춘다
+  const out = JSON.parse(JSON.stringify(answer ?? {}), (k, v) => (typeof v === 'string' && k !== 'id' && k !== 'target' ? dotDates(v, draft.date) : v));
   const byId = new Map(draft.newsCandidates.map((c) => [c.id, c]));
   // 국내·해외는 사건이 아니라 언론사로 나눈다(후보의 언어 — 국내 언론이 쓴 해외 사건 기사도 국내). 모델이 준 순서(전체에서 중요한 순)를 쓴다
   const cap = { domestic: Math.max(domesticLimit, mergedDomestic), international: Math.max(internationalLimit, mergedInternational) };
@@ -300,10 +332,13 @@ export function applySummary(draft, out, { domesticLimit, internationalLimit, me
 
   // 오늘의 뉴스 요약(메일 첫 화면, 우선 점검 위): 메일에 실린 기사(draft.news)에 근거한 항목만 — 근거 id 는 실린 기사만 남기고,
   // 하나도 남지 않거나 지어낸 CVE 가 든 항목·같은 제목은 버리고 앞에서부터 3개.
-  // 우선 점검과 같은 영문 이름·CVE 번호가 든 항목도 버리고 다음(예비) 항목을 쓴다 — 지시문에도 겹치지 말라고 쓰지만 놓칠 때를 막는다
+  // 우선 점검과 같은 영문 이름·CVE 번호가 든 항목도 버리고 다음(예비) 항목을 쓴다 — 지시문에도 겹치지 말라고 쓰지만 놓칠 때를 막는다.
+  // 지난 브리핑의 요약과 거의 같은 항목은 미뤄 두었다가 다른 소식이 모자랄 때만 쓴다
   const shown = new Set([...(draft.news?.domestic || []), ...(draft.news?.international || [])].map((n) => n.id));
   const actionKeys = new Set(actions.flatMap((y) => [...subjectKeys(`${y.title} ${y.detail}`)]));
+  const before = (draft.prev?.digest || []).map((y) => `${y.title} ${y.detail}`);
   const digest = [];
+  const repeated = [];
   for (const x of Array.isArray(out.digest) ? out.digest : []) {
     if (digest.length >= DIGEST_MAX) break;
     const title = clean(x?.title, LIMITS.digest_title);
@@ -317,7 +352,13 @@ export function applySummary(draft, out, { domesticLimit, internationalLimit, me
       rejected.push('digest-overlap');
       continue;
     }
-    if (!digest.some((y) => y.title === title)) digest.push({ title, detail, ids });
+    if ([...digest, ...repeated].some((y) => y.title === title)) continue;
+    const same = before.some((t) => textSimilarity(t, `${title} ${detail}`) >= DIGEST_REPEAT);
+    (same ? repeated : digest).push({ title, detail, ids });
+  }
+  for (const x of repeated) {
+    if (digest.length < DIGEST_MAX) digest.push(x);
+    else rejected.push('digest-repeat');
   }
   if (digest.length) draft.digest = digest;
   const filled = Math.max(0, newsShown - newsApplied);
@@ -328,51 +369,62 @@ export function supportsServerFallback(model) {
   return /^claude-(opus-5|fable-5|sonnet-5-5)/.test(model);
 }
 
+/** 한 번 더 부르면 나을 수 있는 실패(잘림·끊김·붐빔)에 retryable 을 붙인다 — 수집(collect)이 보고 한 번만 다시 부른다 */
+function failure(message, retryable = false) {
+  return Object.assign(new Error(message), { retryable });
+}
+
 /**
- * Claude 호출. 실패하면 예외를 던진다(호출한 쪽이 규칙 기반 문안으로 계속한다).
+ * Claude 호출. 실패하면 예외를 던진다(다시 부를 만한 실패는 err.retryable, 그 밖에는 호출한 쪽이 규칙 기반 문안으로 계속한다).
+ * @param {object} opts sdk·client 는 시험용(가짜 응답), timeoutMs 는 한 번의 호출이 끝나야 하는 시간
  * @returns {Promise<{out:object, usage:object, model:string}>}
  */
-export async function callClaude(draft, { model, effort, domesticLimit, internationalLimit, mergedDomestic, mergedInternational, newsCandidates }) {
-  let Anthropic;
+export async function callClaude(draft, { model, effort, domesticLimit, internationalLimit, mergedDomestic, mergedInternational, newsCandidates, sdk, client, timeoutMs = 300000 }) {
+  let Anthropic = sdk;
   try {
-    ({ default: Anthropic } = await import('@anthropic-ai/sdk'));
+    if (!Anthropic) ({ default: Anthropic } = await import('@anthropic-ai/sdk'));
   } catch {
     throw new Error('@anthropic-ai/sdk 가 설치되지 않았습니다 (npm ci 또는 npm install)');
   }
-  const client = new Anthropic();
+  const api = client || new Anthropic();
   const params = {
     model,
-    // 평소 출력 3천~1만1천 토큰(생각 포함, 2026-11~12 기록 — 오늘의 뉴스 요약으로 수백 늘어남). 상한에서 잘리면 그날은 규칙 기반이라
-    // 넉넉히. SDK 는 스트리밍 없이 10분(128000 토큰에 60분 꼴 — 약 21333)을 넘길 수 있는 상한을 거절하므로 그 아래
-    max_tokens: 20000,
+    // 출력(생각 포함)은 2026-11 에 4천~1만, 12월에 1만~1만8천 토큰으로 늘었다(12-17: 18435 — 그때 상한 20000). 상한에서 잘리면 그날은
+    // 규칙 기반이라 넉넉히 두고(쓴 만큼만 낸다), 이만한 상한은 SDK 가 스트리밍으로만 받아 주므로 스트리밍으로 받는다
+    max_tokens: 64000,
     system: systemPrompt({ domesticLimit, internationalLimit, mergedDomestic, mergedInternational }),
     messages: [{ role: 'user', content: JSON.stringify(buildInput(draft, { newsCandidates })) }],
     output_config: { effort, format: { type: 'json_schema', schema: SCHEMA } },
   };
   let res;
+  // SDK 의 시간 제한은 응답이 시작될 때까지만 본다 → 도중에 멈춘 응답을 끝없이 기다리지 않게 따로 잰다
+  const signal = AbortSignal.timeout(timeoutMs);
   try {
-    res = supportsServerFallback(model)
-      ? await client.beta.messages.create({ ...params, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' })
-      : await client.messages.create(params);
+    const stream = supportsServerFallback(model)
+      ? api.beta.messages.stream({ ...params, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' }, { signal })
+      : api.messages.stream(params, { signal });
+    res = await stream.finalMessage();
   } catch (err) {
+    if (signal.aborted) throw failure(`Claude 응답이 ${Math.round(timeoutMs / 60000)}분 안에 끝나지 않음`, true);
     if (err instanceof Anthropic.AuthenticationError) throw new Error('Claude API 키 인증 실패 (ANTHROPIC_API_KEY 확인)');
     if (err instanceof Anthropic.PermissionDeniedError) throw new Error(`Claude API 권한 없음: ${err.message}`);
     if (err instanceof Anthropic.NotFoundError) throw new Error(`모델을 찾지 못함(${model}) — config.json 의 summarizer.model 확인`);
-    if (err instanceof Anthropic.RateLimitError) throw new Error('Claude API 요청 한도 초과 (잠시 후 다시)');
+    if (err instanceof Anthropic.RateLimitError) throw failure('Claude API 요청 한도 초과 (잠시 후 다시)', true);
     if (err instanceof Anthropic.BadRequestError) throw new Error(`Claude API 요청 오류: ${err.message}`);
-    if (err instanceof Anthropic.APIError) throw new Error(`Claude API 오류 ${err.status ?? ''}: ${err.message}`);
-    throw err;
+    if (err instanceof Anthropic.APIError) throw failure(`Claude API 오류 ${err.status ?? ''}: ${err.message}`, true);
+    // 응답 도중 연결이 끊긴 것 등
+    throw failure(err?.message || String(err), true);
   }
   if (res.stop_reason === 'refusal') {
     throw new Error(`Claude 가 요청을 거절함(${res.stop_details?.category ?? '분류 없음'})`);
   }
-  if (res.stop_reason === 'max_tokens') throw new Error('Claude 응답이 길이 상한에서 잘림');
+  if (res.stop_reason === 'max_tokens') throw failure('Claude 응답이 길이 상한에서 잘림', true);
   const text = res.content.filter((b) => b.type === 'text').map((b) => b.text).join('');
   let out;
   try {
     out = JSON.parse(text);
   } catch {
-    throw new Error('Claude 응답이 JSON 이 아님');
+    throw failure('Claude 응답이 JSON 이 아님', true);
   }
   return { out, usage: res.usage ?? {}, model: res.model || model };
 }

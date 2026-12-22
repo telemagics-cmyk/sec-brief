@@ -194,3 +194,117 @@ test('수집: 출처 오류 문구는 키·메일 주소를 가려 공개 브리
   assert.match(s.error, /apikey=…/);
   rmSync(dir, { recursive: true, force: true });
 });
+
+const cveRecord = (affected) => ({ containers: { cna: { affected } } });
+
+test('수집: 제조사 기록(CVE.org)을 고르기 전에 받아 이름·관심 제품·영향 버전에 쓰고, 안 되면 설명의 이름으로 계속', async () => {
+  const inner = router();
+  const ids = ['CVE-2026-8001', 'CVE-2026-8002'];
+  const row = (id, description) => ({ cve: { id, published: '2026-10-23T10:00:00', vulnStatus: 'Received', sourceIdentifier: 'disclosure@vulncheck.com', descriptions: [{ lang: 'en', value: description }], metrics: { cvssMetricV31: [{ type: 'Secondary', cvssData: { version: '3.1', baseScore: 9.8, vectorString: 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H' } }] }, references: [] } });
+  const asked = [];
+  const fetchWith = (cveOk) => async (url, opts) => {
+    const u = String(url);
+    if (u.startsWith('https://services.nvd.nist.gov/') && !u.includes('hasKev')) {
+      return new Response(JSON.stringify({ totalResults: 2, resultsPerPage: 2, vulnerabilities: [row(ids[0], 'A path traversal in the file handler allows reading files'), row(ids[1], 'An OS command injection vulnerability in the mailbox component allows')] }));
+    }
+    if (u.startsWith('https://cveawg.mitre.org/')) {
+      asked.push(u.split('/').pop());
+      if (!cveOk) return new Response('busy', { status: 503 });
+      const zimbra = u.endsWith('8002');
+      return new Response(JSON.stringify(cveRecord([{ vendor: zimbra ? 'Zimbra' : 'acme', product: zimbra ? 'Collaboration' : 'filebox', versions: [{ version: '0', lessThan: '10.1.13', status: 'affected' }] }])));
+    }
+    return inner(url, opts);
+  };
+  const dir = mkdtempSync(join(tmpdir(), 'sb-collect-'));
+  globalThis.fetch = fetchWith(true);
+  const { brief } = await collectBrief(cfgFor(dir), { now: NOW, env, log: quiet });
+  assert.deepEqual([...new Set(asked)].sort(), ['CVE-2026-5555', ...ids], '구간이 없는 KEV 와 새 고위험만');
+  assert.equal(brief.critical[0].label, 'Zimbra Collaboration', '관심 제품이라 먼저');
+  assert.equal(brief.critical[0].flags.watch, 'Zimbra');
+  assert.deepEqual(brief.critical[0].affected[0].ranges, [{ ee: '10.1.13' }]);
+  assert.ok(!('prev' in brief), '지난 브리핑은 저장하지 않음');
+  assert.ok(!brief.sources.some((x) => /cve\.?org/i.test(x.id)), '수집 출처로 세지 않음');
+  // CVE.org 가 안 되는 날
+  const dir2 = mkdtempSync(join(tmpdir(), 'sb-collect-'));
+  globalThis.fetch = fetchWith(false);
+  const r2 = await collectBrief(cfgFor(dir2), { now: NOW, env, log: quiet });
+  assert.equal(r2.brief.critical.length, 2);
+  assert.ok(r2.brief.critical.every((g) => g.flags.watch === ''));
+  for (const d of [dir, dir2]) rmSync(d, { recursive: true, force: true });
+});
+
+test('수집: 잠깐 막힌 피드는 조금 뒤 한 번 더 받고, 되면 수집 상태도 정상으로', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'sb-collect-'));
+  const inner = router();
+  let fails = 0;
+  globalThis.fetch = (url, opts) => {
+    // 첫 요청과 그 안의 다시 시도(3번)까지 모두 503, 그다음부터 정상
+    if (String(url).includes('dailysecu') && ++fails <= 3) return Promise.resolve(new Response('busy', { status: 503 }));
+    return inner(url, opts);
+  };
+  const { brief } = await collectBrief(cfgFor(dir), { now: NOW, env, log: quiet });
+  const src = brief.sources.find((x) => x.name === '데일리시큐');
+  assert.deepEqual([src.ok, src.count, src.retried, src.error], [true, 1, true, undefined]);
+  assert.equal(brief.news.domestic[0].outlets.length, 2, '다시 받은 기사도 함께 묶임');
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test('수집: Claude 는 다시 부를 만한 실패일 때 한 번 더 — 그래도 안 되거나 다른 실패면 규칙 기반으로', async () => {
+  const run = async (ask) => {
+    const dir = mkdtempSync(join(tmpdir(), 'sb-collect-'));
+    globalThis.fetch = router();
+    const { brief } = await collectBrief(cfgFor(dir), { now: NOW, env: { ...env, ANTHROPIC_API_KEY: 'test-only' }, log: quiet, ask });
+    rmSync(dir, { recursive: true, force: true });
+    return brief;
+  };
+  const answer = (draft) => ({
+    model: 'test-model',
+    usage: { input_tokens: 100, output_tokens: 50 },
+    out: {
+      overview: '요약입니다.',
+      actions: [],
+      digest: [],
+      news: draft.newsCandidates.map((c) => ({ id: c.id, title_ko: `제목 ${c.id}`, summary_ko: '요약', check: '확인' })),
+      vulns: [...draft.exploited, ...draft.critical].map((v) => ({ id: v.id, title_ko: '제목', target: '대상', impact: '영향', action: '조치' })),
+    },
+  });
+  let n = 0;
+  const fail = (retryable) => Object.assign(new Error('길이 상한에서 잘림'), { retryable });
+  const again = await run(async (draft) => {
+    if (++n === 1) throw fail(true);
+    return answer(draft);
+  });
+  assert.equal(n, 2);
+  assert.equal(again.engine, 'test-model');
+  assert.equal(again.overview, '요약입니다.');
+  assert.match(again.summarizer.retried.error, /잘림/);
+  // 두 번 다 안 되면 규칙 기반(세 번 부르지 않음)
+  n = 0;
+  const twice = await run(async () => {
+    n++;
+    throw fail(true);
+  });
+  assert.equal(n, 2);
+  assert.equal(twice.engine, 'rules');
+  // 키가 틀린 것처럼 다시 불러도 같은 실패는 한 번만
+  n = 0;
+  await run(async () => {
+    n++;
+    throw fail(false);
+  });
+  assert.equal(n, 1);
+  // 응답이 모자란 날도 한 번 더 부르되, 앞에서 이미 다시 불렀으면 더 부르지 않는다
+  n = 0;
+  const short = (draft) => ({ ...answer(draft), out: { ...answer(draft).out, vulns: [] } });
+  await run(async (draft) => {
+    n++;
+    return n === 1 ? short(draft) : answer(draft);
+  });
+  assert.equal(n, 2);
+  n = 0;
+  await run(async (draft) => {
+    if (++n === 1) throw fail(true);
+    return short(draft);
+  });
+  assert.equal(n, 2);
+});

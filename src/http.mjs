@@ -1,14 +1,15 @@
 // 외부 호출 공통 처리: 시간 상한, 재시도(429·5xx·네트워크 오류), 응답 크기 상한, 문자 인코딩.
 import { setTimeout as sleep } from 'node:timers/promises';
 
-export const USER_AGENT = 'Mozilla/5.0 (compatible; sec-brief/2.0; +https://github.com/)';
+export const USER_AGENT = 'Mozilla/5.0 (compatible; sec-brief/2.1; +https://github.com/)';
 
 // 재시도 대기 배율. 시험에서만 0 으로 줄인다.
 let backoffScale = 1;
 export function setBackoffScale(x) {
   backoffScale = x;
 }
-const wait = (ms) => sleep(ms * backoffScale);
+/** 다시 시도하기 전 기다리기(시험에서는 기다리지 않는다) */
+export const wait = (ms) => sleep(ms * backoffScale);
 
 export class HttpError extends Error {
   constructor(message, { status = 0, url = '', body = '' } = {}) {

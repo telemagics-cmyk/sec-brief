@@ -1,15 +1,15 @@
 {
   "version": 1,
   "seed": "99b794ff0db04cb5",
-  "refreshed_at": "2026-12-23T07:22:21+09:00",
+  "refreshed_at": "2026-12-24T07:20:01+09:00",
   "token": {
     "alg": "A256GCM",
     "iv": "gJ8XG3/yFD2dCIBv",
     "tag": "rLZaL25kkM2d4Tz2x2aiuw==",
     "data": "ATtIituHmaXjxs0k7XAHX7LR4TDq0epTkwwmDRO/f7vR+62gnRZpjSDm7oeCreRJG5jqWyrA+B5x4I/UgGSKv8yW0MLn1zxuaoD8aFnwraE0yKBB"
   },
-  "last_sent": "2026-12-23",
-  "last_sent_at": "2026-12-23T07:22:22+09:00",
+  "last_sent": "2026-12-24",
+  "last_sent_at": "2026-12-24T07:20:02+09:00",
   "rotated_at": "2026-12-23T07:22:21+09:00",
   "refresh_expires_at": "2027-02-20T22:22:20.724Z"
 }

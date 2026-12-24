@@ -283,6 +283,7 @@
           a.read ? null : el('span', { class: 'vh', text: '읽지 않음' }),
         ),
         el('h3', { class: 'title' }, url ? el('a', { href: url, target: '_blank', rel: 'noopener noreferrer', text: a.title, onclick: () => markRead([a.id]) }) : a.title),
+        a.snippet ? el('p', { class: 'snippet', text: a.snippet }) : null,
         el(
           'p',
           { class: 'sub' },
@@ -290,7 +291,6 @@
           a.published ? el('span', { class: 'pub', title: '기사 시각', text: `기사 ${fmt(a.published)}` }) : null,
           a.matched?.length ? el('span', { class: 'hits', title: '알림 조건에 맞은 말' }, a.matched.map((m) => el('mark', { text: m }))) : null,
         ),
-        a.snippet ? el('p', { class: 'snippet', text: a.snippet }) : null,
         others.length
           ? el('p', { class: 'others' }, '같은 소식: ', ...others.slice(0, 6).flatMap((o, i) => [i ? ', ' : '', el('a', { href: o.url, target: '_blank', rel: 'noopener noreferrer', text: o.outlet || '기사' })]))
           : null,
@@ -426,12 +426,15 @@
   ];
   const STAGE_KO = Object.fromEntries(STAGES);
   const JOB_KO = { queued: '기다리는 중', running: '만드는 중', done: '완료', error: '실패', canceled: '취소함' };
-  const MODEL_NOTE = { 'claude-opus-5-5': '가장 꼼꼼함, 기본', 'claude-sonnet-5-5': '더 빠르고 저렴함' };
+  // 모델은 버전을 고정하지 않고 계열로 고른다. now 는 그 계열에서 지금 가장 새 모델 이름(서버가 알려 줌)
+  const MODEL_NOTE = { opus: '기본', sonnet: '더 저렴함' };
+  const modelLabel = (m) => `${m.name}${m.now ? ` (지금 ${m.now.replace(/^Claude \S+ /, '')})` : ''}`;
   // 보고서 1건의 대략 비용·시간(조사 + 작성, 추정). 실제 실행의 조사·작성 몫(모두 Opus): 비용 1.0.0 $0.77 · 1.1.0 $0.82 ·
-  // 1.1.1 $0.84·$0.75, 시간(관련 보도·조사·작성) 1.1.1 2분 57초·2분 48초 — 기사마다 검색·읽기 양이 달라 넉넉히 잡은 값.
+  // 1.1.1 $0.84·$0.75, 시간(관련 보도·조사·작성) 1.1.1 2분 57초·2분 48초. 1.5.1 은 확인된 내용·조치 단계를 더 자세히 써서
+  // 그만큼 늘려 어림한 값(실제 실행 기록은 아직 없음) — 기사마다 검색·읽기 양이 달라 넉넉히 잡는다.
   // 실제 단계별 시간은 보고서 폴더의 조사메모.txt 머리에 남는다
-  const COST_HINT = { 'claude-opus-5-5': '약 $0.5~1.5', 'claude-sonnet-5-5': '약 $0.3~0.8' };
-  const TIME_HINT = '3~5분쯤';
+  const COST_HINT = { opus: '약 $0.7~1.7', sonnet: '약 $0.4~0.9' };
+  const TIME_HINT = '4~6분쯤';
   const RISK_CLASS = { 긴급: 'urgent', 높음: 'high', 보통: 'mid', 낮음: 'low' };
   const isActive = (j) => j.status === 'queued' || j.status === 'running';
   const money = (v) => `약 $${Number(v || 0).toFixed(2)}`;
@@ -483,9 +486,9 @@
     return new Promise((resolve) => {
       const d = $('reportDialog');
       $('rdArticle').textContent = a.title || '';
-      $('rdModel').textContent = `${model.name}. 관련 자료를 웹에서 더 찾아 정리합니다.`;
+      $('rdModel').textContent = `${modelLabel(model)}. 관련 자료를 웹에서 더 찾아 정리합니다.`;
       $('rdTime').textContent = `${TIME_HINT} (기사에 따라 다름)`;
-      $('rdCost').textContent = `보고서 1건에 ${COST_HINT[model.id] || '약 $0.5~1.5'} (Claude API 사용료 추정)`;
+      $('rdCost').textContent = `보고서 1건에 ${COST_HINT[model.id] || COST_HINT.opus} (Claude API 사용료 추정)`;
       let settled = false;
       const finish = (ok) => {
         if (settled) return;
@@ -574,10 +577,11 @@
     } else if (j.status === 'done') {
       const r = rep.reports.find((x) => x.id === j.reportId);
       time.textContent = elapsed(j.endedAt - j.startedAt);
-      parts.push(`비용 ${money(j.costUsd)}`);
+      parts.push(j.modelName, `비용 ${money(j.costUsd)}`);
       if (r) parts.push(`위험 ${r.risk}`, `출처 ${r.sources}건`);
       if (r) btns.append(...reportButtons(r));
-      if (j.imageError) extra = el('span', { class: 'job-detail', text: `인포그래픽을 그리지 못했습니다: ${j.imageError} [인포그래픽]을 누르면 다시 그립니다.` });
+      const notes = [j.note && `${j.note}.`, j.imageError && `인포그래픽을 그리지 못했습니다: ${j.imageError} [인포그래픽]을 누르면 다시 그립니다.`].filter(Boolean);
+      if (notes.length) extra = el('span', { class: 'job-detail wrap', text: notes.join(' ') });
     } else {
       parts.push(j.status === 'error' ? j.error || '알 수 없는 오류' : '취소했습니다.');
       if (['no-key', 'auth', 'credit'].includes(j.errorCode)) btns.append(el('button', { type: 'button', class: 'btn small', text: '키 설정 열기', onclick: () => openSettings('report') }));
@@ -602,6 +606,7 @@
     at('.job-time').textContent = elapsed(Date.now() - j.startedAt);
     at('.steps').replaceWith(steps(j.stage));
     const parts = [
+      j.modelName,
       j.searches && `웹 검색 ${j.searches}회`,
       j.fetches && `페이지 ${j.fetches}개 읽음`,
       j.stage === 'write' && j.chars && `${j.chars.toLocaleString('ko-KR')}자`,
@@ -637,7 +642,7 @@
       (j) => {
         if (j.status === 'running') return 'running';
         const r = rep.reports.find((x) => x.id === j.reportId);
-        return JSON.stringify([j.status, j.position, j.error, j.errorCode, j.imageError, j.costUsd, r && [r.image, r.html, r.drawing]]);
+        return JSON.stringify([j.status, j.position, j.error, j.errorCode, j.imageError, j.note, j.costUsd, r && [r.image, r.html, r.drawing]]);
       },
       (j) => jobRow(j, rep),
     );
@@ -664,7 +669,7 @@
             el('span', { class: `risk ${RISK_CLASS[r.risk] || ''}`, text: `위험 ${r.risk}` }),
           ),
           el('p', { class: 'ri-title', text: r.title, title: r.articleTitle }),
-          el('p', { class: 'ri-meta' }, r.outlet ? el('span', { text: r.outlet }) : null, el('span', { text: `출처 ${r.sources}건` }), el('span', { text: money(r.costUsd) })),
+          el('p', { class: 'ri-meta' }, r.outlet ? el('span', { text: r.outlet }) : null, el('span', { text: `출처 ${r.sources}건` }), r.modelName ? el('span', { text: r.modelName }) : null, el('span', { text: money(r.costUsd) })),
           el('div', { class: 'ri-btns' }, ...reportButtons(r)),
         ),
     );
@@ -696,7 +701,7 @@
     const rep = data.report;
     if (!rep) return;
     const id = $('reportModel').value || rep.model;
-    $('reportNote').textContent = `보고서 1건에 ${TIME_HINT} 걸리고, 비용은 ${COST_HINT[id] || '약 $0.5~1.5'}입니다(추정).`;
+    $('reportNote').textContent = `보고서 1건에 ${TIME_HINT} 걸리고, 비용은 ${COST_HINT[id] || COST_HINT.opus}입니다(추정). 보고서를 만들 때마다 가장 새 버전을 찾아 쓰고, 새 버전을 쓸 수 없으면 바로 앞 버전으로 만듭니다.`;
   }
 
   async function saveKey() {
@@ -895,7 +900,7 @@
       renderRules();
       renderAutostart();
       const r = draft.report || {};
-      $('reportModel').replaceChildren(...(data.report?.models || []).map((m) => el('option', { value: m.id, text: MODEL_NOTE[m.id] ? `${m.name} (${MODEL_NOTE[m.id]})` : m.name, selected: m.id === r.model })));
+      $('reportModel').replaceChildren(...(data.report?.models || []).map((m) => el('option', { value: m.id, text: `${modelLabel(m)}${MODEL_NOTE[m.id] ? ` · ${MODEL_NOTE[m.id]}` : ''}`, selected: m.id === r.model })));
       $('reportOrg').value = r.org || '';
       $('reportAuthor').value = r.author || '';
       $('saveMsg').textContent = '';

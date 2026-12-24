@@ -7,7 +7,7 @@ import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
 import { test } from 'node:test';
-import { TEMPLATE_FILE, createReportJobs, durationText, safeFileName, stagesText } from '../src/monitor/report/jobs.mjs';
+import { TEMPLATE_FILE, createReportJobs, durationText, safeFileName, skippedText, stagesText } from '../src/monitor/report/jobs.mjs';
 import { PS_SCRIPTS, dpapi, keyStore, launchError, validKey } from '../src/monitor/report/keystore.mjs';
 import { buildModel } from '../src/monitor/report/model.mjs';
 import { buildPptx } from '../src/monitor/report/pptx.mjs';
@@ -43,7 +43,21 @@ function alert(id, over = {}) {
 }
 
 const RAW = {
+  kind: '침해사고',
   title: '가나다전지 랜섬웨어: <대응> & "점검"',
+  headline: '동종업계 제조사가 랜섬웨어에 감염됐습니다.',
+  risk: { level: '높음', reason: '같은 VPN 장비' },
+  summary: [{ label: '무슨 일', text: '요점 하나 [1]' }],
+  facts: [{ category: '침입 경로와 수법', items: [{ text: 'VPN 취약점 추정', sources: [1], memo: [1] }] }],
+  timeline: [{ date: '2026-12-06', event: '감염', sources: [1], memo: [] }],
+  relevance: { level: '중간', points: ['같은 장비'] },
+  actions: [{ term: '즉시', title: '패치 확인', why: '같은 장비', target: 'VPN 장비', steps: ['VPN 버전 확인'], done: '모두 확인했다', owner: '' }],
+  unknowns: [],
+};
+
+/** 1.5.0 까지의 보고서 내용(report.json 4판) */
+const OLD_RAW = {
+  title: '가나다전지 랜섬웨어',
   headline: '동종업계 제조사가 랜섬웨어에 감염됐습니다.',
   risk: { level: '높음', reason: '같은 VPN 장비' },
   summary: ['요점 하나 [1]'],
@@ -56,7 +70,7 @@ const RAW = {
   unknowns: [],
 };
 
-function fakeResearch({ gate } = {}) {
+function fakeResearch({ gate, stats } = {}) {
   const calls = [];
   const fn = async (a, o) => {
     calls.push({ alert: a, o });
@@ -68,7 +82,7 @@ function fakeResearch({ gate } = {}) {
       notes: '## 사건 요약\n감염 [1]\n확인 못 한 주소 https://unverified.example.net/a?b=1). 공유 폴더 \\\\files\\share 와 search-ms:query=x\n## 출처\n[1] 출발 | 보안뉴스 | 2026-12-07 | ' + a.url,
       sources: [{ n: 1, title: a.title, outlet: a.outlet, date: '2026-12-07', url: a.url }],
       unverified: [4],
-      stats: { related: 2, relatedFailed: 0, searches: 2, fetches: 1, resumes: 0, costUsd: 0.734, model: o.model, modelName: 'Claude Opus 5.5', servedBy: 'claude-opus-4-8' },
+      stats: { related: 2, relatedFailed: 0, searches: 2, fetches: 1, resumes: 0, costUsd: 0.734, model: o.models[0].id, modelName: o.models[0].name, servedBy: 'claude-opus-4-8', ...(stats || {}) },
     };
   };
   return { fn, calls };
@@ -96,7 +110,7 @@ function fakeDraw({ fail = null, gate = null } = {}) {
   return d;
 }
 
-function setup({ research, env = {}, profile = false, alerts = [alert('a1')], settingsOver = {}, log = () => {}, draw = fakeDraw() } = {}) {
+function setup({ research, env = {}, profile = false, alerts = [alert('a1')], settingsOver = {}, log = () => {}, draw = fakeDraw(), jobsOver = {} } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'sb-rep-'));
   const keystore = keyStore(dir, { crypto: fakeCrypto });
   const settings = validateSettings({ ...structuredClone(DEFAULT_SETTINGS), report: { model: 'claude-sonnet-5-5', org: '우리 조직: XYZ 제조', author: '정보보호팀' }, ...settingsOver });
@@ -121,6 +135,7 @@ function setup({ research, env = {}, profile = false, alerts = [alert('a1')], se
     throttleMs: 5,
     drawPng: draw.fn,
     logo: () => null,
+    ...jobsOver,
   });
   return { dir, keystore, jobs, opened, clients, settings, alerts, draw };
 }
@@ -278,7 +293,8 @@ test('보고서 일감: 키가 없으면 시작 안 함, 만들면 Word·PowerPo
     assert.equal(job.costUsd, 0.734);
     assert.equal(t.clients[0].apiKey, KEY, '저장한 키로 클라이언트를 만든다');
     const call = research.calls[0];
-    assert.equal(call.o.model, 'claude-sonnet-5-5', '설정의 모델');
+    assert.equal(t.settings.report.model, 'sonnet', '옛 설정의 모델 번호는 계열로');
+    assert.deepEqual(call.o.models.map((m) => m.id), ['claude-sonnet-5-6', 'claude-sonnet-5-5'], '설정한 계열의 최신 모델부터(목록을 못 받으면 아는 모델)');
     assert.equal(call.o.org, '우리 조직: XYZ 제조');
     assert.equal(v.reports.length, 1);
     const r = v.reports[0];
@@ -372,7 +388,7 @@ test('보고서 일감: 단계별 걸린 시간을 남기고(교차 점검 없�
     assert.ok(!notes.includes('교차 점검'));
     assert.ok(logs.includes('  걸린 시간: 관련 보도 4초 · 조사 3분 12초 · 작성 1분 5초 · 모두 4분 21초'), logs.join('\n'));
     const saved = JSON.parse(readFileSync(join(folder, 'report.json'), 'utf8'));
-    assert.equal(saved.version, 4);
+    assert.equal(saved.version, 5);
     assert.deepEqual(saved.report, RAW);
     assert.ok(!('draft' in saved) && !('check' in saved), '교차 점검 초안·결과 칸은 없다');
     assert.equal(saved.stats.stages.write.output, 6000, '단계별 시간·토큰은 report.json 에 남는다');
@@ -385,7 +401,7 @@ test('보고서 일감: 단계별 걸린 시간을 남기고(교차 점검 없�
     assert.ok(!tool.test(notes), `조사 메모에 작성 도구 이름 없음: ${notes.slice(0, 400)}`);
     assert.ok(!tool.test(readFileSync(join(folder, r.docx.replace(/\.docx$/, '.html')), 'utf8')), 'HTML 에 작성 도구 이름 없음');
     assert.ok(!tool.test(t.draw.htmls.at(-1)), '인포그래픽에 작성 도구 이름 없음');
-    assert.match(r.modelName, /Claude Opus 5\.5/, '화면 목록에는 모델 이름');
+    assert.match(r.modelName, /Claude Sonnet 5\.6/, '화면 목록에는 모델 이름');
     assert.ok(!docx.includes('교차 점검') && !docx.includes('작성·검증'));
     const pptx = unzip(readFileSync(join(folder, r.pptx)));
     const slide2 = pptx['ppt/slides/slide2.xml'].toString('utf8');
@@ -502,10 +518,15 @@ test('인포그래픽: 그리지 못해도 보고서는 남고, [인포그래픽
     // 옛 보고서(1.2.0 의 report.json — 그림용 글이 없음)도 본문에서 줄여 그린다
     rmSync(png);
     const saved = JSON.parse(readFileSync(join(folder, 'report.json'), 'utf8'));
-    writeFileSync(join(folder, 'report.json'), JSON.stringify({ ...saved, version: 3, report: { ...RAW, infographic: undefined } }));
+    writeFileSync(join(folder, 'report.json'), JSON.stringify({ ...saved, version: 3, report: OLD_RAW }));
     assert.equal(await t.jobs.open(r.id, 'png'), true);
     assert.ok(existsSync(png));
     assert.ok(draw.htmls.at(-1).includes('가나다전지</p>'), '사건 개요는 보고서 본문(overview)에서');
+    // HTML 이 없는 옛 보고서도 저장한 내용(4판까지의 형식)으로 새 디자인의 HTML 을 만든다
+    rmSync(join(folder, r.docx.replace(/\.docx$/, '.html')), { force: true });
+    assert.equal(await t.jobs.open(r.id, 'html'), true);
+    const oldHtml = readFileSync(join(folder, r.docx.replace(/\.docx$/, '.html')), 'utf8');
+    assert.ok(oldHtml.includes('누가: 가나다전지') && oldHtml.includes('VPN 취약점 추정') && oldHtml.includes('패치했는가'), '개요·분석·점검 목록을 빠뜨리지 않는다');
     // 옛 보고서(1.3.0 까지)에는 HTML 이 없다 → [HTML]을 누르면 report.json 으로 만들어 연다(Claude·그리기 없음)
     const html = join(folder, r.docx.replace(/\.docx$/, '.html'));
     rmSync(html);
@@ -579,7 +600,8 @@ test('화면 서버: 보고서·키 요청은 토큰이 있어야, 키는 응답
     assert.equal((await raw(srv.port, { path: '/api/state' })).status, 403, '열쇠 없이는 조직 설명·보고서 목록도 못 읽음');
     let state = await getState();
     assert.equal(state.report.credential.source, 'none');
-    assert.deepEqual(state.report.models.map((m) => m.id), ['claude-opus-5-5', 'claude-sonnet-5-5']);
+    assert.deepEqual(state.report.models.map((m) => [m.id, m.now]), [['opus', 'Claude Opus 5.6'], ['sonnet', 'Claude Sonnet 5.6']]);
+    assert.equal(state.report.model, 'sonnet');
     assert.equal(state.settings.report.org, '우리 조직: XYZ 제조');
     assert.equal((await post('/api/report', { id: 'a1' }, null)).status, 403, '토큰 없음');
     assert.equal((await post('/api/api-key', { key: KEY }, null)).status, 403);
@@ -605,16 +627,50 @@ test('화면 서버: 보고서·키 요청은 토큰이 있어야, 키는 응답
     assert.equal((await post('/api/report-open', { id: rid, kind: 'bat' })).status, 400);
     assert.equal((await post('/api/report', { id: 'gone' })).status, 404);
     // 설정 저장: 보고서 칸도 검사해서 저장
-    const next = { ...s, report: { model: 'claude-opus-5-5', org: `가\r\n\r\n\r\n나${'다'.repeat(2000)}`, author: '보안\n관제' } };
+    const next = { ...s, report: { model: 'opus', org: `가\r\n\r\n\r\n나${'다'.repeat(2000)}`, author: '보안\n관제' } };
     assert.equal((await post('/api/settings', next)).status, 200);
     assert.equal(s.report.org.length, 1500);
     assert.ok(s.report.org.startsWith('가\n\n나'));
     assert.equal(s.report.author, '보안 관제');
+    assert.equal(s.report.model, 'opus');
     assert.equal((await post('/api/api-key-delete', {})).status, 200);
     assert.equal(t.keystore.info().stored, false);
     assert.ok(existsSync(join(t.jobs.root, 'index.json')));
   } finally {
     srv.server.close();
+    rmSync(t.dir, { recursive: true, force: true });
+  }
+});
+
+test('보고서 일감: 만들 때마다 최신 모델을 찾아 화면에 보이고, 거절돼 앞 버전으로 만들었으면 알린다', async () => {
+  const logs = [];
+  const asked = [];
+  const skipped = [{ model: 'claude-opus-9', name: 'Claude Opus 9', reason: '400 데이터 보관 조건' }];
+  const research = fakeResearch({ stats: { model: 'claude-opus-5-6', modelName: 'Claude Opus 5.6', servedBy: '', skipped } });
+  const t = setup({
+    research,
+    log: (s) => logs.push(s),
+    settingsOver: { report: { model: 'claude-opus-5-5', org: '', author: '' } },
+    jobsOver: {
+      pickModels: async (client, line) => {
+        asked.push(line);
+        return { listed: true, models: [{ id: 'claude-opus-9', name: 'Claude Opus 9', fallbacks: false }, { id: 'claude-opus-5-6', name: 'Claude Opus 5.6', fallbacks: true }] };
+      },
+    },
+  });
+  try {
+    await t.keystore.save(KEY);
+    t.jobs.start('a1');
+    await waitFor(() => t.jobs.view().jobs[0]?.status === 'done');
+    const v = t.jobs.view();
+    assert.deepEqual(asked, ['opus'], '1.5.0 의 고정 모델 설정도 Opus 계열로');
+    assert.equal(v.models[0].now, 'Claude Opus 9', '설정 화면의 지금 최신 모델');
+    assert.equal(v.jobs[0].modelName, 'Claude Opus 5.6', '실제로 쓴 모델');
+    assert.match(v.jobs[0].note, /^새 모델\(Claude Opus 9\)을 쓸 수 없어 Claude Opus 5\.6 모델로 만들었습니다\(까닭: 400/);
+    assert.equal(v.reports[0].modelName, 'Claude Opus 5.6');
+    assert.ok(logs.some((l) => l.startsWith('! ') && l.includes('Claude Opus 9')), logs.join('\n'));
+    assert.equal(skippedText({}), '');
+  } finally {
     rmSync(t.dir, { recursive: true, force: true });
   }
 });

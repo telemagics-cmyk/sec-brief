@@ -113,7 +113,7 @@ test('인포그래픽 HTML: 글은 이스케이프, 외부 주소·외부 스크
   assert.ok(company.includes(`<img src="data:image/png;base64,${Buffer.from('PNGDATA').toString('base64')}" alt="">`));
   // 글꼴은 데이터 주소로 넣는다(파일이 있을 때)
   const withFonts = infographicHtml(model());
-  assert.ok(/@font-face\{font-family:'IBM Plex Sans KR';font-weight:700;[^}]*url\(data:font\/woff2;base64,/.test(withFonts));
+  assert.ok(/@font-face\{font-family:Pretendard;font-weight:700;[^}]*url\(data:font\/woff2;base64,/.test(withFonts));
 });
 
 test('그림을 찍을 브라우저 찾기: Edge(32·64비트·사용자 설치) 먼저, 없으면 Chrome, 둘 다 없으면 빈 값', () => {

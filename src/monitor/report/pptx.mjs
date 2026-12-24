@@ -1,13 +1,13 @@
 // 보안 이슈 보고서 → PowerPoint(PPTX). 외부 라이브러리 없이 OOXML 을 직접 쓴다.
-// 구성(A4 가로 780×540pt): 표지 → 1 한눈에 보기 → 2 사건 개요 → 3 경과 → 4 분석 → 5 우리와의 관련성 → 6 대응방안
-//                        → 7 점검 목록(·확인되지 않은 내용) → 8 참고 자료 (→ 맺음: 양식에 맺음 레이아웃이 있을 때)
+// 구성(A4 가로 780×540pt): 표지 → 한눈에 보기 → 확인된 내용 → 경과 → 우리와의 관련성 → 조치사항(표 한 장 + 조치마다 상세)
+//   (→ 점검 목록: 옛 보고서만) (→ 확인 중이거나 엇갈리는 내용) → 참고 자료 (→ 맺음: 양식에 맺음 레이아웃이 있을 때). 본문 글자는 12pt 안팎
 // 틀은 내장 틀(남색·금색)이거나, 등록한 회사 양식을 정리한 틀(template.mjs)이다. 회사 양식이면 양식의 마스터·레이아웃·그림을 그대로 쓰고,
 // 본문 구역·제목 자리·표지 글자색은 양식에서 읽은 값을, 표·상자 색은 양식과 어울리는 색(COMPANY)을 쓴다.
 // PowerPoint 에는 넘치는 글을 다음 쪽으로 보내는 기능이 없으므로, 맑은 고딕 글자 폭 실측값(EASM 콘솔 보고서에서 PowerPoint 로 잰 값)으로
 // 글 높이를 계산해 직접 쪽을 나눈다. 한글 낱말 가운데서 줄이 바뀌지 않게 문단마다 eaLnBrk="0" 을 쓴다.
 import { XML_HEAD, REL, xmlEsc, cleanText, relsXml, COLOR, RISK_COLOR, RELEVANCE_COLOR, TERM_COLOR } from './ooxml.mjs';
 import { packagePptx, PML_NS as NS } from './pptx-package.mjs';
-import { kstText, scopeText, refText, TERMS, TERM_HINT } from './model.mjs';
+import { kstText, scopeText, refText, urlLabel, firstActions, TERM_HINT } from './model.mjs';
 
 const PML = 'application/vnd.openxmlformats-officedocument.presentationml';
 const SLIDE_W = 780;
@@ -123,11 +123,11 @@ function countLines(runs, width, sz, bold) {
   return lines;
 }
 
-// 문단: { runs: [{ t, b, color, sz, link, font }], sz, b, color, font, align, bullet(true 또는 글자), before, after, line, keep, hang }
+// 문단: { runs: [{ t, b, color, sz, link, font }], sz, b, color, font, align, bullet(true 또는 글자), num(번호)·numColor, before, after, line, keep, hang }
 const T = (text, opts = {}) => ({ runs: [{ t: cleanText(text).trim() }], ...opts });
 const R = (runs, opts = {}) => ({ runs: runs.map((r) => ({ ...r, t: cleanText(r.t) })), ...opts });
 
-const markerWidth = (p) => (p.bullet ? (p.bullet === true ? 11 : 16) : p.hang ?? 0);
+const markerWidth = (p) => (p.num ? 20 : p.bullet ? (p.bullet === true ? 11 : 18) : p.hang ?? 0);
 function paraHeight(p, width) {
   const sz = p.sz ?? 10;
   const maxSize = Math.max(sz, ...p.runs.map((r) => r.sz ?? sz));
@@ -166,7 +166,7 @@ function splitPara(p, width, height) {
   lo = safeCut(p.runs.map((r) => r.t).join(''), lo);
   if (lo <= 0) return [null, p];
   // 뒷부분에는 글머리표를 다시 붙이지 않고 들여쓰기만 잇는다
-  return [{ ...p, runs: slice(0, lo), after: 0 }, lo < total ? { ...p, runs: slice(lo, total), before: 0, bullet: false, hang: markerWidth(p) } : null];
+  return [{ ...p, runs: slice(0, lo), after: 0 }, lo < total ? { ...p, runs: slice(lo, total), before: 0, bullet: false, num: 0, hang: markerWidth(p) } : null];
 }
 
 // 주어진 폭·줄 수 안에 들어가게 글자를 줄인다(표지 제목처럼 쪽을 넘길 수 없는 자리)
@@ -236,10 +236,12 @@ class Slide {
 
   paraXml(p, base = P.ink) {
     const marker = markerWidth(p);
-    const bullet = p.bullet
+    const bullet = p.num
+      ? `<a:buClr>${colorXml(p.numColor ?? P.navy)}</a:buClr><a:buFont typeface="+mj-lt"/><a:buAutoNum type="arabicPeriod" startAt="${p.num}"/>`
+      : p.bullet
       ? `<a:buClr>${colorXml(p.bullet === true ? P.accent : P.accentText)}</a:buClr><a:buFont typeface="${p.bullet === true ? 'Arial' : '+mn-ea'}"/><a:buChar char="${p.bullet === true ? '•' : xmlEsc(p.bullet)}"/>`
       : '<a:buNone/>';
-    const pPr = `<a:pPr marL="${E(marker)}" indent="${p.bullet ? -E(marker) : 0}" algn="${p.align ?? 'l'}" eaLnBrk="0" latinLnBrk="0">`
+    const pPr = `<a:pPr marL="${E(marker)}" indent="${p.bullet || p.num ? -E(marker) : 0}" algn="${p.align ?? 'l'}" eaLnBrk="0" latinLnBrk="0">`
       + `<a:lnSpc><a:spcPct val="${Math.round((p.line ?? 1) * 100000)}"/></a:lnSpc><a:spcBef><a:spcPts val="${Math.round((p.before ?? 0) * 100)}"/></a:spcBef><a:spcAft><a:spcPts val="${Math.round((p.after ?? 0) * 100)}"/></a:spcAft>${bullet}</a:pPr>`;
     const runs = p.runs.flatMap((run) => {
       if (!run.t) return [];
@@ -259,16 +261,17 @@ class Slide {
       + `<p:txBody><a:bodyPr wrap="square" lIns="${E(ins[0])}" tIns="${E(ins[1])}" rIns="${E(ins[2])}" bIns="${E(ins[3])}" rtlCol="0" anchor="${anchor}"><a:noAutofit/></a:bodyPr><a:lstStyle/>${body}</p:txBody></p:sp>`);
   }
 
-  // 표 한 덩어리: rows = [{ cells: [{ paras, fill, anchor }], h }]
+  // 표 한 덩어리: rows = [{ cells: [{ paras, fill, anchor }], h }]. 세로줄 없이 가로줄만 그어 글이 먼저 보이게 한다
   table({ x, y, cols, rows, firstRow, name = '표' }) {
-    const border = (tag) => `<a:${tag} w="${E(0.5)}" cap="flat" cmpd="sng" algn="ctr">${fillXml(P.grid)}<a:prstDash val="solid"/></a:${tag}>`;
-    const borders = ['lnL', 'lnR', 'lnT', 'lnB'].map(border).join('');
+    const none = (tag) => `<a:${tag} w="0"><a:noFill/></a:${tag}>`;
+    const rule = (tag, strong) => `<a:${tag} w="${E(strong ? 1.5 : 0.75)}" cap="flat" cmpd="sng" algn="ctr">${fillXml(strong ? P.navy : P.grid)}<a:prstDash val="solid"/></a:${tag}>`;
+    const borders = (i) => `${none('lnL')}${none('lnR')}${rule('lnT', i === 0)}${rule('lnB', false)}`;
     const totalW = cols.reduce((a, b) => a + b, 0);
     const totalH = rows.reduce((a, r) => a + r.h, 0);
     const grid = cols.map((c) => `<a:gridCol w="${E(c)}"/>`).join('');
-    const trs = rows.map((row) => `<a:tr h="${E(row.h)}">${row.cells.map((c) => {
+    const trs = rows.map((row, i) => `<a:tr h="${E(row.h)}">${row.cells.map((c) => {
       const body = (c.paras?.length ? c.paras : [T('')]).map((p) => this.paraXml(p, textOn(c.fill))).join('');
-      return `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/>${body}</a:txBody><a:tcPr marL="${E(CELL.l)}" marR="${E(CELL.r)}" marT="${E(CELL.t)}" marB="${E(CELL.b)}" anchor="${c.anchor ?? 't'}">${borders}${c.fill ? fillXml(c.fill) : '<a:noFill/>'}</a:tcPr></a:tc>`;
+      return `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/>${body}</a:txBody><a:tcPr marL="${E(CELL.l)}" marR="${E(CELL.r)}" marT="${E(CELL.t)}" marB="${E(CELL.b)}" anchor="${c.anchor ?? 't'}">${borders(i)}${c.fill ? fillXml(c.fill) : '<a:noFill/>'}</a:tcPr></a:tc>`;
     }).join('')}</a:tr>`).join('');
     this.shapes.push(`<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${this.id()}" name="${xmlEsc(name)}"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr>`
       + `<p:xfrm><a:off x="${E(x)}" y="${E(y)}"/><a:ext cx="${E(totalW)}" cy="${E(totalH)}"/></p:xfrm>`
@@ -288,7 +291,7 @@ class Slide {
 }
 
 // ───────── 표·상자의 높이와 쪽 나눔 ─────────
-const CELL = { l: 6, r: 6, t: 3.5, b: 3.5 };
+const CELL = { l: 6, r: 6, t: 5, b: 5 };
 const cellInner = (w) => w - CELL.l - CELL.r;
 const cellHeight = (cell, w) => parasHeight(cell.paras ?? [], cellInner(w)) + CELL.t + CELL.b;
 const rowHeight = (cells, cols) => Math.max(...cells.map((c, i) => cellHeight(c, cols[i]))) + 0.5;
@@ -297,7 +300,7 @@ const rowHeight = (cells, cols) => Math.max(...cells.map((c, i) => cellHeight(c,
 function fitCell(cell, w, maxH) {
   if (cellHeight(cell, w) <= maxH) return cell;
   const inner = cellInner(w);
-  const note = T('… 이하 생략(전체 내용은 Word 보고서에 있습니다)', { sz: 8, color: P.sub });
+  const note = T('… 이하 생략(전체 내용은 Word 보고서에 있습니다)', { sz: 9.5, color: P.sub });
   let room = maxH - CELL.t - CELL.b - paraHeight(note, inner);
   const kept = [];
   for (const p of cell.paras) {
@@ -355,7 +358,7 @@ class Section {
 
   // 표: 쪽이 모자라면 머리글을 되풀이하며 다음 슬라이드로 이어 간다
   table({ cols, head, rows, name }) {
-    const headCells = head.map((t) => ({ fill: P.head, anchor: 'ctr', paras: [T(t, { sz: 9.5, b: true, align: 'ctr', color: P.navy })] }));
+    const headCells = head.map((t) => ({ fill: P.head, anchor: 'ctr', paras: [T(t, { sz: 11, b: true, align: 'ctr', color: P.navy })] }));
     const headH = rowHeight(headCells, cols);
     const maxRow = G.bottom - G.top - headH - 2;
     const prepared = rows.map((cells) => {
@@ -376,6 +379,61 @@ class Section {
       this.y += used + 10;
       if (i < prepared.length) this.page();
     }
+  }
+
+  // 이름표가 붙은 줄 목록(분류·날짜 | 내용). 글을 자르지 않는다: 한 줄이 쪽보다 길거나 남은 자리에 다 안 들어가면
+  // 문단 단위로(문단이 쪽보다 길면 문단 안에서) 나눠 다음 쪽에 '이름표 (계속)'으로 잇는다
+  list({ rows, labelW, name }) {
+    const cols = [labelW, WIDTH - labelW];
+    const inner = cellInner(cols[1]);
+    const pad = CELL.t + CELL.b + 0.5;
+    const labelCell = (text, more) => ({ paras: [T(text, { sz: 12, b: true, color: P.navy, line: 1.05 }), ...(more ? [T('(계속)', { sz: 10, color: P.sub })] : [])] });
+    let out = [];
+    const flush = () => {
+      if (!out.length) return;
+      this.slide.table({ x: LEFT, y: this.y, cols, rows: out, name });
+      this.y += out.reduce((n, r) => n + r.h, 0) + 10;
+      out = [];
+    };
+    const left = () => this.room() - out.reduce((n, r) => n + r.h, 0);
+    for (const row of rows) {
+      let rest = [...row.paras];
+      let more = false;
+      while (rest.length) {
+        const cell = labelCell(row.label, more);
+        const min = cellHeight(cell, cols[0]) + 0.5;
+        const took = [];
+        let used = pad;
+        const room = left();
+        while (rest.length && used + paraHeight(rest[0], inner) <= room) {
+          used += paraHeight(rest[0], inner);
+          took.push(rest.shift());
+        }
+        const fresh = this.atTop() && !out.length;
+        if (rest.length && !took.length && fresh) {
+          const [head, tail] = splitPara(rest[0], inner, room - pad);
+          if (!head) break; // 한 줄도 넣을 수 없는 경우의 무한 반복 방지
+          took.push(head);
+          used += paraHeight(head, inner);
+          if (tail) rest[0] = tail;
+          else rest.shift();
+        }
+        // 이름표만 남거나 이름표보다 낮은 자리면 통째로 다음 쪽에
+        if (!took.length || (min > room && !fresh)) {
+          rest = [...took, ...rest];
+          flush();
+          this.page();
+          continue;
+        }
+        out.push({ cells: [cell, { paras: took }], h: Math.max(used, min) });
+        if (rest.length) {
+          more = true;
+          flush();
+          this.page();
+        }
+      }
+    }
+    flush();
   }
 
   // 나란한 상자들. 자리가 모자라면 문단 단위로(필요하면 문단 안에서) 다음 슬라이드로 이어 간다.
@@ -426,7 +484,7 @@ class Section {
           tallest = Math.max(tallest, used);
         }
         if (took.length && it.rest.length && it.title) {
-          it.rest.unshift(T(`${it.title} (계속)`, { sz: 10, b: true, color: P.sub, keep: true, after: 3 }));
+          it.rest.unshift(T(`${it.title} (계속)`, { sz: 11, b: true, color: P.sub, keep: true, after: 3 }));
           it.title = '';
         }
       }
@@ -459,10 +517,9 @@ class Deck {
 }
 
 // ───────── 슬라이드 내용 ─────────
-const head = (text, color = P.navy) => T(text, { sz: 12.5, b: true, color, keep: true, after: 3 });
 const muted = (text, sz = 11, opts = {}) => T(text, { sz, color: P.sub, ...opts });
 // 띄어 쓴 칸은 연결 밖에 둔다(연결 밑줄이 빈칸까지 이어지지 않게)
-const refRun = (refs) => (refs.length ? [{ t: '  ', sz: 9 }, { t: refText(refs), sz: 9, color: P.link, link: { slide: SOURCES } }] : []);
+const refRun = (refs) => (refs.length ? [{ t: ' ', sz: 9.5 }, { t: refText(refs), sz: 9.5, color: P.link, link: { slide: SOURCES } }] : []);
 const box = (o) => ({ fill: 'FFFFFF', line: P.line, ...o });
 
 function coverInfo(m) {
@@ -483,7 +540,7 @@ function coverSlide(deck, m) {
   const titleH = countLines([{ t: s.title }], COVER_TITLE.w, 28, true) * 28 * LINE_HEIGHT * 1.05;
   s.shape({ x: 60, y: COVER_TITLE.y + COVER_TITLE.h - titleH - 34, w: 660, h: 26, anchor: 'b', paras: [T('보안 이슈 보고서', { sz: 14, b: true, color: COVER.label })], name: '보고서 이름' });
   s.shape({ x: 60, y: 272, w: 84, h: 3, fill: COVER.label, name: '금색 줄' });
-  if (m.headline) s.shape({ x: 60, y: 286, w: 660, h: 56, paras: [T(clipText(m.headline, 660, 12.5, false, 3), { sz: 12.5, color: COVER.soft, line: 1.05 })], name: '핵심 한 줄' });
+  if (m.headline) s.shape({ x: 60, y: 286, w: 660, h: 60, paras: [T(clipText(m.headline, 660, 14, false, 3), { sz: 14, color: COVER.soft, line: 1.08 })], name: '핵심 한 줄' });
   s.shape({ x: 60, y: 356, w: 132, h: 26, geom: 'roundRect', radius: 5, fill: P.risk[m.risk.level], anchor: 'ctr', paras: [T(`위험도 ${m.risk.level}`, { sz: 11, b: true, color: 'FFFFFF', align: 'ctr' })], name: '위험도' });
   s.shape({ x: 202, y: 356, w: 132, h: 26, geom: 'roundRect', radius: 5, line: COVER.soft, lineW: 1, anchor: 'ctr', paras: [T(`관련성 ${m.relevance.level}`, { sz: 11, b: true, color: 'FFFFFF', align: 'ctr' })], name: '관련성' });
   const info = coverInfo(m);
@@ -491,7 +548,7 @@ function coverSlide(deck, m) {
     x: 60, y: 430, w: 660, h: 62, anchor: 'b', name: '작성 정보',
     paras: [
       T(info.made, { sz: 11, b: true, color: COVER.main }),
-      T(clipText(info.article, 660, 9.5, false, 2), { sz: 9.5, color: COVER.soft, before: 4, line: 1.05 }),
+      T(clipText(info.article, 660, 10.5, false, 2), { sz: 10.5, color: COVER.soft, before: 4, line: 1.05 }),
     ],
   });
 }
@@ -504,8 +561,8 @@ function coverTemplate(s, m) {
   const lineH = (sz) => sz * LINE_HEIGHT * 1.05;
   s.title = clipText(m.title, W, 26, true, 3);
   const titleH = Math.ceil(countLines([{ t: s.title }], W, 26, true) * lineH(26)) + 2;
-  const headline = m.headline ? clipText(m.headline, W, 12, false, 3) : '';
-  const headH = headline ? Math.ceil(countLines([{ t: headline }], W, 12, false) * lineH(12)) + 2 : 0;
+  const headline = m.headline ? clipText(m.headline, W, 13, false, 3) : '';
+  const headH = headline ? Math.ceil(countLines([{ t: headline }], W, 13, false) * lineH(13)) + 2 : 0;
   const labelH = 20;
   const chipH = 26;
   const block = labelH + 10 + titleH + (headline ? 12 + headH : 0) + 18 + chipH;
@@ -516,7 +573,7 @@ function coverTemplate(s, m) {
   y += titleH;
   if (headline) {
     y += 12;
-    s.shape({ x: X, y, w: W, h: headH, paras: [T(headline, { sz: 12, color: P.sub, align: 'ctr', line: 1.05 })], name: '핵심 한 줄' });
+    s.shape({ x: X, y, w: W, h: headH, paras: [T(headline, { sz: 13, color: P.sub, align: 'ctr', line: 1.05 })], name: '핵심 한 줄' });
     y += headH;
   }
   y += 18;
@@ -528,8 +585,8 @@ function coverTemplate(s, m) {
   s.shape({
     x: X, y: 456, w: W, h: 46, name: '작성 정보',
     paras: [
-      T(info.made, { sz: 10.5, b: true, color: P.ink, align: 'ctr' }),
-      T(clipText(info.article, W, 9, false, 2), { sz: 9, color: P.sub, before: 3, align: 'ctr', line: 1.05 }),
+      T(info.made, { sz: 11, b: true, color: P.ink, align: 'ctr' }),
+      T(clipText(info.article, W, 10, false, 2), { sz: 10, color: P.sub, before: 3, align: 'ctr', line: 1.05 }),
     ],
   });
 }
@@ -538,131 +595,207 @@ function closingSlide(deck) {
   deck.add('closing').title = '감사합니다.';
 }
 
+// 글 속 [n] 표시는 참고 자료 슬라이드로 가는 연결로(참고 자료에 있는 번호만)
+function textRuns(text, known) {
+  const out = [];
+  let at = 0;
+  const s = String(text ?? '');
+  for (const hit of s.matchAll(/\[(\d{1,3})\]/g)) {
+    if (!known.has(Number(hit[1]))) continue;
+    if (hit.index > at) out.push({ t: s.slice(at, hit.index) });
+    out.push({ t: hit[0], sz: 9.5, color: P.link, link: { slide: SOURCES } });
+    at = hit.index + hit[0].length;
+  }
+  if (at < s.length) out.push({ t: s.slice(at) });
+  return out;
+}
+
+const firstTitle = (list) => (list[0].term === '즉시' ? '지금 할 일' : '먼저 할 일');
+
+// 한눈에 보기: 위험도와 결론 → 핵심 요점(두 칸씩) → 수치 → 지금 할 일. 글이 짧으면 한 쪽에 다 들어간다
 function glanceSlides(deck, m, title) {
   const sec = new Section(deck, title);
-  const cardW = 168;
-  const textW = WIDTH - cardW - 10;
+  const known = new Set(m.sources.map((s) => s.n));
+  const cardW = 140;
+  const textW = WIDTH - cardW;
   const headParas = [
-    ...(m.headline ? [T(m.headline, { sz: 13, b: true, color: P.navy, line: 1.05 })] : []),
-    ...(m.risk.reason ? [R([{ t: '판단 근거  ', b: true, color: P.accentText }, { t: m.risk.reason }], { sz: 10, before: m.headline ? 6 : 0, line: 1.08 })] : []),
+    ...(m.headline ? [R(textRuns(m.headline, known).map((r) => (r.link ? { ...r, color: 'FFFFFF' } : r)), { sz: 16, b: true, color: 'FFFFFF', line: 1.08 })] : []),
+    ...(m.risk.reason ? [T(`위험도를 이렇게 본 까닭: ${m.risk.reason}`, { sz: 11, color: 'E3E9ED', before: m.headline ? 6 : 0, line: 1.08 })] : []),
   ];
-  const h = Math.min(Math.max(96, parasHeight(headParas, textW - 24) + 16), G.bottom - G.top - 120);
+  const h = Math.min(Math.max(88, parasHeight(headParas, textW - 32) + 20), G.bottom - G.top - 120);
   sec.slide.shape({
     x: LEFT, y: sec.y, w: cardW, h, fill: P.risk[m.risk.level], anchor: 'ctr', ins: [8, 6, 8, 6], name: '위험도',
-    paras: [T('우리 관점 위험도', { sz: 10, color: 'FFFFFF', align: 'ctr' }), T(m.risk.level, { sz: 28, b: true, color: 'FFFFFF', align: 'ctr', before: 2 }), T(`관련성 ${m.relevance.level}`, { sz: 10, color: 'FFFFFF', align: 'ctr', before: 4 })],
+    paras: [T('위험도', { sz: 11, color: 'FFFFFF', align: 'ctr' }), T(m.risk.level, { sz: 28, b: true, color: 'FFFFFF', align: 'ctr' }), T(`관련성 ${m.relevance.level}`, { sz: 11, color: 'FFFFFF', align: 'ctr', before: 2 })],
   });
-  sec.slide.shape({ x: LEFT + cardW + 10, y: sec.y, w: textW, h, fill: P.panel, line: P.panelLine, ins: [12, 8, 12, 8], anchor: 'ctr', paras: headParas.length ? headParas : [muted('요약할 내용이 없습니다.')], name: '핵심' });
-  sec.y += h + 12;
-  if (m.summary.length) sec.boxes([box({ w: WIDTH, title: '핵심 요약', name: '핵심 요약', paras: [head('핵심 요약'), ...m.summary.map((t) => T(t, { sz: 11, bullet: true, before: 5, line: 1.08 }))] })]);
-  const a = m.meta.article;
-  const from = [a.outlet, a.published ? kstText(a.published) : ''].filter(Boolean).join(', ');
-  sec.text([R([{ t: '출발 기사  ', b: true, color: P.sub }, { t: a.title || '(제목 없음)', color: P.link, ...(a.url ? { link: { url: a.url } } : {}) }, ...(from ? [{ t: `  ${from}`, color: P.sub }] : [])], { sz: 9.5, line: 1.05 })]);
+  sec.slide.shape({ x: LEFT + cardW, y: sec.y, w: textW, h, fill: P.navy, ins: [16, 10, 16, 10], anchor: 'ctr', paras: headParas.length ? headParas : [T('요약할 내용이 없습니다.', { sz: 12, color: 'FFFFFF' })], name: '핵심' });
+  sec.y += h + 10;
+
+  const labelled = m.summary.some((x) => x.label);
+  if (labelled) {
+    const w = (WIDTH - 8) / 2;
+    for (let i = 0; i < m.summary.length; i += 2) {
+      const pair = m.summary.slice(i, i + 2);
+      sec.boxes(pair.map((x) => ({
+        w: pair.length === 1 ? WIDTH : w, fill: P.card, line: P.cardLine, title: x.label, name: x.label || '핵심 요점',
+        paras: [...(x.label ? [T(x.label, { sz: 11, b: true, color: P.accentText, keep: true, after: 2 })] : []), R(textRuns(x.text, known), { sz: 12, line: 1.08 })],
+      })));
+    }
+  } else if (m.summary.length) {
+    sec.boxes([box({ w: WIDTH, title: '핵심 요점', name: '핵심 요점', paras: m.summary.map((x, i) => R(textRuns(x.text, known), { sz: 12, bullet: true, before: i ? 5 : 0, line: 1.08 })) })]);
+  }
+
+  const figs = m.infographic.figures;
+  if (figs.length) {
+    const w = (WIDTH - 8 * (figs.length - 1)) / figs.length;
+    const figH = 50;
+    if (sec.room() < figH && !sec.atTop()) sec.page();
+    figs.forEach((f, i) => sec.slide.shape({
+      x: LEFT + i * (w + 8), y: sec.y, w, h: figH, line: P.line, anchor: 'ctr', ins: [12, 4, 8, 4], name: `수치 ${i + 1}`,
+      paras: [T(clipText(f.value, w - 20, 18, true, 1), { sz: 18, b: true, color: P.navy }), T(clipText(f.label, w - 20, 10.5, false, 1), { sz: 10.5, color: P.sub })],
+    }));
+    sec.y += figH + 8;
+  }
+
+  const first = firstActions(m);
+  if (first.length) {
+    const color = P.term[first[0].term];
+    sec.boxes([box({
+      w: WIDTH, line: color, lineW: 1.75, title: firstTitle(first), name: firstTitle(first),
+      paras: [
+        R([{ t: firstTitle(first), color }, { t: `  ${TERM_HINT[first[0].term]}`, sz: 10.5, b: false, color: P.sub }], { sz: 13, b: true, keep: true, after: 2 }),
+        ...first.map((a) => R([{ t: a.title, b: true }, ...(a.owner ? [{ t: `   ${a.owner}`, sz: 10.5, color: P.sub }] : [])], { sz: 12, num: a.no, numColor: color, before: 3 })),
+      ],
+    })], { minRoom: 40 });
+  }
   sec.finish();
 }
 
-function overviewSlides(deck, m, title) {
+// 확인된 내용: 분류마다 한 줄. 사실은 하나도 줄이지 않고, 자리가 모자라면 같은 분류를 '(계속)'으로 다음 쪽에 잇는다
+function factsSlides(deck, m, title) {
   const sec = new Section(deck, title);
-  const w = (WIDTH - 8) / 2;
-  for (let i = 0; i < m.overview.length; i += 2) {
-    sec.boxes(m.overview.slice(i, i + 2).map(([k, v]) => ({
-      w, fill: P.card, line: P.cardLine, title: k, name: k,
-      paras: [T(k, { sz: 11, b: true, color: P.accentText, keep: true, after: 3 }), T(v, { sz: 11, line: 1.1, color: v === '확인되지 않음' ? P.sub : P.ink })],
-    })));
-  }
+  const known = new Set(m.sources.map((s) => s.n));
+  if (m.facts.length) {
+    sec.list({
+      name: '확인된 내용',
+      labelW: 128,
+      rows: m.facts.map((f) => ({
+        label: f.category,
+        paras: f.items.map((p, i) => R([...textRuns(p.text, known), ...(p.confirmed ? [] : [{ t: '  확인 안 됨', b: true, sz: 10, color: P.caution }]), ...refRun(p.refs)], { sz: 12, bullet: true, before: i ? 4 : 0, line: 1.08 })),
+      })),
+    });
+  } else sec.text([muted('확인된 내용을 정리하지 못했습니다.')]);
   sec.finish();
 }
 
 function timelineSlides(deck, m, title) {
   const sec = new Section(deck, title);
+  const known = new Set(m.sources.map((s) => s.n));
   if (m.timeline.length) {
-    sec.table({
-      cols: [120, 510, 90],
-      head: ['날짜', '내용', '출처'],
+    sec.list({
       name: '경과',
-      rows: m.timeline.map((t) => [
-        { anchor: 'ctr', paras: [T(t.date, { sz: 10, b: true, color: P.navy })] },
-        { anchor: 'ctr', paras: [T(t.event, { sz: 10, line: 1.05 })] },
-        { anchor: 'ctr', paras: [R(t.refs.length ? [{ t: refText(t.refs), color: P.link, link: { slide: SOURCES } }] : [{ t: '-', color: P.sub }], { sz: 9, align: 'ctr' })] },
-      ]),
+      labelW: 128,
+      rows: m.timeline.map((t) => ({ label: t.date, paras: [R([...textRuns(t.event, known), ...refRun(t.refs)], { sz: 12, line: 1.08 })] })),
     });
   } else sec.text([muted('날짜별 경과를 확인하지 못했습니다.')]);
   sec.finish();
 }
 
-function analysisSlides(deck, m, title) {
-  const sec = new Section(deck, title);
-  if (!m.analysis.length) sec.text([muted('분석할 자료를 찾지 못했습니다.')]);
-  m.analysis.forEach((a, i) => {
-    sec.boxes([box({
-      w: WIDTH, title: a.heading, name: `분석 ${i + 1}`,
-      paras: [head(a.heading), ...a.points.map((p) => R([{ t: p.text }, ...(p.confirmed ? [] : [{ t: '  확인 안 됨', b: true, sz: 9, color: P.caution }]), ...refRun(p.refs)], { sz: 10.5, bullet: true, before: 4, line: 1.08 }))],
-    })]);
-  });
-  sec.finish();
-}
-
 function relevanceSlides(deck, m, title) {
   const sec = new Section(deck, title);
+  const known = new Set(m.sources.map((s) => s.n));
   sec.boxes([
-    { w: 160, fill: P.relevance[m.relevance.level], anchor: 'ctr', name: '관련성', paras: [T('우리와의 관련성', { sz: 10, color: 'FFFFFF', align: 'ctr' }), T(m.relevance.level, { sz: 26, b: true, color: 'FFFFFF', align: 'ctr', before: 2 })] },
+    { w: 140, fill: P.relevance[m.relevance.level], anchor: 'ctr', name: '관련성', paras: [T('우리와의 관련성', { sz: 11, color: 'FFFFFF', align: 'ctr' }), T(m.relevance.level, { sz: 28, b: true, color: 'FFFFFF', align: 'ctr', before: 2 })] },
     box({
-      w: WIDTH - 168, title: '관련성 근거', name: '관련성 근거',
-      paras: m.relevance.points.length ? m.relevance.points.map((p, i) => T(p, { sz: 11, bullet: true, before: i ? 6 : 0, line: 1.1 })) : [muted('우리 조직과의 관련성을 판단할 자료가 부족합니다.')],
+      w: WIDTH - 148, title: '관련성 근거', name: '관련성 근거',
+      paras: m.relevance.points.length ? m.relevance.points.map((p, i) => R(textRuns(p, known), { sz: 13, bullet: true, before: i ? 8 : 0, line: 1.12 })) : [muted('우리 조직과의 관련성을 판단할 자료가 부족합니다.')],
     }),
   ]);
   sec.finish();
 }
 
+// 조치사항: 먼저 한 표로 모아 보이고, 이어서 조치마다 까닭·단계·완료 기준을 적는다
 function actionsSlides(deck, m, title) {
   const sec = new Section(deck, title);
-  const w = (WIDTH - 16) / 3;
-  sec.boxes(TERMS.map((term) => {
-    const list = m.actions.filter((a) => a.term === term);
-    return box({
-      w, line: P.term[term], lineW: 1.25, title: term, name: `대응 ${term}`,
-      paras: [
-        R([{ t: term, color: P.term[term] }, { t: `  ${TERM_HINT[term]}`, sz: 9.5, b: false, color: P.sub }], { sz: 14, b: true, keep: true, after: 2 }),
-        ...(list.length
-          ? list.flatMap((a, i) => [
-            T(a.title, { sz: 10.5, b: true, before: i ? 10 : 4, line: 1.05, keep: true }),
-            ...(a.detail ? [T(a.detail, { sz: 9.5, before: 2, line: 1.08 })] : []),
-            ...(a.owner ? [T(`담당(제안): ${a.owner}`, { sz: 8.5, color: P.sub, before: 2 })] : []),
-          ])
-          : [muted('해당 없음', 10)]),
-      ],
-    });
-  }));
-  sec.text([muted('담당은 제안입니다. 조직의 역할 나눔에 맞게 정해 주세요.', 8.5)]);
+  const known = new Set(m.sources.map((s) => s.n));
+  if (!m.actions.length) {
+    sec.text([muted('조치사항을 만들지 못했습니다.')]);
+    sec.finish();
+    return;
+  }
+  sec.table({
+    cols: [44, 44, 376, 128, 128],
+    head: ['완료', '번호', '할 일', '담당(제안)', '기한'],
+    name: '조치사항',
+    rows: m.actions.map((a) => [
+      { anchor: 'ctr', paras: [T('□', { sz: 14, align: 'ctr', color: P.sub })] },
+      { anchor: 'ctr', paras: [T(String(a.no), { sz: 12, b: true, align: 'ctr' })] },
+      { anchor: 'ctr', paras: [T(a.title, { sz: 12, b: true, line: 1.05 })] },
+      { anchor: 'ctr', paras: [T(a.owner || '-', { sz: 11 })] },
+      { anchor: 'ctr', paras: [R([{ t: a.term, b: true, color: P.term[a.term] }, { t: `  ${TERM_HINT[a.term]}`, sz: 10, color: P.sub }], { sz: 11.5 })] },
+    ]),
+  });
+  sec.text([muted('담당은 제안입니다. 조직의 역할 나눔에 맞게 정해 주세요.', 10)], { gap: 10 });
+  const leftW = 196;
+  const label = (t, i = 1) => T(t, { sz: 10.5, b: true, color: P.accentText, keep: true, before: i ? 8 : 0, after: 1 });
+  for (const a of m.actions) {
+    const color = P.term[a.term];
+    const steps = a.steps.length ? a.steps.map((s, i) => R(textRuns(s, known), { sz: 12, num: i + 1, before: i ? 4 : 1, line: 1.08 })) : a.detail ? [R(textRuns(a.detail, known), { sz: 12, line: 1.08 })] : [];
+    const right = [];
+    const add = (name, paras) => paras.length && right.push(label(name, right.length), ...paras);
+    add('까닭', a.why ? [R(textRuns(a.why, known), { sz: 12, line: 1.08 })] : []);
+    add('할 일', steps);
+    add('완료 기준', a.done ? [R(textRuns(a.done, known), { sz: 12, line: 1.08 })] : []);
+    if (!right.length) right.push(muted('자세한 내용이 없습니다.'));
+    sec.boxes([
+      {
+        w: leftW, fill: P.card, line: color, lineW: 1.25, name: `조치 ${a.no}`,
+        paras: [
+          R([{ t: a.term, color }, { t: `  ${TERM_HINT[a.term]}`, b: false, color: P.sub }], { sz: 11, b: true, after: 3 }),
+          T(`${a.no}. ${a.title}`, { sz: 14, b: true, line: 1.05, keep: true, after: 2 }),
+          ...(a.target ? [label('대상'), R(textRuns(a.target, known), { sz: 11, line: 1.05 })] : []),
+          ...(a.owner ? [label('담당(제안)'), T(a.owner, { sz: 11 })] : []),
+        ],
+      },
+      box({ w: WIDTH - leftW - 6, line: color, lineW: 1.25, title: `${a.no}. ${a.title}`, name: `조치 ${a.no} 내용`, paras: right }),
+    ], { gap: 6, minRoom: 110 });
+    sec.y += 4;
+  }
   sec.finish();
 }
 
+// 옛 보고서(1.5.0 까지)에만 있는 점검 목록
 function checklistSlides(deck, m, title) {
   const sec = new Section(deck, title);
-  const check = [head('점검 목록'), ...(m.checklist.length ? m.checklist.map((c) => T(c, { sz: 10.5, bullet: '□', before: 5, line: 1.08 })) : [muted('점검 목록이 없습니다.', 10.5)])];
-  const cols = [box({ w: m.unknowns.length ? 440 : WIDTH, title: '점검 목록', name: '점검 목록', paras: check })];
-  if (m.unknowns.length) {
-    cols.push({ w: WIDTH - 448, fill: P.panel, line: P.panelLine, title: '확인되지 않은 내용', name: '확인되지 않은 내용', paras: [head('확인되지 않은 내용', P.caution), ...m.unknowns.map((u) => T(u, { sz: 10, bullet: true, before: 4, line: 1.08 }))] });
-  }
-  sec.boxes(cols);
+  sec.boxes([box({ w: WIDTH, title: '점검 목록', name: '점검 목록', paras: m.checklist.map((c, i) => T(c, { sz: 12, bullet: '□', before: i ? 6 : 0, line: 1.08 })) })]);
+  sec.finish();
+}
+
+function unknownsSlides(deck, m, title) {
+  const sec = new Section(deck, title);
+  const known = new Set(m.sources.map((s) => s.n));
+  sec.boxes([{ w: WIDTH, fill: P.panel, line: P.panelLine, title: '확인 중이거나 엇갈리는 내용', name: '확인 중이거나 엇갈리는 내용', paras: m.unknowns.map((u, i) => R(textRuns(u, known), { sz: 12, bullet: true, before: i ? 6 : 0, line: 1.1 })) }]);
   sec.finish();
 }
 
 function sourcesSlides(deck, m, title) {
   const sec = new Section(deck, title);
   if (m.sources.length) {
-    const cols = [46, 462, 212];
+    const cols = [46, 474, 200];
     sec.table({
       cols,
       head: ['번호', '자료', '매체 · 날짜'],
       name: '참고 자료',
-      rows: m.sources.map((s) => [
-        { anchor: 'ctr', paras: [T(`[${s.n}]`, { sz: 9.5, b: true, align: 'ctr' })] },
-        { anchor: 'ctr', paras: [R([{ t: s.title, ...(s.url ? { color: P.link, link: { url: s.url } } : {}) }], { sz: 9.5, line: 1.05 }), ...(s.url ? [T(clipText(s.url, cellInner(cols[1]), 7.5, false, 1), { sz: 7.5, color: P.sub, before: 1 })] : [])] },
-        { anchor: 'ctr', paras: [T([s.outlet, s.date].filter(Boolean).join(' · ') || '-', { sz: 9, color: P.sub })] },
-      ]),
+      rows: m.sources.map((s) => {
+        const addr = urlLabel(s.url);
+        return [
+          { anchor: 'ctr', paras: [T(`[${s.n}]`, { sz: 10.5, b: true, align: 'ctr' })] },
+          { anchor: 'ctr', paras: [R([{ t: s.title, ...(s.url ? { color: P.link, link: { url: s.url } } : {}) }], { sz: 10.5, line: 1.05 }), ...(addr ? [T(clipText(addr, cellInner(cols[1]), 9, false, 1), { sz: 9, color: P.sub, before: 1 })] : [])] },
+          { anchor: 'ctr', paras: [T([s.outlet, s.date].filter(Boolean).join(' · ') || '-', { sz: 10, color: P.sub })] },
+        ];
+      }),
     });
   } else sec.text([muted('참고 자료가 없습니다.')]);
-  sec.text([muted(`조사 범위: ${scopeText(m)}`, 8.5)]);
+  sec.text([muted(`조사 범위: ${scopeText(m)}`, 10)]);
   sec.finish();
 }
 
@@ -762,12 +895,12 @@ export function buildPptx(m, { now = Date.now(), frame = null } = {}) {
     coverSlide(deck, m);
     const plan = [
       ['한눈에 보기', glanceSlides],
-      ['사건 개요', overviewSlides],
+      ['확인된 내용', factsSlides],
       ['경과', timelineSlides],
-      ['분석', analysisSlides],
       ['우리와의 관련성', relevanceSlides],
-      ['대응방안', actionsSlides],
-      [m.unknowns.length ? '점검 목록과 확인되지 않은 내용' : '점검 목록', checklistSlides],
+      ['조치사항', actionsSlides],
+      ...(m.checklist.length ? [['점검 목록', checklistSlides]] : []),
+      ...(m.unknowns.length ? [['확인 중이거나 엇갈리는 내용', unknownsSlides]] : []),
       ['참고 자료', sourcesSlides, SOURCES],
     ];
     plan.forEach(([name, build, anchor], i) => {

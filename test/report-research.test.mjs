@@ -2,7 +2,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as sdk from '@anthropic-ai/sdk';
-import { RELEVANCE_LEVELS, RISK_LEVELS, TERMS } from '../src/monitor/report/model.mjs';
+import { EXTRA_CATEGORY } from '../src/monitor/report/coverage.mjs';
+import { KINDS, RELEVANCE_LEVELS, RISK_LEVELS, TERMS } from '../src/monitor/report/model.mjs';
+import { asModel, modelName } from '../src/monitor/report/models.mjs';
 import {
   REPORT_SCHEMA,
   ReportError,
@@ -13,7 +15,7 @@ import {
   explainError,
   hasProfile,
   messageCost,
-  modelName,
+  modelRejected,
   notesOf,
   parseJsonContent,
   parseSources,
@@ -62,6 +64,7 @@ test('보고서 형식(구조화 출력): 모든 칸 필수·모르는 칸 금�
     for (const bad of ['minLength', 'maxLength', 'minimum', 'maximum', 'maxItems']) assert.equal(node[bad], undefined, `${path}: ${bad} 는 지원되지 않음`);
   };
   walk(REPORT_SCHEMA, '$');
+  assert.deepEqual(REPORT_SCHEMA.properties.kind.enum, KINDS);
   assert.deepEqual(REPORT_SCHEMA.properties.risk.properties.level.enum, RISK_LEVELS);
   assert.deepEqual(REPORT_SCHEMA.properties.relevance.properties.level.enum, RELEVANCE_LEVELS);
   assert.deepEqual(REPORT_SCHEMA.properties.actions.items.properties.term.enum, TERMS);
@@ -304,17 +307,17 @@ test('로그인 프로필 찾기: SDK 와 같은 위치(파일 있는지만 본�
 // ------------------------------------------------------------------ 전체 흐름(가짜 클라이언트)
 
 const REPORT = {
+  kind: '침해사고',
   title: '가나다전지 랜섬웨어 감염',
   headline: '동종업계 제조사가 랜섬웨어에 감염됐습니다.',
   risk: { level: '높음', reason: '같은 VPN 장비를 씁니다.' },
-  summary: ['생산 관리 시스템 일부가 멈췄습니다 [1].'],
-  overview: { who: '가나다전지', when: '2026-12-06', where: '공장', what: '랜섬웨어', how: 'VPN 취약점 추정', why: '' },
-  timeline: [{ date: '2026-12-06 23:10', event: '감염 확인', sources: [1, 3] }],
-  analysis: [{ heading: '공격 수법', points: [{ text: 'VPN 취약점으로 들어온 것으로 추정됩니다.', sources: [3, 9], confirmed: false }] }],
+  summary: [{ label: '피해', text: '생산 관리 시스템 일부가 멈췄습니다 [1].' }],
+  facts: [{ category: '침입 경로와 수법', items: [{ text: 'VPN 취약점으로 들어온 것으로 추정됩니다.', sources: [3, 9], memo: [1] }] }],
+  timeline: [{ date: '2026-12-06 23:10', event: '감염 확인', sources: [1, 3], memo: [] }],
   relevance: { level: '높음', points: ['같은 VPN 장비'] },
-  actions: [{ term: '즉시', title: 'VPN 패치 확인', detail: '모든 VPN 장비 버전 확인', owner: '네트워크 담당' }],
-  checklist: ['VPN 패치를 적용했는가'],
+  actions: [{ term: '즉시', title: 'VPN 패치 확인', why: '같은 장비의 취약점이 쓰였습니다.', target: 'VPN 장비', steps: ['버전을 확인합니다.', '패치합니다.'], done: '모두 권고 버전이다', owner: '네트워크 담당' }],
   unknowns: ['유출 여부'],
+  infographic: { figures: [], facts: { who: '', when: '', where: '', what: '', how: '', why: '' }, flow: [], impact: [], open: [] },
 };
 
 /** 가짜 Anthropic 클라이언트: 차례대로 정해 둔 응답을 스트림처럼 돌려준다 */
@@ -378,6 +381,10 @@ function scripted() {
           text: [
             '## 사건 요약',
             '가나다전지가 랜섬웨어에 감염됐다 [1]. 제조사 공지 [3], 같은 공지 [5].',
+            '## 확인된 사실',
+            '- VPN 장비의 취약점으로 들어온 것으로 추정됩니다 [3].',
+            '- 생산 라인 14개가 이틀 동안 멈췄습니다 [1].',
+            '- 고객 정보 9만 건이 올라왔다는 글이 있습니다 [9].',
             '## 확인되지 않은 내용',
             '유출 주장 [9]',
             '## 출처',
@@ -450,9 +457,14 @@ test('조사·작성 흐름: 멈추면 받은 내용·컨테이너로 이어 가
   assert.match(input, /확인하지 못한 출처 번호: \[9\]/);
   assert.ok(input.includes('같은 공지 [3]'), '같은 주소의 다른 번호(5)는 앞 번호(3)로');
   assert.ok(!/^## 출처/m.test(input), '모델이 적은 출처 목록은 빼고 확인한 목록만');
+  assert.ok(input.includes('- {F1} VPN 장비의') && input.includes('- {F2} 생산 라인 14개'), '확인된 사실마다 번호를 붙여 넘긴다');
   assert.ok(!input.includes('먼저 원문을 확인하겠습니다'), '메모 앞의 혼잣말은 뺀다');
   // 결과: 확인한 출처만(받지 않은 9번은 빼고, 같은 주소의 5번은 3번으로 합침)
-  assert.deepEqual(out.report, REPORT);
+  // 침해사고인데 보고서가 빠뜨린 사실(생산 라인 14개)은 메모의 문장으로 덧붙인다. 확인하지 못한 출처(9번)뿐인 사실은 덧붙이지 않는다
+  assert.deepEqual(out.report, { ...REPORT, facts: [...REPORT.facts, { category: EXTRA_CATEGORY, items: [{ text: '생산 라인 14개가 이틀 동안 멈췄습니다.', sources: [1], memo: [2] }] }] });
+  assert.deepEqual(out.stats.facts, { memo: 3, added: 1 });
+  assert.equal(out.stats.model, 'claude-opus-5-5');
+  assert.equal(out.stats.skipped, undefined);
   assert.deepEqual(out.sources.map((s) => [s.n, s.title]), [[1, ALERT.title], [3, 'VPN 보안 공지'], [8, 'KISA 공지']]);
   assert.deepEqual(out.unverified, [9]);
   assert.equal(out.stats.searches, 1);
@@ -505,4 +517,43 @@ test('조사·작성 실패: 거절·길이 상한·JSON 아님·멈춤이 계�
   await research(ALERT, { ...base, client, model: 'claude-haiku-5-5' });
   assert.equal(calls[0].params.fallbacks, undefined);
   assert.equal(calls[0].params.betas, undefined);
+});
+
+test('최신 모델이 거절되면 바로 앞 버전으로 이어서 만든다. 키·잔액·한도 오류는 그대로 알린다', async () => {
+  const base = { sdk, settings: settings(), org: ORG, getFeed: async () => [], models: [asModel('claude-opus-9'), asModel('claude-opus-5-6'), asModel('claude-opus-5-5')] };
+  const err = (status, message) => sdk.APIError.generate(status, { error: { message } }, message, new Headers());
+  const [, done, report] = scripted();
+  // 조사 첫 요청이 거절됨(데이터 보관 조건 등) → 다음 모델. 작성에서 또 거절되면 그다음 모델
+  const names = [];
+  const a = fakeClient([err(400, 'This model requires 30-day data retention'), done, err(404, 'model not found'), report]);
+  const out = await research(ALERT, { ...base, client: a.client, onProgress: (p) => p.modelName && names.push(p.modelName) });
+  assert.deepEqual(a.calls.map((c) => c.params.model), ['claude-opus-9', 'claude-opus-5-6', 'claude-opus-5-6', 'claude-opus-5-5']);
+  assert.equal(out.stats.model, 'claude-opus-5-5');
+  assert.equal(out.stats.modelName, 'Claude Opus 5.5');
+  assert.equal(out.stats.researchModel, 'claude-opus-5-6');
+  assert.deepEqual(out.stats.skipped.map((x) => x.name), ['Claude Opus 9', 'Claude Opus 5.6']);
+  assert.match(out.stats.skipped[0].reason, /30-day data retention/);
+  assert.deepEqual(names, ['Claude Opus 5.6', 'Claude Opus 5.5']);
+  // 마지막 모델까지 거절되면 그 오류
+  await assert.rejects(research(ALERT, { ...base, client: fakeClient([err(403, 'no'), err(403, 'no'), err(403, 'no')]).client }), (e) => e.code === 'permission');
+  // 모델을 바꿔도 소용없는 오류는 바로 알린다
+  for (const [status, msg, code] of [[401, 'invalid x-api-key', 'auth'], [429, 'rate', 'rate'], [400, 'Your credit balance is too low to access the Anthropic API.', 'credit']]) {
+    const c = fakeClient([err(status, msg)]);
+    await assert.rejects(research(ALERT, { ...base, client: c.client }), (e) => e.code === code);
+    assert.equal(c.calls.length, 1, code);
+  }
+  assert.equal(modelRejected(err(529, 'Overloaded')), false);
+});
+
+test('작성 결과가 끝내 형식에 맞지 않으면(schema_enforcement_failed) 한 번만 다시 받고, 제도·정책 기사에는 빠진 사실을 덧붙이지 않는다', async () => {
+  const base = { sdk, settings: settings(), org: ORG, getFeed: async () => [], models: [asModel('claude-opus-5-6')] };
+  const [, done, report] = scripted();
+  const broken = { stop_reason: 'schema_enforcement_failed', usage: { input_tokens: 1000, output_tokens: 1000 }, content: [] };
+  const policy = { ...report, content: [{ type: 'text', text: JSON.stringify({ ...REPORT, kind: '제도·정책' }) }] };
+  const a = fakeClient([done, broken, policy]);
+  const out = await research(ALERT, { ...base, client: a.client });
+  assert.equal(a.calls.length, 3);
+  assert.equal(out.stats.facts.added, 0);
+  assert.equal(out.stats.stages.write.output, 3000, '버린 답의 토큰도 센다');
+  await assert.rejects(research(ALERT, { ...base, client: fakeClient([done, broken, broken]).client }), (e) => e.code === 'format');
 });

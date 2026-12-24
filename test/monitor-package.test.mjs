@@ -170,7 +170,11 @@ test('배포판 만들기: 설정·키를 담고 기록·접속 열쇠·암호�
     assert.deepEqual([...readme.subarray(0, 3)], [0xef, 0xbb, 0xbf]);
     assert.ok(readme.toString('utf8').includes(`끝 ${KEY.slice(-4)}`));
     assert.ok(readme.toString('utf8').includes('회사 로고') && readme.toString('utf8').includes('회사 양식'));
-    assert.ok(readme.toString('utf8').includes('3~5분쯤') && readme.toString('utf8').includes('교차 점검 단계는 없습니다') && readme.toString('utf8').includes('사이렌'));
+    assert.ok(readme.toString('utf8').includes('4~6분쯤') && readme.toString('utf8').includes('교차 점검 단계는 없습니다') && readme.toString('utf8').includes('사이렌'));
+    assert.ok(readme.toString('utf8').includes('가장 새 Claude Opus'), '1.5.1: 모델을 스스로 고른다는 안내');
+    for (const f of ['Pretendard-Regular.woff2', 'Pretendard-Medium.woff2', 'Pretendard-SemiBold.woff2', 'Pretendard-Bold.woff2', 'LICENSE.txt']) {
+      assert.ok(z[`${top}src/monitor/public/fonts/${f}`]?.length > 1000, `글꼴 파일: ${f}`);
+    }
     assert.ok(!readme.toString('utf8').includes('교차점검메모'), '1.2.0: 교차 점검 메모 안내는 없다');
     for (const t of ['이 PC 에서 이전 버전을 쓰고 있었다면', '모니터를 자동으로 켜기', '[관련 기사]']) assert.ok(readme.toString('utf8').includes(t), t);
     assert.ok(!readme.toString('utf8').includes('shell:startup'), '1.5.0: 바로 가기를 직접 만들 필요가 없다');

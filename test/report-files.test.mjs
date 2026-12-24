@@ -13,7 +13,34 @@ import { crc32, unzip, zipToBuffer } from '../src/monitor/report/zip.mjs';
 const NAUGHTY = `<b>&amp;"'</b> \u0001\u0008\u000b \u{6F22}\u{5B57}표기 \uD800 끝 \u{202E}거꾸로\u{202C} \u{200B}숨김 😀 \u{FEFF}`;
 const LONG = '아주 긴 문장입니다 '.repeat(80);
 
+/** 새 형식(1.5.1~, report.json 5판) */
 function rawReport(n = 1) {
+  const rep = (s) => Array.from({ length: n }, () => s).join(' ');
+  return {
+    kind: '침해사고',
+    title: `가나다전지 ${NAUGHTY}`,
+    headline: rep(`동종업계 제조사가 랜섬웨어에 감염됐습니다. ${NAUGHTY}`),
+    risk: { level: '높음', reason: rep('같은 VPN 장비를 씁니다.') },
+    summary: [{ label: '무슨 일', text: NAUGHTY }, { label: '피해', text: LONG }, { label: NAUGHTY, text: '세 번째 요점' }, '꼬리표 없는 요점'],
+    facts: [
+      { category: '피해 대상', items: [{ text: NAUGHTY, sources: [2], memo: [1] }, { text: LONG, sources: [], memo: [2] }] },
+      { category: NAUGHTY, items: Array.from({ length: 8 * n }, (_, i) => ({ text: `{F${i + 3}} 확인된 사실 ${i} ${rep('생산 차질')}`, sources: [3, 99], memo: [i + 3] })) },
+      { category: '빈 분류', items: [] },
+    ],
+    timeline: Array.from({ length: 12 }, (_, i) => ({ date: `2026-12-0${(i % 9) + 1} 10:00`, event: i === 0 ? NAUGHTY : rep(`사건 ${i}`), sources: [1, 2, 99], memo: [] })),
+    relevance: { level: '중간', points: [NAUGHTY, LONG] },
+    actions: [
+      { term: '즉시', title: NAUGHTY, why: LONG, target: NAUGHTY, steps: [NAUGHTY, LONG, ...Array.from({ length: 4 }, (_, i) => rep(`단계 ${i}`))], done: NAUGHTY, owner: '네트워크 담당' },
+      { term: '중장기', title: '훈련', why: '', target: '', steps: [rep('모의훈련')], done: '', owner: '' },
+      { term: '없는기간', title: '단기로 바뀜', why: '-', target: '-', steps: [], done: '-', owner: NAUGHTY },
+    ],
+    unknowns: [NAUGHTY],
+    infographic: { figures: [{ value: '14개', label: NAUGHTY }, { value: '없음', label: '숫자 없음' }], facts: {}, flow: [], impact: [], open: [] },
+  };
+}
+
+/** 1.5.0 까지의 형식(report.json 4판): 개요·분석·점검 목록 */
+function oldReport(n = 1) {
   const rep = (s) => Array.from({ length: n }, () => s).join(' ');
   return {
     title: `가나다전지 ${NAUGHTY}`,
@@ -148,13 +175,18 @@ test('보고서 내용 정리: 한자·보이지 않는 글자 제거, 길이·�
   assert.ok(!/\p{Cs}/u.test(all), '짝 없는 서로게이트 없음');
   assert.equal(m.timeline.length, 12);
   assert.deepEqual(m.timeline[0].refs, [1, 2], '99번(없는 출처)은 뺌');
-  assert.deepEqual(m.analysis[0].points[0].refs, [2]);
+  assert.deepEqual(m.facts[0].items[0].refs, [2]);
+  assert.deepEqual(m.facts.map((f) => f.items.length), [2, 8], '빈 분류는 뺌');
+  assert.ok(!all.includes('{F'), '메모의 사실 번호 표시는 보고서 글에 남지 않는다');
+  assert.deepEqual(m.summary.at(-1), { label: '', text: '꼬리표 없는 요점' });
+  assert.deepEqual(m.infographic.figures.map((f) => f.value), ['14개']);
   assert.equal(m.sources[1].title, '위험한 주소');
   assert.equal(m.sources[1].url, '', 'javascript: 주소는 연결하지 않음');
   assert.equal(m.sources[2].url, '', '2000자 넘는 주소는 연결하지 않음(Word·PowerPoint 가 못 엶)');
   assert.equal(m.actions.map((a) => a.term).join(','), '즉시,단기,중장기', '기간 순서, 모르는 기간은 단기');
-  assert.ok([...m.overview[3][1]].length <= 220);
-  assert.equal(m.overview[2][1], '확인되지 않음');
+  assert.deepEqual(m.actions.map((a) => a.no), [1, 2, 3]);
+  assert.equal(m.actions[0].steps.length, 6, '조치 단계는 버리지 않는다');
+  assert.ok([...m.headline].length <= 220);
   assert.match(scopeText(m), /^관련 보도 3건 · 웹 검색 5회 · 읽은 웹 페이지 2개 · 참고 자료 \d+건$/);
 });
 
@@ -168,24 +200,56 @@ test('보고서 내용 정리: 글 속 [n] 표시도 새 번호로 바꾸고, �
     title: '제목',
     headline: '패치가 나왔습니다 [2].',
     risk: { level: '높음', reason: '같은 장비 [5][8].' },
-    summary: ['제조사가 긴급 패치를 냈습니다 [2].', '없는 출처 [8] 는 지움.', '여러 개 [2, 5] · 범위 [1-2]'],
-    overview: { who: '', when: '', where: '', what: '', how: '', why: '' },
-    timeline: [{ date: '2026-12-06', event: '공지 [5]', sources: [5] }],
-    analysis: [{ heading: '수법', points: [{ text: '패치 [2]', sources: [2], confirmed: true }] }],
+    summary: [{ label: '무슨 일', text: '제조사가 긴급 패치를 냈습니다 [2].' }, { label: '출처', text: '없는 출처 [8] 는 지움.' }, { label: '여럿', text: '여러 개 [2, 5] · 범위 [1-2]' }],
+    facts: [{ category: '패치', items: [{ text: '공지 [5]', sources: [5], memo: [1] }] }],
+    timeline: [{ date: '2026-12-06', event: '패치 [2]', sources: [2], memo: [] }],
     relevance: { level: '중간', points: [] },
-    actions: [{ term: '즉시', title: '패치 적용', detail: '공지 [2] 대로', owner: '' }],
-    checklist: [],
+    actions: [{ term: '즉시', title: '패치 적용', why: '공지 [2]', target: '', steps: ['공지 [2] 대로'], done: '', owner: '' }],
     unknowns: [],
   };
   const m = buildModel(raw, { sources: src, meta: META });
-  // 쓰인 차례: 1(출발 기사) → 5(경과) → 2(분석) → 새 번호 1·2·3
+  // 쓰인 차례: 1(출발 기사) → 5(확인된 내용) → 2(경과) → 새 번호 1·2·3
   assert.deepEqual(m.sources.map((s) => [s.n, s.title]), [[1, '출발 기사'], [2, 'KISA 공지'], [3, '제조사 공지']]);
   assert.equal(m.headline, '패치가 나왔습니다 [3].');
   assert.equal(m.risk.reason, '같은 장비 [2].');
-  assert.deepEqual(m.summary, ['제조사가 긴급 패치를 냈습니다 [3].', '없는 출처 는 지움.', '여러 개 [2][3] · 범위 [1][3]']);
-  assert.deepEqual([m.timeline[0].event, m.timeline[0].refs], ['공지 [2]', [2]]);
-  assert.deepEqual([m.analysis[0].points[0].text, m.analysis[0].points[0].refs], ['패치 [3]', [3]]);
-  assert.equal(m.actions[0].detail, '공지 [3] 대로');
+  assert.deepEqual(m.summary.map((x) => x.text), ['제조사가 긴급 패치를 냈습니다 [3].', '없는 출처 는 지움.', '여러 개 [2][3] · 범위 [1][3]']);
+  assert.deepEqual([m.timeline[0].event, m.timeline[0].refs], ['패치 [3]', [3]]);
+  assert.deepEqual([m.facts[0].items[0].text, m.facts[0].items[0].refs], ['공지 [2]', [2]]);
+  assert.deepEqual([m.actions[0].why, m.actions[0].steps], ['공지 [3]', ['공지 [3] 대로']]);
+});
+
+test('옛 보고서(4판까지)도 새 짜임으로: 개요·분석은 확인된 내용으로, 한 문장 조치와 점검 목록도 남긴다', () => {
+  const m = buildModel(oldReport(), { sources: sources(), meta: META });
+  assert.equal(m.facts[0].category, '사건 개요');
+  assert.ok(m.facts[0].items.some((x) => x.text === '언제: 2026-12-06'));
+  assert.equal(m.facts.length, 3, '개요 + 분석 두 주제');
+  assert.equal(m.facts[1].items[0].confirmed, false);
+  assert.ok(m.summary.every((x) => x.label === ''));
+  assert.ok(m.actions[0].detail && !m.actions[0].steps.length);
+  assert.equal(m.checklist.length, 2);
+  const TITLES = ['한눈에 보기', '확인된 내용', '경과', '우리와의 관련성', '조치사항', '점검 목록', '확인 중이거나 엇갈리는 내용', '참고 자료'];
+  const heads = [...buildHtml(m).matchAll(/<h2 id="s\d+">\d+\. ([^<]*)<\/h2>/g)].map((x) => x[1]);
+  assert.deepEqual(heads, TITLES);
+  const docx = visible(checkPackage('docx', buildDocx(m, { now: META.createdAt }))['word/document.xml'].toString('utf8'));
+  TITLES.forEach((t, i) => assert.ok(docx.includes(`${i + 1}. ${t}`), t));
+  assert.ok(docx.includes('(확인 안 됨)'), '확인되지 않은 분석 표시');
+  const titles = slideTexts(checkPackage('pptx', buildPptx(m, { now: META.createdAt }))).map((s) => titleOf(s.xml).replace(/ \(\d+\/\d+\)$/, ''));
+  assert.deepEqual([...new Set(titles.slice(1))], TITLES.map((t, i) => `${i + 1}. ${t}`));
+});
+
+test('확인된 내용은 자르지 않는다: 사실 40개가 Word·PowerPoint·HTML 에 모두 있고, 이어지는 분류에는 (계속)', () => {
+  const raw = rawReport(1);
+  const words = Array.from({ length: 40 }, (_, i) => `사실번호${String(i).padStart(2, '0')}끝`);
+  raw.facts = [{ category: '유출된 정보', items: words.map((w) => ({ text: `${w} ${'개인정보 항목을 하나도 줄이지 않고 적습니다 '.repeat(5)}`, sources: [1], memo: [] })) }];
+  raw.actions[0].steps = Array.from({ length: 6 }, (_, i) => `단계번호${i}끝 ${'확인할 로그와 기간을 적습니다 '.repeat(8)}`);
+  const m = buildModel(raw, { sources: sources(), meta: META });
+  const slides = slideTexts(unzip(buildPptx(m, { now: META.createdAt })));
+  const shown = { Word: visible(unzip(buildDocx(m, { now: META.createdAt }))['word/document.xml'].toString('utf8')), PowerPoint: slides.map((s) => s.text).join('\n'), HTML: buildHtml(m) };
+  for (const [k, text] of Object.entries(shown)) {
+    for (const w of [...words, ...raw.actions[0].steps.map((x) => x.split(' ')[0])]) assert.ok(text.includes(w), `${k}: ${w}`);
+    assert.ok(!text.includes('이하 생략'), `${k}: 줄인 곳 없음`);
+  }
+  assert.ok(shown.PowerPoint.includes('(계속)'));
 });
 
 test('Word 보고서: XML·관계·형식 선언이 올바르고, 글에 한자·보이지 않는 글자·위험한 주소가 없다', () => {
@@ -250,7 +314,7 @@ const boxesOf = (xml) => [...xml.matchAll(/<p:cNvPr id="(\d+)" name="([^"]*)"\/>
 // 보고서 파일에 작성 도구(Claude·모델 이름)를 적지 않는다(1.4.0) — 머리 정보에 모델 이름이 있어도
 const TOOL = /Claude|Opus|Sonnet|조사·작성/;
 
-test('구성(1.2.0~)·작성 도구 이름 없음(1.4.0): 교차 점검 쪽·줄 없음, 참고 자료가 마지막 장, 예전 안내 문구(AI 초안)·Claude·모델 이름 없음', () => {
+test('구성(1.5.1~)·작성 도구 이름 없음(1.4.0): 교차 점검 쪽·줄 없음, 참고 자료가 마지막 장, 예전 안내 문구(AI 초안)·Claude·모델 이름 없음', () => {
   const m = buildModel(rawReport(1), { sources: sources(6), meta: META });
   assert.equal(m.check, undefined, '보고서 내용에 교차 점검 칸은 없다');
   // 1.1.x 의 머리 정보·점검 결과를 넘겨도 쓰지 않는다
@@ -260,10 +324,10 @@ test('구성(1.2.0~)·작성 도구 이름 없음(1.4.0): 교차 점검 쪽·줄
   const docxFiles = checkPackage('docx', buildDocx(m, { now: META.createdAt }));
   const docx = visible(docxFiles['word/document.xml'].toString('utf8'));
   assert.ok(!OLD_NOTICE.test(docx), 'Word: 예전 안내 문구 없음');
-  assert.ok(docx.includes('\n조사 범위\n') && !docx.includes('\n작성\n'), 'Word: 머리 표에 작성(도구) 줄 없음');
+  assert.ok(docx.includes(`조사 범위: ${scopeText(m)}`), 'Word: 조사 범위는 참고 자료 아래');
   for (const [n, b] of Object.entries(docxFiles)) if (/\.xml$/.test(n)) assert.ok(!TOOL.test(b.toString('utf8')), `Word ${n}: 작성 도구 이름 없음`);
   assert.ok(!docx.includes('교차 점검') && !docx.includes('작성·검증'), 'Word: 교차 점검 글 없음');
-  assert.ok(docx.includes('9. 참고 자료') && !docx.includes('10. '), 'Word: 확인되지 않은 내용(8) 다음 참고 자료(9)가 마지막 장');
+  assert.ok(docx.includes('7. 참고 자료') && !docx.includes('점검 목록'), 'Word: 확인 중인 내용(6) 다음 참고 자료(7)가 마지막 장');
 
   const slides = slideTexts(checkPackage('pptx', buildPptx(m, { now: META.createdAt })));
   for (const s of slides) {
@@ -271,8 +335,8 @@ test('구성(1.2.0~)·작성 도구 이름 없음(1.4.0): 교차 점검 쪽·줄
     assert.ok(!s.text.includes('교차 점검'), `${s.name}: 교차 점검 글 없음`);
   }
   const titles = slides.map((s) => titleOf(s.xml));
-  assert.ok(titles[titles.length - 1].startsWith('8. 참고 자료'), `참고 자료가 마지막: ${titles.join(' | ')}`);
-  assert.ok(!titles.some((x) => x.startsWith('9.')), '9번 장은 없다');
+  assert.ok(titles[titles.length - 1].startsWith('7. 참고 자료'), `참고 자료가 마지막: ${titles.join(' | ')}`);
+  assert.ok(!titles.some((x) => x.startsWith('8.')), '8번 장은 없다');
   assert.ok(slides.some((s) => s.text.includes(`조사 범위: ${scopeText(m)}`) && !s.text.includes(`${scopeText(m)} ·`)), '참고 자료의 조사 범위 줄(작성 도구 없이)');
   const pptxFiles = unzip(buildPptx(m, { now: META.createdAt }));
   for (const [n, b] of Object.entries(pptxFiles)) if (/\.xml$/.test(n)) assert.ok(!TOOL.test(b.toString('utf8')), `PowerPoint ${n}: 작성 도구 이름 없음`);
@@ -293,22 +357,24 @@ test('HTML 보고서: Word 와 같은 차례, 스크립트·바깥 불러오기 
   assert.ok(!HANJA.test(html) && !INVISIBLE.test(html), '한자·보이지 않는 글자 없음');
   // 바깥 연결: http(s) 만, 새 창·리퍼러 없음
   const hrefs = [...html.matchAll(/href="([^"]*)"/g)].map((x) => x[1]);
-  for (const h of hrefs) assert.ok(/^#(s\d+|src-\d+)$/.test(h) || /^https?:\/\//.test(h), `연결 주소: ${h}`);
+  for (const h of hrefs) assert.ok(/^#(s\d+|src-\d+|act-\d+)$/.test(h) || /^https?:\/\//.test(h), `연결 주소: ${h}`);
   for (const a of html.matchAll(/<a href="https?:[^>]*>/g)) assert.ok(a[0].includes('target="_blank" rel="noopener noreferrer"'), a[0]);
   assert.ok(!hrefs.some((h) => h.includes('long.example.com')), '아주 긴 주소는 연결하지 않는다(Word 와 같음)');
   // 출처 번호 연결은 참고 자료에 있는 번호로만
   const ids = new Set([...html.matchAll(/<li id="src-(\d+)">/g)].map((x) => x[1]));
   assert.equal(ids.size, m.sources.length);
   for (const x of html.matchAll(/href="#src-(\d+)"/g)) assert.ok(ids.has(x[1]), `없는 출처로 가는 연결: [${x[1]}]`);
-  // 차례: Word 와 같은 장(확인되지 않은 내용이 있으면 8, 참고 자료 9)
+  // 차례: Word 와 같은 장
   const heads = [...html.matchAll(/<h2 id="s\d+">([^<]*)<\/h2>/g)].map((x) => x[1]);
-  assert.deepEqual(heads, ['1. 한눈에 보기', '2. 사건 개요', '3. 경과', '4. 분석', '5. 우리와의 관련성', '6. 대응방안', '7. 점검 목록', '8. 확인되지 않은 내용', '9. 참고 자료']);
+  assert.deepEqual(heads, ['1. 한눈에 보기', '2. 확인된 내용', '3. 경과', '4. 우리와의 관련성', '5. 조치사항', '6. 확인 중이거나 엇갈리는 내용', '7. 참고 자료']);
   assert.equal([...html.matchAll(/<a href="#s\d+">/g)].length, heads.length, '차례 연결');
-  assert.ok(html.includes('(확인 안 됨)'), '확인되지 않은 분석 표시');
+  // 조치마다 까닭·대상·할 일·완료 기준·담당
+  for (const k of ['까닭', '대상', '할 일', '완료 기준', '담당(제안)']) assert.ok(html.includes(`<dt>${k}</dt>`), k);
+  assert.ok(html.includes('font-family:Pretendard') && html.includes('data:font/woff2;base64,'), '글꼴을 파일 안에 넣어 어느 PC 에서나 같은 모양');
   assert.ok(html.includes('@media print') && html.includes('size:A4'), '인쇄는 A4');
   // 빈 보고서도 만들 수 있다(안내 문구)
   const empty = buildHtml(buildModel({}, { sources: [], meta: { createdAt: META.createdAt } }));
-  assert.ok(empty.includes('참고 자료가 없습니다.') && empty.includes('대응방안을 만들지 못했습니다.') && !empty.includes('확인되지 않은 내용'));
+  assert.ok(empty.includes('참고 자료가 없습니다.') && empty.includes('조치사항을 만들지 못했습니다.') && !empty.includes('확인 중이거나 엇갈리는 내용'));
 });
 
 test('회사 양식(정리본) PowerPoint: 양식의 마스터·레이아웃·그림을 쓰고, 글은 양식의 본문 구역 안, 맺음 레이아웃이 있으면 맺음 슬라이드', () => {

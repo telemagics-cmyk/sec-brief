@@ -19,8 +19,8 @@ const STATIC = {
   '/monitor.js': ['monitor.js', 'text/javascript; charset=utf-8'],
   '/monitor.css': ['monitor.css', 'text/css; charset=utf-8'],
 };
-// 화면 글꼴(IBM Plex Sans KR·Mono, SIL OFL 1.1 — public/fonts/LICENSE.txt). 정해 둔 이름만 준다
-export const FONT_FILES = ['IBMPlexSansKR-Regular.woff2', 'IBMPlexSansKR-Medium.woff2', 'IBMPlexSansKR-Bold.woff2', 'IBMPlexMono-Medium.woff2'];
+// 화면 글꼴(Pretendard, SIL OFL 1.1 — public/fonts/LICENSE.txt). 정해 둔 이름만 준다
+export const FONT_FILES = ['Pretendard-Regular.woff2', 'Pretendard-Medium.woff2', 'Pretendard-SemiBold.woff2', 'Pretendard-Bold.woff2'];
 for (const f of FONT_FILES) STATIC[`/fonts/${f}`] = [join('fonts', f), 'font/woff2'];
 const CSP = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 export const APP_ID = 'sec-brief-monitor';

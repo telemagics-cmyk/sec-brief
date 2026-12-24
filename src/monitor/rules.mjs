@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isNoise } from '../news.mjs';
 import { writeAtomic } from '../store.mjs';
+import { lineOf } from './report/models.mjs';
 import { validSoundName } from './sound.mjs';
 import { storyKind } from './story.mjs';
 
@@ -49,7 +50,7 @@ export const DEFAULT_SETTINGS = {
     { id: 'company-news', name: '우리 회사 일반 기사', type: 'terms', level: 'info', terms: [], incident: false, scope: 'all', langs: 'all', search: true, exclude: [], lowerRelated: false, enabled: true },
   ],
   // 알림 기사로 만드는 보고서(Claude API). org(우리 조직 설명)는 보고서 작성 단계에서만 Claude API 로 보낸다
-  report: { model: 'claude-opus-5-5', org: '', author: '' },
+  report: { model: 'opus', org: '', author: '' },
 };
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -88,7 +89,7 @@ export function validateSettings(input, base = DEFAULT_SETTINGS) {
   s.report = { ...clone(DEFAULT_SETTINGS.report), ...(s.report && typeof s.report === 'object' ? s.report : {}) };
   if (x.report && typeof x.report === 'object') {
     const r = x.report;
-    if (typeof r.model === 'string' && /^claude-[a-z0-9.-]{3,40}$/.test(r.model)) s.report.model = r.model;
+    if (lineOf(r.model)) s.report.model = lineOf(r.model); // 1.5.0 까지의 모델 번호(claude-opus-5-5)도 계열로 바꿔 읽는다
     if (r.org !== undefined) s.report.org = multiline(r.org, 1500);
     if (r.author !== undefined) s.report.author = str(r.author, 40);
   }

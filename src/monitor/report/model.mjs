@@ -1,10 +1,13 @@
 // 보고서 내용 정리: Claude 가 쓴 JSON 을 Word·PowerPoint·HTML·인포그래픽이 같이 쓰는 모양으로 바꾼다.
 // 보고서 파일에는 작성에 쓴 도구(Claude·모델 이름)를 적지 않는다(1.4.0 사용자 요청) — meta.model·modelName 은 화면·기록용.
-// 길이·개수를 제한하고(쪽이 넘치지 않게), 한자는 지우고(보고서에 한자를 쓰지 않는다),
+// 한자는 지우고(보고서에 한자를 쓰지 않는다), 앞부분은 짧게 자르되 확인된 내용(facts)·조치 단계는 자르거나 버리지 않는다(1.5.1).
 // 출처 번호는 실제로 확인한 출처 목록에 있는 것만 남긴 뒤 쓰인 차례대로 1번부터 다시 붙인다(글 속 [n] 표시도 함께).
+// 1.5.0 까지의 보고서(report.json 4판까지: overview·analysis·checklist)도 같은 모양으로 바꿔 새 디자인으로 보여 준다.
 import { safeUrl } from '../../util.mjs';
+import { stripMarks } from './coverage.mjs';
 import { cleanText } from './ooxml.mjs';
 
+export const KINDS = ['침해사고', '취약점', '제도·정책', '기타'];
 export const RISK_LEVELS = ['긴급', '높음', '보통', '낮음'];
 export const RELEVANCE_LEVELS = ['높음', '중간', '낮음'];
 export const TERMS = ['즉시', '단기', '중장기'];
@@ -15,7 +18,7 @@ const HANJA = /[\u{2E80}-\u{2FDF}\u{3400}-\u{4DBF}\u{4E00}-\u{9FFF}\u{F900}-\u{F
 
 /** 한 줄 글: 위험한 글자·한자를 지우고 공백을 하나로, 너무 길면 낱말 경계에서 자르고 … */
 export function line(v, max = 200) {
-  const s = cleanText(v).replace(HANJA, '').replace(/\(\s*\)/g, '').replace(/\s+/g, ' ').trim();
+  const s = stripMarks(cleanText(v)).replace(HANJA, '').replace(/\(\s*\)/g, '').replace(/\s+/g, ' ').trim();
   const chars = [...s];
   if (chars.length <= max) return s;
   let cut = chars.slice(0, max - 1).join('');
@@ -64,16 +67,21 @@ export function buildModel(raw, { sources = [], meta = {} } = {}) {
       const n = Number(x);
       if (!Number.isInteger(n) || !byNo.has(n) || out.includes(n)) continue;
       out.push(n);
-      if (out.length >= 4) break;
+      if (out.length >= 6) break;
     }
     return out;
   };
 
-  // 출처 차례: 출발 기사(1번) → 경과·분석의 출처 칸에 쓰인 차례 → 쓰이지 않은 확인 출처
+  // 확인된 내용: 분류별 사실. 옛 보고서는 사건 개요(육하원칙)와 분석 주제를 분류로 본다
+  const groups = arr(r.facts).length
+    ? arr(r.facts).map((c) => ({ category: obj(c).category, items: arr(obj(c).items) }))
+    : arr(r.analysis).map((a) => ({ category: obj(a).heading, items: arr(obj(a).points) }));
+
+  // 출처 차례: 출발 기사(1번) → 확인된 내용·경과의 출처 칸에 쓰인 차례 → 쓰이지 않은 확인 출처
   const used = [];
   const use = (list) => list.forEach((n) => used.includes(n) || used.push(n));
+  for (const g of groups) for (const p of g.items) use(refs(obj(p).sources));
   for (const t of arr(r.timeline)) use(refs(obj(t).sources));
-  for (const a of arr(r.analysis)) for (const p of arr(obj(a).points)) use(refs(obj(p).sources));
   const order = [...new Set([...(byNo.has(1) ? [1] : []), ...used, ...byNo.keys()])];
   const renum = new Map(order.map((n, i) => [n, i + 1]));
   const re = (list) => list.map((n) => renum.get(n));
@@ -96,47 +104,62 @@ export function buildModel(raw, { sources = [], meta = {} } = {}) {
   const ov = obj(r.overview);
   const relevance = obj(r.relevance);
   const timeline = arr(r.timeline)
-    .map((t) => ({ date: line(obj(t).date, 24) || '날짜 미상', event: L(obj(t).event, 170), refs: refs(obj(t).sources) }))
+    .map((t) => ({ date: line(obj(t).date, 24) || '날짜 미상', event: L(obj(t).event, 400), refs: refs(obj(t).sources) }))
     .filter((t) => t.event)
-    .slice(0, 12);
-  const analysis = arr(r.analysis)
-    .map((a) => ({
-      heading: L(obj(a).heading, 34),
-      points: arr(obj(a).points)
-        .map((p) => ({ text: L(obj(p).text, 230), refs: refs(obj(p).sources), confirmed: obj(p).confirmed !== false }))
-        .filter((p) => p.text)
-        .slice(0, 5),
-    }))
-    .filter((a) => a.heading && a.points.length)
-    .slice(0, 5);
+    .slice(0, 60);
+  // 같은 분류는 하나로 모으고, 글이 똑같은 사실은 한 번만(출처는 합침)
+  const facts = [];
+  const old = OVERVIEW.map(([k, label]) => [label, L(ov[k], 400)]).filter(([, v]) => v);
+  if (old.length) facts.push({ category: '사건 개요', items: old.map(([label, v]) => ({ text: `${label}: ${v}`, refs: [], confirmed: true })) });
+  for (const g of groups) {
+    const category = L(g.category, 40) || '기타';
+    let to = facts.find((f) => f.category === category);
+    for (const p of g.items) {
+      const text = L(obj(p).text, 1000);
+      if (!text) continue;
+      if (!to) facts.push((to = { category, items: [] }));
+      const same = to.items.find((x) => x.text === text);
+      const list = refs(obj(p).sources);
+      if (same) same.refs = [...new Set([...same.refs, ...list])];
+      else to.items.push({ text, refs: list, confirmed: obj(p).confirmed !== false });
+    }
+  }
   const termOrder = (t) => TERMS.indexOf(t);
   const actions = arr(r.actions)
-    .map((a) => ({ term: pick(obj(a).term, TERMS, '단기'), title: L(obj(a).title, 60), detail: L(obj(a).detail, 230), owner: line(obj(a).owner, 24) }))
+    .map(obj)
+    .map((a) => ({
+      term: pick(a.term, TERMS, '단기'),
+      title: L(a.title, 90),
+      why: L(a.why, 300),
+      target: L(a.target, 300),
+      steps: Ls(a.steps, 12, 500),
+      detail: L(a.detail, 500), // 옛 보고서(단계 없이 한 문장)
+      done: L(a.done, 300),
+      owner: line(a.owner, 40),
+    }))
     .filter((a) => a.title)
     .map((a, i) => ({ ...a, i }))
     .sort((a, b) => termOrder(a.term) - termOrder(b.term) || a.i - b.i)
-    .slice(0, 12)
-    .map(({ i, ...a }) => a);
+    .slice(0, 15)
+    .map(({ i, ...a }, n) => ({ ...a, no: n + 1 }));
 
   const out = {
+    kind: pick(r.kind, KINDS, ''),
     title: L(r.title, 60) || line(meta.article?.title, 60) || '보안 이슈',
     headline: L(r.headline, 220),
-    risk: { level: pick(risk.level, RISK_LEVELS, '보통'), reason: L(risk.reason, 220) },
-    summary: Ls(r.summary, 5, 160),
-    overview: [
-      ['누가', ov.who],
-      ['언제', ov.when],
-      ['어디서', ov.where],
-      ['무엇을', ov.what],
-      ['어떻게', ov.how],
-      ['왜', ov.why],
-    ].map(([k, v]) => [k, L(v, 220) || '확인되지 않음']),
+    risk: { level: pick(risk.level, RISK_LEVELS, '보통'), reason: L(risk.reason, 260) },
+    // 핵심 요점: { label, text }. 옛 보고서는 꼬리표 없는 문장
+    summary: arr(r.summary)
+      .map((x) => (typeof x === 'string' ? { label: '', text: L(x, 220) } : { label: L(obj(x).label, 16), text: L(obj(x).text, 220) }))
+      .filter((x, i, all) => x.text && all.findIndex((y) => y.text === x.text) === i)
+      .slice(0, 5),
+    overview: old,
+    facts: facts.map((f) => ({ ...f, items: f.items.map((p) => ({ ...p, refs: re(p.refs) })) })),
     timeline: timeline.map((t) => ({ ...t, refs: re(t.refs) })),
-    analysis: analysis.map((a) => ({ ...a, points: a.points.map((p) => ({ ...p, refs: re(p.refs) })) })),
-    relevance: { level: pick(relevance.level, RELEVANCE_LEVELS, '중간'), points: Ls(relevance.points, 5, 200) },
+    relevance: { level: pick(relevance.level, RELEVANCE_LEVELS, '중간'), points: Ls(relevance.points, 6, 300) },
     actions,
-    checklist: Ls(r.checklist, 10, 130),
-    unknowns: Ls(r.unknowns, 5, 200),
+    checklist: Ls(r.checklist, 12, 160), // 옛 보고서에만 있음(1.5.1 부터 조치마다 완료 기준)
+    unknowns: Ls(r.unknowns, 10, 400),
     infographic: infographicOf(r.infographic),
     sources: order.map((n) => {
       const s = byNo.get(n);
@@ -146,6 +169,8 @@ export function buildModel(raw, { sources = [], meta = {} } = {}) {
   };
   return out;
 }
+
+const OVERVIEW = [['who', '누가'], ['when', '언제'], ['where', '어디서'], ['what', '무엇을'], ['how', '어떻게'], ['why', '왜']];
 
 // 그림용 글에는 출처 번호를 싣지 않는다(그림에는 출처 목록이 없음)
 const noRefs = (v) => String(v ?? '').replace(/\s*\[\d{1,3}(?:\s*[,~–-]\s*\d{1,3})*\]/g, '');
@@ -190,6 +215,27 @@ function normalizeMeta(m) {
     costUsd: Number(m.costUsd) || 0,
     author: line(m.author, 40),
   };
+}
+
+/**
+ * 참고 자료 아래에 적을 주소 글: 짧은 원문 주소만 그대로, Google 뉴스 연결 주소나 아주 긴 주소는 어디인지만(연결은 제목에 걸려 있다)
+ */
+export function urlLabel(url) {
+  if (!url) return '';
+  let host = '';
+  try {
+    host = new URL(url).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+  if (host === 'news.google.com') return 'Google 뉴스 연결 주소';
+  return url.length <= 90 ? url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') : host;
+}
+
+/** 가장 급한 조치(한눈에 보기에 보일 것): '즉시'를 먼저, 없으면 앞의 것 */
+export function firstActions(m, max = 3) {
+  const now = m.actions.filter((a) => a.term === '즉시');
+  return (now.length ? now : m.actions).slice(0, max);
 }
 
 /** 출처 번호 표시: [1][3] */

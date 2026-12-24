@@ -5,6 +5,7 @@
 // 인포그래픽은 이 PC 의 Edge 로 그린다(infographic.mjs). 그리지 못해도 보고서는 남기고, 목록의 [인포그래픽]을 누르면 다시 그린다
 // (그림이 없는 옛 보고서도 같은 방법으로 — 저장해 둔 report.json 으로 그리므로 Claude 비용이 들지 않는다).
 // HTML 보고서가 없는 옛 보고서(1.3.0 까지)도 [HTML]을 누르면 report.json 으로 만들어 연다.
+// 모델은 계열(opus·sonnet)로만 정해 두고, 만들 때마다 그 계열에서 가장 새 모델을 찾아 쓴다(models.mjs). 거절되면 바로 앞 버전으로 만든다.
 // 보고서 파일·조사 메모에는 작성에 쓴 도구(Claude·모델 이름)를 적지 않는다(모델·비용은 화면 목록과 report.json 에만).
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -19,7 +20,8 @@ import { buildModel, kstText, scopeText } from './model.mjs';
 import { cleanText } from './ooxml.mjs';
 import { buildPptx, usableTemplate } from './pptx.mjs';
 import { readTemplateFile } from './template.mjs';
-import { DEFAULT_MODEL, MODELS, ReportError, errorText, explainError, hasProfile, modelName, research as defaultResearch, trimUrl, urlKey } from './research.mjs';
+import { DEFAULT_LINE, LINES, chooseModels, defaultModel, lineOf, modelName } from './models.mjs';
+import { ReportError, errorText, explainError, hasProfile, research as defaultResearch, trimUrl, urlKey } from './research.mjs';
 
 const QUEUE_MAX = 5;
 const KEEP_FINISHED = 10; // 화면에 남겨 둘 끝난 일감
@@ -102,6 +104,14 @@ function timingText(stats) {
   return t && Number.isFinite(stats.ms) ? `${t} · 모두 ${durationText(stats.ms)}` : t;
 }
 
+/** 새 모델이 거절돼 앞 버전으로 만들었을 때의 안내 한 줄(research.mjs 의 stats.skipped). 없으면 '' */
+export function skippedText(stats) {
+  const list = Array.isArray(stats?.skipped) ? stats.skipped : [];
+  if (!list.length) return '';
+  const used = stats.modelName || modelName(stats.model);
+  return `새 모델(${list.map((x) => x.name).join(', ')})을 쓸 수 없어 ${used} 모델로 만들었습니다${list[0].reason ? `(까닭: ${list[0].reason})` : ''}`;
+}
+
 /** 보고서 목록의 한 줄로 쓸 수 있는지(폴더·파일 이름 모양까지) */
 export const validEntry = (e) => e && typeof e === 'object' && ID_RE.test(e.id) && FILE_RE.test(e.docx) && FILE_RE.test(e.pptx);
 
@@ -153,6 +163,7 @@ export function createReportJobs({
   readTemplate = readTemplateFile,
   drawPng = screenshot,
   logo = () => brandLogo(dir),
+  pickModels = chooseModels,
 }) {
   const root = join(dir, 'reports');
   const indexPath = join(root, 'index.json');
@@ -165,6 +176,7 @@ export function createReportJobs({
   }
   const jobs = [];
   let current = null;
+  const newest = new Map(); // 계열 → 마지막으로 찾은 최신 모델 이름(화면에 보여 줄 것)
 
   let timer = null;
   let pending = false;
@@ -208,6 +220,7 @@ export function createReportJobs({
     if (job.status !== 'running' || !p) return;
     if (['related', 'research', 'write'].includes(p.stage)) job.stage = p.stage;
     for (const k of ['searches', 'fetches', 'chars']) if (Number.isFinite(p[k])) job[k] = p[k];
+    if (p.modelName) job.modelName = String(p.modelName).slice(0, 60);
     if (p.detail !== undefined) job.detail = String(p.detail).replace(/\s+/g, ' ').slice(0, 80);
     emit(false);
   }
@@ -294,8 +307,8 @@ export function createReportJobs({
     writeFileSync(join(folder, `${base}.html`), buildHtml(m), 'utf8');
     writeFileSync(join(folder, MEMO_FILE), notesFile(job, out, m), 'utf8');
     // 내용(JSON). version 1: 1.0.0, 2: 1.1.x(교차 점검 초안·결과 포함), 3: 1.2.0(교차 점검 없음, stats.stages 에 단계별 시간),
-    // 4: 1.3.0~(report.infographic 에 인포그래픽용 짧은 글)
-    const saved = { version: 4, createdAt, alert: job.alert, stats: out.stats, sources: out.sources, unverified: out.unverified, report: out.report };
+    // 4: 1.3.0~(report.infographic 에 인포그래픽용 짧은 글), 5: 1.5.1~(facts·조치 단계, stats.facts 에 메모 사실 수·덧붙인 수)
+    const saved = { version: 5, createdAt, alert: job.alert, stats: out.stats, sources: out.sources, unverified: out.unverified, report: out.report };
     writeFileSync(join(folder, 'report.json'), `${JSON.stringify(saved, null, 2)}\n`, 'utf8');
     const entry = {
       id,
@@ -376,11 +389,16 @@ export function createReportJobs({
       const Anthropic = sdk.default || sdk.Anthropic;
       const client = key ? new Anthropic({ apiKey: key }) : new Anthropic();
       const settings = getSettings();
+      // 이 계열에서 지금 가장 새 모델(무료 목록 조회). 거절되면 research 가 다음 것으로 넘어간다
+      const { models, listed } = await pickModels(client, job.model, { signal: ctrl.signal });
+      if (listed) newest.set(job.model, models[0].name);
+      job.modelName = models[0].name;
+      emit(false);
       const out = await research(job.alert, {
         client,
         sdk,
         settings,
-        model: job.model,
+        models,
         org: settings.report?.org || '',
         signal: ctrl.signal,
         onProgress: (p) => progress(job, p),
@@ -409,7 +427,8 @@ export function createReportJobs({
         reports = before; // 목록 파일에 못 적었으면 화면 목록도 그대로(다시 켜면 사라지는 보고서가 없게)
         throw err;
       }
-      Object.assign(job, { status: 'done', reportId: entry.id, costUsd: entry.costUsd });
+      Object.assign(job, { status: 'done', reportId: entry.id, costUsd: entry.costUsd, modelName: entry.modelName, note: skippedText(out.stats) });
+      if (job.note) log(`! ${job.note}`);
       log(`보고서를 만들었습니다: ${join(root, entry.id)}`);
       if (timingText(out.stats)) log(`  걸린 시간: ${timingText(out.stats)}`);
     } catch (err) {
@@ -436,13 +455,15 @@ export function createReportJobs({
     for (const j of done.slice(0, Math.max(0, done.length - KEEP_FINISHED))) jobs.splice(jobs.indexOf(j), 1);
   }
 
+  const lineName = (id) => LINES.find((l) => l.id === id)?.name || modelName(id);
   const view = (j) => ({
     id: j.id,
     alertId: j.alertId,
     title: j.alert.title,
     outlet: j.alert.outlet,
     model: j.model,
-    modelName: modelName(j.model),
+    modelName: j.modelName || lineName(j.model),
+    note: j.note || '',
     status: j.status,
     stage: j.stage || '',
     detail: j.detail || '',
@@ -483,7 +504,7 @@ export function createReportJobs({
       if (credential().source === 'none') throw new ReportError('Claude API 키가 없습니다', 'no-key', '설정에서 API 키를 등록하세요');
       if (active().length >= QUEUE_MAX) throw new ReportError(`기다리는 보고서가 많습니다(최대 ${QUEUE_MAX}건)`, 'busy', '앞의 보고서가 끝난 뒤 다시 요청하세요');
       const s = getSettings();
-      const pick = [model, s.report?.model].find((m) => MODELS.some((x) => x.id === m)) || DEFAULT_MODEL;
+      const pick = lineOf(model) || lineOf(s.report?.model) || DEFAULT_LINE;
       const job = { id: randomBytes(6).toString('hex'), alertId: alert.id, alert: alertSnapshot(alert), model: pick, status: 'queued', queuedAt: now() };
       jobs.push(job);
       trimFinished();
@@ -512,8 +533,9 @@ export function createReportJobs({
       const s = getSettings();
       return {
         credential: credential(),
-        models: MODELS,
-        model: MODELS.some((x) => x.id === s.report?.model) ? s.report.model : DEFAULT_MODEL,
+        // now: 그 계열에서 지금 가장 새 모델(보고서를 만들 때 찾은 것, 아직 없으면 이 프로그램이 아는 것)
+        models: LINES.map((l) => ({ ...l, now: newest.get(l.id) || defaultModel(l.id).name })),
+        model: lineOf(s.report?.model) || DEFAULT_LINE,
         jobs: jobs.map(view),
         // image·html: 인포그래픽·HTML 파일이 있는지(없으면 화면 단추가 '만들어 엽니다'로), drawing: 지금 그리는 중인지
         reports: reports.slice(0, 30).map((r) => ({ ...r, image: existsSync(join(root, r.id, imageName(r))), html: existsSync(join(root, r.id, htmlName(r))), drawing: drawing.has(r.id) })),

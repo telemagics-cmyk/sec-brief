@@ -8,21 +8,15 @@ import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { FONT_STACK, fontFaces } from './fonts.mjs';
 import { LEVEL_KO, TERMS, TERM_HINT, kstText, line } from './model.mjs';
 import { COLOR, RELEVANCE_COLOR, RISK_COLOR, TERM_COLOR, cleanText } from './ooxml.mjs';
 import { ReportError } from './research.mjs';
 
 export const PAGE = { width: 960, height: 1358, scale: 2 }; // A4 세로 비율, 그림은 1920×2716
 const WORK_PREFIX = 'news-monitor-ig-';
-const FONT_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'fonts');
-const FONTS = [
-  ['IBM Plex Sans KR', 400, 'IBMPlexSansKR-Regular.woff2'],
-  ['IBM Plex Sans KR', 500, 'IBMPlexSansKR-Medium.woff2'],
-  ['IBM Plex Sans KR', 700, 'IBMPlexSansKR-Bold.woff2'],
-  ['IBM Plex Mono', 500, 'IBMPlexMono-Medium.woff2'],
-];
 
 // 색: Word·기본 PowerPoint 와 같은 남색·금색, 회사 양식을 등록했으면 PowerPoint 회사 양식과 같은 남색·파랑.
 // 글자에 쓰는 색은 흰 바탕과 대비 4.5 이상(accent 는 줄·점 같은 장식에만, 강조 글자는 accentText)
@@ -80,24 +74,9 @@ export function sheetOf(m) {
   const open = ig.open?.length ? ig.open : (m.unknowns || []).slice(0, 2).map((p) => bare(p, 60));
   const actions = TERMS.map((term) => {
     const all = (m.actions || []).filter((a) => a.term === term);
-    return { term, hint: TERM_HINT[term], items: all.slice(0, 3).map((a) => ({ title: bare(a.title, 60), owner: a.owner })), more: Math.max(0, all.length - 3) };
+    return { term, hint: TERM_HINT[term], items: all.slice(0, 3).map((a) => ({ no: a.no, title: bare(a.title, 60), owner: a.owner })), more: Math.max(0, all.length - 3) };
   });
   return { figures: ig.figures || [], facts, flow: flow.filter((s) => s.text).slice(0, 5), impact: impact.filter(Boolean), open: open.filter(Boolean), actions };
-}
-
-let fontCache = null;
-function fontFaces() {
-  if (!fontCache) {
-    fontCache = FONTS.map(([family, weight, file]) => {
-      try {
-        const b64 = readFileSync(join(FONT_DIR, file)).toString('base64');
-        return `@font-face{font-family:'${family}';font-weight:${weight};font-style:normal;src:url(data:font/woff2;base64,${b64}) format('woff2')}`;
-      } catch {
-        return ''; // 글꼴 파일이 없으면 맑은 고딕으로
-      }
-    }).join('\n');
-  }
-  return fontCache;
 }
 
 // 내용이 한 장보다 길면 글자·간격(rem)을 조금씩 줄여 맞춘다(너비는 그대로). 글꼴을 다 읽은 뒤 잰다
@@ -108,7 +87,7 @@ function css(P) {
   const c = (x) => `#${x}`;
   return `
 :root{--navy:${c(P.navy)};--accent:${c(P.accent)};--accent-text:${c(P.accentText)};--ink:${c(P.ink)};--sub:${c(P.sub)};--line:${c(P.line)};--panel:${c(P.panel)};--tint:${c(P.tint)};
---sans:'IBM Plex Sans KR','Malgun Gothic','맑은 고딕',sans-serif;--mono:'IBM Plex Mono','IBM Plex Sans KR','Malgun Gothic',monospace}
+--sans:${FONT_STACK}}
 *{box-sizing:border-box}
 html{font-size:10px}
 body{margin:0;width:${PAGE.width}px;height:${PAGE.height}px;overflow:hidden;background:#fff;color:var(--ink);font:400 1.5rem/1.5 var(--sans);word-break:keep-all;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
@@ -122,7 +101,7 @@ ul,ol{list-style:none}
 .brand{display:flex;align-items:center;gap:1.4rem;min-width:0}
 .brand img{height:3rem;width:auto;max-width:22rem;object-fit:contain}
 .kicker{font-weight:700;font-size:1.4rem;color:var(--accent-text);letter-spacing:.02em}
-.stamp{font:500 1.25rem var(--mono);color:var(--sub);white-space:nowrap}
+.stamp{font:500 1.3rem var(--sans);font-variant-numeric:tabular-nums;color:var(--sub);white-space:nowrap}
 .hero{background:var(--navy);color:#fff;padding:2.8rem 4.4rem 3rem;display:grid;grid-template-columns:1fr 25rem;gap:3.2rem;align-items:center}
 .chip{display:inline-block;font-weight:500;font-size:1.3rem;color:${c(P.heroLabel)};border:1px solid ${c(P.heroLabel)};border-radius:.4rem;padding:.2rem 1rem;margin-bottom:1.2rem}
 h1{font-size:3.3rem;line-height:1.28;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
@@ -153,7 +132,7 @@ h2 small{font-size:1.25rem;font-weight:500;color:var(--sub)}
 .flow{display:grid;grid-template-columns:repeat(var(--n),1fr);position:relative}
 .flow::before{content:'';position:absolute;left:calc(50%/var(--n));right:calc(50%/var(--n));top:3.35rem;height:.3rem;background:var(--line)}
 .step{position:relative;text-align:center;padding:0 .8rem}
-.step time{display:block;font:500 1.3rem/1.6 var(--mono);color:var(--navy);white-space:nowrap}
+.step time{display:block;font:600 1.4rem/1.6 var(--sans);font-variant-numeric:tabular-nums;color:var(--navy);white-space:nowrap}
 .dot{display:block;width:1.5rem;height:1.5rem;margin:.6rem auto .8rem;border-radius:50%;background:#fff;border:.35rem solid var(--navy);position:relative}
 .step:last-child .dot{background:var(--accent);border-color:var(--accent)}
 .step p{font-size:1.4rem;line-height:1.45}
@@ -167,9 +146,9 @@ h2 small{font-size:1.25rem;font-weight:500;color:var(--sub)}
 .term{border:1px solid var(--line);border-radius:.6rem;overflow:hidden}
 .term-head{background:var(--t);color:#fff;padding:.8rem 1.4rem;font-size:1.5rem;font-weight:700;display:flex;justify-content:space-between;align-items:baseline}
 .term-head small{font-size:1.2rem;font-weight:500}
-.term ol{padding:1.1rem 1.4rem .4rem;counter-reset:n}
-.term li{counter-increment:n;position:relative;padding-left:2.7rem;margin-bottom:1rem}
-.term li::before{content:counter(n);position:absolute;left:0;top:.15rem;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--tint);color:var(--t);font:700 1.15rem/1.9rem var(--sans);text-align:center}
+.term ol{padding:1.1rem 1.4rem .4rem}
+.term li{position:relative;padding-left:2.7rem;margin-bottom:1rem}
+.term li[data-no]::before{content:attr(data-no);position:absolute;left:0;top:.15rem;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--tint);color:var(--t);font:700 1.15rem/1.9rem var(--sans);text-align:center}
 .a-title{font-size:1.45rem;line-height:1.4;font-weight:500}
 .a-owner{display:block;font-size:1.2rem;color:var(--sub);margin-top:.1rem}
 .term .more{font-size:1.2rem;color:var(--sub);padding:0 1.4rem 1.1rem 4.1rem}
@@ -223,15 +202,15 @@ export function infographicHtml(m, { logo = null, company = false, fonts = true 
     : '';
   const open = s.open.length ? `<section><h2>아직 확인되지 않은 점</h2><ul class="marks q">${s.open.map((x) => `<li class="clamp2">${h(x)}</li>`).join('')}</ul></section>` : '';
   const pair = impact || open ? `<div class="pair${impact && open ? '' : ' one'}">${impact}${open}</div>` : '';
-  const actions = `<section class="actions"><h2>대응 방안</h2><div class="terms">${s.actions
+  const actions = `<section class="actions"><h2>조치사항</h2><div class="terms">${s.actions
     .map(
       (t) =>
         `<div class="term" style="--t:#${TERM_COLOR[t.term]}"><div class="term-head">${h(t.term)}<small>${h(t.hint)}</small></div>${
           t.items.length
             ? `<ol>${t.items
-                .map((a) => `<li><span class="a-title clamp2">${h(a.title)}</span>${a.owner ? `<span class="a-owner">${h(a.owner)}</span>` : ''}</li>`)
+                .map((a) => `<li${a.no ? ` data-no="${Number(a.no)}"` : ''}><span class="a-title clamp2">${h(a.title)}</span>${a.owner ? `<span class="a-owner">${h(a.owner)}</span>` : ''}</li>`)
                 .join('')}</ol>${t.more ? `<p class="more">외 ${t.more}건은 보고서 참고</p>` : ''}`
-            : '<ol><li class="none" style="padding:0;counter-increment:none">해당 없음</li></ol>'
+            : '<ol><li class="none" style="padding:0">해당 없음</li></ol>'
         }</div>`,
     )
     .join('')}</div></section>`;
@@ -241,7 +220,7 @@ export function infographicHtml(m, { logo = null, company = false, fonts = true 
   const csp = `default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:; script-src 'sha256-${FIT_HASH}'; base-uri 'none'; form-action 'none'`;
   const logoTag = logo?.data ? `<img src="data:image/png;base64,${logo.data.toString('base64')}" alt="">` : '';
   return `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${csp}"><title>${h(title)}</title>
-<style>${fonts ? fontFaces() : ''}${css(P)}</style></head><body><div id="page">
+<style>${fonts ? fontFaces([400, 500, 600, 700]) : ''}${css(P)}</style></head><body><div id="page">
 <header class="top"><div class="brand">${logoTag}<span class="kicker">보안 이슈 한 장 요약</span></div><span class="stamp">${h(kstText(meta.createdAt))} 작성</span></header>
 <section class="hero"><div>${rule ? `<span class="chip">${h(rule)}</span>` : ''}<h1 class="clamp3">${h(title)}</h1>${headline ? `<p class="lede clamp4">${h(headline)}</p>` : ''}</div>
 <div class="gauges">${gauge('우리 조직 위험도', m.risk.level, riskColor, RISK_STEP[m.risk.level] || 2, 4)}${gauge('우리와의 관련성', m.relevance.level, relColor, RELEVANCE_STEP[m.relevance.level] || 2, 3)}</div></section>

@@ -1,0 +1,2832 @@
+{
+  "version": 2,
+  "date": "2026-12-31",
+  "generated_at": "2026-12-31T08:40:45+09:00",
+  "window": {
+    "hours": 30,
+    "from": "2026-12-29T17:40:45.196Z",
+    "to": "2026-12-30T23:40:45.196Z",
+    "since_brief": "2026-12-30",
+    "since_at": "2026-12-29T22:01:13.843Z"
+  },
+  "engine": "claude-haiku-5-5",
+  "overview": "Trellix HX Console 3건과 PaperCut 4건 등 실제 악용이 확인된 취약점이 CISA KEV에 올라 01.02와 01.13까지 조치가 필요합니다. 국내에서는 피망과 노란우산 개인정보 유출, 시트릭스 CEM 인증 정보 노출이 이어졌습니다. 구글 제미나이 코드 유출 등 AI 관련 침해도 주목해야 합니다.",
+  "actions": [
+    {
+      "title": "Trellix HX Console 긴급 패치",
+      "detail": "KEV 등재 3건, 미인증 우회·명령 실행 가능, 01.02까지 조치 확인"
+    },
+    {
+      "title": "PaperCut 수정판 적용 확인",
+      "detail": "KEV 등재 4건, NG/MF 인터넷 노출 서버 우선, 01.13까지 조치"
+    },
+    {
+      "title": "고위험 신규 CVE 자산 점검",
+      "detail": "Fast DDS·SUCHAI·UPC Ravada 사용 및 외부 노출 여부 확인"
+    }
+  ],
+  "digest": [
+    {
+      "title": "구글 제미나이 4 모델 코드 유출",
+      "detail": "시험 환경 침입, 하이드로젠·카본 2종 코드 복사, 구글이 보안사고로 발표",
+      "ids": [
+        "n-bfb70ed4"
+      ]
+    },
+    {
+      "title": "네오위즈 피망 개인정보 유출",
+      "detail": "클라우드 접근 키 악용, 탈퇴회원 포함 가능성, 공지 지연 논란",
+      "ids": [
+        "n-43262f05"
+      ]
+    },
+    {
+      "title": "노란우산 개인정보 추가 유출",
+      "detail": "주민등록번호·여권번호·건강 상담정보까지 추가 확인, 피해 확대",
+      "ids": [
+        "n-c05faa39"
+      ]
+    }
+  ],
+  "cvss_min": 9,
+  "critical_total": 99,
+  "failed": {
+    "kev": false,
+    "nvd": false,
+    "kisa": false,
+    "news": false
+  },
+  "exploited": [
+    {
+      "id": "CVE-2026-107101",
+      "section": "exploited",
+      "vendor": "Trellix",
+      "product": "Trellix HX Console",
+      "name": "Trellix HX Console Authentication Bypass by Spoofing Vulnerability",
+      "dateAdded": "2026-12-30",
+      "due": "2027-01-02",
+      "ransomware": false,
+      "description": "Trellix HX Console contains an authentication bypass by spoofing vulnerability caused by improper Host header validation. An unauthenticated remote attacker can inject a crafted Host header to bypass authentication and gain access to protected information. This vulnerability can be chained with CVE-2026-107105 and CVE-2026-13403.",
+      "cwes": [
+        "CWE-290"
+      ],
+      "cvss": {
+        "score": 10,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:N"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "yes",
+        "technicalImpact": "partial"
+      },
+      "epss": 0.00808,
+      "epssPct": 0.58717,
+      "published": "2026-12-14T20:18:33.380",
+      "links": [
+        "https://www.trellix.com/trust/security-update-for-trellix-hx-appliances/",
+        "https://support.trellix.com/s/article/000015975",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-107101"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-107101",
+      "affected": [
+        {
+          "vendor": "trellix",
+          "product": "endpoint security hx server",
+          "ranges": [
+            {
+              "ei": "10.0.5"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "Trellix HX Console 호스트 헤더 인증 우회",
+        "target": "Trellix HX Console (영향 버전은 벤더 공지 확인)",
+        "impact": "미인증 원격자가 조작된 Host 헤더로 인증 우회, 보호 정보 접근 가능, CVSS 10",
+        "action": "벤더 패치 적용, 01.02까지 조치, 외부 노출 차단"
+      }
+    },
+    {
+      "id": "CVE-2026-13403",
+      "section": "exploited",
+      "vendor": "Trellix",
+      "product": "Trellix HX Console",
+      "name": "Trellix HX Console Server-Side Request Forgery Vulnerability",
+      "dateAdded": "2026-12-30",
+      "due": "2027-01-02",
+      "ransomware": false,
+      "description": "Trellix HX Console contains a server-side request forgery vulnerability in an unauthenticated PDF generation endpoint. An unauthenticated remote attacker can supply an arbitrary code query parameter that causes server-side requests and permits arbitrary command execution. This vulnerability can be chained with CVE-2026-107101 and CVE-2026-107105.",
+      "cwes": [
+        "CWE-918"
+      ],
+      "cvss": {
+        "score": 10,
+        "version": "4.0",
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:H/SI:H/SA:H/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.00679,
+      "epssPct": 0.54019,
+      "published": "2026-12-14T20:18:34.073",
+      "links": [
+        "https://www.trellix.com/trust/security-update-for-trellix-hx-appliances/",
+        "https://support.trellix.com/s/article/000015975",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-13403"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-13403",
+      "affected": [
+        {
+          "vendor": "trellix",
+          "product": "endpoint security hx server",
+          "ranges": [
+            {
+              "ei": "10.0.5"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "Trellix HX Console 서버 측 요청 위조(SSRF)",
+        "target": "Trellix HX Console (영향 버전은 벤더 공지 확인)",
+        "impact": "미인증 PDF 생성 엔드포인트 악용, 임의 명령 실행 가능, CVSS 10",
+        "action": "벤더 패치 적용, 01.02까지 조치, 해당 엔드포인트 차단"
+      }
+    },
+    {
+      "id": "CVE-2026-160619",
+      "section": "exploited",
+      "vendor": "PaperCut",
+      "product": "MF",
+      "name": "PaperCut MF Deserialization of Untrusted Data Vulnerability",
+      "dateAdded": "2026-12-30",
+      "due": "2027-01-02",
+      "ransomware": false,
+      "description": "PaperCut MF contains a deserialization of untrusted data vulnerability that can allow an attacker able to place a crafted file in a sensitive location to execute arbitrary code with Application Server privileges.",
+      "cwes": [
+        "CWE-502"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.01479,
+      "epssPct": 0.75516,
+      "published": "2026-12-29T00:18:45.793",
+      "links": [
+        "https://www.papercut.com/kb/Main/papercut-ng-mf-security-bulletin-29-dec-2026/",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-160619"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-160619",
+      "affected": [
+        {
+          "vendor": "papercut",
+          "product": "papercut mf",
+          "ranges": [
+            {
+              "ee": "25.0.15"
+            },
+            {
+              "si": "26.0.2",
+              "ee": "26.0.8"
+            }
+          ]
+        },
+        {
+          "vendor": "papercut",
+          "product": "papercut ng",
+          "ranges": [
+            {
+              "ee": "25.0.15"
+            },
+            {
+              "si": "26.0.2",
+              "ee": "26.0.8"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "PaperCut MF 신뢰되지 않은 데이터 역직렬화",
+        "target": "PaperCut MF (24.x 이하는 26.0.8 또는 25.0.15로 업그레이드)",
+        "impact": "특정 위치에 조작 파일 배치 시 애플리케이션 서버 권한으로 임의 코드 실행",
+        "action": "수정판 적용, 01.02까지 조치, 파일 위치 무결성 점검"
+      }
+    },
+    {
+      "id": "CVE-2026-94182",
+      "section": "exploited",
+      "vendor": "PaperCut",
+      "product": "PaperCut NG/MF",
+      "name": "PaperCut NG/MF Weak Authentication Vulnerability",
+      "dateAdded": "2026-12-30",
+      "due": "2027-01-02",
+      "ransomware": false,
+      "description": "PaperCut NG/MF contains a weak authentication vulnerability in its Release Station XML-RPC functionality that can allow an unauthenticated remote attacker to obtain a valid authentication token and access protected application functionality.",
+      "cwes": [
+        "CWE-1390"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.0076,
+      "epssPct": 0.5711,
+      "published": "2026-12-10T05:20:13.563",
+      "links": [
+        "https://www.papercut.com/kb/Main/papercut-ng-mf-security-bulletin-29-dec-2026/",
+        "https://www.papercut.com/kb/Main/security-bulletin-dec-2026/",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-94182"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-94182",
+      "affected": [
+        {
+          "vendor": "papercut",
+          "product": "papercut mf",
+          "ranges": [
+            {
+              "ee": "25.0.14"
+            },
+            {
+              "si": "26.0.2",
+              "ee": "26.0.7"
+            }
+          ]
+        },
+        {
+          "vendor": "papercut",
+          "product": "papercut ng",
+          "ranges": [
+            {
+              "ee": "25.0.14"
+            },
+            {
+              "si": "26.0.2",
+              "ee": "26.0.7"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "PaperCut NG/MF 약한 인증(XML-RPC)",
+        "target": "PaperCut NG/MF (24.x 이하는 수정판 업그레이드 필요)",
+        "impact": "미인증 원격자가 Release Station XML-RPC로 유효 토큰 획득, 기능 접근",
+        "action": "수정판 적용, 01.02까지 조치, XML-RPC 외부 노출 차단"
+      }
+    },
+    {
+      "id": "CVE-2026-107105",
+      "section": "exploited",
+      "vendor": "Trellix",
+      "product": "Trellix HX Console",
+      "name": "Trellix HX Console Authentication Bypass Using an Alternate Path or Channel Vulnerability",
+      "dateAdded": "2026-12-30",
+      "due": "2027-01-02",
+      "ransomware": false,
+      "description": "Trellix HX Console contains an authentication bypass using an alternate path or channel vulnerability. An unauthenticated remote attacker with network access to an affected HX Console may send specially crafted data to bypass application authorization controls and upload arbitrary files to the security-content update directory. This vulnerability can be chained with CVE-2026-107101 and CVE-2026-13403.",
+      "cwes": [
+        "CWE-288"
+      ],
+      "cvss": {
+        "score": 9.2,
+        "version": "4.0",
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:H/VA:N/SC:N/SI:H/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "yes",
+        "technicalImpact": "partial"
+      },
+      "epss": 0.00798,
+      "epssPct": 0.58412,
+      "published": "2026-12-14T20:18:33.527",
+      "links": [
+        "https://www.trellix.com/trust/information-security/security-advisory/",
+        "https://support.trellix.com/s/article/000015975",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-107105"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-107105",
+      "affected": [
+        {
+          "vendor": "trellix",
+          "product": "endpoint security hx server",
+          "ranges": [
+            {
+              "ei": "10.0.5"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "Trellix HX Console 대체 경로 인증 우회",
+        "target": "Trellix HX Console (영향 버전은 벤더 공지 확인)",
+        "impact": "미인증 원격자가 권한 통제 우회 후 보안 콘텐츠 업데이트 경로에 임의 파일 업로드",
+        "action": "벤더 패치 적용, 01.02까지 조치, 업데이트 디렉터리 파일 점검"
+      }
+    },
+    {
+      "id": "CVE-2026-149566",
+      "section": "exploited",
+      "vendor": "Broadcom",
+      "product": "VMware vCenter",
+      "name": "Broadcom VMware vCenter OS Command Injection Vulnerability",
+      "dateAdded": "2026-12-30",
+      "due": "2027-01-02",
+      "ransomware": false,
+      "description": "Broadcom VMware vCenter contains an OS command injection vulnerability in the sendmail workflow that allows an authenticated attacker with administrative privileges and network access to execute arbitrary commands on vCenter.",
+      "cwes": [
+        "CWE-78"
+      ],
+      "cvss": {
+        "score": 7.2,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "no",
+        "technicalImpact": "total"
+      },
+      "epss": 0.01263,
+      "epssPct": 0.71444,
+      "published": "2026-12-17T17:20:29.443",
+      "links": [
+        "https://support.broadcom.com/web/ecx/support-content-notification/-/external/content/SecurityAdvisories/0/39937",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-149566"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-149566",
+      "affected": [
+        {
+          "vendor": "vmware",
+          "product": "vcenter server",
+          "ranges": [
+            {
+              "si": "9.0",
+              "ee": "9.0.2.0400"
+            },
+            {
+              "si": "9.1",
+              "ee": "9.1.2.0100"
+            },
+            {
+              "exact": "8.0"
+            },
+            {
+              "exact": "8.0a"
+            },
+            {
+              "exact": "8.0b"
+            },
+            {
+              "exact": "8.0c"
+            },
+            {
+              "exact": "8.0.1"
+            },
+            {
+              "exact": "8.0update1a"
+            },
+            {
+              "exact": "8.0update1b"
+            },
+            {
+              "exact": "8.0update1c"
+            },
+            {
+              "exact": "8.0update1d"
+            },
+            {
+              "exact": "8.0update1e"
+            },
+            {
+              "exact": "8.0.2"
+            },
+            {
+              "exact": "8.0update2a"
+            },
+            {
+              "exact": "8.0update2b"
+            },
+            {
+              "exact": "8.0update2c"
+            },
+            {
+              "exact": "8.0update2d"
+            },
+            {
+              "exact": "8.0update2e"
+            },
+            {
+              "exact": "8.0update2f"
+            },
+            {
+              "exact": "8.0.3"
+            },
+            {
+              "exact": "8.0update3a"
+            },
+            {
+              "exact": "8.0update3b"
+            },
+            {
+              "exact": "8.0update3c"
+            },
+            {
+              "exact": "8.0update3d"
+            },
+            {
+              "exact": "8.0update3e"
+            },
+            {
+              "exact": "8.0update3g"
+            },
+            {
+              "exact": "8.0update3h"
+            },
+            {
+              "exact": "8.0update3i"
+            },
+            {
+              "exact": "8.0update3j"
+            },
+            {
+              "exact": "8.0update3k"
+            },
+            {
+              "exact": "8.0update3m"
+            }
+          ]
+        },
+        {
+          "vendor": "vmware",
+          "product": "cloud foundation",
+          "ranges": [
+            {
+              "si": "5.0",
+              "ei": "5.2.5"
+            }
+          ]
+        },
+        {
+          "vendor": "vmware",
+          "product": "telco cloud infrastructure",
+          "ranges": [
+            {
+              "exact": "3.0"
+            }
+          ]
+        },
+        {
+          "vendor": "vmware",
+          "product": "telco cloud platform",
+          "ranges": [
+            {
+              "si": "3.0",
+              "ei": "5.2"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "VMware vCenter sendmail 워크플로 명령 주입",
+        "target": "Broadcom VMware vCenter (영향 버전은 벤더 공지 확인)",
+        "impact": "관리자 권한 공격자가 네트워크로 vCenter에서 임의 명령 실행, CVSS 7.2",
+        "action": "벤더 패치 적용, 관리자 계정 권한과 접근 통제 점검"
+      }
+    },
+    {
+      "id": "CVE-2026-160616",
+      "section": "exploited",
+      "vendor": "PaperCut",
+      "product": "PaperCut NG/MF",
+      "name": "PaperCut NG/MF Insufficient Granularity of Access Control Vulnerability",
+      "dateAdded": "2026-12-30",
+      "due": "2027-01-13",
+      "ransomware": false,
+      "description": "PaperCut NG/MF contains an insufficient granularity of access control vulnerability in an external API that allows an authenticated nonprivileged attacker to modify restricted configuration and security settings.",
+      "cwes": [
+        "CWE-1220"
+      ],
+      "cvss": {
+        "score": 7.1,
+        "version": "4.0",
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "no",
+        "technicalImpact": "partial"
+      },
+      "epss": 0.0054,
+      "epssPct": 0.46749,
+      "published": "2026-12-29T00:18:45.430",
+      "links": [
+        "https://www.papercut.com/kb/Main/security-bulletin-dec-2026/",
+        "https://www.papercut.com/kb/Main/papercut-ng-mf-security-bulletin-29-dec-2026/",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-160616"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-160616",
+      "affected": [
+        {
+          "vendor": "papercut",
+          "product": "papercut mf",
+          "ranges": [
+            {
+              "ee": "25.0.15"
+            },
+            {
+              "si": "26.0.2",
+              "ee": "26.0.8"
+            }
+          ]
+        },
+        {
+          "vendor": "papercut",
+          "product": "papercut ng",
+          "ranges": [
+            {
+              "ee": "25.0.15"
+            },
+            {
+              "si": "26.0.2",
+              "ee": "26.0.8"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "PaperCut NG/MF 외부 API 접근 통제 미흡",
+        "target": "PaperCut NG/MF (수정판 적용 필요, 벤더 공지 확인)",
+        "impact": "인증된 일반 사용자가 제한된 설정과 보안 설정을 변경할 수 있음",
+        "action": "수정판 적용, 01.13까지 조치, 외부 API 계정 권한 점검"
+      }
+    },
+    {
+      "id": "CVE-2026-160618",
+      "section": "exploited",
+      "vendor": "PaperCut",
+      "product": "NG/MF",
+      "name": "PaperCut MF External Control of File Name or Path Vulnerability",
+      "dateAdded": "2026-12-30",
+      "due": "2027-01-13",
+      "ransomware": false,
+      "description": "PaperCut MF contains an external control of file name or path vulnerability that can allow a privileged attacker to write attacker-controlled content to locations writable by the Application Server account.",
+      "cwes": [
+        "CWE-73"
+      ],
+      "cvss": {
+        "score": 5.9,
+        "version": "4.0",
+        "vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:H/UI:N/VC:N/VI:H/VA:N/SC:N/SI:N/SA:N/E:X/CR:X/IR:X/AR:X/MAV:X/MAC:X/MAT:X/MPR:X/MUI:X/MVC:X/MVI:X/MVA:X/MSC:X/MSI:X/MSA:X/S:X/AU:X/R:X/V:X/RE:X/U:X"
+      },
+      "ssvc": {
+        "exploitation": "active",
+        "automatable": "no",
+        "technicalImpact": "partial"
+      },
+      "epss": 0.00613,
+      "epssPct": 0.5077,
+      "published": "2026-12-29T00:18:45.673",
+      "links": [
+        "https://www.papercut.com/kb/Main/papercut-ng-mf-security-bulletin-29-dec-2026/",
+        "https://www.cisa.gov/known-exploited-vulnerabilities-catalog?field_cve=CVE-2026-160618"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-160618",
+      "affected": [
+        {
+          "vendor": "papercut",
+          "product": "papercut mf",
+          "ranges": [
+            {
+              "ee": "25.0.15"
+            },
+            {
+              "si": "26.0.2",
+              "ee": "26.0.8"
+            }
+          ]
+        },
+        {
+          "vendor": "papercut",
+          "product": "papercut ng",
+          "ranges": [
+            {
+              "ee": "25.0.15"
+            },
+            {
+              "si": "26.0.2",
+              "ee": "26.0.8"
+            }
+          ]
+        }
+      ],
+      "ko": {
+        "title": "PaperCut MF 파일명·경로 외부 제어",
+        "target": "PaperCut NG/MF 중 MF (수정판 적용 필요, 벤더 공지 확인)",
+        "impact": "권한 있는 공격자가 애플리케이션 서버 계정이 쓸 수 있는 위치에 임의 내용 기록",
+        "action": "수정판 적용, 01.13까지 조치, 쓰기 가능 경로 점검"
+      }
+    }
+  ],
+  "exploited_more": [],
+  "critical": [
+    {
+      "id": "CVE-2026-162631",
+      "ids": [
+        "CVE-2026-162631",
+        "CVE-2026-162644"
+      ],
+      "section": "critical",
+      "label": "eProsima Fast DDS",
+      "vendor": "eProsima",
+      "cna": "security-advisories@github.com",
+      "status": "Received",
+      "published": "2026-12-30T18:19:39.847",
+      "description": "eProsima Fast DDS is a C++ implementation of the DDS (Data Distribution Service) standard of the OMG (Object Management Group). Prior to 2.6.13, 2.14.8, 3.2.6, and 3.6.3, a remote unauthenticated sender can include a malformed EDS_* static endpoint property in an SPDP DATA(p) participant announcement when Static Endpoint Discovery is enabled. EDPStaticProperty::fromProperty parses an unbounded number of dot-separated integer segments into a four-byte entity ID, and an unsigned index underflow permits attacker-controlled writes beyond that stack buffer, causing a crash and potentially code execution. This issue is fixed in versions 2.6.13, 2.14.8, 3.2.6, and 3.6.3.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-162631",
+          "text": "eProsima Fast DDS is a C++ implementation of the DDS (Data Distribution Service) standard of the OMG (Object Management Group). Prior to 2.6.13, 2.14.8, 3.2.6, and 3.6.3, a remote unauthenticated sender can include a malformed EDS_* static endpoint property in an SPDP DATA(p) participant announceme…"
+        },
+        {
+          "id": "CVE-2026-162644",
+          "text": "eProsima Fast DDS is a C++ implementation of the DDS (Data Distribution Service) standard of the OMG (Object Management Group). Prior to 2.6.13, 2.14.8, 3.2.6, and 3.6.3, an unauthenticated sender can provide a one-to-three-byte DATA_FRAG single-fragment sample. CacheChange_t::calculate_required_fr…"
+        }
+      ],
+      "cwes": [
+        "CWE-121",
+        "CWE-191",
+        "CWE-787",
+        "CWE-122"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "poc",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": null,
+      "links": [
+        "https://github.com/eProsima/Fast-DDS/commit/0dfa6320b88ba530e5b22f71b5f76931b1517129",
+        "https://github.com/eProsima/Fast-DDS/commit/65010b234f171a837d0850e201e6406aee5462c0",
+        "https://github.com/eProsima/Fast-DDS/commit/78dee2529fbc5e6c8495ce9724ca404158a2eff0"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-162631",
+      "affected": [
+        {
+          "vendor": "eProsima",
+          "product": "Fast-DDS",
+          "ranges": [
+            {
+              "ee": "2.6.13"
+            },
+            {
+              "si": "2.7.0",
+              "ee": "2.14.8"
+            },
+            {
+              "si": "3.0.0",
+              "ee": "3.2.6"
+            },
+            {
+              "si": "3.3.0",
+              "ee": "3.6.3"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "homeDevice": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 12.5,
+      "ko": {
+        "title": "eProsima Fast DDS 악성 EDS 속성 처리 결함",
+        "target": "Fast DDS 2.6.13·2.14.8·3.2.6·3.6.3 미만 버전 (CVE-2026-162644 동일)",
+        "impact": "미인증 원격 송신자가 조작된 SPDP 메시지로 메모리 손상 유발 가능, PoC 존재, CVSS 9.8",
+        "action": "해당 버전 업그레이드, DDS 통신 포트 외부 차단"
+      }
+    },
+    {
+      "id": "CVE-2026-162122",
+      "ids": [
+        "CVE-2026-162122",
+        "CVE-2026-162124"
+      ],
+      "section": "critical",
+      "label": "Universidad de Chile SUCHAI Flight Software",
+      "vendor": "Universidad de Chile",
+      "cna": "cna@vuldb.com",
+      "status": "Deferred",
+      "published": "2026-12-30T10:18:09.480",
+      "description": "A security vulnerability has been detected in Universidad de Chile SUCHAI Flight Software up to 3.0.0.rc-2. This affects the function obc_system of the file src/system/cmdOBC.c of the component OBC Command Handler. Such manipulation leads to os command injection. The attack can be launched remotely. The exploit has been disclosed publicly and may be used. The vendor was contacted early about this disclosure but did not respond in any way.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-162122",
+          "text": "A security vulnerability has been detected in Universidad de Chile SUCHAI Flight Software up to 3.0.0.rc-2. This affects the function obc_system of the file src/system/cmdOBC.c of the component OBC Command Handler. Such manipulation leads to os command injection. The attack can be launched remotely…"
+        },
+        {
+          "id": "CVE-2026-162124",
+          "text": "A flaw has been found in Universidad de Chile SUCHAI Flight Software up to 3.0.0.rc-2. Affected is the function tm_merge_file of the file src/system/cmdTM.c. Executing a manipulation of the argument file_name can lead to os command injection. The attack may be launched remotely. The exploit has bee…"
+        }
+      ],
+      "cwes": [
+        "CWE-77",
+        "CWE-78"
+      ],
+      "cvss": {
+        "score": 10,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "poc",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": 0.02824,
+      "links": [
+        "https://github.com/Axelioc/CVE/blob/main/SUCHAI/suchai-fsw/obc_system/obc_system.md",
+        "https://vuldb.com/cve/CVE-2026-162122",
+        "https://vuldb.com/submit/1140712"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-162122",
+      "affected": [
+        {
+          "vendor": "Universidad de Chile",
+          "product": "SUCHAI Flight Software",
+          "ranges": [
+            {
+              "exact": "3.0.0.rc-1"
+            },
+            {
+              "exact": "3.0.0.rc-2"
+            }
+          ]
+        }
+      ],
+      "flags": {
+        "watch": "",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "homeDevice": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 12.34,
+      "ko": {
+        "title": "SUCHAI 비행 소프트웨어 OS 명령 주입",
+        "target": "Universidad de Chile SUCHAI Flight Software 3.0.0.rc-2 이하",
+        "impact": "원격에서 OBC 명령 처리 기능으로 OS 명령 주입 가능, PoC 공개, CVSS 10",
+        "action": "벤더 수정 여부 확인, 원격 명령 인터페이스 외부 차단"
+      }
+    },
+    {
+      "id": "CVE-2026-162564",
+      "ids": [
+        "CVE-2026-162564"
+      ],
+      "section": "critical",
+      "label": "UPC Ravada",
+      "vendor": "UPC",
+      "cna": "6064c9f1-42e5-4cc5-a67a-1636d7a9d3fd",
+      "status": "Received",
+      "published": "2026-12-30T16:19:21.873",
+      "description": "UPC Ravada contains an unauthenticated remote code execution vulnerability in the rvd_front web frontend. The /login_openid endpoint trusts client-supplied OIDC_CLAIM_preferred_username and OIDC_CLAIM_at_hash HTTP request headers without validating an OpenID Connect token, allowing a remote attacker to obtain a session as an arbitrary existing user or, when automatic user creation is enabled (the default), as a newly created user. The /user_settings endpoint then stores the language parameter without validation and passes it to the languages() helper of Mojolicious::Plugin::I18N, which interpolates the value into a Perl string eval. By supplying a crafted language value containing a double quote, an attacker can execute arbitrary Perl code and operating system commands with the privileges of the rvd_front process.",
+      "descriptions": [
+        {
+          "id": "CVE-2026-162564",
+          "text": "UPC Ravada contains an unauthenticated remote code execution vulnerability in the rvd_front web frontend. The /login_openid endpoint trusts client-supplied OIDC_CLAIM_preferred_username and OIDC_CLAIM_at_hash HTTP request headers without validating an OpenID Connect token, allowing a remote attacke…"
+        }
+      ],
+      "cwes": [
+        "CWE-95",
+        "CWE-290"
+      ],
+      "cvss": {
+        "score": 9.8,
+        "version": "3.1",
+        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+      },
+      "ssvc": {
+        "exploitation": "poc",
+        "automatable": "yes",
+        "technicalImpact": "total"
+      },
+      "epss": null,
+      "links": [
+        "https://advisories.orangecyberdefense.com/advisories/182",
+        "https://github.com/UPC/ravada/issues/2378",
+        "https://github.com/UPC/ravada/releases/tag/v2.4.8"
+      ],
+      "nvd": "https://nvd.nist.gov/vuln/detail/CVE-2026-162564",
+      "affected": [
+        {
+          "vendor": "UPC",
+          "product": "Ravada",
+          "ranges": [],
+          "truncated": true
+        }
+      ],
+      "flags": {
+        "watch": "",
+        "kisa": "",
+        "news": false,
+        "oldId": false,
+        "wordpress": false,
+        "homeDevice": false,
+        "msCloud": false,
+        "remoteNoAuth": true
+      },
+      "score": 12.3,
+      "ko": {
+        "title": "UPC Ravada OIDC 헤더 신뢰로 인한 원격 코드 실행",
+        "target": "UPC Ravada (영향 버전은 공지 확인 필요)",
+        "impact": "미인증 원격자가 토큰 검증 없이 OIDC 헤더를 신뢰해 코드 실행, CVSS 9.8",
+        "action": "패치 여부 확인, login_openid 엔드포인트 외부 차단"
+      }
+    }
+  ],
+  "critical_more": [
+    {
+      "id": "CVE-2026-162121",
+      "ids": [
+        "CVE-2026-162121"
+      ],
+      "label": "Mercury MAC1200R",
+      "vendor": "Mercury",
+      "cvss": 10,
+      "title": "Mercury MAC1200R 명령 삽입",
+      "affected": [
+        {
+          "vendor": "Mercury",
+          "product": "MAC1200R",
+          "ranges": [
+            {
+              "exact": "2.0_150228"
+            },
+            {
+              "exact": "2.0_161124"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-162129",
+      "ids": [
+        "CVE-2026-162129"
+      ],
+      "label": "Vantiva SBG10",
+      "vendor": "Vantiva",
+      "cvss": 10,
+      "title": "Vantiva SBG10 메모리 경계 오류",
+      "affected": [
+        {
+          "vendor": "Vantiva",
+          "product": "SBG10",
+          "ranges": [
+            {
+              "exact": "9.1.103AA72"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-110272",
+      "ids": [
+        "CVE-2026-110272",
+        "CVE-2026-160261",
+        "CVE-2026-160305",
+        "CVE-2026-160322",
+        "CVE-2026-160434",
+        "CVE-2026-160443",
+        "CVE-2026-160258",
+        "CVE-2026-146561",
+        "CVE-2026-160253",
+        "CVE-2026-160256",
+        "CVE-2026-160283",
+        "CVE-2026-160288",
+        "CVE-2026-160289",
+        "CVE-2026-160302",
+        "CVE-2026-160334",
+        "CVE-2026-160338",
+        "CVE-2026-160427",
+        "CVE-2026-160431",
+        "CVE-2026-160432",
+        "CVE-2026-160433",
+        "CVE-2026-160435",
+        "CVE-2026-160437"
+      ],
+      "label": "Mojolicious",
+      "vendor": "",
+      "cvss": 9.8,
+      "title": "Mojolicious 예외 조건 검사 부적절 등 22건",
+      "affected": []
+    },
+    {
+      "id": "CVE-2026-162484",
+      "ids": [
+        "CVE-2026-162484",
+        "CVE-2026-162487"
+      ],
+      "label": "COPA-DATA zenon",
+      "vendor": "COPA-DATA",
+      "cvss": 9.8,
+      "title": "COPA-DATA zenon 경로 조작 등 2건",
+      "affected": [
+        {
+          "vendor": "COPA-DATA",
+          "product": "zenon",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-162177",
+      "ids": [
+        "CVE-2026-162177"
+      ],
+      "label": "Mercury MNVR816",
+      "vendor": "Mercury",
+      "cvss": 9.9,
+      "title": "Mercury MNVR816 메모리 경계 오류",
+      "affected": [
+        {
+          "vendor": "Mercury",
+          "product": "MNVR816",
+          "ranges": [
+            {
+              "exact": "3.0.1.0.6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-160458",
+      "ids": [
+        "CVE-2026-160458"
+      ],
+      "label": "Cinc Server",
+      "vendor": "Progress",
+      "cvss": 9.8,
+      "title": "Cinc Server 취약점",
+      "affected": [
+        {
+          "vendor": "Progress",
+          "product": "Chef Infra Server",
+          "ranges": [
+            {
+              "si": "12.1.0",
+              "ei": "15.10.137"
+            }
+          ]
+        },
+        {
+          "vendor": "Cinc",
+          "product": "Cinc Server",
+          "ranges": [
+            {
+              "si": "14.14.1",
+              "ee": "15.10.136"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-147485",
+      "ids": [
+        "CVE-2026-147485"
+      ],
+      "label": "Alchemy Phraseanet",
+      "vendor": "Alchemy",
+      "cvss": 9.8,
+      "title": "Alchemy Phraseanet 경로 조작",
+      "affected": [
+        {
+          "vendor": "Alchemy",
+          "product": "Phraseanet",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-162585",
+      "ids": [
+        "CVE-2026-162585"
+      ],
+      "label": "Ycode",
+      "product": "Ycode",
+      "vendor": "ycode",
+      "cvss": 9.8,
+      "title": "Ycode 권한 검사 누락",
+      "affected": [
+        {
+          "vendor": "ycode",
+          "product": "ycode",
+          "ranges": [
+            {
+              "ee": "1.45.11"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-161531",
+      "ids": [
+        "CVE-2026-161531"
+      ],
+      "label": "TRENDnet TEW-673GRU",
+      "vendor": "TRENDnet",
+      "cvss": 10,
+      "title": "TRENDnet TEW-673GRU 권한 검사 누락",
+      "affected": [
+        {
+          "vendor": "TRENDnet",
+          "product": "TEW-673GRU",
+          "ranges": [
+            {
+              "exact": "1.00B40"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-162163",
+      "ids": [
+        "CVE-2026-162163",
+        "CVE-2026-162164"
+      ],
+      "label": "Meteor",
+      "product": "Meteor",
+      "vendor": "meteor",
+      "cvss": 9.3,
+      "title": "Meteor 프로토타입 오염 등 2건",
+      "affected": [
+        {
+          "vendor": "meteor",
+          "product": "meteor",
+          "ranges": [
+            {
+              "ee": "3.3.4"
+            },
+            {
+              "si": "3.4.0",
+              "ee": "3.4.3"
+            },
+            {
+              "si": "3.5.0",
+              "ee": "3.5.4"
+            },
+            {
+              "ee": "3.4.4"
+            },
+            {
+              "si": "3.5.0",
+              "ee": "3.5.5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-162579",
+      "ids": [
+        "CVE-2026-162579"
+      ],
+      "label": "Dograh",
+      "vendor": "dograh-hq",
+      "cvss": 9.4,
+      "title": "Dograh 중요 자원 권한 설정 오류",
+      "affected": [
+        {
+          "vendor": "dograh-hq",
+          "product": "dograh",
+          "ranges": [
+            {
+              "ee": "1.56.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-162399",
+      "ids": [
+        "CVE-2026-162399"
+      ],
+      "label": "Red Hat Enterprise Linux 10",
+      "vendor": "Red Hat",
+      "cvss": 9.8,
+      "title": "Red Hat Enterprise Linux 10 OS 명령 삽입",
+      "affected": [
+        {
+          "vendor": "Red Hat",
+          "product": "Red Hat Enterprise Linux 10",
+          "ranges": [],
+          "all": true
+        },
+        {
+          "vendor": "Red Hat",
+          "product": "Red Hat Enterprise Linux 9",
+          "ranges": [],
+          "all": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-157155",
+      "ids": [
+        "CVE-2026-157155"
+      ],
+      "label": "KaizenCoders Update URLs & Quick and Easy…",
+      "product": "Update URLs & Quick and Easy way to search old links and replace them with new links in WordPress",
+      "vendor": "KaizenCoders",
+      "cvss": 9.8,
+      "title": "KaizenCoders Update URLs & Quick and Easy… 신뢰할 수 없는 데이터 역직렬화",
+      "affected": [
+        {
+          "vendor": "KaizenCoders",
+          "product": "Update URLs & Quick and Easy way to search old links and replace them with new links in WordPress",
+          "ranges": [
+            {
+              "ee": "1.5.6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-162566",
+      "ids": [
+        "CVE-2026-162566"
+      ],
+      "label": "openDCIM",
+      "product": "openDCIM",
+      "vendor": "openDCIM",
+      "cvss": 9.8,
+      "title": "openDCIM 대체 경로 인증 우회",
+      "affected": [
+        {
+          "vendor": "openDCIM",
+          "product": "openDCIM",
+          "ranges": [
+            {
+              "si": "20.01",
+              "ee": "26.02"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-162577",
+      "ids": [
+        "CVE-2026-162577"
+      ],
+      "label": "Youtube-dl-REST",
+      "vendor": "develon2015",
+      "cvss": 9.8,
+      "title": "Youtube-dl-REST OS 명령 삽입",
+      "affected": [
+        {
+          "vendor": "develon2015",
+          "product": "Youtube-dl-REST",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-71999",
+      "ids": [
+        "CVE-2026-71999"
+      ],
+      "label": "Robustel M1200",
+      "vendor": "Robustel",
+      "cvss": 9.8,
+      "title": "Robustel M1200 OS 명령 삽입",
+      "affected": [
+        {
+          "vendor": "Robustel",
+          "product": "M1200",
+          "ranges": [
+            {
+              "ee": "5.3.7"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-162432",
+      "ids": [
+        "CVE-2026-162432"
+      ],
+      "label": "Nessie",
+      "vendor": "projectnessie",
+      "cvss": 9.3,
+      "title": "Nessie 대체 경로 인증 우회",
+      "affected": [
+        {
+          "vendor": "projectnessie",
+          "product": "nessie",
+          "ranges": [
+            {
+              "ee": "0.110.2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-162663",
+      "ids": [
+        "CVE-2026-162663"
+      ],
+      "label": "Aralez",
+      "vendor": "sadoyan",
+      "cvss": 9.3,
+      "title": "Aralez 권한 검사 오류",
+      "affected": [
+        {
+          "vendor": "sadoyan",
+          "product": "aralez",
+          "ranges": [
+            {
+              "ee": "0.96.2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-156502",
+      "ids": [
+        "CVE-2026-156502"
+      ],
+      "label": "ZKTeco DL-852Q28B-LP",
+      "vendor": "ZKTeco",
+      "cvss": 9.2,
+      "title": "ZKTeco DL-852Q28B-LP 경로 조작",
+      "affected": [
+        {
+          "vendor": "ZKTeco",
+          "product": "DL-852Q28B-LP",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-103161",
+      "ids": [
+        "CVE-2026-103161"
+      ],
+      "label": "HCL BigFix Server Automation",
+      "vendor": "HCL",
+      "cvss": 9.1,
+      "title": "HCL BigFix Server Automation 인증서 검증 부적절",
+      "affected": [
+        {
+          "vendor": "HCL Software",
+          "product": "BigFix Server Automation",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-161581",
+      "ids": [
+        "CVE-2026-161581"
+      ],
+      "label": "Mercury B360G",
+      "vendor": "Mercury",
+      "cvss": 10,
+      "title": "Mercury B360G 권한 검사 부적절",
+      "affected": [
+        {
+          "vendor": "Mercury",
+          "product": "B360G",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-161538",
+      "ids": [
+        "CVE-2026-161538"
+      ],
+      "label": "Star Micronics TSP100",
+      "vendor": "Star Micronics",
+      "cvss": 10,
+      "title": "Star Micronics TSP100 하드코딩 비밀번호",
+      "affected": [
+        {
+          "vendor": "Star Micronics",
+          "product": "TSP100",
+          "ranges": [
+            {
+              "exact": "20261202"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-162355",
+      "ids": [
+        "CVE-2026-162355",
+        "CVE-2026-162356",
+        "CVE-2026-162357"
+      ],
+      "label": "Ubiquiti Cloud Keys",
+      "vendor": "Ubiquiti",
+      "cvss": 9.6,
+      "title": "Ubiquiti Cloud Keys 권한 검사 누락 등 3건",
+      "affected": [
+        {
+          "vendor": "Ubiquiti Inc",
+          "product": "Cloud Keys",
+          "ranges": [
+            {
+              "ee": "6.1.13"
+            }
+          ]
+        },
+        {
+          "vendor": "Ubiquiti Inc",
+          "product": "Network Video Recorders",
+          "ranges": [
+            {
+              "ee": "6.1.13"
+            }
+          ]
+        },
+        {
+          "vendor": "Ubiquiti Inc",
+          "product": "Enterprise Network Video Recorders",
+          "ranges": [
+            {
+              "ee": "6.1.13"
+            }
+          ]
+        },
+        {
+          "vendor": "Ubiquiti Inc",
+          "product": "Network Attached Storage",
+          "ranges": [
+            {
+              "ee": "6.1.13"
+            }
+          ]
+        },
+        {
+          "vendor": "Ubiquiti Inc",
+          "product": "Enterprise Network Attached Storage",
+          "ranges": [
+            {
+              "ee": "6.1.13"
+            }
+          ]
+        },
+        {
+          "vendor": "Ubiquiti Inc",
+          "product": "Dream Machines",
+          "ranges": [
+            {
+              "ee": "6.1.13"
+            }
+          ]
+        },
+        {
+          "vendor": "Ubiquiti Inc",
+          "product": "Dream Routers",
+          "ranges": [
+            {
+              "ee": "6.1.13"
+            }
+          ]
+        },
+        {
+          "vendor": "Ubiquiti Inc",
+          "product": "Dream Wall",
+          "ranges": [
+            {
+              "ee": "6.1.13"
+            }
+          ]
+        },
+        {
+          "vendor": "Ubiquiti Inc",
+          "product": "Cloud Gateways",
+          "ranges": [
+            {
+              "ee": "6.1.13"
+            }
+          ]
+        },
+        {
+          "vendor": "Ubiquiti Inc",
+          "product": "Enterprise Firewalls",
+          "ranges": [
+            {
+              "ee": "6.1.13"
+            }
+          ]
+        },
+        {
+          "vendor": "Ubiquiti Inc",
+          "product": "Express 7",
+          "ranges": [
+            {
+              "ee": "5.2.18"
+            }
+          ]
+        },
+        {
+          "vendor": "Ubiquiti Inc",
+          "product": "UniFi OS Server",
+          "ranges": [
+            {
+              "ee": "6.0.27"
+            }
+          ]
+        },
+        {
+          "vendor": "Ubiquiti Inc",
+          "product": "Express",
+          "ranges": [
+            {
+              "ee": "4.0.28"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-162279",
+      "ids": [
+        "CVE-2026-162279",
+        "CVE-2026-162280"
+      ],
+      "label": "ruby debug",
+      "vendor": "ruby",
+      "cvss": 9.2,
+      "title": "ruby debug 대체 경로 인증 우회 등 2건",
+      "affected": [
+        {
+          "vendor": "ruby",
+          "product": "debug",
+          "ranges": [
+            {
+              "ee": "1.11.2"
+            },
+            {
+              "si": "1.6.0",
+              "ee": "1.11.2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-162574",
+      "ids": [
+        "CVE-2026-162574"
+      ],
+      "label": "Craftplan",
+      "vendor": "puemos",
+      "cvss": 9.8,
+      "title": "Craftplan 취약점",
+      "affected": [
+        {
+          "vendor": "puemos",
+          "product": "Craftplan",
+          "ranges": [
+            {
+              "ee": "0.6.2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-162435",
+      "ids": [
+        "CVE-2026-162435"
+      ],
+      "label": "Pangolin",
+      "vendor": "fosrl",
+      "cvss": 9.2,
+      "title": "Pangolin 인증 우회",
+      "affected": [
+        {
+          "vendor": "fosrl",
+          "product": "pangolin",
+          "ranges": [
+            {
+              "ee": "1.29.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-160789",
+      "ids": [
+        "CVE-2026-160789"
+      ],
+      "label": "dibi",
+      "product": "dibi",
+      "vendor": "dibi",
+      "cvss": 9.2,
+      "title": "dibi SQL 삽입",
+      "affected": [
+        {
+          "vendor": "dibi",
+          "product": "dibi",
+          "ranges": [
+            {
+              "si": "2.3.0",
+              "ee": "4.2.9"
+            },
+            {
+              "si": "5.0.0",
+              "ee": "5.1.3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-162152",
+      "ids": [
+        "CVE-2026-162152"
+      ],
+      "label": "HasteHealth",
+      "product": "HasteHealth",
+      "vendor": "HasteHealth",
+      "cvss": 9.1,
+      "title": "HasteHealth 인증 시도 제한 없음",
+      "affected": [
+        {
+          "vendor": "HasteHealth",
+          "product": "HasteHealth",
+          "ranges": [
+            {
+              "ee": "0.135.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-162148",
+      "ids": [
+        "CVE-2026-162148"
+      ],
+      "label": "Needle",
+      "vendor": "tomas",
+      "cvss": 9.1,
+      "title": "Needle 인증서 검증 부적절",
+      "affected": [
+        {
+          "vendor": "tomas",
+          "product": "needle",
+          "ranges": [
+            {
+              "si": "3.1.0",
+              "ee": "3.5.3"
+            },
+            {
+              "si": "4.0.0",
+              "ee": "4.0.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-82030",
+      "ids": [
+        "CVE-2026-82030"
+      ],
+      "label": "Invoice Ninja",
+      "vendor": "invoiceninja",
+      "cvss": 9.1,
+      "title": "Invoice Ninja 인증 우회",
+      "affected": [
+        {
+          "vendor": "invoiceninja",
+          "product": "invoiceninja",
+          "ranges": [
+            {
+              "ei": "5.14.3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-68774",
+      "ids": [
+        "CVE-2026-68774"
+      ],
+      "label": "Siemens RUGGEDCOM RMC8388 V5",
+      "vendor": "Siemens",
+      "cvss": 9.1,
+      "title": "Siemens RUGGEDCOM RMC8388 V5 인증서 검증 부적절",
+      "affected": [
+        {
+          "vendor": "Siemens",
+          "product": "RUGGEDCOM RMC8388 V5.X",
+          "ranges": [
+            {
+              "ee": "V5.10.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Siemens",
+          "product": "RUGGEDCOM RS416Pv2 V5.X",
+          "ranges": [
+            {
+              "ee": "V5.10.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Siemens",
+          "product": "RUGGEDCOM RS416v2 V5.X",
+          "ranges": [
+            {
+              "ee": "V5.10.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Siemens",
+          "product": "RUGGEDCOM RS900 (32M) V5.X",
+          "ranges": [
+            {
+              "ee": "V5.10.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Siemens",
+          "product": "RUGGEDCOM RS900G (32M) V5.X",
+          "ranges": [
+            {
+              "ee": "V5.10.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Siemens",
+          "product": "RUGGEDCOM RSG2100 (32M) V5.X",
+          "ranges": [
+            {
+              "ee": "V5.10.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Siemens",
+          "product": "RUGGEDCOM RSG2100P (32M) V5.X",
+          "ranges": [
+            {
+              "ee": "V5.10.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Siemens",
+          "product": "RUGGEDCOM RSG2288 V5.X",
+          "ranges": [
+            {
+              "ee": "V5.10.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Siemens",
+          "product": "RUGGEDCOM RSG2300 V5.X",
+          "ranges": [
+            {
+              "ee": "V5.10.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Siemens",
+          "product": "RUGGEDCOM RSG2300P V5.X",
+          "ranges": [
+            {
+              "ee": "V5.10.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Siemens",
+          "product": "RUGGEDCOM RSG2488 V5.X",
+          "ranges": [
+            {
+              "ee": "V5.10.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Siemens",
+          "product": "RUGGEDCOM RSG907R",
+          "ranges": [
+            {
+              "ee": "V5.10.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Siemens",
+          "product": "RUGGEDCOM RSG908C",
+          "ranges": [
+            {
+              "ee": "V5.10.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Siemens",
+          "product": "RUGGEDCOM RSG909R",
+          "ranges": [
+            {
+              "ee": "V5.10.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Siemens",
+          "product": "RUGGEDCOM RSG910C",
+          "ranges": [
+            {
+              "ee": "V5.10.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Siemens",
+          "product": "RUGGEDCOM RSG920P V5.X",
+          "ranges": [
+            {
+              "ee": "V5.10.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Siemens",
+          "product": "RUGGEDCOM RSL910",
+          "ranges": [
+            {
+              "ee": "V5.10.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Siemens",
+          "product": "RUGGEDCOM RST2228",
+          "ranges": [
+            {
+              "ee": "V5.10.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Siemens",
+          "product": "RUGGEDCOM RST2228P",
+          "ranges": [
+            {
+              "ee": "V5.10.0"
+            }
+          ]
+        },
+        {
+          "vendor": "Siemens",
+          "product": "RUGGEDCOM RST916C",
+          "ranges": [
+            {
+              "ee": "V5.10.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-160460",
+      "ids": [
+        "CVE-2026-160460"
+      ],
+      "label": "ClickHouse Langfuse",
+      "vendor": "ClickHouse",
+      "cvss": 9.4,
+      "title": "ClickHouse Langfuse 프로토타입 오염",
+      "affected": [
+        {
+          "vendor": "ClickHouse",
+          "product": "Langfuse",
+          "ranges": [
+            {
+              "si": "3.140.0",
+              "ei": "3.227.2"
+            },
+            {
+              "si": "4.0.0",
+              "ei": "4.105.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-63468",
+      "ids": [
+        "CVE-2026-63468"
+      ],
+      "label": "OpenIdentityPlatform OpenAM",
+      "vendor": "OpenIdentityPlatform",
+      "cvss": 9.1,
+      "title": "OpenIdentityPlatform OpenAM 안전하지 않은 리플렉션",
+      "affected": [
+        {
+          "vendor": "OpenIdentityPlatform",
+          "product": "OpenAM",
+          "ranges": [
+            {
+              "ee": "16.1.2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-158502",
+      "ids": [
+        "CVE-2026-158502"
+      ],
+      "label": "PeproDev Ultimate Invoice",
+      "vendor": "Pepro Dev.",
+      "cvss": 9.8,
+      "title": "PeproDev Ultimate Invoice 신뢰할 수 없는 데이터 역직렬화",
+      "affected": [
+        {
+          "vendor": "Pepro Dev. Group",
+          "product": "PeproDev Ultimate Invoice",
+          "ranges": [
+            {
+              "ei": "3.2.56"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-158972",
+      "ids": [
+        "CVE-2026-158972"
+      ],
+      "label": "WordLift",
+      "product": "WordLift",
+      "vendor": "WordLift",
+      "cvss": 9.8,
+      "title": "WordLift 권한 상승",
+      "affected": [
+        {
+          "vendor": "WordLift Srl",
+          "product": "WordLift",
+          "ranges": [
+            {
+              "ei": "3.54.20"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-159722",
+      "ids": [
+        "CVE-2026-159722"
+      ],
+      "label": "Viszt Péter Csomagpontok és szállítási…",
+      "product": "Csomagpontok és szállítási címkék WooCommerce-hez",
+      "vendor": "Viszt Péter",
+      "cvss": 9.8,
+      "title": "Viszt Péter Csomagpontok és szállítási… 신뢰할 수 없는 데이터 역직렬화",
+      "affected": [
+        {
+          "vendor": "Viszt Péter",
+          "product": "Csomagpontok és szállítási címkék WooCommerce-hez",
+          "ranges": [
+            {
+              "ei": "4.3.5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-159730",
+      "ids": [
+        "CVE-2026-159730"
+      ],
+      "label": "Ruben Garcia AutomatorWP",
+      "vendor": "Ruben Garcia",
+      "cvss": 9.8,
+      "title": "Ruben Garcia AutomatorWP 신뢰할 수 없는 데이터 역직렬화",
+      "affected": [
+        {
+          "vendor": "Ruben Garcia",
+          "product": "AutomatorWP",
+          "ranges": [
+            {
+              "ei": "6.1.7"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-159755",
+      "ids": [
+        "CVE-2026-159755"
+      ],
+      "label": "Dimitri Grassi Salon booking system",
+      "vendor": "Dimitri Grassi",
+      "cvss": 9.8,
+      "title": "Dimitri Grassi Salon booking system 권한 상승",
+      "affected": [
+        {
+          "vendor": "Dimitri Grassi",
+          "product": "Salon booking system",
+          "ranges": [
+            {
+              "ei": "10.33.2"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-160019",
+      "ids": [
+        "CVE-2026-160019"
+      ],
+      "label": "Bas Elbers Invoices for WooCommerce",
+      "vendor": "Bas Elbers",
+      "cvss": 9.8,
+      "title": "Bas Elbers Invoices for WooCommerce 신뢰할 수 없는 데이터 역직렬화",
+      "affected": [
+        {
+          "vendor": "Bas Elbers",
+          "product": "Invoices for WooCommerce",
+          "ranges": [
+            {
+              "ei": "3.2.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2023-54432",
+      "ids": [
+        "CVE-2023-54432"
+      ],
+      "label": "PGYER CodeFever",
+      "vendor": "PGYER",
+      "cvss": 9.8,
+      "title": "PGYER CodeFever 인증 우회",
+      "affected": [
+        {
+          "vendor": "PGYER",
+          "product": "codefever",
+          "ranges": [],
+          "truncated": true
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-159678",
+      "ids": [
+        "CVE-2026-159678"
+      ],
+      "label": "Podlove Podcast Publisher",
+      "vendor": "Podlove org",
+      "cvss": 9.3,
+      "title": "Podlove Podcast Publisher SQL 삽입",
+      "affected": [
+        {
+          "vendor": "Podlove org",
+          "product": "Podlove Podcast Publisher",
+          "ranges": [
+            {
+              "ei": "4.5.10"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-159748",
+      "ids": [
+        "CVE-2026-159748"
+      ],
+      "label": "plainware Locatoraid Store Locator",
+      "vendor": "plainware",
+      "cvss": 9.3,
+      "title": "plainware Locatoraid Store Locator SQL 삽입",
+      "affected": [
+        {
+          "vendor": "plainware",
+          "product": "Locatoraid Store Locator",
+          "ranges": [
+            {
+              "ei": "3.9.77"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-159675",
+      "ids": [
+        "CVE-2026-159675"
+      ],
+      "label": "Cyberchimps Responsive",
+      "vendor": "Cyberchimps",
+      "cvss": 9.3,
+      "title": "Cyberchimps Responsive SQL 삽입",
+      "affected": [
+        {
+          "vendor": "Cyberchimps",
+          "product": "Responsive",
+          "ranges": [
+            {
+              "ei": "6.5.5"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-159752",
+      "ids": [
+        "CVE-2026-159752"
+      ],
+      "label": "Cryout Creations Parabola",
+      "vendor": "Cryout Creations",
+      "cvss": 9.3,
+      "title": "Cryout Creations Parabola SQL 삽입",
+      "affected": [
+        {
+          "vendor": "Cryout Creations",
+          "product": "Parabola",
+          "ranges": [
+            {
+              "ei": "2.4.3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-159389",
+      "ids": [
+        "CVE-2026-159389"
+      ],
+      "label": "ShortPixel Image Optimizer",
+      "vendor": "ShortPixel",
+      "cvss": 9.9,
+      "title": "ShortPixel Image Optimizer 코드 삽입",
+      "affected": [
+        {
+          "vendor": "ShortPixel",
+          "product": "ShortPixel Image Optimizer",
+          "ranges": [
+            {
+              "ei": "6.6.3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-162178",
+      "ids": [
+        "CVE-2026-162178"
+      ],
+      "label": "TOTOLINK A3700R",
+      "vendor": "TOTOLINK",
+      "cvss": 9.9,
+      "title": "TOTOLINK A3700R 메모리 경계 오류",
+      "affected": [
+        {
+          "vendor": "TOTOLINK",
+          "product": "A3700R",
+          "ranges": [
+            {
+              "exact": "9.1.2u.6322_20220609"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-159305",
+      "ids": [
+        "CVE-2026-159305"
+      ],
+      "label": "Ultimate Member JobBoardWP",
+      "vendor": "Ultimate Member",
+      "cvss": 9.3,
+      "title": "Ultimate Member JobBoardWP SQL 삽입",
+      "affected": [
+        {
+          "vendor": "Ultimate Member",
+          "product": "JobBoardWP – Job Board Listings and Submissions",
+          "ranges": [
+            {
+              "ei": "1.3.7"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-159725",
+      "ids": [
+        "CVE-2026-159725"
+      ],
+      "label": "Groundhogg",
+      "product": "Groundhogg",
+      "vendor": "Groundhogg",
+      "cvss": 9.3,
+      "title": "Groundhogg SQL 삽입",
+      "affected": [
+        {
+          "vendor": "Groundhogg",
+          "product": "Groundhogg",
+          "ranges": [
+            {
+              "ei": "4.14.3"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-157129",
+      "ids": [
+        "CVE-2026-157129"
+      ],
+      "label": "Jegstudio Gutenverse",
+      "vendor": "Jegstudio",
+      "cvss": 9.3,
+      "title": "Jegstudio Gutenverse SQL 삽입",
+      "affected": [
+        {
+          "vendor": "Jegstudio",
+          "product": "Gutenverse",
+          "ranges": [
+            {
+              "ei": "4.2.6"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-159673",
+      "ids": [
+        "CVE-2026-159673"
+      ],
+      "label": "Cryout Creations Tempera",
+      "vendor": "Cryout Creations",
+      "cvss": 9.3,
+      "title": "Cryout Creations Tempera SQL 삽입",
+      "affected": [
+        {
+          "vendor": "Cryout Creations",
+          "product": "Tempera",
+          "ranges": [
+            {
+              "ei": "1.8.4"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-159735",
+      "ids": [
+        "CVE-2026-159735"
+      ],
+      "label": "Designinvento DirectoryPress",
+      "vendor": "Designinvento",
+      "cvss": 9.3,
+      "title": "Designinvento DirectoryPress SQL 삽입",
+      "affected": [
+        {
+          "vendor": "Designinvento",
+          "product": "DirectoryPress",
+          "ranges": [
+            {
+              "ei": "3.7.1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-159746",
+      "ids": [
+        "CVE-2026-159746"
+      ],
+      "label": "WP Mailster WP Mailster",
+      "vendor": "WP Mailster",
+      "cvss": 9.3,
+      "title": "WP Mailster WP Mailster SQL 삽입",
+      "affected": [
+        {
+          "vendor": "WP Mailster",
+          "product": "WP Mailster",
+          "ranges": [
+            {
+              "ei": "1.9.2.0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-162192",
+      "ids": [
+        "CVE-2026-162192"
+      ],
+      "label": "Tenda AC6",
+      "vendor": "Tenda",
+      "cvss": 9.1,
+      "title": "Tenda AC6 메모리 경계 오류",
+      "affected": [
+        {
+          "vendor": "Tenda",
+          "product": "AC6",
+          "ranges": [
+            {
+              "exact": "15.03.05.19"
+            },
+            {
+              "exact": "15.03.05.20"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "advisories": [
+    {
+      "id": "a-4376b2a0",
+      "source": "KISA 보안공지",
+      "title": "PgBouncer 제품 보안 업데이트 권고",
+      "url": "https://www.boho.or.kr/kr/bbs/view.do?searchCnd=&bbsId=B0000133&searchWrd=&menuNo=205020&pageIndex=1&categoryCode=&nttId=73351",
+      "date": "2026-12-30"
+    }
+  ],
+  "news": {
+    "domestic": [
+      {
+        "id": "n-bfb70ed4",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "구글 제미나이 시험 환경에 공격자 침입... 하이드로젠·카본 모델 2종 코드 유출",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=148340",
+        "source": "보안뉴스",
+        "published": "2026-12-30T00:26:56.000Z",
+        "snippet": "구글의 인공지능(AI) 모델 ‘제미나이 4’ 코드가 외부 공격자에게 유출됐다. 공격자는 12월 24일과 25일 제미나이 모델을 올려 둔 독립된 클라우드 시험 환경에 침입해 ‘제미나이 4 하이드로젠’과 ‘제미나이 4 카본’ 두 모델 버전의 코드를 복사해 갔다. 구글은 29일(현지시각) 헤더 애드킨스(Heather Adkins) 구글 보안 엔지니어링 부사장과 크리스 베츠(Chris Betz)…",
+        "outlets": [
+          "보안뉴스",
+          "데일리시큐",
+          "알파경제",
+          "매일경제",
+          "M이코노미뉴스",
+          "이데일리",
+          "YTN",
+          "뉴데일리",
+          "AI타임스",
+          "KBS 뉴스",
+          "VOA 한국어 홈페이지",
+          "동아일보",
+          "JTBC",
+          "조선일보"
+        ],
+        "related": [
+          {
+            "title": "구글 시험환경 침해로 제미나이 4 모델 2종 코드 유출",
+            "url": "https://www.dailysecu.com/news/articleView.html?idxno=210605",
+            "source": "데일리시큐"
+          },
+          {
+            "title": "구글(GOOGL.O), '제미나이' 최신 코드 해킹 당해...\"중대한 보안 사고\"",
+            "url": "https://news.google.com/rss/articles/CBMibkFVX3lxTE42T3NyX0ZhVVJjdWxCcU5ISzdWU1NOcmRuS2txUUNoUHRyOGxnbjFQNGR2VHNFcGRCdWN3LVhwdnczZHVld2hCRGtRRU50UHFZS1BKTFE1RUxWbGptWXpOLUUwcHMxOGdla1BxaWdB?oc=5",
+            "source": "알파경제"
+          },
+          {
+            "title": "구글 이어 앤트로픽도 해킹 표적…“시스템 침입 시도 차단”",
+            "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9nTTNUZ2lRTjNaQ1I5Q2U4TlVUVTN4ZlR5NFA0VTN0SmZQZjFDUUdRUnN3cDREQ1d5SVpmSEpTM0loWk0wTmF0NzVlUlM0QQ?oc=5",
+            "source": "매일경제"
+          },
+          {
+            "title": "구글 이어 앤트로픽도 해킹 표적...AI 기술 탈취 우려에 사이버보안주 급등",
+            "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5TT3VZWVlPcW13VDJscGxMTlg5WFJXQmpjYzVjRHdHNjFWVVNnV2o4Rnhjc1o4SHZNaEppRmZuVkxCWnEzem9HbFVQRkYyOGpjN2hocHplLXpyankxV052QVVDUWlKMGs?oc=5",
+            "source": "M이코노미뉴스"
+          },
+          {
+            "title": "구글 이어 앤트로픽도 해킹 표적…AI 기술 탈취 위협 확산",
+            "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxOTWJDQmNubjQ4cUJnVGtJOHBTUWQ1U1pfUTAwY2dyMDEzbzlWX09jODVNZi0tT0JTVXdpUTZRbkRaVnNPQ3E4R29GNUtHdV9Jc2NKRjRWMlQ3VHRnTWp0UFdEU0Q1ampLXy1XWWVHYlhRX1VORlB5d2w3S1RwTlBsTw?oc=5",
+            "source": "이데일리"
+          }
+        ],
+        "cves": [],
+        "score": 22,
+        "title_ko": "구글 제미나이 4 모델 코드 유출",
+        "summary_ko": "구글 독립 클라우드 시험 환경에 공격자가 침입해 제미나이 4 하이드로젠·카본 모델 코드를 복사함. 구글은 보안사고로 발표함.",
+        "check_ko": "AI 모델 코드 저장소 접근 로그 검토"
+      },
+      {
+        "id": "n-43262f05",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "네오위즈 피망 해킹…클라우드 접근 키 악용해 개인정보 유출, 탈퇴회원도 포함 가능성",
+        "url": "https://www.dailysecu.com/news/articleView.html?idxno=210594",
+        "source": "데일리시큐",
+        "published": "2026-12-30T01:09:03.000Z",
+        "snippet": "게임기업 네오위즈가 운영하는 게임 포털 피망(Pmang)에서 클라우드 서비스 접근 키를 악용한 해킹 공격으로 이용자 개인정보가 유출됐다. 유출 대상에는 현재 이용 중인 회원뿐 아니라 과거 탈퇴한 회원의 정보도 포함됐을 가능성이 있는 것으로 확인됐다. 네오위즈는 지난 12월 29일 오후 4시 30분 피망 공식 홈페이지에 개인정보 유출 안내 및 사과문을 게시하고 사고 경위와 대응 조치 등을 공…",
+        "outlets": [
+          "데일리시큐",
+          "매일경제 마켓",
+          "블로터",
+          "아이티데일리",
+          "KBS 뉴스"
+        ],
+        "related": [
+          {
+            "title": "네오위즈 게임포털 '피망' 해킹…회원 5만여명 개인정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE5ORDh5bW1IVWZYNktxWjNobVpoLXZZQUZCSWJtRXR6MXhodEM0a2F6TTNFSV80VEpvTUQtb3VjZGVYUlYzWkJGM0gtUU9ZaFpZZVE?oc=5",
+            "source": "매일경제 마켓"
+          },
+          {
+            "title": "네오위즈 '피망' 개인정보 유출…해킹 인지 18일 만에 늦장 공지 논란",
+            "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTE9MUUk5WXMzbU16NGVpZFp4S0Rwc25BT2FRR1Jyd2pucmpNbnVpTWRxWE5lTVBOV3FXR2FPM2xncU5teWxIcUx4OWVpWVVQSDB0eUttNm5WNU9lVm9PbWRfWXNkeWFkLW5Q0gFsQVVfeXFMUG5rRXkwWE9kc3d3MWliOTh3dnd5S1hIR1RyMFFEQWl0SHpfdGtrRlRTY3M2dHpUNGtHenYzSTJGQ2JVandkNE9YSjltd3dzVkt1YVljd2gxdjItU0stbDM5TExQSldVTFc4all2?oc=5",
+            "source": "블로터"
+          },
+          {
+            "title": "네오위즈 ‘피망’ 해킹…5만7000여 명 개인정보 유출",
+            "url": "https://news.google.com/rss/articles/CBMiaEFVX3lxTFA5UVhsa2Z0VTRVaXJRUzFBanpta0l3bXFCUWYyLXBRZXNZTUo2TTRlekoxSFBndVF1Tk82dTJwZ2F0MDQ4V0wwX0dUbGNFRkpsbjFsNlBCU1pRWGg1b05EOVRnbE1WRFhp?oc=5",
+            "source": "아이티데일리"
+          },
+          {
+            "title": "네오위즈 ‘피망’ 회원 5만 7천 명 정보 유출…“신고 지연”",
+            "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFByQ3ZveFNJb0VNT1hWMkNxMzFERmhTNjRLOTFjd0ROT0dhbHJMU05NdEF3STRMT0tnQXVkVnlpZG9qdVp6Qjl0OVJkTE9oeDA5a0RHb2FBSldOOU0?oc=5",
+            "source": "KBS 뉴스"
+          }
+        ],
+        "cves": [],
+        "score": 16.4,
+        "title_ko": "네오위즈 피망 클라우드 키 악용 해킹",
+        "summary_ko": "클라우드 서비스 접근 키가 악용돼 피망 이용자 개인정보가 유출됨. 탈퇴회원 정보도 포함될 수 있으며 인지 후 공지가 늦었다는 논란 있음.",
+        "check_ko": "클라우드 접근 키 교체와 사용 이력 확인"
+      },
+      {
+        "id": "n-c05faa39",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "노란우산 해킹 피해 확대…주민등록번호·여권번호·건강 상담정보까지 유출",
+        "url": "https://www.dailysecu.com/news/articleView.html?idxno=210622",
+        "source": "데일리시큐",
+        "published": "2026-12-30T21:21:13.000Z",
+        "snippet": "중소기업중앙회가 운영하는 소기업·소상공인 공제제도 ‘노란우산’의 해킹 피해 범위가 확대됐다. 기존 36만여 건의 개인정보와 계약정보에 이어 주민등록번호, 여권번호 등 고유식별정보와 건강 관련 상담내역까지 유출된 사실이 추가로 확인됐다. 중소기업중앙회는 12월 30일 노란우산 홈페이지를 통해 지난 11월 10일 발생한 침해사고에 대한 후속 정밀검사 과정에서 개인정보 유출 대상과 항목이 추가로…",
+        "outlets": [
+          "데일리시큐",
+          "KBS 뉴스",
+          "연합뉴스"
+        ],
+        "related": [
+          {
+            "title": "주민등록번호·여권번호도…노란우산, 개인정보 유출 추가 확인",
+            "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE9iaExLMnZhOVdlX2NYdmJUVXpUZ1NEMXl2U2JSOFlIZk02M1JreU85dElmbWZEaUR6cUlvek5FbUdkQ1BKUFlqa2lvbDRoQ1c0SkxVMU13blJUVkU?oc=5",
+            "source": "KBS 뉴스"
+          },
+          {
+            "title": "노란우산, 정보 유출 추가 확인…주민번호·건강 정보 등 포함(종합)",
+            "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE01M0dkNkRsbW1JSTdweEExcWlsdDllUk1YUDJ5V3B2M29WNVVwSFZQYV9TM0dLdjl2UmpkNTVCdTZlNWRmVW1zcnpqb2g4Q0Z4TGlkX3hpdzRBT2fSAWBBVV95cUxOWlc1WGxNaEF5M1oyeWJiTm10b2ktRXBYQzNJUk01bk1ISklvVmY3dmJSWExfb0lLQ3lXWlhYT3U3ekVaNHpSb1BuV2ZZRVlrM2ZCZzlDa01BYW1tbEEtZGY?oc=5",
+            "source": "연합뉴스"
+          }
+        ],
+        "cves": [],
+        "score": 15.1,
+        "title_ko": "노란우산 개인정보 유출 범위 확대",
+        "summary_ko": "11.10 침해사고 후속 검사에서 주민등록번호·여권번호·건강 상담내역까지 유출된 사실이 추가 확인됨. 기존 36만여 건보다 확대됨.",
+        "check_ko": "고유식별정보 처리 현황과 수탁사 점검"
+      },
+      {
+        "id": "n-57d4b9fa",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "시트릭스 기기 관리 클라우드 뚫려... 피해 고객 인증 정보·키 “모두 노출로 취급”",
+        "url": "https://www.boannews.com/news/articleView.html?idxno=148351",
+        "source": "보안뉴스",
+        "published": "2026-12-30T02:00:00.000Z",
+        "snippet": "시트릭스의 기업용 기기 관리 클라우드 서비스 ‘시트릭스 엔드포인트 매니지먼트(CEM)’가 침해돼 일부 고객 데이터가 유출됐다. 공격자는 12월 24일 CEM 클라우드 운영 환경에 무단으로 접근해 고객 데이터를 복사했다. 시트릭스는 피해 고객이 서비스에 저장한 인증 정보와 키가 모두 노출된 것으로 보고 CEM 클라우드 고객 전체에 교체를 권고했다. 시트릭스는 보안 공지에서 사고 경위를 공개했…",
+        "outlets": [
+          "보안뉴스",
+          "데일리시큐"
+        ],
+        "related": [
+          {
+            "title": "시트릭스 단말관리 클라우드서 고객 데이터 탈취…자체 구축 서버에서도 취약점 악용",
+            "url": "https://www.dailysecu.com/news/articleView.html?idxno=210604",
+            "source": "데일리시큐"
+          }
+        ],
+        "cves": [],
+        "score": 12.2,
+        "title_ko": "시트릭스 기기관리 클라우드 침해",
+        "summary_ko": "CEM 클라우드 운영 환경에 12.24 무단 접근해 고객 데이터가 복사됨. 시트릭스는 저장된 인증 정보와 키가 모두 노출된 것으로 보고 전체 고객에 교체를 권고함.",
+        "check_ko": "CEM 고객 인증 정보와 키 교체 여부 확인"
+      },
+      {
+        "id": "n-1dcace07",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "바이트댄스 AI 에이전트 결함 악용 시도 포착…같은 ‘1.2.4’라도 npm 배포본은 취약",
+        "url": "https://www.dailysecu.com/news/articleView.html?idxno=210607",
+        "source": "데일리시큐",
+        "published": "2026-12-30T09:56:25.000Z",
+        "snippet": "바이트댄스(ByteDance)의 오픈소스 AI 에이전트 ‘UI-TARS’에서 외부인이 인증 없이 서버 명령을 실행할 수 있는 취약점의 악용 시도가 포착됐다. 개발팀은 7월 1일 깃허브에서 소스코드를 수정했지만, 보안기업 플루토시큐리티가 12월 28일 확인한 결과 자바스크립트 패키지 저장소 npm의 최신 배포본에는 수정 사항이 반영되지 않았다. 수정된 소스와 취약한 배포본의 버전 표시는 모두…",
+        "outlets": [
+          "데일리시큐",
+          "AI타임스"
+        ],
+        "related": [
+          {
+            "title": "바이트댄스 AI 에이전트, 보안 패치 반년째 미배포...해킹 공격 포착",
+            "url": "https://news.google.com/rss/articles/CBMiakFVX3lxTE1neTZ0clNITV85ZjZSZkhRSmhvUmFJLTZEeVRnZXpoUFMzbDh5RVpCa2VhT3pXeHFtNFNiRHN0d1k0QngtU1lBa1QtUG5NYm0xYThra3lyc0RvakVNSVRsREZJaTdnem1xa2c?oc=5",
+            "source": "AI타임스"
+          }
+        ],
+        "cves": [],
+        "score": 12.2,
+        "title_ko": "바이트댄스 UI-TARS 명령 실행 결함 악용",
+        "summary_ko": "오픈소스 AI 에이전트 UI-TARS의 인증 없는 서버 명령 실행 취약점 악용 시도가 포착됨. 깃허브 수정본이 npm 배포본에는 반영되지 않음.",
+        "check_ko": "npm 배포본 버전과 사용 여부 확인"
+      },
+      {
+        "id": "n-fb623b0c",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "페이퍼컷 인쇄관리 서버서 취약점 연계 공격 확인…보안 결함 7건 긴급 수정",
+        "url": "https://www.dailysecu.com/news/articleView.html?idxno=210608",
+        "source": "데일리시큐",
+        "published": "2026-12-30T10:02:03.000Z",
+        "snippet": "인쇄관리 소프트웨어 업체 페이퍼컷(PaperCut)이 인터넷에 노출된 NG·MF 서버에서 실제 공격을 확인하고 취약점 7건을 수정했다. 회사는 12월 24일 사전 공지에 이어 29일 정식 보안 권고를 발표했다. 수정판은 26.0.8과 25.0.15다. 24.x 이하 버전에는 별도 패치가 없어 두 수정판 중 하나로 업그레이드해야 한다. 페이퍼컷에 따르면 공격자는 최대 4개의 취약점을 연달아…",
+        "outlets": [
+          "데일리시큐"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 9,
+        "title_ko": "페이퍼컷 인쇄관리 서버 취약점 공격 확인",
+        "summary_ko": "인터넷에 노출된 NG·MF 서버에서 실제 공격이 확인돼 취약점 7건이 수정됨. 24.x 이하는 26.0.8 또는 25.0.15로 업그레이드가 필요함.",
+        "check_ko": "외부 노출 인쇄관리 서버 버전 확인"
+      },
+      {
+        "id": "n-7cee1b46",
+        "region": "domestic",
+        "lang": "ko",
+        "title": "프랑스 총리 \"AI로 사이버 공격 산업화\"…디지털 서비스 일시 중단 경고",
+        "url": "https://news.google.com/rss/articles/CBMiZEFVX3lxTE44eGhNVUpUdG5pVkhneEJKSXRQaThoOHJUV1hpWHlycFpYQW5ickEtMkJMbzIxXzBmbFFQOG1UYTBhcDFOZ3pPVnNwYUxaZ1lwX1BkcEgwc2JkdU4xV0ZLODR6S2M?oc=5",
+        "source": "디지털데일리",
+        "published": "2026-12-30T20:33:23.000Z",
+        "snippet": "",
+        "outlets": [
+          "디지털데일리",
+          "블록미디어",
+          "연합뉴스",
+          "블루밍비트",
+          "KBS 뉴스",
+          "연합뉴스TV"
+        ],
+        "related": [
+          {
+            "title": "프랑스 총리 “AI 해킹 급증…디지털 서비스 중단 가능성”",
+            "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTE45b2ZIb19PZDVoeUJJbXlONVpYRHNsNEpnQWViNUlfQTJ4UDhSRklTbjYzTGpfUFI4bEpLV3F4aURBN2dOeUFnOWcxejBiYXhCbTFQTEViMjQ?oc=5",
+            "source": "블록미디어"
+          },
+          {
+            "title": "프랑스 총리, AI발 해킹 경고…\"전례 없는 사이버공격 물결\"",
+            "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTE5sQlVXWGxhRURRYi1oRjd0Z1hmdHhZaWhrNEJ4bTg0cDZUcFFOZ3UzRlFQeXduaDUxQjJGN094T3RiQUE0YTZGZEVzdFluWFBvaktxZGp4dmVlWWPSAWBBVV95cUxPZFg0Zk5tdkluSXRBRzdRMEhERkZScDIzVnFadXlSV1lIY1ZwbXdFRlhsc3h0YUFYd2tjNEg4czlnZWphaU9ITmlxVEZMSHpoNzBfaXFvelFOdE5laXNxYjI?oc=5",
+            "source": "연합뉴스"
+          },
+          {
+            "title": "프랑스 총리 \"전례 없는 규모의 AI 사이버 공격 직면\"…양자 내성 보안 전환 가속",
+            "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE9WN2dWcXJkZW1HOUxLbXN5YW5oZ0NDY0dOamlXTkhKZFVKSE5DY0xQWXVTdFViekFEbmwzaEVSUVIwQTNucjdrOUpZeUI0VGpf?oc=5",
+            "source": "블루밍비트"
+          },
+          {
+            "title": "프랑스 하원 홈페이지 해킹 피해…접속 불가 상태",
+            "url": "https://news.google.com/rss/articles/CBMiW0FVX3lxTFBrOU9MM2tXbDQxS2JzdkJBWlV2ZmQwTXdyTWtRWEloTzVpNExmOE5ZclpjeTYwVjZ2OVBKcnVoMWxMZi1TTlZDOEgtSkRudU1HWDl5RTRTSkpBU1k?oc=5",
+            "source": "KBS 뉴스"
+          },
+          {
+            "title": "프랑스 하원·총선 정보 사이트도 해킹 피해",
+            "url": "https://news.google.com/rss/articles/CBMiZ0FVX3lxTE5COUpvMUhLUkFqOG9xWkpYQVgtVUZNUkV1N1NibjhLYlJXN0F4NlN4Uk9DeDVIX2VBS2NOb0VZUUNUcEZGVUFiUnVlZmIyVGdOeEMxQlZnQnlNS1hNTmozNUxkZV9ILWs?oc=5",
+            "source": "연합뉴스TV"
+          }
+        ],
+        "cves": [],
+        "score": 18.3,
+        "title_ko": "프랑스 총리 AI발 사이버 공격 경고",
+        "summary_ko": "AI로 사이버 공격이 산업화돼 전례 없는 공격 물결이 온다며 디지털 서비스 일시 중단 가능성을 경고함. 양자내성 보안 전환 가속도 언급됨.",
+        "check_ko": "AI 기반 공격 탐지·대응 체계 점검"
+      }
+    ],
+    "international": [
+      {
+        "id": "n-fcefd9a3",
+        "region": "international",
+        "lang": "en",
+        "title": "Apache Software Foundation Breached via Public Syncope Demo, Exposing Backups and Credentials",
+        "url": "https://thehackernews.com/2026/12/apache-software-foundation-breached-via.html",
+        "source": "The Hacker News",
+        "published": "2026-12-30T02:38:42.000Z",
+        "snippet": "An intruder gained access to some of the Apache Software Foundation's internal systems, backups, and the credentials stored there, the foundation said in a security notice posted last week. The way in was a public demo…",
+        "outlets": [
+          "The Hacker News",
+          "BleepingComputer"
+        ],
+        "related": [
+          {
+            "title": "Apache Software Foundation discloses breach, resets credentials",
+            "url": "https://www.bleepingcomputer.com/news/security/apache-software-foundation-discloses-breach-resets-credentials/",
+            "source": "BleepingComputer"
+          }
+        ],
+        "cves": [],
+        "score": 11.2,
+        "title_ko": "아파치 소프트웨어 재단 침해, 백업·자격증명 노출",
+        "summary_ko": "재단 내부 시스템과 백업, 저장된 자격증명에 침입이 있었다고 재단이 보안 공지함. 공개된 Syncope 데모를 통해 침투된 것으로 보도됨.",
+        "check_ko": "Apache 연계 자격증명 재설정 여부 확인"
+      },
+      {
+        "id": "n-08226f8f",
+        "region": "international",
+        "lang": "en",
+        "title": "CISA Flags 4 Actively Exploited Flaws in GLPI, CAREL and Nu.Validator Behind W3C Breach",
+        "url": "https://thehackernews.com/2026/12/cisa-flags-4-actively-exploited-flaws.html",
+        "source": "The Hacker News",
+        "published": "2026-12-30T05:18:45.000Z",
+        "snippet": "The U. S. Cybersecurity and Infrastructure Security Agency (CISA) on Tuesday placed four vulnerabilities affecting Teclib GLPI, pluginsGLPI, CAREL boss supervisors, and Nu. Validator to its Known Exploited Vulnerabiliti…",
+        "outlets": [
+          "The Hacker News"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 9,
+        "title_ko": "CISA, GLPI·CAREL·Nu.Validator 악용 취약점 4건 지정",
+        "summary_ko": "CISA가 GLPI, pluginsGLPI, CAREL boss, Nu.Validator 취약점 4건을 KEV에 등재함. W3C 침해와 연관된 것으로 보도됨.",
+        "check_ko": "GLPI·CAREL·Nu.Validator 사용 여부 확인"
+      },
+      {
+        "id": "n-ba716f0b",
+        "region": "international",
+        "lang": "en",
+        "title": "Ubiquiti Patches Critical Authentication Bypass Flaw in UniFi Routers, Gateways, and Firewalls",
+        "url": "https://thehackernews.com/2026/12/ubiquiti-patches-critical.html",
+        "source": "The Hacker News",
+        "published": "2026-12-30T15:07:26.000Z",
+        "snippet": "UniFi has released security updates to address 10 security flaws in UniFi OS, including critical bugs that could be exploited to expose sensitive information and bypass authentication. The list of critical- and high-sev…",
+        "outlets": [
+          "The Hacker News"
+        ],
+        "related": [],
+        "cves": [],
+        "score": 9,
+        "title_ko": "Ubiquiti UniFi OS 치명적 인증 우회 결함 패치",
+        "summary_ko": "UniFi OS의 결함 10개를 수정함. 민감 정보 노출과 인증 우회가 가능한 치명적 결함이 포함됨.",
+        "check_ko": "UniFi 장비 펌웨어 업데이트 적용 여부 확인"
+      }
+    ],
+    "merged": true,
+    "order": [
+      "n-bfb70ed4",
+      "n-43262f05",
+      "n-c05faa39",
+      "n-57d4b9fa",
+      "n-1dcace07",
+      "n-fb623b0c",
+      "n-7cee1b46",
+      "n-fcefd9a3",
+      "n-08226f8f",
+      "n-ba716f0b"
+    ]
+  },
+  "sources": [
+    {
+      "id": "kev",
+      "name": "CISA KEV",
+      "ok": true,
+      "count": 15,
+      "ms": 231
+    },
+    {
+      "id": "bleepingcomputer",
+      "name": "BleepingComputer",
+      "ok": true,
+      "count": 15,
+      "ms": 402
+    },
+    {
+      "id": "zdnetkr",
+      "name": "지디넷코리아",
+      "ok": true,
+      "count": 30,
+      "ms": 418
+    },
+    {
+      "id": "thehackernews",
+      "name": "The Hacker News",
+      "ok": true,
+      "count": 50,
+      "ms": 454
+    },
+    {
+      "id": "securityweek",
+      "name": "SecurityWeek",
+      "ok": true,
+      "count": 10,
+      "ms": 455
+    },
+    {
+      "id": "krebs",
+      "name": "Krebs on Security",
+      "ok": true,
+      "count": 10,
+      "ms": 548
+    },
+    {
+      "id": "therecord",
+      "name": "The Record",
+      "ok": true,
+      "count": 5,
+      "ms": 565
+    },
+    {
+      "id": "gnews-kr",
+      "name": "Google 뉴스",
+      "ok": true,
+      "count": 100,
+      "ms": 738
+    },
+    {
+      "id": "darkreading",
+      "name": "Dark Reading",
+      "ok": true,
+      "count": 50,
+      "ms": 887
+    },
+    {
+      "id": "nvd-kev",
+      "name": "NVD (KEV 상세)",
+      "ok": true,
+      "count": 14,
+      "ms": 1262
+    },
+    {
+      "id": "dailysecu",
+      "name": "데일리시큐",
+      "ok": true,
+      "count": 50,
+      "ms": 1289
+    },
+    {
+      "id": "boannews",
+      "name": "보안뉴스",
+      "ok": true,
+      "count": 50,
+      "ms": 1329
+    },
+    {
+      "id": "kisa-vuln",
+      "name": "KISA 취약점 정보",
+      "ok": true,
+      "count": 10,
+      "ms": 1627
+    },
+    {
+      "id": "kisa-notice",
+      "name": "KISA 보안공지",
+      "ok": true,
+      "count": 10,
+      "ms": 1763
+    },
+    {
+      "id": "datanet",
+      "name": "데이터넷",
+      "ok": true,
+      "count": 50,
+      "ms": 1775
+    },
+    {
+      "id": "kisa-alert",
+      "name": "KISA 경보단계",
+      "ok": true,
+      "count": 10,
+      "ms": 1829
+    },
+    {
+      "id": "nvd",
+      "name": "NVD (신규 CVE)",
+      "ok": true,
+      "count": 686,
+      "ms": 206
+    },
+    {
+      "id": "epss",
+      "name": "FIRST EPSS",
+      "ok": true,
+      "count": 83,
+      "ms": 188
+    }
+  ],
+  "summarizer": {
+    "engine": "claude-haiku-5-5",
+    "ok": true,
+    "ms": 54595,
+    "applied": {
+      "news": 10,
+      "vulns": 11,
+      "overview": true,
+      "actions": 3,
+      "digest": 3
+    },
+    "rejected": [],
+    "input_tokens": 16990,
+    "output_tokens": 13832
+  },
+  "stats": {
+    "news": {
+      "items": 420,
+      "fresh": 177,
+      "clusters": 123,
+      "eligible": 95
+    },
+    "nvd_published": 686,
+    "kev_catalog": "2026.12.30",
+    "kev_recent": 15
+  }
+}
